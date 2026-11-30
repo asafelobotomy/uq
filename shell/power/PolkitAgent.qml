@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Polkit as Polkit
 import "../core"
 import "../logic/notif.js" as N
+import "../osk"
 
 // The polkit authentication agent (spec §2.13): a dialog on the focused monitor, above normal
 // windows, for each request polkit sends while this agent is registered. The first agent to
@@ -268,5 +269,11 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // A controller's d-pad steps over what is in here.
+    PanelWalker {
+        window: root
+        active: root.visible
     }
 }

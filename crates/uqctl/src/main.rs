@@ -7,6 +7,7 @@ mod greeter_cmd;
 mod integrations;
 mod keys_cmd;
 mod launch_cmd;
+mod pad_cmd;
 mod profile_cmd;
 mod render_themes;
 mod reset_cmd;
@@ -147,6 +148,12 @@ async fn main() -> ExitCode {
     if let Cmd::Clip { cmd } = cli.cmd {
         // uqlip's own socket, not the desktop bus.
         return clip_cmd::main(cmd);
+    }
+    match cli.cmd {
+        // uqpad's own socket and the shell's IPC, not the desktop bus.
+        Cmd::Pad { cmd } => return pad_cmd::main(cmd),
+        Cmd::Osk { cmd } => return pad_cmd::osk(cmd),
+        _ => {}
     }
     if let Cmd::Launch { id, terminal } = &cli.cmd {
         // Bounded inside: uqd gets 500 ms, Hyprland its own request timeout.

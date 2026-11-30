@@ -1,0 +1,10 @@
+module osk
+singleton PadLink 1.0 PadLink.qml
+singleton OskState 1.0 OskState.qml
+PadLinkIo 1.0 PadLinkIo.qml
+Osk 1.0 Osk.qml
+OskKey 1.0 OskKey.qml
+OskRoutes 1.0 OskRoutes.qml
+PadToast 1.0 PadToast.qml
+BarWalker 1.0 BarWalker.qml
+PanelWalker 1.0 PanelWalker.qml

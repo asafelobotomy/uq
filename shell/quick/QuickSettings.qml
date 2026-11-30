@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../core"
 import "../logic/quickui.js" as U
+import "../osk"
 
 // Quick settings (the Control Center): a 380 px panel, at most ~70% of the screen tall, with a
 // tab strip (Sound, Network, Display, System, Apps), the selected tab's groups in a scrolling
@@ -356,5 +357,11 @@ PanelWindow {
                 label: link.label
             }
         }
+    }
+
+    // A controller's d-pad steps over what is in here.
+    PanelWalker {
+        window: root
+        active: root.shown
     }
 }
