@@ -156,13 +156,31 @@ expect() {
     if [ "$got" = "$1" ]; then echo "ok: $tag: $2: $1 has the keyboard"
     else check "$tag: $2: $got has the keyboard, not $1 (Hyprland's active window: '$(active)')"; still "$tag-fail-$words"; fi
 }
-click() { # the middle of a window, by title
-    local r; r=$(clients | jq -r --arg t "$1" '.[] | select(.title == $t) | "\(.at[0] + (.size[0] / 2 | floor)) \(.at[1] + .size[1] - 30)"')
+# A point of a window that is on the screen and that no floating window covers ("" if there is none).
+spot() {
+    clients | jq -r --arg t "$1" '. as $all | (.[] | select(.title == $t)) as $w
+        | [[0.5, 1], [0, 1], [1, 1], [0, 0], [1, 0]]
+        | map([($w.at[0] + 30 + (.[0] * ($w.size[0] - 60)) | floor), ($w.at[1] + 30 + (.[1] * ($w.size[1] - 60)) | floor)])
+        | map(select(.[0] > 5 and .[0] < 1275 and .[1] > 50 and .[1] < 715))
+        | map(. as $p | select([$all[] | select(.floating and .address != $w.address and .workspace.id == $w.workspace.id
+            and .at[0] <= $p[0] and $p[0] <= .at[0] + .size[0] and .at[1] <= $p[1] and $p[1] <= .at[1] + .size[1])] | length == 0))
+        | .[0] // empty | "\(.[0]) \(.[1])"'
+}
+click() { # a window by title; one that is off the screen is picked from its tab instead
+    local r; r=$(spot "$1")
+    if [ -z "$r" ]; then dispatch "[\"focus_window\",{\"address\":\"$(addr_of "$1")\"}]"; return; fi
     send "move $r" "sleep 200" "button 272 down" "sleep 80" "button 272 up"; drain; settle
 }
 hover() {
-    local r; r=$(clients | jq -r --arg t "$1" '.[] | select(.title == $t) | "\(.at[0] + (.size[0] / 2 | floor)) \(.at[1] + .size[1] - 30)"')
+    local r; r=$(spot "$1"); [ -n "$r" ] || { echo "note: $tag: $1 is off the screen, nothing to hover"; return; }
     send "move $r" "sleep 300"; drain; settle 0.4
+}
+# Close whatever dialogs, tool windows and menus a failed step left open, and start again from a window.
+tidy() {
+    local x; for x in $(clients | jq -r '.[] | select(.title | test("-(modal|tool|menu|confirm)$")) | .address'); do
+        hc dispatch "hl.dsp.window.close({ window = \"address:$x\" })" >/dev/null
+    done
+    settle 0.5; click "$1"
 }
 bridge_call() {
     { printf '%s\n' "$1"; sleep 1; } |
@@ -199,23 +217,24 @@ for layout in dwindle scrolling; do
     key F5; expect "$a-modal" "a modal dialog opened"; still "$tag-2-modal"
     hover "$b"; expect "$a-modal" "the pointer left the dialog"
     key Escape; expect "$a" "the dialog closed (back to its own window)"
-    click "$a"
+    tidy "$a"
     key F6; expect "$a-tool" "the app's second window opened"
     keys super q; expect "$a" "the app's second window closed"
-    click "$a"
+    tidy "$a"
     key F7; expect "$a-menu" "a popup menu opened"; still "$tag-3-menu"
     key Escape; expect "$a" "the popup menu closed"
     key F9; click "$b"; expect "$b" "another window clicked, before the first one's dialog opens"
     settle 3
     who; echo "note: $tag: a dialog that a background window opened by itself: $holder has the keyboard"
     still "$tag-4-late-dialog"
-    click "$a-modal"; key Escape; click "$a"
+    tidy "$a"
     open_win "$c" confirm; expect "$c" "a window that asks before it closes"
     keys super q; expect "$c-confirm" "its \"are you sure?\" opened"; still "$tag-5-confirm"
     key Escape; expect "$c" "\"are you sure?\" cancelled"
     keys super q; key Return 1; expect "$a" "\"are you sure?\" confirmed and the window gone"
 
     # ---- float, fullscreen, minimise ----
+    tidy "$a"
     keys super v; expect "$a" "the window floated"
     click "$b"; expect "$b" "a tiled window clicked beside a floating one"
     click "$a"; keys super v; expect "$a" "the window tiled again"
@@ -227,6 +246,7 @@ for layout in dwindle scrolling; do
     dispatch "[\"restore\",{\"address\":\"$(addr_of "$a")\"}]"; expect "$a" "the minimised window was restored"
 
     # ---- workspaces and the scratchpad ----
+    tidy "$a"
     keys super "$other"; expect nobody "a switch to an empty workspace"
     keys super "$ws"; expect "$a" "back on the workspace (the window that had the keyboard keeps it)"
     keys "super shift" "$other"; echo "note: $tag: after Super+Shift+$other the workspace is $(ws_now)"
@@ -237,7 +257,7 @@ for layout in dwindle scrolling; do
     keys "super shift" s; expect "$b" "the focused window sent to the scratchpad"
     keys super s; expect "$a" "the scratchpad shown"; still "$tag-7-scratchpad"
     keys super s; expect "$b" "the scratchpad hidden"
-    keys super s; keys "super shift" "$ws"; settle; click "$a"
+    keys super s; keys "super shift" "$ws"; settle; tidy "$a"
 
     # ---- the shell's popups: they take the keyboard, and give it back to the same window ----
     for combo in "super:space:look=see>do_" "super:a:quick settings" "super:n:the notification centre" "super:Escape:the power menu"; do

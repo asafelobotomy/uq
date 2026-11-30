@@ -310,6 +310,12 @@ hl.config({
         -- Click to focus: a window takes the keyboard only when clicked (hover still scrolls the
         -- window under the cursor). 1 is focus-follows-mouse; set it in user.lua to have that.
         follow_mouse = 2,
+        -- The same for a dialog or any floating window: the pointer leaving it for the window
+        -- behind (or coming back) must not move the keyboard. Hyprland's default does.
+        float_switch_override_focus = 0,
+        -- A closed window hands the keyboard to the window used before it, not to whichever
+        -- one the layout or the pointer picks.
+        focus_on_close = 2,
         sensitivity  = 0,
         touchpad = {
             natural_scroll = false,
