@@ -158,7 +158,7 @@ expect() {
         check "$tag: $2: $got has the keyboard, not $1 (Hyprland's active window: '$(active)')"; still "$tag-fail-$words"
         clients | jq -c '[.[] | {t: .title, ws: .workspace.name, at, f: .focusHistoryID, fl: .floating}]' | sed 's/^/    windows: /'
         hc layers -j | jq -c '[.. | objects | select(.namespace?) | .namespace] | unique' | sed 's/^/    layers: /'
-        [ -z "$(active)" ] && tail -n 25 "$rt"/hypr/*/hyprland.log 2>/dev/null | cut -c1-220 | sed 's/^/    hyprland: /'
+        [ -z "$(active)" ] && grep -hv aquamarine "$rt"/hypr/*/hyprland.log 2>/dev/null | tail -n 40 | cut -c1-200 | sed 's/^/    hyprland: /'
     fi
 }
 # A point of a window that is on the screen and that no floating window covers ("" if there is none).
@@ -237,6 +237,16 @@ for layout in dwindle scrolling; do
     keys super q; expect "$c-confirm" "its \"are you sure?\" opened"; still "$tag-5-confirm"
     key Escape; expect "$c" "\"are you sure?\" cancelled"
     keys super q; key Return 1; expect "$a" "\"are you sure?\" confirmed and the window gone"
+    if [ "$holder" = nobody ]; then # PROBE
+        echo "probe: activewindow: $(hc activewindow -j | tr -d '\n' | cut -c1-200)"
+        echo "probe: lua active: $(hc eval 'local ok, w = pcall(hl.get_active_window); hl.notification = nil; error(tostring(ok) .. " " .. tostring(w and w.address) .. " " .. tostring(w and w.title))' 2>&1 | tail -n 1 | cut -c1-200)"
+        hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$a")\" })"; settle
+        who; echo "probe: after a plain focus dispatch: $holder has the keyboard, active '$(active)'"
+        hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$b")\" })"; settle
+        who; echo "probe: after focusing the other window: $holder has the keyboard, active '$(active)'"
+        hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$a")\" })"; settle
+        who; echo "probe: and back: $holder has the keyboard, active '$(active)'"
+    fi
 
     # ---- float, fullscreen, minimise ----
     tidy "$a"
