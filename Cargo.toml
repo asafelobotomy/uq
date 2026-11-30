@@ -6,7 +6,7 @@ exclude = ["templates/provider"]
 
 [workspace.package]
 edition = "2024"
-version = "0.3.51"
+version = "0.3.52"
 license = "MIT"
 repository = "https://github.com/asafelobotomy/uq"
 

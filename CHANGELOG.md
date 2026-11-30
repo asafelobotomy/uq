@@ -19,6 +19,18 @@ All notable changes to uQ are listed here. The format follows
 - `uqpad`, the service behind it (`uqpad.service`, started with the shell), with `uqctl pad status|pause|resume|buttons|config` and problem codes `PAD-001` to `PAD-004`.
 - `scripts/pad-live.sh`: a check on the real shell and Hyprland that presses a controller's buttons (a real kernel gamepad in CI) and checks what the desktop did. It runs in CI.
 
+
+## [0.3.52] - 2026-11-30
+
+### Fixed
+
+- **A dialog keeps the keyboard when the pointer leaves it.** With a dialog (or any floating window) open, moving the pointer onto the window behind it took the keyboard away from the dialog without a click, and the next keys went to the wrong window. The keyboard now only moves on a click, as it does between ordinary windows.
+- **Closing a window gives the keyboard back to the window you used before it.** In the Scrolling layout it could go to a different one.
+- **A window always ends up with the keyboard.** In the Scrolling layout, floating a window that had the screen to itself (Super + V), or closing one from its own "are you sure?" dialog, left the keyboard with no window at all until the next click.
+
+### Added
+
+- A live check of where the keyboard goes (`scripts/focus-live.sh`, in the `windows` CI job): about 90 cases with real keyboard and pointer input in the Dwindle and Scrolling layouts. Opening, closing, clicking and hovering windows, tabs, an app's dialogs, second windows, popup menus and "are you sure?" boxes, floating, fullscreen, minimising, workspaces, the scratchpad, the shell's popups and notifications.
 ## [0.3.51] - 2026-11-30
 
 ### Added
@@ -35,7 +47,6 @@ All notable changes to uQ are listed here. The format follows
 - **Quick settings: "Set up in Settings" did nothing.** A click on that row under Wi-Fi or Bluetooth now opens the Network or Bluetooth page.
 - **Quick settings: a long tab gave no sign that it scrolls**, and Tab could move the focus to a row out of sight. A slim scroll bar now shows, and the focused row scrolls into view.
 - **Quick settings: the battery row could be missing** on laptops whose combined battery reports no power supply, and it showed no time while charging. It now reads, for example, "Charging 82% · 35 min until full".
-
 ## [0.3.50] - 2026-11-30
 
 ### Added

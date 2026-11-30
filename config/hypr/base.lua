@@ -196,6 +196,32 @@ hl.layout.register("columns", {
 -- Ctrl to resize). Each layout has its own words for these, and one layout's mean nothing to
 -- another, so the shortcuts call these and they ask the focused workspace's layout.
 uq = uq or {}
+-- No window has the keyboard although the workspace has windows: hand it to the one used last.
+-- Hyprland leaves it with nobody when a window that fills the screen alone (a single column in
+-- the scrolling layout counts as fullscreen) is floated, or is closed from its own "are you
+-- sure?" dialog; with click to focus nothing else would pick a window until the next click.
+function uq.refocus()
+    pcall(function()
+        if hl.get_active_window() then return end
+        local ws = hl.get_active_workspace()
+        local best
+        for _, o in ipairs(hl.get_windows()) do
+            local v = o.workspace
+            if (type(v) == "number" and v or v.id) == ws.id then
+                local n = tonumber(o.focus_history_id) or 1e9
+                if not best or n < best.n then best = { n = n, address = o.address } end
+            end
+        end
+        if best then hl.dispatch(hl.dsp.focus({ window = "address:" .. best.address })) end
+    end)
+end
+-- A moment later, not at once: moving through monocle's windows passes through "nobody" too.
+hl.on("window.active", function(win)
+    if not (win and win.address) then
+        pcall(hl.timer, uq.refocus, { timeout = 80, type = "oneshot" })
+    end
+end)
+
 local function tiled_layout()
     local ok, ws = pcall(hl.get_active_workspace)
     return ok and ws and ws.tiled_layout or ""
@@ -269,6 +295,7 @@ end
 -- always ends up in the middle of the screen (never partly off it).
 function uq.float()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    uq.refocus()
     pcall(function()
         local w = hl.get_active_window()
         if not (w and w.floating) then return end
@@ -310,6 +337,12 @@ hl.config({
         -- Click to focus: a window takes the keyboard only when clicked (hover still scrolls the
         -- window under the cursor). 1 is focus-follows-mouse; set it in user.lua to have that.
         follow_mouse = 2,
+        -- The same for a dialog or any floating window: the pointer leaving it for the window
+        -- behind (or coming back) must not move the keyboard. Hyprland's default does.
+        float_switch_override_focus = 0,
+        -- A closed window hands the keyboard to the window used before it, not to whichever
+        -- one the layout or the pointer picks.
+        focus_on_close = 2,
         sensitivity  = 0,
         touchpad = {
             natural_scroll = false,
