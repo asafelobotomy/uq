@@ -5,7 +5,7 @@
 
 // The built-in groups, in the order they show after Apps (a custom order comes first). Other
 // providers follow them.
-var BUILTIN_ORDER = ["web", "calc", "run", "windows", "commands", "settings", "files:folders", "files:documents",
+var BUILTIN_ORDER = ["web", "files:path", "calc", "run", "windows", "commands", "settings", "files:folders", "files:documents",
                      "files:images", "files:audio", "files:video", "files:code", "files:archives",
                      "files:other", "files:contents", "files:system"];
 
@@ -178,10 +178,12 @@ function merge(apps, providerGroups, generation, order) {
         groups.push(live[j]);
 
     var topHit = null;
-    // A clear web address (score 1) is what was meant: it leads, even over an app's name.
+    // A clear web address or a typed path that exists (score 1) is what was meant: it leads, even
+    // over an app's name.
     for (var w = 0; w < groups.length && topHit === null; w++)
-        if (groups[w].provider === "web" && groups[w].items.length > 0 && Number(groups[w].items[0].score) >= 1)
-            topHit = { provider: "web", providerName: groups[w].providerName, item: groups[w].items[0] };
+        if ((groups[w].provider === "web" || groups[w].provider === "files:path")
+                && groups[w].items.length > 0 && Number(groups[w].items[0].score) >= 1)
+            topHit = { provider: groups[w].provider, providerName: groups[w].providerName, item: groups[w].items[0] };
     if (topHit !== null) {
         // Chosen above.
     } else if (appList.length > 0 && _tier(appList[0].kind) === 1) {

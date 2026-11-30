@@ -519,6 +519,11 @@ See [`docs/companion-pages.md`](docs/companion-pages.md).
 - `SUPER+Space` opens or closes look=see>do_ (say "look see do"; `lookseedo` in names and
   scripts), the launcher: apps, a calculator (`=2+2`), a command runner
   (`>cmd`) and any installed search providers.
+- Type a path in look=see>do_ to go straight to it: `/etc/fstab`, `~/Documents/`, or one under
+  your home folder such as `Documents/Taxes`. The rows are what completes the path so far
+  (folders first; hidden ones once you type a `.`). Tab fills in the chosen row, and on a folder
+  steps into it. Enter opens a file in its default app and a folder in the file manager (the one
+  set for folders in Settings › Default apps; Dolphin when none is set).
 - `SUPER+.` opens look=see>do_ at `:`, the emoji search. It needs an emoji provider (emobie);
   without one look=see>do_ says "No emoji provider installed".
 - The keyboard's Calculator key opens look=see>do_ at `=`, the calculator. It takes

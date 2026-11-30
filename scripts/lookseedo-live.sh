@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # look=see>do_ on a real (headless) Hyprland with the real shell, driven by a virtual keyboard and
 # pointer (tests/live/tools/uqinput): Recents and the five pinned squares, what hides when typing
-# starts, filling a square, and the terminal that drops from the pill for a `>` command and stays
+# starts, filling a square, a typed path (Tab fills it in; Enter opens the folder in the file manager
+# or the file in its default app), and the terminal that drops from the pill for a `>` command and stays
 # docked under it: a click on it keeps look=see>do_, the next command is a new tab, closing tucks
 # it away and opening brings it back.
 #
@@ -41,6 +42,11 @@ shift
 exec "$@"
 SH
 chmod +x "$tmp/bin/systemd-run"
+# Stubs: what a typed path opens with, noted in opened.log.
+for opener in xdg-open dolphin; do
+    printf '#!/bin/sh\necho "%s $1" >>"%s/opened.log"\n' "$opener" "$tmp" >"$tmp/bin/$opener"
+    chmod +x "$tmp/bin/$opener"
+done
 printf '[Desktop Entry]\nType=Application\nName=Kitty\nExec=kitty\nIcon=utilities-terminal\n' >"$tmp/data/applications/kitty.desktop"
 # Recents and the pinned squares, as the shell saves them.
 printf '{"v":1,"pins":["","","","",""],"recents":["foot"]}' >"$tmp/state/uq/lookseedo.json"
@@ -82,7 +88,7 @@ hc configerrors | grep -v '^\s*$' | sed 's/^/config error: /'
 
 shell_env=(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" HYPRLAND_INSTANCE_SIGNATURE="$sig"
     DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" PATH="$tmp/bin:$(dirname "$uqctl"):$PATH"
-    XDG_STATE_HOME="$tmp/state" XDG_DATA_HOME="$tmp/data" UQ_SEARCH_ROOTS="$tmp/home" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
+    HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state" XDG_DATA_HOME="$tmp/data" UQ_SEARCH_ROOTS="$tmp/home" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
 "${shell_env[@]}" qs -p "$root/shell" --no-duplicate >"$tmp/qs.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 1 50); do hc layers -j | grep -q uq-bar && break; sleep 0.2; done
@@ -160,6 +166,25 @@ sleep 2
 send "type return tax" "sleep 1000"; drain; still 5b-documents
 send "key Escape" "sleep 600"; drain
 wait_layers 0 || check "Escape did not close look=see>do_ after the file search"
+
+# --- 3c. a typed path: Tab fills it in and steps into the folder, Enter opens it -----------------
+ipc open >/dev/null; wait_layers 1 || fail "look=see>do_ did not reopen for the typed path"
+sleep 1
+send "type ~/Doc" "sleep 900"; drain; still 5c-path-typed
+send "key Tab" "sleep 900"; drain; still 5d-path-completed
+send "key Tab" "sleep 900"; drain; still 5e-path-stepped-in
+send "key Return" "sleep 1200"; drain
+wait_layers 0 || check "Enter on a typed folder did not close look=see>do_"
+grep -qx "dolphin $tmp/home/Documents/Taxes" "$tmp/opened.log" 2>/dev/null \
+    || check "the typed folder did not open in the file manager ($(cat "$tmp/opened.log" 2>/dev/null))"
+# A file, with Enter straight after the last letter (inside the search's delay).
+ipc open >/dev/null; wait_layers 1 || fail "look=see>do_ did not reopen for the typed file"
+sleep 1
+send "type ~/Documents/cv-final.odt" "key Return" "sleep 1500"; drain
+wait_layers 0 || check "Enter on a typed file did not close look=see>do_"
+grep -qx "xdg-open $tmp/home/Documents/cv-final.odt" "$tmp/opened.log" 2>/dev/null \
+    || check "the typed file did not open in its default app ($(cat "$tmp/opened.log" 2>/dev/null))"
+echo "opened: $(tr '\n' ';' <"$tmp/opened.log" 2>/dev/null)"
 
 # --- 4. a > command drops the terminal; Enter docks it under the pill --------------------------
 ipc open >/dev/null; wait_layers 1 || fail "look=see>do_ did not reopen"
