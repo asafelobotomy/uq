@@ -1,9 +1,9 @@
 //! look=see>do_ search: built-in rows plus third-party D-Bus launcher providers (spec §2.3).
 //!
 //! The built-ins: the calculator and Run, a typed web address (`web`), the user's files grouped
-//! by type (`files:<type>`, files.rs), files by their text (`files:contents`, contents.rs) and
-//! Settings' pages and settings (`settings`). Activating one of those only ever opens what this
-//! generation's search showed.
+//! by type (`files:<type>`, files.rs), files by their text (`files:contents`, contents.rs),
+//! Settings' pages and settings (`settings`), and a typed path (`files:path`, files/paths.rs).
+//! Activating one of those only ever opens what this generation's search showed.
 //!
 //! Provider results are untrusted text. Everything is clamped here before it reaches the shell,
 //! only names that currently own a bus name are called (never auto-started), and answers for a
@@ -11,7 +11,7 @@
 
 use super::calc::{self, ProviderItem};
 use super::contents;
-use super::files::{self, Files};
+use super::files::{self, Files, paths};
 use super::launch;
 use super::protocol::Outbound;
 use super::run::{self, RunState};
@@ -34,6 +34,8 @@ mod search;
 use activate::*;
 
 const SEARCH_TIMEOUT: Duration = Duration::from_millis(300);
+/// Reading the folder of a typed path may take this long.
+const PATH_TIMEOUT: Duration = Duration::from_millis(250);
 const ACTIVATE_TIMEOUT: Duration = Duration::from_secs(1);
 const LOG_EVERY: Duration = Duration::from_secs(60);
 /// An activatable provider is started at most this often (Phase 4 spec §2.4.1).

@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.49] - 2026-11-30
+
+### Added
+
+- **Type a path in look=see>do_ to open it.** `/etc/fstab`, `~/Documents/`, `$HOME/…`, a `file://` link, or a path under your home folder such as `Documents/Taxes` now gets its own rows: a path that exists is the top hit, and under it are the entries that complete what you have typed so far, folders first (hidden ones once you type a `.`). **Tab** fills in the chosen row, and on a folder steps into it, so you can walk down a path without typing it all. **Enter** opens a file in its default app and a folder in the file manager.
+
+### Changed
+
+- **Folders found in look=see>do_ open in the file manager.** With a file manager set for folders (Settings › Default apps) that one is used, as before. With none set, uQ now opens Dolphin when it is installed, where the system could previously pick any app that says it opens folders (an editor, for one).
+
 ## [0.3.48] - 2026-11-27
 
 ### Fixed

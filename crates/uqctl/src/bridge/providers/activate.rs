@@ -195,7 +195,13 @@ impl Providers {
                 if !std::path::Path::new(id.as_str()).exists() {
                     return Err("it is no longer there".into());
                 }
-                super::super::opener::open("xdg-open", id, Some("file"))?;
+                // A folder goes to the file manager; anything else to its default app.
+                let program = std::path::Path::new(id.as_str())
+                    .is_dir()
+                    .then(|| paths::manager().1)
+                    .flatten()
+                    .unwrap_or("xdg-open");
+                super::super::opener::open(program, id, Some("file"))?;
                 Ok(Value::Null)
             }
             _ => {

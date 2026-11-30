@@ -87,6 +87,23 @@ impl Providers {
         let _ = self.tx.send(ev).await;
     }
 
+    /// The rows for a typed path (paths.rs): the path itself and what completes it. Reading the
+    /// folder gets [`PATH_TIMEOUT`], for a drive that doesn't answer.
+    pub(crate) async fn search_path(self: &Arc<Self>, generation: u64, typed: paths::Typed) {
+        let read = tokio::task::spawn_blocking(move || {
+            let (manager, _) = paths::manager();
+            paths::rows(&typed, &manager)
+        });
+        let Ok(Ok(items)) = tokio::time::timeout(PATH_TIMEOUT, read).await else {
+            return;
+        };
+        if items.is_empty() || !self.remember_files(generation, &items) {
+            return;
+        }
+        let ev = results_event(generation, paths::PROVIDER, paths::NAME, "builtin", &items);
+        let _ = self.tx.send(ev).await;
+    }
+
     pub(crate) async fn search_settings(self: &Arc<Self>, generation: u64, query: &str) {
         let items = settings_search::search(&lock(&self.settings).rows, query);
         if items.is_empty() || self.latest() != generation {
@@ -157,7 +174,18 @@ impl Providers {
         }
 
         let defs = lock(&self.defs).current();
-        if builtin_sees(query, &defs) {
+        let sees = builtin_sees(query, &defs);
+        // A typed path: its rows are in before this returns, so Enter right after typing opens it.
+        let typed = (sees && provider_enabled(&prefs, "files"))
+            .then(|| std::env::var_os("HOME"))
+            .flatten()
+            .and_then(|h| paths::parse(query, std::path::Path::new(&h)));
+        let explicit = typed.as_ref().is_some_and(|t| t.explicit);
+        if let Some(t) = typed {
+            self.search_path(generation, t).await;
+        }
+        // Typed as a path, it is nothing else: no name search, no Settings rows.
+        if sees && !explicit {
             if provider_enabled(&prefs, "files") {
                 // The first search builds the index when look=see>do_'s open didn't.
                 self.refresh_files();

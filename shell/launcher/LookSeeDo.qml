@@ -325,6 +325,17 @@ PanelWindow {
         onTriggered: if (root.shown) Surfaces.close()
     }
 
+    // Tab: fill in a typed path from its rows, else move to the next group.
+    function tab() {
+        var done = pinSlot < 0 && !L.resultsStale(debounce.running, query, searched)
+            ? L.pathCompletion(sections, selection, field.text) : null;
+        if (done === null) {
+            moveSelection("tab");
+        } else if (done !== field.text) {
+            field.text = done;
+            edited(field.text);
+        }
+    }
     function moveSelection(key) {
         selection = L.move(selection, sections, key);
     }
@@ -445,7 +456,7 @@ PanelWindow {
                 implicitHeight: 32
                 maximumLength: 256
                 placeholder: root.pinSlot >= 0 ? "Choose an app for square " + (root.pinSlot + 1)
-                    : "Search apps, files, settings, windows, or type a web address"
+                    : "Search apps, files, settings, windows, or type a path or web address"
                 Accessible.name: "look=see>do_ search"
                 onEdited: function (text) { root.edited(text); }
                 Keys.onPressed: function (event) {
@@ -466,7 +477,7 @@ PanelWindow {
                                || (event.key === Qt.Key_Tab && (event.modifiers & Qt.ShiftModifier))) {
                         root.moveSelection("backtab");
                     } else if (event.key === Qt.Key_Tab) {
-                        root.moveSelection("tab");
+                        root.tab();
                     } else if (alt && root.homeShown && event.key >= Qt.Key_1 && event.key <= Qt.Key_5) {
                         root.openPinned(event.key - Qt.Key_1);
                     } else {

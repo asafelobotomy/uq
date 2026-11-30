@@ -119,6 +119,36 @@ function move(selection, groups, key) {
     }
 }
 
+// Tab on a typed path: the text to put in the field, or null when no path rows show (Tab then
+// moves between the groups). A path row's title is the path as typed (`~/Documents/`). The chosen
+// row fills in; when the field already says it, the next row that differs does, so Tab on a
+// folder steps into it.
+var PATH_PROVIDER = "files:path";
+
+function pathCompletion(groups, selection, text) {
+    var rows = [], at = -1;
+    var gs = groups || [];
+    for (var g = 0; g < gs.length; g++) {
+        if (!gs[g] || gs[g].provider !== PATH_PROVIDER || !gs[g].items)
+            continue;
+        for (var i = 0; i < gs[g].items.length; i++) {
+            var t = gs[g].items[i] ? gs[g].items[i].title : null;
+            if (typeof t !== "string" || t === "")
+                continue;
+            if (selection && selection.group === g && selection.index === i)
+                at = rows.length;
+            rows.push(t);
+        }
+    }
+    if (rows.length === 0)
+        return null;
+    var cur = String(text === undefined || text === null ? "" : text).trim();
+    for (var k = Math.max(at, 0); k < rows.length; k++)
+        if (rows[k] !== cur)
+            return rows[k];
+    return cur;
+}
+
 // Turns rank.merge() output into the rows look=see>do_ draws: a top-hit section (top: true), then
 // the groups, with the top hit taken out of its own group and empty groups dropped.
 function sections(merged) {
