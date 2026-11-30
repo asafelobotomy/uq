@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **A dialog keeps the keyboard when the pointer leaves it.** With a dialog (or any floating window) open, moving the pointer onto the window behind it took the keyboard away from the dialog without a click, and the next keys went to the wrong window. The keyboard now only moves on a click, as it does between ordinary windows.
+- **Closing a window gives the keyboard back to the window you used before it.** In the Scrolling layout it could go to a different one.
+- **A window always ends up with the keyboard.** In the Scrolling layout, floating a window that had the screen to itself (Super + V), or closing one from its own "are you sure?" dialog, left the keyboard with no window at all until the next click.
+
+### Added
+
+- A live check of where the keyboard goes (`scripts/focus-live.sh`, in the `windows` CI job): about 70 cases with real keyboard and pointer input in the Dwindle and Scrolling layouts. Opening, closing, clicking and hovering windows, tabs, an app's dialogs, second windows, popup menus and "are you sure?" boxes, floating, fullscreen, minimising, workspaces, the scratchpad, the shell's popups and notifications.
+
 ## [0.3.50] - 2026-11-30
 
 ### Added
