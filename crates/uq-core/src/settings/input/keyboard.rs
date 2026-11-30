@@ -32,6 +32,75 @@ pub fn valid_switch_combo(s: &str) -> bool {
     })
 }
 
+/// What the Caps Lock key does (an xkb option; unset is plain Caps Lock).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CapsLock {
+    Escape,
+    Ctrl,
+    SwapCtrl,
+    Super,
+    Backspace,
+    Off,
+}
+
+impl CapsLock {
+    pub fn xkb(self) -> &'static str {
+        match self {
+            CapsLock::Escape => "caps:escape",
+            CapsLock::Ctrl => "ctrl:nocaps",
+            CapsLock::SwapCtrl => "ctrl:swapcaps",
+            CapsLock::Super => "caps:super",
+            CapsLock::Backspace => "caps:backspace",
+            CapsLock::Off => "caps:none",
+        }
+    }
+}
+
+/// The key that starts a compose sequence (é from Compose ' e).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ComposeKey {
+    RightAlt,
+    RightSuper,
+    RightCtrl,
+    Menu,
+    CapsLock,
+}
+
+impl ComposeKey {
+    pub fn xkb(self) -> &'static str {
+        match self {
+            ComposeKey::RightAlt => "compose:ralt",
+            ComposeKey::RightSuper => "compose:rwin",
+            ComposeKey::RightCtrl => "compose:rctrl",
+            ComposeKey::Menu => "compose:menu",
+            ComposeKey::CapsLock => "compose:caps",
+        }
+    }
+}
+
+/// The key held for a key's third symbol (€ on many layouts).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ThirdLevel {
+    RightAlt,
+    RightSuper,
+    Menu,
+    CapsLock,
+}
+
+impl ThirdLevel {
+    pub fn xkb(self) -> &'static str {
+        match self {
+            ThirdLevel::RightAlt => "lv3:ralt_switch",
+            ThirdLevel::RightSuper => "lv3:rwin_switch",
+            ThirdLevel::Menu => "lv3:menu_switch",
+            ThirdLevel::CapsLock => "lv3:caps_switch",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KbLayout {
     pub layout: String,
@@ -86,10 +155,60 @@ pub struct KeyboardSettings {
     /// Milliseconds, 100 to 2000.
     #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
     pub repeat_delay: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub caps_lock: Option<CapsLock>,
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub compose_key: Option<ComposeKey>,
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub third_level: Option<ThirdLevel>,
+    /// Num Lock on when the session starts (base.lua turns it on).
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub numlock: Option<bool>,
 }
 
 impl KeyboardSettings {
-    pub const FIELDS: [&str; 4] = ["layouts", "switch_combo", "repeat_rate", "repeat_delay"];
+    pub const FIELDS: [&str; 8] = [
+        "layouts",
+        "switch_combo",
+        "repeat_rate",
+        "repeat_delay",
+        "caps_lock",
+        "compose_key",
+        "third_level",
+        "numlock",
+    ];
+
+    /// Every xkb option these settings ask for, comma separated (`input:kb_options`); `None`
+    /// when there is none. Two keys can't share one job: [`Self::validate`] refuses that.
+    pub fn xkb_options(&self) -> Option<String> {
+        let parts: Vec<&str> = [
+            self.switch_combo.as_deref(),
+            self.caps_lock.map(CapsLock::xkb),
+            self.compose_key.map(ComposeKey::xkb),
+            self.third_level.map(ThirdLevel::xkb),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        (!parts.is_empty()).then(|| parts.join(","))
+    }
+
+    /// The same physical key given two jobs, as text for the person; `None` when all is well.
+    pub fn key_clash(&self) -> Option<&'static str> {
+        let caps_taken = self.caps_lock.is_some();
+        let (c, t) = (self.compose_key, self.third_level);
+        if caps_taken && (c == Some(ComposeKey::CapsLock) || t == Some(ThirdLevel::CapsLock)) {
+            return Some("Caps Lock already has another job");
+        }
+        let same = matches!(
+            (c, t),
+            (Some(ComposeKey::RightAlt), Some(ThirdLevel::RightAlt))
+                | (Some(ComposeKey::RightSuper), Some(ThirdLevel::RightSuper))
+                | (Some(ComposeKey::Menu), Some(ThirdLevel::Menu))
+                | (Some(ComposeKey::CapsLock), Some(ThirdLevel::CapsLock))
+        );
+        same.then_some("the compose key and the third-level key must be different keys")
+    }
 
     fn rate_ok(&self) -> bool {
         self.repeat_rate.is_none_or(|r| (1..=100).contains(&r))
@@ -117,6 +236,9 @@ impl KeyboardSettings {
                 KEY,
                 "switch_combo must look like grp:alt_shift_toggle",
             ));
+        }
+        if let Some(why) = self.key_clash() {
+            return Err(invalid(KEY, why));
         }
         if !self.rate_ok() {
             return Err(invalid(KEY, "repeat_rate must be between 1 and 100"));
@@ -174,6 +296,10 @@ impl KeyboardSettings {
         if !self.delay_ok() {
             errors.push(invalid(KEY, "repeat_delay cleared: out of range"));
             self.repeat_delay = None;
+        }
+        if self.key_clash().is_some() {
+            errors.push(invalid(KEY, "compose and third-level keys cleared: same key"));
+            (self.compose_key, self.third_level) = (None, None);
         }
         self
     }

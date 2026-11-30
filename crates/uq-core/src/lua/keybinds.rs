@@ -129,7 +129,7 @@ mod tests {
             l[3],
             "hl.bind(\"SUPER + Return\", hl.dsp.exec_cmd(\"uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'command -v kyko >/dev/null && exec kyko; exec kitty'\"), { description = \"uq:uq.terminal\" })"
         );
-        assert_eq!(out.matches("hl.bind(").count(), 74);
+        assert_eq!(out.matches("hl.bind(").count(), 77);
         assert!(!out.contains("uq.profile.next"));
         assert!(out.ends_with('\n'));
     }
@@ -213,7 +213,7 @@ mod tests {
         assert!(out.contains("hl.bind(\"SUPER + K\", hl.dsp.global(\"uq:lookseedo\")"));
         assert!(!out.contains("\"SUPER + Space\""));
         assert!(!out.contains("uq:uq.close"));
-        assert_eq!(out.matches("hl.bind(").count(), 73);
+        assert_eq!(out.matches("hl.bind(").count(), 76);
     }
 
     #[test]
@@ -230,7 +230,7 @@ mod tests {
         assert!(out.contains(
             "hl.bind(\"SUPER + ALT + P\", hl.dsp.exec_cmd(\"uqctl profile next\"), { description = \"uq:uq.profile.next\" })"
         ));
-        assert_eq!(out.matches("hl.bind(").count(), 75);
+        assert_eq!(out.matches("hl.bind(").count(), 78);
     }
 
     #[test]
@@ -252,7 +252,7 @@ mod tests {
         let n = l.len();
         assert!(l[n - 2].contains("SUPER + F2") && l[n - 2].contains("uq:k-0002"));
         assert!(l[n - 1].contains("SUPER + F1") && l[n - 1].contains("uq:k-0001"));
-        assert!(l[n - 3].contains("uq:uq.media.prev"));
+        assert!(l[n - 3].contains("uq:uq.zoom.reset"));
     }
 
     /// Reads one Lua short string starting at the `"` at `s[0]`; returns it and the rest.
@@ -314,7 +314,7 @@ mod tests {
             let out = emit_binds(&kb);
             let l = lines(&out);
             let base = l.len() - 2;
-            assert_eq!(out.matches("hl.bind(").count(), 76, "{h:?}");
+            assert_eq!(out.matches("hl.bind(").count(), 79, "{h:?}");
             for (line, is_command) in [(l[base], true), (l[base + 1], false)] {
                 assert!(line.starts_with("hl.bind(\"SUPER + F"), "{line}");
                 let arg_at = line.find("hl.dsp.exec_cmd(").unwrap() + "hl.dsp.exec_cmd(".len();

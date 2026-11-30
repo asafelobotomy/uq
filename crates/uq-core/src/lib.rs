@@ -18,6 +18,7 @@ pub mod keybinds;
 pub mod launcher_providers;
 pub mod lua;
 pub mod mimeapps;
+pub mod night;
 pub mod paths;
 pub mod profile;
 pub mod qt6ct;

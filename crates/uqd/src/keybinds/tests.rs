@@ -236,7 +236,7 @@ async fn list_binds_includes_marked_user_lua_rows() {
     assert_eq!(v["user_lua"][0]["line"], 1);
     assert_eq!(v["user_lua"][0]["combo"], "SUPER + T");
     assert_eq!(v["user_lua"][0]["text"], "Terminal two");
-    assert_eq!(v["binds"][73]["name"], "Screenshot");
+    assert_eq!(v["binds"][76]["name"], "Screenshot");
     // No command text in the listing.
     assert!(!v.to_string().contains("grim"));
 }

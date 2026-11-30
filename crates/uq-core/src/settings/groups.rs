@@ -17,6 +17,8 @@ pub struct IdleTimings {
     pub lock: Option<u32>,
     pub screen_off: Option<u32>,
     pub suspend_battery: Option<u32>,
+    /// Suspend after this long idle while plugged in; `None` (the default) never does.
+    pub suspend_ac: Option<u32>,
     pub locked_screen_off: u32,
     pub media_blocks_lock: bool,
 }
@@ -28,6 +30,7 @@ impl Default for IdleTimings {
             lock: Some(300),
             screen_off: Some(360),
             suspend_battery: Some(1200),
+            suspend_ac: None,
             locked_screen_off: 30,
             media_blocks_lock: false,
         }

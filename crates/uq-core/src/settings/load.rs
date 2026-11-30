@@ -64,6 +64,7 @@ impl Settings {
                 lock: None,
                 screen_off: None,
                 suspend_battery: None,
+                suspend_ac: None,
                 ..IdleTimings::default()
             },
             ..Settings::default()
@@ -85,7 +86,16 @@ impl Settings {
             ));
         }
         out.pinned = pins.into_iter().take(MAX_PINNED).collect();
-        for group in ["weather_location", "idle", "notif", "privacy", "mouse"] {
+        for group in [
+            "weather_location",
+            "idle",
+            "notif",
+            "privacy",
+            "mouse",
+            "night",
+            "a11y",
+            "pointer",
+        ] {
             let mut next = out.clone();
             let replay = SETTING_KEYS
                 .iter()
@@ -108,6 +118,9 @@ impl Settings {
                         "idle" => out.idle = d.idle,
                         "notif" => out.notif = d.notif,
                         "privacy" => out.privacy = d.privacy,
+                        "night" => out.night = d.night,
+                        "a11y" => out.a11y = d.a11y,
+                        "pointer" => out.pointer = d.pointer,
                         _ => out.mouse = d.mouse,
                     }
                 }

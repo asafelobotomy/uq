@@ -121,3 +121,6 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, des
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "uq:uq.media.pause" })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "uq:uq.media.play" })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true, description = "uq:uq.media.prev" })
+hl.bind("SUPER + CTRL + equal", function() uq.zoom(0.5) end, { repeating = true, description = "uq:uq.zoom.in" })
+hl.bind("SUPER + CTRL + minus", function() uq.zoom(-0.5) end, { repeating = true, description = "uq:uq.zoom.out" })
+hl.bind("SUPER + CTRL + 0", function() uq.zoom(0) end, { description = "uq:uq.zoom.reset" })

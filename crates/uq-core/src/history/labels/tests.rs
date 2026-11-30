@@ -28,6 +28,10 @@ fn populated() -> Vec<State> {
     s.idle.lock = Some(120);
     s.idle.screen_off = Some(180);
     s.idle.suspend_battery = Some(900);
+    s.idle.suspend_ac = Some(3600);
+    s.night.enabled = true;
+    s.a11y.zoom = 2.0;
+    s.pointer.hide_after = Some(5);
     let l = &mut s.look;
     l.gaps_in = Some(5);
     l.gaps_out = Some(10);
@@ -83,11 +87,20 @@ fn populated() -> Vec<State> {
     kb.switch_combo = Some("grp:alt_shift_toggle".into());
     kb.repeat_rate = Some(30);
     kb.repeat_delay = Some(400);
+    kb.caps_lock = Some(crate::settings::CapsLock::Escape);
+    kb.compose_key = Some(crate::settings::ComposeKey::RightAlt);
+    kb.third_level = Some(crate::settings::ThirdLevel::Menu);
+    kb.numlock = Some(false);
     let tp = &mut s.input.touchpad;
     tp.natural_scroll = Some(true);
     tp.tap_to_click = Some(true);
     tp.disable_while_typing = Some(true);
     tp.scroll_factor = Some(0.5);
+    tp.tap_and_drag = Some(true);
+    tp.drag_lock = Some(true);
+    tp.click_method = Some(crate::settings::ClickMethod::Fingers);
+    tp.scroll_method = Some(crate::settings::ScrollMethod::Edge);
+    tp.middle_emulation = Some(true);
     s.input.gestures = Some(vec![Gesture {
         fingers: 3,
         direction: Direction::Down,

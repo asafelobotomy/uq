@@ -3,16 +3,29 @@
 
 use super::lua_string;
 use crate::settings::{
-    AccelProfile, DeviceOverride, InputSettings, KeyboardSettings, MouseSettings, TouchpadSettings,
+    AccelProfile, ClickMethod, DeviceOverride, InputSettings, KeyboardSettings, MouseSettings,
+    PointerSettings, TouchpadSettings,
 };
 use std::fmt::Write as _;
 
 /// The whole `input = { ... }` table: mouse lines first (byte for byte as before the keyboard
 /// and touchpad options existed), then keyboard, then the touchpad table.
-pub(super) fn emit_input(out: &mut String, m: &MouseSettings, i: &InputSettings) {
+pub(super) fn emit_input(
+    out: &mut String,
+    m: &MouseSettings,
+    i: &InputSettings,
+    p: &PointerSettings,
+) {
     let _ = writeln!(out, "    input = {{");
     emit_mouse(out, m);
+    // Only when on, so the default file is unchanged and base.lua's click-to-focus stands.
+    if p.focus_follows {
+        let _ = writeln!(out, "        follow_mouse = 1,");
+    }
     emit_keyboard(out, &i.keyboard);
+    if let Some(s) = i.touchpad.scroll_method {
+        let _ = writeln!(out, "        scroll_method = {},", lua_string(s.hypr()));
+    }
     emit_touchpad(out, &i.touchpad);
     let _ = writeln!(out, "    }},");
 }
@@ -54,8 +67,11 @@ fn emit_keyboard(out: &mut String, k: &KeyboardSettings) {
             lua_string(&variants.join(","))
         );
     }
-    if let Some(c) = &k.switch_combo {
-        let _ = writeln!(out, "        kb_options = {},", lua_string(c));
+    if let Some(o) = k.xkb_options() {
+        let _ = writeln!(out, "        kb_options = {},", lua_string(&o));
+    }
+    if let Some(n) = k.numlock {
+        let _ = writeln!(out, "        numlock_by_default = {n},");
     }
     if let Some(r) = k.repeat_rate {
         let _ = writeln!(out, "        repeat_rate = {r},");
@@ -78,6 +94,21 @@ fn emit_touchpad(out: &mut String, t: &TouchpadSettings) {
     }
     if let Some(s) = t.scroll_factor {
         f.push(format!("scroll_factor = {s:?}"));
+    }
+    if let Some(b) = t.tap_and_drag {
+        f.push(format!("tap_and_drag = {b}"));
+    }
+    if let Some(b) = t.drag_lock {
+        f.push(format!("drag_lock = {}", u8::from(b)));
+    }
+    if let Some(c) = t.click_method {
+        f.push(format!(
+            "clickfinger_behavior = {}",
+            c == ClickMethod::Fingers
+        ));
+    }
+    if let Some(b) = t.middle_emulation {
+        f.push(format!("middle_button_emulation = {b}"));
     }
     if !f.is_empty() {
         let _ = writeln!(out, "        touchpad = {{ {} }},", f.join(", "));

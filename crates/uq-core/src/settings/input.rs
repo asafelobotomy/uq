@@ -16,7 +16,12 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Map, Value};
 
 mod keyboard;
-pub use keyboard::{KbLayout, KeyboardSettings, valid_layout, valid_switch_combo, valid_variant};
+pub use keyboard::{
+    CapsLock, ComposeKey, KbLayout, KeyboardSettings, ThirdLevel, valid_layout, valid_switch_combo,
+    valid_variant,
+};
+mod touchpad;
+pub use touchpad::{ClickMethod, ScrollMethod, TouchpadSettings};
 use std::collections::BTreeMap;
 mod lenient;
 use lenient::*;
@@ -70,44 +75,6 @@ pub(super) fn parse_lenient<T: DeserializeOwned + Serialize>(
 
 fn scroll_ok(f: Option<f64>) -> bool {
     f.is_none_or(|f| f.is_finite() && (0.1..=10.0).contains(&f))
-}
-
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-#[serde(default)]
-pub struct TouchpadSettings {
-    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
-    pub natural_scroll: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
-    pub tap_to_click: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
-    pub disable_while_typing: Option<bool>,
-    /// 0.1 to 10, rounded to 2 places.
-    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
-    pub scroll_factor: Option<f64>,
-}
-
-impl TouchpadSettings {
-    pub const FIELDS: [&str; 4] = [
-        "natural_scroll",
-        "tap_to_click",
-        "disable_while_typing",
-        "scroll_factor",
-    ];
-
-    pub fn validate(&self) -> Result<(), SettingError> {
-        if !scroll_ok(self.scroll_factor) {
-            return Err(invalid(
-                "input.touchpad",
-                "scroll_factor must be between 0.1 and 10",
-            ));
-        }
-        Ok(())
-    }
-
-    fn normalised(mut self) -> Self {
-        self.scroll_factor = self.scroll_factor.map(round2);
-        self
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
