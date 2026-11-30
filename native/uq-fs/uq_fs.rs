@@ -281,15 +281,21 @@ pub fn percent_decode(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
     let mut i = 0;
     while i < text.len() {
-        if text[i] == b'%' && i + 2 < text.len() {
-            if let (Some(high), Some(low)) = (hex(text[i + 1]), hex(text[i + 2])) {
+        let escape = if text[i] == b'%' && i + 2 < text.len() {
+            hex(text[i + 1]).zip(hex(text[i + 2]))
+        } else {
+            None
+        };
+        match escape {
+            Some((high, low)) => {
                 out.push(high << 4 | low);
                 i += 3;
-                continue;
+            }
+            None => {
+                out.push(text[i]);
+                i += 1;
             }
         }
-        out.push(text[i]);
-        i += 1;
     }
     out
 }

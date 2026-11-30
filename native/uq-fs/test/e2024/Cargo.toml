@@ -1,0 +1,13 @@
+# uq_fs.rs on edition 2024, for clippy: apps on 2024 vendor it too, and that edition's lints
+# (let chains in collapsible_if, for one) must not ask for what 2021 can't compile.
+#   cargo clippy --manifest-path native/uq-fs/test/e2024/Cargo.toml -- -D warnings
+[package]
+name = "uq-fs-e2024"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+path = "../../uq_fs.rs"
