@@ -24,6 +24,24 @@ QtObject {
 
     property bool _first: true
 
+    // The panels that are open and can be walked (PanelWalker), the newest last: the d-pad's
+    // steps go to that one, and uqpad is told while there is any.
+    property var panels: []
+    function openPanel(w) {
+        if (panels.indexOf(w) >= 0)
+            return;
+        panels = panels.concat([w]);
+        if (panels.length === 1)
+            send({ cmd: "panel", open: true });
+    }
+    function closePanel(w) {
+        if (panels.indexOf(w) < 0)
+            return;
+        panels = panels.filter(function (p) { return p !== w; });
+        if (panels.length === 0)
+            send({ cmd: "panel", open: false });
+    }
+
     function send(obj) {
         if (writer === null)
             return false;
@@ -49,6 +67,9 @@ QtObject {
             if (!root._first && was !== root.paused)
                 root.pauseChanged();
             root._first = false;
+        } else if (m.ev === "panel") {
+            if (m["do"] === "nav" && root.panels.length > 0)
+                root.panels[root.panels.length - 1].nav(String(m.dir || ""));
         } else if (m.ev === "osk" || m.ev === "bar" || m.ev === "shell") {
             root.event(m.ev, String(m["do"] || ""), String(m.dir || ""));
         }
@@ -57,6 +78,8 @@ QtObject {
     function linkUp() {
         root._first = true;
         send({ cmd: "watch" });
+        if (root.panels.length > 0)
+            send({ cmd: "panel", open: true });
     }
     function linkDown() {
         root.writer = null;

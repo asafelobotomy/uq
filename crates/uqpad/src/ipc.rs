@@ -41,6 +41,10 @@ pub enum Request {
         w: u32,
         h: u32,
     },
+    /// Turn the wheel where the pointer is: negative is up (a slider goes up), positive down.
+    Wheel {
+        steps: i32,
+    },
     /// The on-screen keyboard opened or closed.
     Osk {
         open: bool,
@@ -48,6 +52,10 @@ pub enum Request {
     /// The bar walk is on a stop, or over (nothing to walk to).
     Bar {
         active: bool,
+    },
+    /// A panel the shell can walk (a popup, the Control Center) is open, or the last one closed.
+    Panel {
+        open: bool,
     },
     /// Switch controller control off or on by hand.
     Pause {
@@ -91,6 +99,7 @@ pub fn shell_event(e: ShellEvent) -> Value {
         ShellEvent::BarEnter => json!({"ev": "bar", "do": "enter"}),
         ShellEvent::BarNav(d) => nav("bar", d),
         ShellEvent::BarLeave => json!({"ev": "bar", "do": "leave"}),
+        ShellEvent::PanelNav(d) => nav("panel", d),
         ShellEvent::Surface(name) => json!({"ev": "shell", "do": "toggle", "dir": name}),
     }
 }

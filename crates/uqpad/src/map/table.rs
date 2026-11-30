@@ -107,6 +107,15 @@ pub fn osk(b: Button) -> Option<Action> {
     })
 }
 
+/// In a shell panel the pointer sits on the thing the ring is on, so confirm clicks it. The
+/// d-pad steps (the mapper), and every other button is as on the desktop.
+pub fn panel(b: Button) -> Option<Action> {
+    (b == Button::South).then_some(Action::Click {
+        button: Mouse::Left,
+        down: true,
+    })
+}
+
 /// How a bar-walk button ends: stay on the bar, or leave it before or after acting.
 pub enum BarStep {
     Stay(Vec<Action>),

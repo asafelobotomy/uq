@@ -53,6 +53,8 @@ pub enum ShellEvent {
     BarEnter,
     BarNav(Dir),
     BarLeave,
+    /// Step to the next thing that way in the open panel.
+    PanelNav(Dir),
     /// Open or close one of the shell's surfaces: "lookseedo", "appmenu", "quicksettings",
     /// "notifcentre" or "powermenu".
     Surface(&'static str),

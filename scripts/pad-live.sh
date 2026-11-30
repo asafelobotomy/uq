@@ -66,15 +66,23 @@ pad "press left" "sleep 200" "press south"
 expect "A clicks what the ring is on: the clock's calendar opens" popup y
 expect "and the walk is over" ring -
 still 4-bar-popup
+# --- inside a popup ----------------------------------------------------------------------------
+expect "the open popup can be walked" walk idle
+pad "press down"
+expect "the d-pad steps into the popup and the pointer lands on the ring" walk on
+pad "press right"
+expect "and on the next thing along" walk on
+still 5-popup-walk
 pad "press east"
 expect "B closes the calendar" popup n
+expect "and the walk is over with it" walk -
 pad "press select" "sleep 300" "press east"
 expect "B leaves the bar" ring -
 
 # --- the app menu ------------------------------------------------------------------------------
 pad "press start"
 expect "Start opens the app menu" surf appmenu
-still 5-app-menu
+still 6-app-menu
 # Sway gives a layer no keyboard focus the way Hyprland's focus grab does, so B can't reach it there.
 if [ -z "$sway" ]; then
     pad "press east"
@@ -112,7 +120,7 @@ if [ -z "$sway" ]; then
     "$uqctl" pad status --json | jq -e '.paused and .why == "game" and .game == "steam_app_620"' >/dev/null \
         && echo "ok: a game with focus has the controller to itself" || check "game: $("$uqctl" pad status --json)"
     expect "the shell was told" paused true
-    still 6-left-to-the-game
+    still 7-left-to-the-game
     pad "press west"
     sleep 0.6
     expect "X does nothing meanwhile" osk false
@@ -122,6 +130,8 @@ fi
 
 if [ -n "$real" ]; then
     # --- unplugged -----------------------------------------------------------------------------
+    # Said, not only by closing the pipe: the shell and terminal started after it hold it open too.
+    pad "unplug"
     exec 8>&-
     for _ in $(seq 1 40); do "$uqctl" pad status --json | jq -e '.pads == []' >/dev/null && break; sleep 0.1; done
     "$uqctl" pad status --json | jq -e '.pads == []' >/dev/null && echo "ok: unplugged, it is gone" \

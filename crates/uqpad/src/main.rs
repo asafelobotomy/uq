@@ -110,6 +110,7 @@ fn daemon() -> Result<(), String> {
     let mut last_tick = Instant::now();
     let mut last_check = Instant::now();
     let mut pad_events = Vec::new();
+    let mut watching = 0;
     loop {
         core.sink
             .flush()
@@ -188,6 +189,12 @@ fn daemon() -> Result<(), String> {
         if reload {
             core.set_config(Config::load(&config_path()));
         }
+        // The shell went away with its keyboard or a panel up: the buttons are the desktop's again.
+        let now_watching = clients.watchers();
+        if now_watching == 0 && watching > 0 {
+            core.shell_gone();
+        }
+        watching = now_watching;
     }
 }
 

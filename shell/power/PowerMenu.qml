@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import "../core"
 import "../session"
 import "../logic/power.js" as P
+import "../osk"
 
 // The power menu (spec §2.13): a panel centred on the focused monitor with Lock, Log out,
 // Suspend, Restart and Shut down. It is the "powermenu" surface in Surfaces, opened by
@@ -324,5 +325,11 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // A controller's d-pad steps over what is in here.
+    PanelWalker {
+        window: root
+        active: root.shown
     }
 }

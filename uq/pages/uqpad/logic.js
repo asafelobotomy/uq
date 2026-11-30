@@ -79,7 +79,8 @@ var BUTTONS = [
         ["R2 / L2", "Click / right click (hold R2 to drag)"],
         ["Left stick", "Scroll"],
         ["Start", "App menu"],
-        ["Select", "Walk the bar: left and right step along it, A clicks, B leaves"]
+        ["Select", "Walk the bar: left and right step along it, A clicks, B leaves"],
+        ["In a popup", "D-pad steps over what is in it, A clicks, B closes; left and right change a slider"]
     ]],
     ["Hold Select", [
         ["D-pad", "Focus the window on that side"],

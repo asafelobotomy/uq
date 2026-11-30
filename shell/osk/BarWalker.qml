@@ -97,6 +97,6 @@ Item {
         radius: Theme.radiusControl
         color: "transparent"
         border.color: Theme.accent
-        border.width: Theme.borderWidth
+        border.width: Math.max(2, Theme.borderWidth)
     }
 }

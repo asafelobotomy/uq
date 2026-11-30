@@ -6,6 +6,7 @@ Reads the same script as `uqpad feed` from stdin, one command a line:
                                       up down left right
   stick left|right X Y                -1..1 each
   sleep MS
+  unplug                              the device goes away (as does the end of the script)
 Prints "ready" once the device exists. The d-pad is a hat and the triggers are axes, as on an
 Xbox pad, so uqpad's handling of both is what gets tested. Needs python-evdev.
 """
@@ -65,6 +66,8 @@ def main():
             pad.syn()
         elif w[0] == "sleep":
             time.sleep(int(w[1]) / 1000)
+        elif w[0] == "unplug":
+            break
         else:
             raise SystemExit(f"uipad: unknown command: {w[0]}")
     pad.close()

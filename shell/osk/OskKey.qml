@@ -25,7 +25,7 @@ Rectangle {
     height: unit - Theme.gapIn
     radius: Theme.radiusControl
     color: held ? Theme.accent : (on ? Theme.overlay : (area.containsMouse ? Theme.overlay : Theme.surfaceAlt))
-    border.width: current || locked ? Theme.borderWidth : 0
+    border.width: current || locked ? Math.max(2, Theme.borderWidth) : 0
     border.color: Theme.accent
     Behavior on color { ColorAnimation { duration: Motion.fast } }
 
@@ -50,7 +50,7 @@ Rectangle {
         anchors.centerIn: parent
         width: parent.width * 0.4
         height: 3
-        radius: 2
+        radius: Math.min(2, Theme.radius)
         color: key.held ? Theme.accentText : Theme.textMuted
     }
     MouseArea {

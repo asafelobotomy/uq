@@ -149,6 +149,15 @@ impl<S: Sink, C: Compositor> Core<S, C> {
         self.run(out);
     }
 
+    /// Nothing is watching any more: what the shell had open (its keyboard, a bar walk, a panel)
+    /// went with it.
+    pub fn shell_gone(&mut self) {
+        self.osk_open = false;
+        self.mapper.set_osk(false);
+        self.mapper.set_bar(false);
+        self.mapper.set_panel(false);
+    }
+
     /// Every pad is gone, or one of several went: let go of what was held.
     pub fn pad_lost(&mut self) {
         let mut out = Vec::new();
@@ -202,11 +211,13 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             }
             Request::Text { text } => self.sink.text(&text),
             Request::Pointer { x, y, w, h } => self.sink.motion_to(x, y, w, h),
+            Request::Wheel { steps } => self.sink.wheel(steps.clamp(-10, 10)),
             Request::Osk { open } => {
                 self.osk_open = open;
                 self.mapper.set_osk(open);
             }
             Request::Bar { active } => self.mapper.set_bar(active),
+            Request::Panel { open } => self.mapper.set_panel(open),
             Request::Pause { paused } => {
                 self.choice = match (paused, self.game && self.config.pause_in_games) {
                     (true, _) => Some(true),

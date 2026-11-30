@@ -88,6 +88,15 @@ ShellRoot {
         }
         return "-";
     }
+    // The walk over the open panel: "-" with none open, "idle" before the first step, then
+    // "on" when the pointer is on the ring's stop and "off" when it isn't.
+    function walk() {
+        var p = PadLink.panels;
+        if (p.length === 0)
+            return "-";
+        var top = p[p.length - 1];
+        return !top.walking ? "idle" : top.aimed ? "on" : "off";
+    }
     property string was: ""
     Timer {
         interval: 100; running: true; repeat: true
@@ -96,7 +105,8 @@ ShellRoot {
             var b = bars.instances[0];
             var s = "osk=" + OskState.open + " key=" + key + " surf=" + Surfaces.open
                 + " popup=" + (BarLayout.activePopup ? "y" : "n") + " paused=" + PadLink.paused
-                + " link=" + PadLink.connected + " ring=" + (b ? shellRoot.ring(b.contentItem) : "-");
+                + " link=" + PadLink.connected + " ring=" + (b ? shellRoot.ring(b.contentItem) : "-")
+                + " walk=" + shellRoot.walk();
             if (s !== shellRoot.was) {
                 shellRoot.was = s;
                 console.log("STATE", s);

@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import "../core"
 import "../session"
 import "../logic/clip.js" as C
+import "../osk"
 
 // The clipboard history (uqlip): a panel centred on the focused monitor with a search box and
 // what was copied, newest first, pinned ones on top. Opened by SUPER+SHIFT+V, the bar island and
@@ -290,5 +291,11 @@ PanelWindow {
                 elide: Text.ElideRight
             }
         }
+    }
+
+    // A controller's d-pad steps over what is in here.
+    PanelWalker {
+        window: root
+        active: root.visible
     }
 }

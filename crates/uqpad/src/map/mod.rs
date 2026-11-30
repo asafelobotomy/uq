@@ -60,6 +60,8 @@ pub struct Mapper {
     paused: bool,
     osk: bool,
     bar: bool,
+    /// A shell panel (a popup, the Control Center) is open: the d-pad steps over what is in it.
+    panel: bool,
     sticks: Sticks,
     /// The direction being held on the keyboard or bar, and when it repeats next.
     nav: Option<(Dir, u64)>,
@@ -95,6 +97,14 @@ impl Mapper {
     pub fn set_bar(&mut self, active: bool) {
         self.bar = active;
         if !self.nav_mode() {
+            self.nav = None;
+        }
+    }
+
+    /// The shell says a panel it can walk opened, or the last one closed.
+    pub fn set_panel(&mut self, open: bool) {
+        self.panel = open;
+        if !open && !self.nav_mode() {
             self.nav = None;
         }
     }
@@ -166,6 +176,16 @@ impl Mapper {
             self.nav_step(d, now, out);
             return;
         }
+        if self.panel && !self.osk {
+            if let Some(d) = table::dir_of(b) {
+                self.nav_step(d, now, out);
+                return;
+            }
+            if let Some(a) = table::panel(b) {
+                self.start(raw, a, out);
+                return;
+            }
+        }
         let action = if self.osk { table::osk(b) } else { None }.or_else(|| table::normal(b));
         if let Some(a) = action {
             self.start(raw, a, out);
@@ -224,8 +244,10 @@ impl Mapper {
     fn nav_action(&self, d: Dir) -> Action {
         Action::Shell(if self.bar {
             ShellEvent::BarNav(d)
-        } else {
+        } else if self.osk {
             ShellEvent::OskNav(d)
+        } else {
+            ShellEvent::PanelNav(d)
         })
     }
 

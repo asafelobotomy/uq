@@ -656,6 +656,9 @@ app menu, popups and Settings. There is nothing to set up.
 - **Select**, tapped, walks the bar: the pointer jumps to the first thing on it, left and right
   step to the next, **A** clicks it, **X** opens its menu, up and down turn the wheel on it (volume),
   **B** leaves. With Select held, the left stick click opens notifications and the right one quick settings.
+- **Inside a popup** (an island's popup, a status dropdown, a tray menu, the Control Center, the
+  notification centre, the power menu, a password prompt) the d-pad steps from one thing to the
+  next and **A** clicks what the ring is on. On a slider, left and right change it. **B** closes.
 - **Games keep the controller.** While a game has focus (a Steam game, gamescope, Big Picture, an
   emulator, a Windows game under Wine, or any window whose program has the controller open) uQ
   stands back, and takes over again when you leave the game. Hold **both stick clicks** for a

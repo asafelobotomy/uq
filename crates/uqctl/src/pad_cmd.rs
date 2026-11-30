@@ -74,6 +74,8 @@ On the desktop
   Start               app menu
   Select (tap)        walk the bar: left and right step along it, A clicks, X opens its menu,
                       up and down turn the wheel on it, B leaves
+  In a popup          the d-pad steps over what is in it, A clicks, B closes;
+                      left and right change a slider
 
 Hold Select
   D-pad               focus the window on that side

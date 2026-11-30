@@ -99,6 +99,11 @@ impl Clients {
         self.list.retain(|c| !c.gone);
     }
 
+    /// How many connections are watching (the shell is one).
+    pub fn watchers(&self) -> usize {
+        self.list.iter().filter(|c| c.watching).count()
+    }
+
     /// Send event lines to every watching connection.
     pub fn broadcast(&mut self, lines: &[String]) {
         for c in self.list.iter_mut().filter(|c| c.watching) {

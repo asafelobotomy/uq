@@ -19,7 +19,9 @@ PanelWindow {
     readonly property real sh: screen ? screen.height : 720
     // A key is about a twenty-second of the screen's width, within sensible sizes, and a
     // multiple of four so that the quarter-width keys of the bottom row land on whole pixels.
-    readonly property real unit: Math.round(Math.max(40, Math.min(68, sw / 22)) / 4) * 4
+    // It grows with the theme's text size too (11 is the size uQ ships with).
+    readonly property real textScale: Math.max(0.9, Math.min(1.3, Theme.fontSize / 11))
+    readonly property real unit: Math.round(Math.max(40, Math.min(68, sw / 22)) * textScale / 4) * 4
 
     visible: OskState.open || card.visible
     screen: openedOn ? openedOn : screenFor(Hyprland.focusedMonitor)
@@ -80,7 +82,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 width: root.unit * 1.2
                 height: 4
-                radius: 2
+                radius: Math.min(2, Theme.radius)
                 color: drag.containsMouse || drag.pressed ? Theme.accent : Theme.border
             }
             MouseArea {
