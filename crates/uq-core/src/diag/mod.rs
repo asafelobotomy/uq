@@ -142,6 +142,7 @@ pub const UQ_UNITS: &[&str] = &[
     "uq-shell.service",
     "uq-lock.service",
     "uqlip.service",
+    "uqpad.service",
 ];
 
 pub use log::is_code;

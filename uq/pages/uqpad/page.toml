@@ -1,0 +1,134 @@
+# uqpad's own Settings page, shipped by uQ itself (installed to /usr/share/uq/settings/pages/uqpad/).
+uq_api = 2
+id = "uqpad"
+name = "Controller"
+icon = "input-gaming"
+qml = "Page.qml"
+keywords = ["controller", "gamepad", "joystick", "xbox", "playstation", "dualsense", "switch", "steam", "game", "on-screen keyboard", "virtual keyboard", "uqpad"]
+
+[[setting]]
+id = "enabled"
+label = "Use a game controller on the desktop"
+keywords = ["gamepad", "joystick", "navigate"]
+
+[[setting]]
+id = "pause"
+label = "Pause the controller"
+keywords = ["stop", "resume"]
+
+[[setting]]
+id = "pause_in_games"
+label = "Leave the controller to games"
+keywords = ["game", "steam", "focus", "double input"]
+
+[[setting]]
+id = "games"
+label = "Windows always treated as games"
+keywords = ["game", "emulator", "class"]
+
+[[setting]]
+id = "not_games"
+label = "Windows never treated as games"
+keywords = ["game", "exception", "class"]
+
+[[setting]]
+id = "pointer_speed"
+label = "Pointer speed"
+keywords = ["mouse", "stick", "sensitivity"]
+
+[[setting]]
+id = "scroll_speed"
+label = "Scroll speed"
+keywords = ["wheel", "stick"]
+
+[[setting]]
+id = "deadzone"
+label = "Stick dead zone"
+keywords = ["drift", "stick", "sensitivity"]
+
+[[setting]]
+id = "confirm"
+label = "Confirm button"
+keywords = ["a", "b", "nintendo", "swap", "enter"]
+
+[[setting]]
+id = "osk"
+label = "On-screen keyboard"
+keywords = ["virtual keyboard", "touch", "type"]
+
+[[setting]]
+id = "buttons"
+label = "What each button does"
+keywords = ["map", "layout", "help", "shortcuts"]
+
+[requires]
+bins = ["uqpad", "uqctl"]
+
+[[command]]
+id = "config"
+argv = ["/usr/bin/uqctl", "pad", "config"]
+output = "json"
+timeout_ms = 5000
+watch = { files = ["~/.config/uq/uqpad.toml"] }
+
+[[command]]
+id = "status"
+argv = ["/usr/bin/uqctl", "pad", "status", "--json"]
+output = "json"
+timeout_ms = 5000
+
+[[command]]
+id = "set"
+argv = ["/usr/bin/uqctl", "pad", "config", "set"]
+output = "none"
+timeout_ms = 5000
+args = [
+  { name = "key", pattern = "^(enabled|pause_in_games|pointer_speed|scroll_speed|deadzone|confirm)$" },
+  { name = "value", pattern = "^[a-z0-9.]{1,8}$" },
+]
+
+[[command]]
+id = "game-add"
+argv = ["/usr/bin/uqctl", "pad", "config", "game-add"]
+output = "none"
+timeout_ms = 5000
+args = [{ name = "class", pattern = "^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$" }]
+
+[[command]]
+id = "game-remove"
+argv = ["/usr/bin/uqctl", "pad", "config", "game-remove"]
+output = "none"
+timeout_ms = 5000
+args = [{ name = "class", pattern = "^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$" }]
+
+[[command]]
+id = "not-game-add"
+argv = ["/usr/bin/uqctl", "pad", "config", "not-game-add"]
+output = "none"
+timeout_ms = 5000
+args = [{ name = "class", pattern = "^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$" }]
+
+[[command]]
+id = "not-game-remove"
+argv = ["/usr/bin/uqctl", "pad", "config", "not-game-remove"]
+output = "none"
+timeout_ms = 5000
+args = [{ name = "class", pattern = "^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$" }]
+
+[[command]]
+id = "pause"
+argv = ["/usr/bin/uqctl", "pad", "pause"]
+output = "none"
+timeout_ms = 5000
+
+[[command]]
+id = "resume"
+argv = ["/usr/bin/uqctl", "pad", "resume"]
+output = "none"
+timeout_ms = 5000
+
+[[command]]
+id = "osk-toggle"
+argv = ["/usr/bin/uqctl", "osk", "toggle"]
+output = "none"
+timeout_ms = 5000

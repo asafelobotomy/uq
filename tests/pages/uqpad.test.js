@@ -1,0 +1,72 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+// logic.js is a QML `.pragma library`; evaluate it as a plain script.
+const src = readFileSync(new URL("../../uq/pages/uqpad/logic.js", import.meta.url), "utf8")
+    .replace(/^\.pragma library/m, "");
+const L = new Function(`${src}; return { problemOf, describe, pausedByHand, classes, validClass, number,
+    CONFIRM, CONFIRM_LABELS, confirmIndex, BUTTONS };`)();
+const toml = readFileSync(new URL("../../uq/pages/uqpad/page.toml", import.meta.url), "utf8");
+
+test("problemOf ignores success and cancel", () => {
+    assert.equal(L.problemOf({ code: 0 }), "");
+    assert.equal(L.problemOf({ error: "x", cancelled: true }), "");
+    assert.equal(L.problemOf({ error: "boom" }), "boom");
+});
+
+test("describe says who is connected and who has the controller", () => {
+    assert.match(L.describe(null), /isn't running/);
+    assert.match(L.describe({ pads: [], paused: false }), /^No controller connected\. Plug one in/);
+    assert.equal(L.describe({ pads: ["Xbox Wireless Controller"], paused: false }),
+        "Connected: Xbox Wireless Controller. It is driving the desktop.");
+    assert.match(L.describe({ pads: ["A", "B"], paused: true, why: "game" }), /^Connected: A, B\. Left to the game/);
+    assert.match(L.describe({ pads: ["A"], paused: true, why: "off" }), /switched off/);
+    assert.match(L.describe({ pads: ["A"], paused: true, why: "you" }), /Paused\.$/);
+});
+
+test("only a pause by hand offers to resume", () => {
+    assert.equal(L.pausedByHand({ paused: true, why: "you" }), true);
+    assert.equal(L.pausedByHand({ paused: true, why: "game" }), false);
+    assert.equal(L.pausedByHand(null), false);
+});
+
+test("class lists are sorted and unique ignoring case", () => {
+    assert.deepEqual(L.classes(["retroarch", "Cemu", "RetroArch"]), ["Cemu", "retroarch"]);
+    assert.deepEqual(L.classes(undefined), []);
+});
+
+test("validClass and number follow page.toml's patterns", () => {
+    const cls = new RegExp(toml.match(/name = "class", pattern = "([^"]+)"/)[1].replace(/\\\\/g, "\\"));
+    for (const name of ["steam_app_620", "org.libretro.RetroArch", "My Game", "game.exe"]) {
+        assert.ok(L.validClass(name), name);
+        assert.ok(cls.test(name), name);
+    }
+    for (const name of ["", " ", "-x", "a;b", "x".repeat(129)])
+        assert.ok(!L.validClass(name), JSON.stringify(name));
+    const value = new RegExp(toml.match(/name = "value", pattern = "([^"]+)"/)[1]);
+    for (const v of [0.4, 1, 1.25, 3, 0.18]) {
+        assert.match(L.number(v), /^\d\.\d\d$/);
+        assert.ok(value.test(L.number(v)), L.number(v));
+    }
+    assert.equal(L.number(0.30000000000000004), "0.30");
+});
+
+test("confirm choices line up with their labels", () => {
+    assert.equal(L.CONFIRM.length, L.CONFIRM_LABELS.length);
+    assert.equal(L.confirmIndex({ confirm: "east" }), 2);
+    assert.equal(L.confirmIndex({ confirm: "sideways" }), 0);
+    assert.equal(L.confirmIndex(null), 0);
+    const value = new RegExp(toml.match(/name = "value", pattern = "([^"]+)"/)[1]);
+    for (const c of L.CONFIRM)
+        assert.ok(value.test(c), c);
+});
+
+test("the button reference has no empty rows", () => {
+    assert.ok(L.BUTTONS.length >= 4);
+    for (const [title, rows] of L.BUTTONS) {
+        assert.ok(title.length > 0 && rows.length > 0);
+        for (const [buttons, what] of rows)
+            assert.ok(buttons.length > 0 && what.length > 0);
+    }
+});

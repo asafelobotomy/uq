@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../../core"
 import ".."
+import "../../osk"
 
 // The built-in server's notification centre: a 400 px panel hung under the Notifications island
 // when opened from it (on that island's screen), else at the top right of the focused monitor
@@ -284,5 +285,11 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // A controller's d-pad steps over what is in here.
+    PanelWalker {
+        window: root
+        active: root.visible
     }
 }

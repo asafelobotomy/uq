@@ -267,6 +267,35 @@ title = "The clipboard can't be watched"
 means = "uqlip lost or couldn't open its connection to the compositor, so new copies aren't recorded."
 fix = "Run `systemctl --user restart uqlip`. Hyprland must support the data-control protocol."
 
+# ---- PAD: uqpad, game controllers and the on-screen keyboard -----------------------------------
+[[code]]
+id = "PAD-001"
+severity = "error"
+title = "Controller support stopped"
+means = "uqpad couldn't start or lost the compositor, so game controllers don't drive the desktop and the on-screen keyboard can't type. systemd starts it again."
+fix = "Run `systemctl --user restart uqpad`. The message says what was missing; Hyprland must support the virtual-keyboard and virtual-pointer protocols."
+
+[[code]]
+id = "PAD-002"
+severity = "warn"
+title = "A controller couldn't be opened"
+means = "uqpad found a controller it couldn't read."
+fix = "Unplug it and plug it in again. If it keeps happening, check `ls -l /dev/input/` shows your user has access (logind grants it to the active session)."
+
+[[code]]
+id = "PAD-003"
+severity = "warn"
+title = "A controller command didn't reach Hyprland"
+means = "A window command from the controller (focus, move, close, a shell surface) was refused or Hyprland didn't answer. Keys and the pointer still work."
+fix = "Check `uqctl log --area HYPR` for a config problem; `uqctl doctor` checks the socket."
+
+[[code]]
+id = "PAD-004"
+severity = "warn"
+title = "A character couldn't be typed"
+means = "uqpad couldn't send the keymap for a character outside the US layout, so the on-screen keyboard skipped it."
+fix = "Try again. If it keeps happening, report it with `uqctl report`."
+
 # ---- HELPER: the root helper behind Settings ----------------------------------------------------
 [[code]]
 id = "HELPER-001"

@@ -1,0 +1,31 @@
+[package]
+name = "uqpad"
+description = "uQ's game controller support: drives the desktop from a gamepad and types for the on-screen keyboard"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lib]
+name = "uqpad"
+
+[[bin]]
+name = "uqpad"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+libc = "0.2"
+wayland-client = "0.31"
+# Its `log` feature routes the backend's messages through tracing (main.rs) instead of bare stderr.
+wayland-backend = { version = "0.3", features = ["log"] }
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+# Only the keymap compiler: the virtual keyboard sends the same US keymap a real one would.
+xkbcommon = { version = "0.8", default-features = false }
+
+[dev-dependencies]
+tempfile.workspace = true
