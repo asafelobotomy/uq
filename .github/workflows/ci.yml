@@ -152,6 +152,7 @@ jobs:
         run: |
           python3 -m unittest discover -s native/uq-consts/test -v
           python3 -m unittest discover -s native/uq-theme/test -v
+          node --test native/uq-page/test/uq-page.test.mjs
       - name: C++ and QML
         run: |
           cmake -S native/uq-consts/test -B /tmp/uqconsts-build
