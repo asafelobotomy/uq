@@ -157,7 +157,8 @@ expect() {
     else
         check "$tag: $2: $got has the keyboard, not $1 (Hyprland's active window: '$(active)')"; still "$tag-fail-$words"
         clients | jq -c '[.[] | {t: .title, ws: .workspace.name, at, f: .focusHistoryID, fl: .floating}]' | sed 's/^/    windows: /'
-        grep -h "focused candidate" "$rt"/hypr/*/hyprland.log 2>/dev/null | tail -n 2 | sed 's/^/    hyprland: /'
+        hc layers -j | jq -c '[.. | objects | select(.namespace?) | .namespace] | unique' | sed 's/^/    layers: /'
+        [ -z "$(active)" ] && tail -n 25 "$rt"/hypr/*/hyprland.log 2>/dev/null | cut -c1-220 | sed 's/^/    hyprland: /'
     fi
 }
 # A point of a window that is on the screen and that no floating window covers ("" if there is none).
@@ -274,7 +275,10 @@ for layout in dwindle scrolling; do
     send "mod super down" "sleep 60" "mod super up"; drain; settle 0.9
     who; got=$holder; [ "$got" = nobody ] || check "$tag: the app menu open: typing reached $got"
     key Escape 0.8; expect "$a" "the app menu closed with Esc"
-    keys super a 0.9; click "$b"; expect "$b" "a click on a window while quick settings is open"
+    # A click outside a popup opened by key only closes it (the grab takes the click); the next one lands.
+    keys super a 0.9; send "move 640 600" "sleep 200" "button 272 down" "sleep 80" "button 272 up"; drain; settle
+    expect "$a" "a click outside quick settings (it closes, the window keeps the keyboard)"
+    click "$b"; expect "$b" "the next click on another window"
     click "$a"
     # Things that show without asking for the keyboard.
     if command -v notify-send >/dev/null 2>&1; then
