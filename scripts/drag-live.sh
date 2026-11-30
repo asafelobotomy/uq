@@ -389,7 +389,8 @@ case "$scenario" in
         # Held and hanging over the screen's edge, it is left floating where the pointer put it.
         grep -q '^held w2 .* floating=true' "$tmp/held.txt" || { echo "FAIL: w2 was not left floating while held"; bad=1; } ;;
 esac
-# Focus: moving the held window must not hop focus to others.
-[ "$focus_changes" -le 3 ] || { echo "FAIL: focus changed $focus_changes times during the hold"; bad=1; }
+# Focus: moving the held window must not hop focus to others. (A window that had the screen to
+# itself is left with no focus by Hyprland as it starts to float, and gets it back: one more.)
+[ "$focus_changes" -le 4 ] || { echo "FAIL: focus changed $focus_changes times during the hold"; bad=1; }
 [ "$bad" = 0 ] && echo "drag-live $scenario: all checks held"
 exit "$bad"
