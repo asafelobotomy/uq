@@ -20,8 +20,11 @@ included (see [CHANGELOG.md](CHANGELOG.md)). What it gives you:
   Welcome.
 - **Seven themes, each dark and light**: Gruvbox, Dracula, Matcha, Forest, Graphite, Rosewood,
   Velvet, plus your own. Every pair of text and background colours meets WCAG AA contrast.
-- **Base Hyprland config** with layout keys: `SUPER+ALT+D` dwindle, `SUPER+ALT+M` master,
-  `SUPER+ALT+S` scrolling (per workspace, kept across reloads and reboots).
+- **Six window layouts**, chosen per workspace and kept across reloads and reboots: `SUPER+ALT+D`
+  dwindle, `SUPER+ALT+M` master, `SUPER+ALT+S` scrolling, `SUPER+ALT+O` monocle (one window at a
+  time), `SUPER+ALT+G` grid and `SUPER+ALT+C` columns. The same shortcuts work in all of them:
+  `SUPER` + arrows moves focus, with `SHIFT` it moves the window, with `CTRL` it makes the window
+  narrower or wider, and `SUPER+V` floats it in the middle of the screen.
 
 ## Install (Arch, Manjaro)
 
@@ -133,8 +136,9 @@ restarts the lock surface (`uq-lock.service`, else `hyprlock`) if it ever dies.
 
 `uqctl settings` (or **Settings…** at the bottom of quick settings) opens `uq-settings`: Appearance
 (fonts, cursor, icons, Kvantum for Qt apps) and Wallpaper (per monitor, slideshow, fallback
-colour), Look and layouts (gaps, borders, rounding, blur, shadow, animations and their speed,
-default layout, per-workspace rules, dwindle/master/scrolling options) and Shell (islands on or off,
+colour), Look and layouts (gaps, borders, rounding, blur, shadow, dimming of unfocused windows,
+wobbly windows, animations with their speed and style, default layout, per-workspace rules,
+dwindle/master/scrolling options) and Shell (islands on or off,
 24-hour clock, launcher providers on/off and order, terminal for `Terminal=true` apps, idle,
 notification and privacy settings), Displays (arrangement, mode, scale, rotation, mirroring, VRR)
 and Input (keyboard layouts and switch combo, repeat, mouse, touchpad, per-device settings).
@@ -297,7 +301,7 @@ desktop, Windows, Workspaces, Sound and brightness, Media, and Profiles. The def
 Open a terminal (Super + Return), Show or hide the drop-down terminal (F12, kyko), Close the window (Super + Q), Float or tile the window
 (Super + V), Log out (Super + Shift + M), Open look=see>do_ (Super + Space), Open look=see>do_ for emoji (Super + period; it needs the shell's emoji shortcut, which comes with the emoji picker), Open the calculator (Calculator key), Open the clipboard history (Super + Shift + V), Open the app menu
 (tap Super), Open quick settings (Super + A), Open notifications (Super + N), Lock the screen
-(Super + L), Open the power menu (Super + Escape), the three layouts (Super + Alt + D, M and S),
+(Super + L), Open the power menu (Super + Escape), the six layouts (Super + Alt + D, M, S, O, G and C),
 focus with Super + the arrows, workspaces 1 to 10 with Super + the number (Shift moves the
 window), the scratchpad (Super + S, Shift moves), Super + the wheel for the next and previous
 workspace, Super + left and right mouse buttons to move and resize, and the volume, microphone,

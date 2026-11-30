@@ -14,7 +14,7 @@ Each step can be skipped, and Back goes to the step before.
    says so and names `~/.local/state/uq/session.log`.
 2. **Look.** Theme, light or dark, and switching between them on a schedule.
 3. **Wallpaper.** The Wallpaper page.
-4. **Layouts.** How windows are arranged by default (Dwindle, Master or Scrolling).
+4. **Layouts.** How windows are arranged by default (Dwindle, Master, Scrolling, Monocle, Grid or Columns).
 5. **Displays.** Only with more than one screen: the Displays page, with its 15-second "keep these
    settings?" check.
 6. **Apps.** Which apps made for uQ are installed. For each missing one, a line on what it adds

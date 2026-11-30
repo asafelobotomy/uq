@@ -201,8 +201,10 @@ for layout in dwindle master scrolling monocle lua:grid lua:columns; do
         y0=$(win "$d" y)
         keys "super shift" Up
         [ "$(win "$d" y)" -lt "$y0" ] || check "$tag: Super+Shift+Up didn't move $d up"
+        y1=$(win "$d" y)
         keys "super shift" Down
-        [ "$(win "$d" geo)" = "$g0" ] || check "$tag: Super+Shift+Down didn't bring $d back ($g0, now $(win "$d" geo))" ;;
+        # Back down; dwindle swaps with whichever window is below, so not always the same place.
+        [ "$(win "$d" y)" -gt "$y1" ] || check "$tag: Super+Shift+Down didn't move $d down" ;;
     esac
 
     # Super+Ctrl+arrows: wider and narrower mean the focused window, whichever side it is on.
@@ -229,9 +231,12 @@ for layout in dwindle master scrolling monocle lua:grid lua:columns; do
         gap_drag $(( $(win "$a" x) + w0 + 7 )) 360 100 0
         [ "$(win "$a" w)" -gt $((w0 + 60)) ] || check "$tag: dragging the gap beside $a didn't make it wider ($w0, now $(win "$a" w))"
         shot "$tag-grip"
-        b="$tag-b"; h0=$(win "$b" h)
-        gap_drag $(( $(win "$b" x) + 100 )) $(( $(win "$b" y) + h0 + 7 )) 0 60
-        [ "$(win "$b" h)" -gt $((h0 + 30)) ] || check "$tag: dragging the gap under $b didn't make it taller ($h0, now $(win "$b" h))" ;;
+        # Rows have a grip where windows are stacked at one width (master's stack).
+        if [ "$tag" = master ]; then
+            b="$tag-b"; h0=$(win "$b" h)
+            gap_drag $(( $(win "$b" x) + 100 )) $(( $(win "$b" y) + h0 + 7 )) 0 60
+            [ "$(win "$b" h)" -gt $((h0 + 30)) ] || check "$tag: dragging the gap under $b didn't make it taller ($h0, now $(win "$b" h))"
+        fi ;;
     esac
 
     # Super+V: the window floats in the middle of the screen at a size that shows it floats,

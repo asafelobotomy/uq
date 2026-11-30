@@ -31,37 +31,43 @@ SettingsTab {
             QQC2.ButtonGroup {
                 id: layoutGroup
             }
-            Repeater {
-                model: page.layoutNames
-                QQC2.Button {
-                    required property string modelData
-                    readonly property bool current: page.currentLayout === modelData
-                    objectName: "layout-" + modelData
-                    checkable: true
-                    checked: current
-                    QQC2.ButtonGroup.group: layoutGroup
-                    Accessible.name: page.layoutLabels[modelData]
-                    Accessible.description: page.layoutHelp[modelData]
-                    QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.text: page.layoutHelp[modelData]
-                    contentItem: ColumnLayout {
-                        spacing: Kirigami.Units.smallSpacing
-                        LayoutDrawing {
-                            layout: modelData
-                            shapes: page.layoutShapes[modelData] || []
-                            active: current
-                            Layout.alignment: Qt.AlignHCenter
+            // Six layouts: two rows of three, so the row fits a narrow window.
+            GridLayout {
+                columns: 3
+                rowSpacing: Kirigami.Units.smallSpacing
+                columnSpacing: Kirigami.Units.smallSpacing
+                Repeater {
+                    model: page.layoutNames
+                    QQC2.Button {
+                        required property string modelData
+                        readonly property bool current: page.currentLayout === modelData
+                        objectName: "layout-" + modelData
+                        checkable: true
+                        checked: current
+                        QQC2.ButtonGroup.group: layoutGroup
+                        Accessible.name: page.layoutLabels[modelData]
+                        Accessible.description: page.layoutHelp[modelData]
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.text: page.layoutHelp[modelData]
+                        contentItem: ColumnLayout {
+                            spacing: Kirigami.Units.smallSpacing
+                            LayoutDrawing {
+                                layout: modelData
+                                shapes: page.layoutShapes[modelData] || []
+                                active: current
+                                Layout.alignment: Qt.AlignHCenter
+                            }
+                            UqLabel {
+                                text: page.layoutLabels[modelData]
+                                font.bold: current
+                                horizontalAlignment: Text.AlignHCenter
+                                Layout.fillWidth: true
+                            }
                         }
-                        UqLabel {
-                            text: page.layoutLabels[modelData]
-                            font.bold: current
-                            horizontalAlignment: Text.AlignHCenter
-                            Layout.fillWidth: true
+                        onClicked: {
+                            page.setOption("", "default", modelData);
+                            checked = Qt.binding(() => current);
                         }
-                    }
-                    onClicked: {
-                        page.setOption("", "default", modelData);
-                        checked = Qt.binding(() => current);
                     }
                 }
             }
