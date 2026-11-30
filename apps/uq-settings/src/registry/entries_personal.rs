@@ -157,7 +157,15 @@ pub(crate) static LOOK_SETTINGS: [SearchEntry; 16] = [
     entry(
         "default-layout",
         "Default layout",
-        &["tiling", "dwindle", "master", "scrolling"],
+        &[
+            "tiling",
+            "dwindle",
+            "master",
+            "scrolling",
+            "monocle",
+            "grid",
+            "columns",
+        ],
     ),
     entry(
         "workspace-layouts",

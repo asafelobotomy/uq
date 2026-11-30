@@ -139,6 +139,11 @@ dump("hl.dsp.window", hl.dsp.window)
 f:close()'
 cat "$tmp/api.txt" 2>/dev/null | head -150
 
+gap_drag() { # x y dx dy : press at x,y in a gap and drag
+    send "move $(($1 - 30)) $2" "sleep 150" "move $1 $2" "sleep 400" "button 272 down" "sleep 100"
+    local i; for i in $(seq 1 10); do send "move $(($1 + $3 * i / 10)) $(($2 + $4 * i / 10))" "sleep 30"; done
+    send "sleep 200" "button 272 up"; drain; settle
+}
 ws=1
 n=0
 for layout in dwindle master scrolling monocle lua:grid lua:columns; do
@@ -146,30 +151,62 @@ for layout in dwindle master scrolling monocle lua:grid lua:columns; do
     echo "=========== $layout (workspace $ws)"
     lua "hl.workspace_rule({ workspace = \"$ws\", layout = \"$layout\" })"
     hc dispatch "hl.dsp.focus({ workspace = $ws })" >/dev/null; settle 0.6
-    for w in a b c d; do open_window "$tag-$w"; settle 0.8; snap "  open-$w"; [ "$w" = a ] && shot "$tag-1"; [ "$w" = b ] && shot "$tag-2"; [ "$w" = c ] && shot "$tag-3"; done
-    hc workspaces -j | jq -c '.[] | select(.id == '"$ws"') | {id, tiledLayout, windows}'
-    shot "$tag-4"
-    keys super Left;  snap "  super+left"
-    keys super Right; snap "  super+right"
-    keys super Up;    snap "  super+up"
-    keys super Down;  snap "  super+down"
+    for w in a b c d; do open_window "$tag-$w"; settle 0.8; done
+    snap "  open"
+    keys super Left;  echo "  super+left active=$(active)"
+    keys super Left;  echo "  super+left active=$(active)"
+    keys super Right; echo "  super+right active=$(active)"
+    keys super Up;    echo "  super+up active=$(active)"
+    keys super Down;  echo "  super+down active=$(active)"
+    hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$tag-d")\" })" >/dev/null; settle 0.5
     keys "super shift" Left;  snap "  super+shift+left"
     keys "super shift" Right; snap "  super+shift+right"
-    keys "super ctrl" Right;  snap "  super+ctrl+right"; shot "$tag-wider"
+    keys "super shift" Up;    snap "  super+shift+up"
+    keys "super shift" Down;  snap "  super+shift+down"
+    keys "super ctrl" Right;  snap "  super+ctrl+right"
     keys "super ctrl" Left;   snap "  super+ctrl+left"
-    keys super f; snap "  super+f"; shot "$tag-full"
-    keys super f; snap "  super+f again"
-    keys super v; snap "  super+v (float)"
+    hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$tag-a")\" })" >/dev/null; settle 0.5
+    keys "super ctrl" Right;  snap "  a: super+ctrl+right"
+    keys "super ctrl" Left;   snap "  a: super+ctrl+left"
+    if [ "$layout" = dwindle ] || [ "$layout" = master ]; then
+        ax=$(clients | jq -r --arg t "$tag-a" '.[] | select(.title == $t) | .at[0] + .size[0]')
+        gap_drag $((ax + 7)) 360 100 0; snap "  col grip +100 (gap at $((ax + 7)))"; shot "$tag-grip"
+        bx=$(clients | jq -r --arg t "$tag-b" '.[] | select(.title == $t) | .at[0] + 100')
+        by=$(clients | jq -r --arg t "$tag-b" '.[] | select(.title == $t) | .at[1] + .size[1]')
+        gap_drag "$bx" $((by + 7)) 0 60; snap "  row grip +60 (gap at $bx,$((by + 7)))"
+    fi
+    hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$tag-d")\" })" >/dev/null; settle 0.5
+    : >"$tmp/mark"; ev0=$(wc -l <"$tmp/events.log")
+    keys super v; snap "  super+v (float)"; shot "$tag-float"
+    tail -n +$((ev0 + 1)) "$tmp/events.log" | cut -d' ' -f2- | grep -v "^activelayout\|^windowtitle" | head -n 20 | sed 's/^/    ev: /'
+    keys "super shift" Right; snap "  floating: super+shift+right"
+    keys "super ctrl" Right; snap "  floating: super+ctrl+right"
     keys super v; snap "  super+v again"
-    hc dispatch 'hl.dsp.window.swap({ direction = "left" })'; settle; snap "  swap left"
-    hc dispatch 'hl.dsp.window.swap({ direction = "up" })'; settle; snap "  swap up"
-    hc dispatch 'hl.dsp.window.move({ direction = "right" })'; settle; snap "  move right"
-    hc dispatch 'hl.dsp.window.cycle_next()'; settle; snap "  cycle_next"
-    hc dispatch 'hl.dsp.layout("cyclenext")'; settle; snap "  layoutmsg cyclenext"
-    keys super q; snap "  super+q"; shot "$tag-closed"
 done
+echo "=========== options"
+for o in 'hl.config({ decoration = { wobble = { enabled = true } } })' \
+         'hl.config({ decoration = { dim_inactive = true, dim_strength = 0.2 } })' \
+         'hl.curve("uqSpring", { type = "spring", mass = 1, stiffness = 238.12, damping = 24.21 })' \
+         'hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "uqSpring" })' \
+         'hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "gnomed" })' \
+         'hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "slide" })' \
+         'hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "slidefade 20%" })' \
+         'hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.94, bezier = "almostLinear", style = "slidefadevert 20%" })' \
+         'hl.config({ decoration = { nonsense = true } })'; do
+    echo "$o -> $(lua "$o" 2>&1 | tr '\n' ' ') | errors: $(hc configerrors | tr '\n' ' ')"
+done
+shot options
+echo "=========== scrolling float without the shell"
+kill "$qs_pid" 2>/dev/null; sleep 1
+ws=7; lua 'hl.workspace_rule({ workspace = "7", layout = "scrolling" })'
+hc dispatch "hl.dsp.focus({ workspace = 7 })" >/dev/null; settle 0.6
+for w in a b; do open_window "bare-$w"; settle 0.8; done
+snap "  open"
+ev0=$(wc -l <"$tmp/events.log")
+keys super v; snap "  super+v (float)"
+tail -n +$((ev0 + 1)) "$tmp/events.log" | cut -d' ' -f2- | grep -v "^activelayout\|^windowtitle" | head -n 20 | sed 's/^/    ev: /'
+keys super v; snap "  super+v again"
 echo "=========== logs"
-grep -i "error\|lua" "$tmp/hypr.log" | grep -v "^\[LOG\]" | tail -n 40
 grep -i "uq\[" "$tmp/qs.log" | tail -n 30
 hc configerrors
 exit 0

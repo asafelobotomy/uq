@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DEFAULTS: [Default; 68] = [
+pub(crate) static DEFAULTS: [Default; 71] = [
     Default {
         id: "uq.terminal",
         label: "Open a terminal",
@@ -232,6 +232,39 @@ pub(crate) static DEFAULTS: [Default; 68] = [
         group: Group::Windows,
         combo: Some("SUPER + ALT + S"),
         action: DefaultAction::Exec("uqctl layout set current scrolling"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.layout.monocle",
+        label: "Use the monocle layout here",
+        group: Group::Windows,
+        combo: Some("SUPER + ALT + O"),
+        action: DefaultAction::Exec("uqctl layout set current monocle"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.layout.grid",
+        label: "Use the grid layout here",
+        group: Group::Windows,
+        combo: Some("SUPER + ALT + G"),
+        action: DefaultAction::Exec("uqctl layout set current grid"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.layout.columns",
+        label: "Use the columns layout here",
+        group: Group::Windows,
+        combo: Some("SUPER + ALT + C"),
+        action: DefaultAction::Exec("uqctl layout set current columns"),
         locked: false,
         repeating: false,
         release: false,

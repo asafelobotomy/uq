@@ -27,7 +27,7 @@ fn the_terminal_runs_in_its_own_app_scope() {
 
 #[test]
 fn table_has_60_rows_58_bound() {
-    assert_eq!(defaults().len(), 68);
+    assert_eq!(defaults().len(), 71);
     assert_eq!(defaults().iter().filter(|d| d.combo.is_some()).count(), 66);
 }
 

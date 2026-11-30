@@ -225,7 +225,7 @@ impl LayoutOptions {
         for (ws, layout) in obj {
             let sel = rule_selector(ws)?;
             let layout: Layout = serde_json::from_value(layout.clone())
-                .map_err(|_| invalid(KEY, "expected dwindle, master or scrolling"))?;
+                .map_err(|_| invalid(KEY, format!("expected {}", Layout::NAMES)))?;
             if out.insert(sel, layout).is_some() {
                 return Err(invalid(KEY, format!("{ws:?} names a workspace twice")));
             }

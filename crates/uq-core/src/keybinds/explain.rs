@@ -147,7 +147,7 @@ mod tests {
         assert_eq!(v["binds.uq.lookseedo"]["stored"], "SUPER + Space");
         assert_eq!(v["binds.uq.lookseedo"]["live"], Value::Null);
         assert_eq!(v["binds.uq.profile.next"]["stored"], Value::Null);
-        assert_eq!(v.as_object().unwrap().len(), 68);
+        assert_eq!(v.as_object().unwrap().len(), 71);
     }
 
     #[test]
