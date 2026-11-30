@@ -148,11 +148,11 @@ who() {
     words=$((words + 1)); local w="q${words}z"
     send "type $w" "sleep 350"; drain
     local got; got=$(grep -ho "qml: [a-z0-9-]*:[^ ]*$w" "$tmp"/w-*.log 2>/dev/null | head -n1 | sed 's/^qml: //; s/:.*//')
-    echo "${got:-nobody}"
+    holder=${got:-nobody}
 }
 # expect <who> <what happened>
 expect() {
-    local got; got=$(who)
+    who; local got=$holder
     if [ "$got" = "$1" ]; then echo "ok: $tag: $2: $1 has the keyboard"
     else check "$tag: $2: $got has the keyboard, not $1 (Hyprland's active window: '$(active)')"; still "$tag-fail-$words"; fi
 }
@@ -207,7 +207,7 @@ for layout in dwindle scrolling; do
     key Escape; expect "$a" "the popup menu closed"
     key F9; click "$b"; expect "$b" "another window clicked, before the first one's dialog opens"
     settle 3
-    echo "note: $tag: a dialog that a background window opened by itself: $(who) has the keyboard"
+    who; echo "note: $tag: a dialog that a background window opened by itself: $holder has the keyboard"
     still "$tag-4-late-dialog"
     click "$a-modal"; key Escape; click "$a"
     open_win "$c" confirm; expect "$c" "a window that asks before it closes"
@@ -243,11 +243,11 @@ for layout in dwindle scrolling; do
     for combo in "super:space:look=see>do_" "super:a:quick settings" "super:n:the notification centre" "super:Escape:the power menu"; do
         IFS=: read -r mod k name <<<"$combo"
         keys "$mod" "$k" 0.9
-        got=$(who); [ "$got" = nobody ] || check "$tag: $name open: typing reached $got"
+        who; got=$holder; [ "$got" = nobody ] || check "$tag: $name open: typing reached $got"
         key Escape 0.8; expect "$a" "$name closed with Esc"
     done
     send "mod super down" "sleep 60" "mod super up"; drain; settle 0.9
-    got=$(who); [ "$got" = nobody ] || check "$tag: the app menu open: typing reached $got"
+    who; got=$holder; [ "$got" = nobody ] || check "$tag: the app menu open: typing reached $got"
     key Escape 0.8; expect "$a" "the app menu closed with Esc"
     keys super a 0.9; click "$b"; expect "$b" "a click on a window while quick settings is open"
     click "$a"
