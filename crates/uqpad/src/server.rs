@@ -1,0 +1,236 @@
+//! The daemon's state: the mapper, why control is paused, and what each request does. No
+//! sockets or devices in here; the main loop feeds it and tests drive it with fakes.
+
+use crate::config::Config;
+use crate::focus::{self, Window};
+use crate::hypr::Compositor;
+use crate::ipc::{self, KeyState, Request};
+use crate::map::{Action, Mapper};
+use crate::pad::PadEvent;
+use crate::wl::Sink;
+use serde_json::{Value, json};
+
+/// Why the controller isn't driving the desktop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Why {
+    /// Switched off in Settings.
+    Off,
+    /// The owner's pause (the chord, or `uqctl pad pause`).
+    You,
+    /// A game has focus.
+    Game,
+}
+
+impl Why {
+    const fn name(self) -> &'static str {
+        match self {
+            Why::Off => "off",
+            Why::You => "you",
+            Why::Game => "game",
+        }
+    }
+}
+
+pub struct Core<S: Sink, C: Compositor> {
+    pub sink: S,
+    pub compositor: C,
+    pub config: Config,
+    pub mapper: Mapper,
+    /// Names of the connected pads.
+    pub pads: Vec<String>,
+    /// A connected pad that confirms with east on its own (Nintendo).
+    pub pad_confirms_east: bool,
+    focused: Option<Window>,
+    game: bool,
+    /// The owner's choice, over the game check: `Some(true)` paused until they resume,
+    /// `Some(false)` on inside this game until focus moves.
+    choice: Option<bool>,
+    /// Lines waiting to go to every watching connection.
+    pub outbox: Vec<String>,
+    osk_open: bool,
+}
+
+impl<S: Sink, C: Compositor> Core<S, C> {
+    pub fn new(sink: S, compositor: C, config: Config) -> Self {
+        let mapper = Mapper::new(config.tuning(false));
+        let mut core = Core {
+            sink,
+            compositor,
+            config,
+            mapper,
+            pads: Vec::new(),
+            pad_confirms_east: false,
+            focused: None,
+            game: false,
+            choice: None,
+            outbox: Vec::new(),
+            osk_open: false,
+        };
+        core.sync_pause();
+        core
+    }
+
+    fn why(&self) -> Option<Why> {
+        if !self.config.enabled {
+            return Some(Why::Off);
+        }
+        match self.choice {
+            Some(true) => Some(Why::You),
+            Some(false) => None,
+            None => (self.game && self.config.pause_in_games).then_some(Why::Game),
+        }
+    }
+
+    pub fn status(&self) -> Value {
+        let why = self.why();
+        json!({
+            "ev": "state",
+            "paused": why.is_some(),
+            "why": why.map(Why::name),
+            "game": self.focused.as_ref().filter(|_| self.game).map(|w| w.class.clone()),
+            "pads": self.pads,
+            "enabled": self.config.enabled,
+            "osk": self.osk_open,
+        })
+    }
+
+    /// Bring the mapper in line with the pause reasons; tell the watchers when it changed.
+    fn sync_pause(&mut self) {
+        let paused = self.why().is_some();
+        if paused == self.mapper.paused() {
+            return;
+        }
+        let mut out = Vec::new();
+        self.mapper.set_paused(paused, &mut out);
+        self.run(out);
+        if paused {
+            self.sink.release_all();
+        }
+        self.outbox.push(self.status().to_string());
+    }
+
+    /// The pads changed (one came or went).
+    pub fn set_pads(&mut self, names: Vec<String>, any_confirms_east: bool) {
+        self.pads = names;
+        self.pad_confirms_east = any_confirms_east;
+        self.mapper.tuning = self.config.tuning(any_confirms_east);
+        self.outbox.push(self.status().to_string());
+    }
+
+    pub fn set_config(&mut self, config: Config) {
+        self.config = config;
+        self.mapper.tuning = self.config.tuning(self.pad_confirms_east);
+        self.sync_pause();
+        self.outbox.push(self.status().to_string());
+    }
+
+    /// Focus moved (or the same window is looked at again): `holds_pad` as in [`focus::is_game`].
+    pub fn focus(&mut self, window: Option<Window>, holds_pad: bool) {
+        let moved = self.focused.as_ref().map(|w| (&w.class, w.pid))
+            != window.as_ref().map(|w| (&w.class, w.pid));
+        // "On inside this game" ends when focus leaves the game.
+        if moved && self.choice == Some(false) {
+            self.choice = None;
+        }
+        self.game = window
+            .as_ref()
+            .is_some_and(|w| focus::is_game(w, &self.config, holds_pad));
+        self.focused = window;
+        self.sync_pause();
+    }
+
+    pub fn focused(&self) -> Option<&Window> {
+        self.focused.as_ref()
+    }
+
+    pub fn pad(&mut self, ev: PadEvent, now: u64) {
+        let mut out = Vec::new();
+        self.mapper.event(ev, now, &mut out);
+        self.run(out);
+    }
+
+    /// Nothing is watching any more: what the shell had open (its keyboard, a bar walk, a panel)
+    /// went with it.
+    pub fn shell_gone(&mut self) {
+        self.osk_open = false;
+        self.mapper.set_osk(false);
+        self.mapper.set_bar(false);
+        self.mapper.set_panel(false);
+    }
+
+    /// Every pad is gone, or one of several went: let go of what was held.
+    pub fn pad_lost(&mut self) {
+        let mut out = Vec::new();
+        self.mapper.drop_held(&mut out);
+        self.run(out);
+    }
+
+    pub fn tick(&mut self, now: u64, dt_ms: u64) {
+        let mut out = Vec::new();
+        self.mapper.tick(now, dt_ms, &mut out);
+        self.run(out);
+    }
+
+    fn run(&mut self, actions: Vec<Action>) {
+        for a in actions {
+            match a {
+                Action::Key { key, mods, down } => self.sink.key(key, mods, down),
+                Action::Click { button, down } => self.sink.click(button, down),
+                Action::Motion { dx, dy } => self.sink.motion(dx, dy),
+                Action::Scroll { dx, dy } => self.sink.scroll(dx, dy),
+                Action::Wheel(n) => self.sink.wheel(n),
+                Action::Hypr(lua) => self.compositor.eval(lua),
+                Action::Shell(e) => self.outbox.push(ipc::shell_event(e).to_string()),
+                Action::TogglePause => {
+                    // Paused for any reason: switch on (inside a game, until focus moves).
+                    // Running: pause until switched back.
+                    self.choice = match self.why() {
+                        Some(Why::Off) => self.choice,
+                        Some(Why::You) => None,
+                        Some(Why::Game) => Some(false),
+                        None => Some(true),
+                    };
+                    self.sync_pause();
+                }
+            }
+        }
+    }
+
+    /// One request from a connection; the reply line.
+    pub fn request(&mut self, req: Request) -> Value {
+        match req {
+            Request::Watch | Request::Status => {}
+            Request::Key { key, mods, state } => {
+                let mods = ipc::mods_of(&mods);
+                if state != Some(KeyState::Up) {
+                    self.sink.key(&key, mods, true);
+                }
+                if state != Some(KeyState::Down) {
+                    self.sink.key(&key, mods, false);
+                }
+            }
+            Request::Text { text } => self.sink.text(&text),
+            Request::Pointer { x, y, w, h } => self.sink.motion_to(x, y, w, h),
+            Request::Wheel { steps } => self.sink.wheel(steps.clamp(-10, 10)),
+            Request::Osk { open } => {
+                self.osk_open = open;
+                self.mapper.set_osk(open);
+            }
+            Request::Bar { active } => self.mapper.set_bar(active),
+            Request::Panel { open } => self.mapper.set_panel(open),
+            Request::Pause { paused } => {
+                self.choice = match (paused, self.game && self.config.pause_in_games) {
+                    (true, _) => Some(true),
+                    (false, true) => Some(false),
+                    (false, false) => None,
+                };
+                self.sync_pause();
+            }
+            Request::Reload => return json!({"ok": true, "reload": true}),
+        }
+        let mut reply = self.status();
+        reply["ok"] = json!(true);
+        reply.as_object_mut().map(|o| o.remove("ev"));
+        reply
+    }
+}

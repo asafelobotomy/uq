@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../core"
+import "../osk"
 
 // A popup under a bar island (or the bar menu): its own layer surface, placed under the island
 // and kept on screen, that takes the keyboard while it is open, so its fields, rows (Up/Down,
@@ -124,5 +125,11 @@ PanelWindow {
             if (Bridge.locked)
                 pop.hide();
         }
+    }
+
+    // A controller's d-pad steps over what is in here.
+    PanelWalker {
+        window: pop
+        active: pop.visible
     }
 }

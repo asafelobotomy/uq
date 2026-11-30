@@ -61,6 +61,9 @@ Item {
     MouseArea {
         id: mouse
         anchors.fill: parent
+        // For a controller's walk (PanelWalker): the pointer rests on the handle, and left and
+        // right turn the wheel here instead of stepping away.
+        readonly property real padAim: s.shown
         onPressed: function (m) { s.forceActiveFocus(); s.pick(m.x); }
         onPositionChanged: function (m) { if (pressed) s.pick(m.x); }
         onWheel: function (w) {

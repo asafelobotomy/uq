@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import "../core"
 import "../logic/barlayout.js" as L
 import "islands"
+import "../osk"
 
 // One bar per screen, laid out from `shell.bar` (BarLayout): three zones of islands, left, centre
 // (truly centred) and right, each island Icon, Small, Medium or Large: 1, 2, 4 or 6 times the
@@ -356,6 +357,12 @@ PanelWindow {
 
     IslandSettings {
         id: islandSettings
+    }
+
+    // The controller's walk along this bar (a tap of Select; see osk/BarWalker.qml).
+    BarWalker {
+        window: bar
+        barScreen: bar.modelData
     }
 
     // The Bar editor dialog: opens with edit mode, on the screen editing started on.

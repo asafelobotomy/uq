@@ -27,6 +27,7 @@ prints one, `uqctl explain` lists them all.
 | `INTEG` | other apps' window rules |
 | `WATCH`, `DBUS`, `NOTIF` | uqd's file watches, change signals and notifications |
 | `CLIP` | uqlip, the clipboard history |
+| `PAD` | uqpad, game controllers and the on-screen keyboard |
 | `HELPER` | the root helper behind Settings |
 | `SHELL`, `WIN`, `BAR`, `LAUNCH`, `POWER`, `LOCK`, `QUICK`, `WIDGET` | the shell |
 | `SETTINGS` | the Settings app |
@@ -68,6 +69,7 @@ Everything goes to the systemd user journal, one unit per part:
 | `uq-shell.service` | the shell (Quickshell) |
 | `uq-lock.service` | the lock screen |
 | `uqlip.service` | the clipboard history |
+| `uqpad.service` | game controllers and the on-screen keyboard's typing |
 | `uq-settings-helper.service` (system) | the root helper |
 
 uQ's Rust programs (and apps using uq-diag) write `<p>program: message` under systemd: the

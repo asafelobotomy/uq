@@ -1,0 +1,105 @@
+//! The socket `uqpad` listens on (`$XDG_RUNTIME_DIR/uq/uqpad.sock`, owner only).
+//!
+//! One JSON object per line each way. A request is `{"cmd": "...", ...}`; the reply is one line,
+//! `{"ok": true, ...}` or `{"ok": false, "error": "..."}`. After `watch` the connection also
+//! gets a line `{"ev": "...", ...}` for every event (the shell keeps one such connection for the
+//! on-screen keyboard and the bar walk, and sends its commands down the same one).
+
+use crate::map::{Dir, ShellEvent};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum KeyState {
+    Down,
+    Up,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "cmd", rename_all = "snake_case")]
+pub enum Request {
+    /// Keep the connection and stream events.
+    Watch,
+    /// A key by xkb name or a single character. No `state` is a press and release.
+    Key {
+        key: String,
+        /// "shift", "ctrl", "alt", "super".
+        #[serde(default)]
+        mods: Vec<String>,
+        #[serde(default)]
+        state: Option<KeyState>,
+    },
+    /// Type text.
+    Text {
+        text: String,
+    },
+    /// Put the pointer at x,y of a layout w by h pixels.
+    Pointer {
+        x: u32,
+        y: u32,
+        w: u32,
+        h: u32,
+    },
+    /// Turn the wheel where the pointer is: negative is up (a slider goes up), positive down.
+    Wheel {
+        steps: i32,
+    },
+    /// The on-screen keyboard opened or closed.
+    Osk {
+        open: bool,
+    },
+    /// The bar walk is on a stop, or over (nothing to walk to).
+    Bar {
+        active: bool,
+    },
+    /// A panel the shell can walk (a popup, the Control Center) is open, or the last one closed.
+    Panel {
+        open: bool,
+    },
+    /// Switch controller control off or on by hand.
+    Pause {
+        paused: bool,
+    },
+    Status,
+    /// Read `uqpad.toml` again.
+    Reload,
+}
+
+pub fn mods_of(names: &[String]) -> u8 {
+    use crate::map::mods::{ALT, CTRL, SHIFT, SUPER};
+    names.iter().fold(0, |m, n| {
+        m | match n.as_str() {
+            "shift" => SHIFT,
+            "ctrl" => CTRL,
+            "alt" => ALT,
+            "super" => SUPER,
+            _ => 0,
+        }
+    })
+}
+
+fn nav(what: &str, d: Dir) -> Value {
+    json!({"ev": what, "do": "nav", "dir": d.name()})
+}
+
+/// A shell event as its line.
+pub fn shell_event(e: ShellEvent) -> Value {
+    match e {
+        ShellEvent::OskToggle => json!({"ev": "osk", "do": "toggle"}),
+        ShellEvent::OskClose => json!({"ev": "osk", "do": "close"}),
+        ShellEvent::OskNav(d) => nav("osk", d),
+        ShellEvent::OskPress(down) => {
+            json!({"ev": "osk", "do": if down { "press" } else { "release" }})
+        }
+        ShellEvent::OskShift(on) => {
+            json!({"ev": "osk", "do": "shift", "dir": if on { "on" } else { "off" }})
+        }
+        ShellEvent::OskLayer => json!({"ev": "osk", "do": "layer"}),
+        ShellEvent::BarEnter => json!({"ev": "bar", "do": "enter"}),
+        ShellEvent::BarNav(d) => nav("bar", d),
+        ShellEvent::BarLeave => json!({"ev": "bar", "do": "leave"}),
+        ShellEvent::PanelNav(d) => nav("panel", d),
+        ShellEvent::Surface(name) => json!({"ev": "shell", "do": "toggle", "dir": name}),
+    }
+}

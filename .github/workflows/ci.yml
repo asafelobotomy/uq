@@ -10,20 +10,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   deny:
     name: Dependency advisories
     runs-on: ubuntu-latest
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2
+      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2
         with:
           command: check advisories
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 80
     container: archlinux:latest
     steps:
       - name: Install toolchain, dbus, lua, Hyprland and Quickshell
@@ -72,6 +78,7 @@ jobs:
     # and following a replaced file and a swapped theme/ folder), and check-uq-theme.sh's
     # checksums matching the files.
     runs-on: ubuntu-latest
+    timeout-minutes: 80
     container: archlinux:latest
     steps:
       - name: Install Rust, Qt and CMake
@@ -101,6 +108,7 @@ jobs:
     # uqlip use the Rust file in place). Their tests (a real crash's record included), and
     # check-uq-diag.sh's checksums matching the files.
     runs-on: ubuntu-latest
+    timeout-minutes: 80
     container: archlinux:latest
     steps:
       - name: Install Rust, Qt and CMake
@@ -131,6 +139,7 @@ jobs:
     # check-uq-native.sh (every kit's checksums) is current and works. uq-core's
     # tests/native_consts.rs holds uQ's own code to the same file.
     runs-on: ubuntu-latest
+    timeout-minutes: 80
     container: archlinux:latest
     steps:
       - name: Install Rust, Qt, Python, Node and CMake
@@ -235,6 +244,43 @@ jobs:
           docker run --rm --network host --device "$SMOKE_CARD" --device /dev/uinput \
             --device-cgroup-rule 'c 13:* rmw' -v /dev/input:/dev/input -v /run/udev:/run/udev:ro \
             -e SMOKE_CARD -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash /src/scripts/numlock-in-container.sh
+
+  controller:
+    # A game controller on the real shell and Hyprland (scripts/pad-live.sh): uqpad reads a pad and
+    # the desktop follows, with the on-screen keyboard, the bar walk, window commands and the
+    # stand-back for games. Run twice, with a stand-in pad and with a real uinput gamepad (vkms,
+    # /dev/uinput and the runner's /dev/input, like the numlock job).
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Load vkms and uinput
+        run: |
+          sudo modprobe uinput
+          sudo modprobe vkms 2>/dev/null || {
+            sudo apt-get update -q && sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vkms
+          }
+          card=""
+          for c in /sys/class/drm/card*; do
+            case "${c##*/}" in *-*) continue ;; esac
+            [ "$(basename "$(readlink -f "$c/device")")" = vkms ] && card=/dev/dri/${c##*/}
+          done
+          [ -n "$card" ] || { echo "::error::vkms loaded but no vkms card found"; exit 1; }
+          echo "SMOKE_CARD=$card" >> "$GITHUB_ENV"
+      - name: Controller on Hyprland
+        run: |
+          docker run --rm --network host --device "$SMOKE_CARD" --device /dev/uinput \
+            --device-cgroup-rule 'c 13:* rmw' -v /dev/input:/dev/input -v /run/udev:/run/udev:ro \
+            -e SMOKE_CARD -e SMOKE_UID="$(id -u)" -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash /src/scripts/pad-in-container.sh
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: controller-captures
+          path: captures/
+          if-no-files-found: ignore
 
   windows:
     # Window handling end to end with timings (scripts/windows-live.sh: open, Half, the resize grip,

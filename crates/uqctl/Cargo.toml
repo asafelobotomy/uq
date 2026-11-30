@@ -7,6 +7,7 @@ license.workspace = true
 [dependencies]
 uq-core.workspace = true
 uqlip = { path = "../uqlip" }
+uqpad = { path = "../uqpad" }
 toml.workspace = true
 uqd = { path = "../uqd" }
 tokio = { workspace = true, features = ["io-std", "io-util"] }
