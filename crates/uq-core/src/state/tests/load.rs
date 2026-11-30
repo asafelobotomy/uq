@@ -145,7 +145,7 @@ fn unknown_look_and_layout_values_keep_state() {
         &p,
         "theme = \"rosewood\"\npinned = [\"firefox.desktop\"]\n\
          [look]\ngaps_in = 4\nfuture_key = 1\n\
-         [layout_options]\ndefault = \"monocle\"\nnew_key = 2\n\
+         [layout_options]\ndefault = \"spiral\"\nnew_key = 2\n\
          [layout_options.dwindle]\nforce_split = \"sideways\"\npreserve_split = true\n\
          [layout_options.master]\norientation = \"diagonal\"\nmfact = 0.6\n\
          [layouts]\n\"2\" = \"scrolling\"\n",

@@ -23,7 +23,9 @@ Scope {
     // Windows that just opened, with their workspace's summary from just before:
     // [{address, ws, before}].
     property var opened: []
-    // Windows closed or moved away since the last look, so a lone window can be made Full.
+    // Windows closed or moved away since the last look, so a lone window can be made Full. Not
+    // set when a window turns floating: making its neighbour Full (maximized) takes the keyboard
+    // from the window that was just floated, and the next Super+V then floats the wrong one.
     property bool shrank: false
 
     function scrollingWorkspaces() {
@@ -149,10 +151,10 @@ Scope {
                     root.opened = root.opened.concat([{ address: a, ws: ws, before: before }]);
                 }
                 root.refresh(true);
-            } else if (n === "closewindow" || n === "movewindowv2" || n === "changefloatingmode") {
+            } else if (n === "closewindow" || n === "movewindowv2") {
                 root.shrank = true;
                 root.refresh(true);
-            } else if (n === "workspacev2" || n === "configreloaded" || n === "monitoraddedv2") {
+            } else if (n === "changefloatingmode" || n === "workspacev2" || n === "configreloaded" || n === "monitoraddedv2") {
                 root.refresh(true);
             }
         }

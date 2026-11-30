@@ -7,6 +7,27 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.50] - 2026-11-30
+
+### Added
+
+- **Three more window layouts: Monocle, Grid and Columns.** Monocle shows one window at a time, filling the screen (Super + arrows goes through them). Grid gives every window the same size in rows and columns, and Columns puts them side by side at equal widths. Pick one as the default in Settings › Look and layouts › Layouts or in the Welcome tour, per workspace in Workspaces, from quick settings, or with Super + Alt + O, G and C (beside D, M and S for Dwindle, Master and Scrolling).
+- **Move a window up or down with Super + Shift + Up and Down**, beside left and right.
+- **Animation styles** (Settings › Look and layouts › Motion). Windows can open with a pop (as before), a slide from the screen edge or a GNOME-like zoom; workspaces can slide sideways (as before), slide up and down, fade, or slide and fade. **Springy windows** lets windows overshoot slightly and settle when they move, resize and open.
+- **Dim unfocused windows** and **Wobbly windows** (Settings › Look and layouts › Effects). Dimming darkens every window but the focused one by an amount you choose; wobbly windows bend as you drag them. Both are off by default.
+
+### Changed
+
+- **Super + Shift + arrows and Super + Ctrl + arrows now work in every layout.** They only did anything in the Scrolling layout. Now the first moves the window (its column in Scrolling, a swap with its neighbour elsewhere, 40 px at a time when it floats), and the second makes it narrower or wider (its column in Scrolling, the main area in Master, its split in Dwindle, the window itself when it floats). Wider always means the focused window gets wider, whichever side of the screen it is on.
+- **Super + V floats a window in the middle of the screen.** A window that would float at nearly the size of the screen is brought down to 60% of it, so you can see that it floats.
+- **Tiled windows glide when they move or change size.** Hyprland used its one-second default for this; it now takes under half a second with the same curve as windows opening, and the scratchpad slides in from the top.
+
+### Fixed
+
+- **The resize grips between windows work in Dwindle and Master.** Dragging the gap between two columns did nothing outside the Scrolling layout (the log filled with `Unknown dwindle layoutmsg`). Layouts that size the windows themselves (Monocle, Grid, Columns) show no grips.
+- **Floating a window in the Scrolling layout keeps the keyboard on it.** Focus jumped to the window beside it, so a second Super + V floated that one too instead of tiling the first again.
+- **Super + arrows in Monocle** go to the next and previous window (they did nothing, as no window has a neighbour there).
+
 ## [0.3.49] - 2026-11-30
 
 ### Added

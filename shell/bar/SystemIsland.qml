@@ -7,6 +7,7 @@ import "../core"
 import "../services"
 import "../logic/dock.js" as Dock
 import "../logic/minimise.js" as Min
+import "../logic/quick.js" as Q
 import "../logic/quickui.js" as U
 import "islands"
 
@@ -69,12 +70,7 @@ Island {
         return U.workspaceLayout(layouts, ws, U.defaultLayout(Settings.values));
     }
     function layoutGlyph(l) {
-        switch (l) {
-        case "master": return "▥";
-        case "scrolling": return "▤";
-        case "monocle": return "▣";
-        default: return "◩";
-        }
+        return Q.layoutGlyph(l);
     }
     function sortedWorkspaces() {
         var out = [];

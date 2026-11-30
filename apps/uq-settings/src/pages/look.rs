@@ -13,7 +13,7 @@ use uq_core::client::DesktopProxy;
 use crate::pages::runner::{ORIGIN, PageLogic, parse_json, patch_section, sources};
 
 /// The `look` section's fields that [`Op::SetLook`] may change.
-const LOOK_FIELDS: [&str; 10] = [
+const LOOK_FIELDS: [&str; 16] = [
     "gaps_in",
     "gaps_out",
     "border_width",
@@ -24,6 +24,12 @@ const LOOK_FIELDS: [&str; 10] = [
     "shadow",
     "animations",
     "animation_speed",
+    "window_animation",
+    "workspace_animation",
+    "bounce",
+    "dim_inactive",
+    "dim_strength",
+    "wobble",
 ];
 
 /// The option groups of the `layouts` section, with the fields of each.
@@ -69,6 +75,12 @@ pub fn defaults() -> Value {
             "shadow": true,
             "animations": true,
             "animation_speed": 1.0,
+            "window_animation": "popin",
+            "workspace_animation": "slide",
+            "bounce": false,
+            "dim_inactive": false,
+            "dim_strength": 0.2,
+            "wobble": false,
         },
         "layouts": {
             "default": "dwindle",

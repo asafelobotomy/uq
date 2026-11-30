@@ -96,6 +96,14 @@ fn huge_and_non_utf8_input_is_safe() {
     assert_eq!(find_in_user_lua("anything", "nocolon"), None);
 }
 
+/// Parts of `hl.animation` calls: Hyprland has no option to read them back from.
+const NO_READBACK: [&str; 4] = [
+    "look.animation_speed",
+    "look.window_animation",
+    "look.workspace_animation",
+    "look.bounce",
+];
+
 #[test]
 fn every_option_key_exists_in_state_json() {
     let mut st = State::default();
@@ -103,7 +111,9 @@ fn every_option_key_exists_in_state_json() {
         "look",
         json!({"gaps_in": 1, "gaps_out": 1, "border_width": 1, "rounding": 1, "blur": true,
             "blur_size": 2, "blur_passes": 2, "shadow": true, "animations": true,
-            "animation_speed": 1.0}),
+            "animation_speed": 1.0, "window_animation": "slide",
+            "workspace_animation": "fade", "bounce": true, "dim_inactive": true,
+            "dim_strength": 0.2, "wobble": true}),
     )
     .unwrap();
     st.set_section(
@@ -143,7 +153,7 @@ fn every_option_key_exists_in_state_json() {
         );
         assert_eq!(
             row.hypr.is_some() as u8 + row.gsettings.is_some() as u8,
-            u8::from(row.key != "look.animation_speed"),
+            u8::from(!NO_READBACK.contains(&row.key)),
             "{} reads back from exactly one place",
             row.key
         );

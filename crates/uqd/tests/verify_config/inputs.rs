@@ -29,6 +29,12 @@ pub(crate) fn settings() -> Settings {
     s.look.shadow = Some(false);
     s.look.animations = Some(true);
     s.look.animation_speed = Some(1.5);
+    s.look.window_animation = Some(uq_core::settings::WindowAnimation::Slide);
+    s.look.workspace_animation = Some(uq_core::settings::WorkspaceAnimation::Slidefade);
+    s.look.bounce = Some(true);
+    s.look.dim_inactive = Some(true);
+    s.look.dim_strength = Some(0.25);
+    s.look.wobble = Some(true);
     let lo = &mut s.layout_options;
     lo.default = Some(Layout::Scrolling);
     lo.dwindle.preserve_split = Some(true);

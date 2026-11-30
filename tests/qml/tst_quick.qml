@@ -102,7 +102,14 @@ TestCase {
         compare(Q.nextSchedule({mode: "off"}, null), null);
         compare(Q.nextSchedule({mode: "sun", lat: 1, lon: 2}, null), {mode: "off"});
         compare(Q.nextSchedule({mode: "fixed", dark_at: "20:00", light_at: "07:00"}, {lat: 1, lon: 2}), {mode: "off"});
-        compare(Q.LAYOUTS, ["dwindle", "master", "scrolling"]);
+        compare(Q.LAYOUTS, ["dwindle", "master", "scrolling", "monocle", "grid", "columns"]);
+        for (var i = 0; i < Q.LAYOUTS.length; i++) {
+            verify(Q.LAYOUT_HELP[Q.LAYOUTS[i]] !== undefined);
+            verify(Q.LAYOUT_GLYPHS[Q.LAYOUTS[i]] !== undefined);
+        }
+        compare(Q.layoutGlyph("grid"), "▦");
+        compare(Q.layoutGlyph("nope"), Q.layoutGlyph("dwindle"));
+        compare(Q.layoutGlyph("constructor"), Q.layoutGlyph("dwindle"));
     }
 
     function test_battery_and_profile_labels() {

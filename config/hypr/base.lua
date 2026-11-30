@@ -91,6 +91,10 @@ hl.config({
         rounding_power   = 2,
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
+        -- Dimming windows without focus is off; this is how dark it is when turned on
+        -- (Settings › Look and layouts › Effects). Hyprland's own 0.5 is very dark.
+        dim_inactive     = false,
+        dim_strength     = 0.2,
         shadow = {
             enabled      = true,
             range        = 4,
@@ -133,6 +137,150 @@ hl.config({
         mouse_move_enables_dpms    = true,
     },
 })
+
+-----------------
+---- LAYOUTS ----
+-----------------
+
+-- Hyprland's own layouts are dwindle, master, scrolling and monocle. uQ adds two, written here
+-- with Hyprland's layout API and offered beside the others (Settings › Look and layouts) as
+-- "lua:grid" and "lua:columns".
+local opposite = { left = "right", right = "left", top = "bottom", bottom = "top" }
+-- `area` cut into `n` equal parts, from `side` on.
+local function equal_parts(ctx, area, n, side)
+    local parts = {}
+    for i = 1, n do
+        local left = n - i + 1
+        if left == 1 then
+            parts[i] = area
+        else
+            parts[i] = ctx:split(area, side, 1 / left)
+            area = ctx:split(area, opposite[side], 1 - 1 / left)
+        end
+    end
+    return parts
+end
+-- Grid: windows in equal rows and columns, as near square as their number allows. The last row
+-- is shared by the windows it has, so no cell is left empty.
+hl.layout.register("grid", {
+    recalculate = function(ctx)
+        local n = #ctx.targets
+        if n == 0 then
+            return
+        end
+        local cols = math.ceil(math.sqrt(n))
+        local rows = math.ceil(n / cols)
+        local row_areas = equal_parts(ctx, ctx.area, rows, "top")
+        local i = 1
+        for r = 1, rows do
+            local in_row = r < rows and cols or n - cols * (rows - 1)
+            local cells = equal_parts(ctx, row_areas[r], in_row, "left")
+            for c = 1, in_row do
+                ctx.targets[i]:place(cells[c])
+                i = i + 1
+            end
+        end
+    end,
+})
+-- Columns: every window a column of the screen's height, all the same width.
+hl.layout.register("columns", {
+    recalculate = function(ctx)
+        local n = #ctx.targets
+        for i, target in ipairs(ctx.targets) do
+            target:place(ctx:column(i, n))
+        end
+    end,
+})
+
+-- The window shortcuts that depend on the layout (Super+arrows to focus, with Shift to move, with
+-- Ctrl to resize). Each layout has its own words for these, and one layout's mean nothing to
+-- another, so the shortcuts call these and they ask the focused workspace's layout.
+uq = uq or {}
+local function tiled_layout()
+    local ok, ws = pcall(hl.get_active_workspace)
+    return ok and ws and ws.tiled_layout or ""
+end
+-- A tiled window has the keyboard (a floating one is moved and resized as itself).
+local function tiled_window()
+    local ok, w = pcall(hl.get_active_window)
+    return ok and w ~= nil and not w.floating
+end
+local short = { left = "l", right = "r", up = "u", down = "d" }
+-- Focus the window on that side. Monocle shows one window, so left and up go to the one before
+-- and right and down to the next.
+function uq.focus(dir)
+    if tiled_layout() == "monocle" and tiled_window() then
+        hl.dispatch(hl.dsp.layout((dir == "left" or dir == "up") and "cycleprev" or "cyclenext"))
+    else
+        hl.dispatch(hl.dsp.focus({ direction = dir }))
+    end
+end
+-- Move the window that way: its column in the scrolling layout, else a swap with its neighbour.
+function uq.move(dir)
+    if not tiled_window() then
+        local step = 40
+        local dx = dir == "left" and -step or dir == "right" and step or 0
+        local dy = dir == "up" and -step or dir == "down" and step or 0
+        hl.dispatch(hl.dsp.window.move({ x = dx, y = dy, relative = true }))
+    elseif tiled_layout() == "scrolling" and (dir == "left" or dir == "right") then
+        hl.dispatch(hl.dsp.layout("swapcol " .. short[dir]))
+    else
+        hl.dispatch(hl.dsp.window.swap({ direction = dir }))
+    end
+end
+-- Whether the focused tiled window sits against the right-hand side with a window to its left:
+-- then its left edge is the one that moves, and "wider" has to push it the other way.
+local function grows_leftwards()
+    local ok, res = pcall(function()
+        local w = hl.get_active_window()
+        local function ws_of(x) local v = x.workspace; return type(v) == "number" and v or v.id end
+        local mine, left, right = ws_of(w), w.at.x, w.at.x + w.size.x
+        local before, after = false, false
+        for _, o in ipairs(hl.get_windows()) do
+            if o.address ~= w.address and not o.floating and ws_of(o) == mine then
+                if o.at.x >= right - 1 then after = true end
+                if o.at.x + o.size.x <= left + 1 then before = true end
+            end
+        end
+        return before and not after
+    end)
+    return ok and res == true
+end
+-- Make the window wider (step > 0) or narrower: its column in the scrolling layout, the master
+-- area in master, the window's split in dwindle. Grid, columns and monocle size windows
+-- themselves, so there is nothing to change there.
+function uq.resize(step)
+    local layout = tiled_layout()
+    if not tiled_window() then
+        hl.dispatch(hl.dsp.window.resize({ x = step * 400, y = 0, relative = true }))
+    elseif layout == "scrolling" then
+        hl.dispatch(hl.dsp.layout(string.format("colresize %+.2f", step)))
+    elseif layout == "master" or layout == "dwindle" then
+        if grows_leftwards() then step = -step end
+        if layout == "master" then
+            hl.dispatch(hl.dsp.layout(string.format("mfact %+.2f", step / 2)))
+        else
+            hl.dispatch(hl.dsp.window.resize({ x = step * 600, y = 0, relative = true }))
+        end
+    end
+end
+-- Float the window, or tile it again. A window that floats at nearly the size of the screen
+-- looks as if nothing happened, so it is brought down to a size that shows it floats, and it
+-- always ends up in the middle of the screen (never partly off it).
+function uq.float()
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    pcall(function()
+        local w = hl.get_active_window()
+        if not (w and w.floating) then return end
+        local m = hl.get_active_monitor()
+        local mw, mh = m.width / (m.scale or 1), m.height / (m.scale or 1)
+        if w.size.x > mw * 0.8 or w.size.y > mh * 0.8 then
+            hl.dispatch(hl.dsp.window.resize({ x = math.floor(mw * 0.6), y = math.floor(mh * 0.6) }))
+        end
+    end)
+    local ok, w = pcall(hl.get_active_window)
+    if ok and w and w.floating then hl.dispatch(hl.dsp.window.center()) end
+end
 
 -- Animation curves and leaves are rendered into generated.lua (look.animation_speed scales them).
 
@@ -205,7 +353,7 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 -- kyko's drop-down terminal (Settings › kyko picks where it comes from).
 hl.bind("F12",                  hl.dsp.exec_cmd("kyko toggle"))
 hl.bind(mainMod .. " + Q",      hl.dsp.window.close())
-hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + V",      function() uq.float() end)
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 
 -- Launchers, quick settings, the notification centre, the lock and the power menu: Quickshell GlobalShortcuts (appid "uq"). Never locked, so they
@@ -238,12 +386,15 @@ hl.bind(mainMod .. " + Print",    hl.dsp.exec_cmd("uq-screenshot window"))
 hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("uqctl layout set current dwindle"))
 hl.bind(mainMod .. " + ALT + M", hl.dsp.exec_cmd("uqctl layout set current master"))
 hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("uqctl layout set current scrolling"))
+hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd("uqctl layout set current monocle"))
+hl.bind(mainMod .. " + ALT + G", hl.dsp.exec_cmd("uqctl layout set current grid"))
+hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd("uqctl layout set current columns"))
 
--- Focus
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+-- Focus (uq.focus, above: in monocle the arrows go through the windows)
+hl.bind(mainMod .. " + left",  function() uq.focus("left") end)
+hl.bind(mainMod .. " + right", function() uq.focus("right") end)
+hl.bind(mainMod .. " + up",    function() uq.focus("up") end)
+hl.bind(mainMod .. " + down",  function() uq.focus("down") end)
 
 -- Workspaces 1-10 (key 0 is workspace 10)
 for i = 1, 10 do
@@ -257,12 +408,15 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
--- Columns in the scrolling layout: Full or back to Half, move a column, make it narrower or wider
+-- Full or back (Half in the scrolling layout), move the window, make it narrower or wider. What
+-- move and resize mean is the layout's (uq.move and uq.resize, above).
 hl.bind(mainMod .. " + F",              hl.dsp.window.fullscreen({ mode = "maximized" }))
-hl.bind(mainMod .. " + SHIFT + left",   hl.dsp.layout("swapcol l"))
-hl.bind(mainMod .. " + SHIFT + right",  hl.dsp.layout("swapcol r"))
-hl.bind(mainMod .. " + CTRL + left",    hl.dsp.layout("colresize -0.1"))
-hl.bind(mainMod .. " + CTRL + right",   hl.dsp.layout("colresize +0.1"))
+hl.bind(mainMod .. " + SHIFT + left",   function() uq.move("left") end)
+hl.bind(mainMod .. " + SHIFT + right",  function() uq.move("right") end)
+hl.bind(mainMod .. " + SHIFT + up",     function() uq.move("up") end)
+hl.bind(mainMod .. " + SHIFT + down",   function() uq.move("down") end)
+hl.bind(mainMod .. " + CTRL + left",    function() uq.resize(-0.1) end)
+hl.bind(mainMod .. " + CTRL + right",   function() uq.resize(0.1) end)
 
 -- Move with the mouse. Resizing is not bound: a mouse resize would take tiled windows from any
 -- edge, the screen's outer ones too. Tiled windows resize by the grips in the gaps between them

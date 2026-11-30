@@ -160,7 +160,7 @@ pub(super) fn workspace_call(
 ) -> String {
     let mut out = format!("hl.workspace_rule({{ workspace = {}", lua_string(ws));
     if let Some(l) = layout {
-        let _ = write!(out, ", layout = {}", lua_string(l.as_str()));
+        let _ = write!(out, ", layout = {}", lua_string(l.hypr_name()));
     }
     if let Some(r) = rule {
         for f in WORKSPACE_FIELDS.iter() {

@@ -31,6 +31,73 @@ pub struct Look {
     /// 0.25 to 4.0; 2.0 is twice as fast.
     #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
     pub animation_speed: Option<f64>,
+    /// How windows open and close.
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub window_animation: Option<WindowAnimation>,
+    /// How one workspace gives way to the next.
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub workspace_animation: Option<WorkspaceAnimation>,
+    /// Windows move and open on a spring (a little overshoot) instead of an eased curve.
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub bounce: Option<bool>,
+    /// Windows without focus are dimmed.
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub dim_inactive: Option<bool>,
+    /// 0.05 to 0.9: how dark `dim_inactive` makes them.
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub dim_strength: Option<f64>,
+    /// Windows wobble while they are moved or resized (Hyprland 0.57).
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient")]
+    pub wobble: Option<bool>,
+}
+
+/// `look.window_animation`: Hyprland's `windowsIn`/`windowsOut` styles.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WindowAnimation {
+    /// Grows from 87% of its size (uQ's default).
+    Popin,
+    /// Slides in from the nearest screen edge.
+    Slide,
+    /// Unrolls from its top edge.
+    Gnomed,
+}
+
+impl WindowAnimation {
+    /// The `style` of the `hl.animation` call.
+    pub fn style(self) -> &'static str {
+        match self {
+            WindowAnimation::Popin => "popin 87%",
+            WindowAnimation::Slide => "slide",
+            WindowAnimation::Gnomed => "gnomed",
+        }
+    }
+}
+
+/// `look.workspace_animation`: Hyprland's `workspaces` styles.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkspaceAnimation {
+    /// Sideways, the whole screen's width (uQ's default).
+    Slide,
+    /// Up and down.
+    Slidevert,
+    /// A cross-fade, nothing moves.
+    Fade,
+    /// A short slide with a fade.
+    Slidefade,
+}
+
+impl WorkspaceAnimation {
+    /// The `style` of the `hl.animation` call.
+    pub fn style(self) -> &'static str {
+        match self {
+            WorkspaceAnimation::Slide => "slide",
+            WorkspaceAnimation::Slidevert => "slidevert",
+            WorkspaceAnimation::Fade => "fade",
+            WorkspaceAnimation::Slidefade => "slidefade 20%",
+        }
+    }
 }
 
 /// `v` within `lo..=hi` (finite), else an error naming `key`.
@@ -45,7 +112,7 @@ pub(super) fn ranged_f64(key: &str, v: Option<f64>, lo: f64, hi: f64) -> Result<
 
 impl Look {
     /// Every key the API accepts.
-    pub const FIELDS: [&str; 10] = [
+    pub const FIELDS: [&str; 16] = [
         "gaps_in",
         "gaps_out",
         "border_width",
@@ -56,6 +123,12 @@ impl Look {
         "shadow",
         "animations",
         "animation_speed",
+        "window_animation",
+        "workspace_animation",
+        "bounce",
+        "dim_inactive",
+        "dim_strength",
+        "wobble",
     ];
 
     pub fn validate(&self) -> Result<(), SettingError> {
@@ -65,13 +138,15 @@ impl Look {
         ranged("look.rounding", self.rounding, 0, 40)?;
         ranged("look.blur_size", self.blur_size, 1, 20)?;
         ranged("look.blur_passes", self.blur_passes, 1, 4)?;
-        ranged_f64("look.animation_speed", self.animation_speed, 0.25, 4.0)
+        ranged_f64("look.animation_speed", self.animation_speed, 0.25, 4.0)?;
+        ranged_f64("look.dim_strength", self.dim_strength, 0.05, 0.9)
     }
 
     /// [`Look::validate`], then round `animation_speed` to two places.
     pub fn normalised(mut self) -> Result<Self, SettingError> {
         self.validate()?;
         self.animation_speed = self.animation_speed.map(round2);
+        self.dim_strength = self.dim_strength.map(round2);
         Ok(self)
     }
 }
@@ -88,7 +163,7 @@ mod tests {
         assert_eq!(l, serde_json::from_value(json!({})).unwrap());
         assert_eq!(serde_json::to_value(&l).unwrap(), json!({}));
         assert!(l.validate().is_ok());
-        assert_eq!(Look::FIELDS.len(), 10);
+        assert_eq!(Look::FIELDS.len(), 16);
     }
 
     #[test]

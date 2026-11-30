@@ -17,7 +17,14 @@ const OSD_NAMES: [&str; 6] = [
     "bright-down",
 ];
 const DIRECTIONS: [&str; 4] = ["left", "right", "up", "down"];
-const LAYOUTS: [&str; 3] = ["dwindle", "master", "scrolling"];
+const LAYOUTS: [&str; 6] = [
+    "dwindle",
+    "master",
+    "scrolling",
+    "monocle",
+    "grid",
+    "columns",
+];
 const MEDIA: [&str; 3] = ["next", "play-pause", "previous"];
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

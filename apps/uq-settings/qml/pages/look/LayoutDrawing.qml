@@ -12,6 +12,9 @@ Item {
     /// The windows as `[x, y, w, h]` fractions.
     property var shapes: []
     property bool active: false
+    /// The window drawn as focused: the middle column of the scrolling strip, monocle's front
+    /// window, else the first.
+    readonly property int focusedShape: layout === "scrolling" ? 1 : layout === "monocle" ? shapes.length - 1 : 0
     clip: true
     implicitWidth: Kirigami.Units.gridUnit * 5
     implicitHeight: Kirigami.Units.gridUnit * 3
@@ -26,9 +29,10 @@ Item {
             width: modelData[2] * drawing.width - 2
             height: modelData[3] * drawing.height - 2
             radius: Kirigami.Units.cornerRadius / 2
-            color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
+            // Monocle's windows lie over one another: each hides the one behind it.
+            color: drawing.layout === "monocle" ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12) : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
             border.width: 1
-            border.color: drawing.active && index === (drawing.layout === "scrolling" ? 1 : 0) ? Kirigami.Theme.highlightColor : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.3)
+            border.color: drawing.active && index === drawing.focusedShape ? Kirigami.Theme.highlightColor : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.3)
         }
     }
 }

@@ -198,6 +198,8 @@ ColumnLayout {
     }
 
     // --- focused workspace layout ---
+    // Six layouts, in two rows of three: each a sign (the one the bar shows beside a workspace)
+    // and its name.
     RowLayout {
         visible: root.workspace !== null
         Layout.fillWidth: true
@@ -207,41 +209,58 @@ ColumnLayout {
             text: "Layout"
             color: Theme.textMuted
             Layout.preferredWidth: 56
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 6
         }
-        Repeater {
-            model: Q.LAYOUTS
-            delegate: Rectangle {
-                id: seg
-                required property string modelData
-                readonly property bool current: root.layout === modelData
-                Layout.fillWidth: true
-                implicitHeight: 28
-                radius: Theme.radiusControl
-                color: current ? Theme.accent : (segMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
-                activeFocusOnTab: true
-                border.color: Theme.accent
-                border.width: activeFocus && !current ? 1 : 0
-                Accessible.role: Accessible.RadioButton
-                Accessible.checkable: true
-                Accessible.checked: current
-                Accessible.name: "Workspace layout " + modelData
-                Accessible.onPressAction: root.setLayout(seg.modelData)
-                Keys.onSpacePressed: root.setLayout(seg.modelData)
-                Keys.onReturnPressed: root.setLayout(seg.modelData)
+        GridLayout {
+            columns: 3
+            columnSpacing: Theme.gapIn
+            rowSpacing: Theme.gapIn
+            Layout.fillWidth: true
+            Repeater {
+                model: Q.LAYOUTS
+                delegate: Rectangle {
+                    id: seg
+                    required property string modelData
+                    readonly property bool current: root.layout === modelData
+                    readonly property string label: modelData.charAt(0).toUpperCase() + modelData.substring(1)
+                    objectName: "layout-" + modelData
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    implicitHeight: 28
+                    radius: Theme.radiusControl
+                    color: current ? Theme.accent : (segMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
+                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    activeFocusOnTab: true
+                    border.color: Theme.accent
+                    border.width: activeFocus && !current ? 1 : 0
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.checkable: true
+                    Accessible.checked: current
+                    Accessible.name: "Workspace layout " + modelData
+                    Accessible.description: Q.LAYOUT_HELP[modelData]
+                    Accessible.onPressAction: root.setLayout(seg.modelData)
+                    Keys.onSpacePressed: root.setLayout(seg.modelData)
+                    Keys.onReturnPressed: root.setLayout(seg.modelData)
 
-                UqText {
-                    anchors.fill: parent
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: seg.modelData.charAt(0).toUpperCase() + seg.modelData.substring(1)
-                    color: seg.current ? Theme.accentText : Theme.text
-                }
-                MouseArea {
-                    id: segMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: root.setLayout(seg.modelData)
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 5
+                        UqText {
+                            text: Q.layoutGlyph(seg.modelData)
+                            color: seg.current ? Theme.accentText : Theme.textMuted
+                        }
+                        UqText {
+                            text: seg.label
+                            color: seg.current ? Theme.accentText : Theme.text
+                        }
+                    }
+                    MouseArea {
+                        id: segMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.setLayout(seg.modelData)
+                    }
                 }
             }
         }

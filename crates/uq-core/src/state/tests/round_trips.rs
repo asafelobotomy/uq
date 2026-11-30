@@ -182,7 +182,7 @@ fn layouts_section_rejects_bad_input() {
         .collect();
     for bad in [
         serde_json::json!({"workspaces": many}),
-        serde_json::json!({"workspaces": {"web": "monocle"}}),
+        serde_json::json!({"workspaces": {"web": "spiral"}}),
         serde_json::json!({"workspaces": {"a\nb": "dwindle"}}),
         serde_json::json!({"workspaces": {"name:": "dwindle"}, "extra": 1}),
         serde_json::json!({"workspaces": {"a".repeat(65): "dwindle"}}),

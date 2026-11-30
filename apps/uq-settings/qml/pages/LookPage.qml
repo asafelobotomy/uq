@@ -28,7 +28,7 @@ SettingsPage {
     readonly property var master: layouts.master || {}
     readonly property var scrolling: layouts.scrolling || {}
     readonly property bool ready: App.uqdUp
-    readonly property var layoutNames: ["dwindle", "master", "scrolling"]
+    readonly property var layoutNames: ["dwindle", "master", "scrolling", "monocle", "grid", "columns"]
     /// The rendered theme's tokens: what "Use theme" means right now, for seeding overrides.
     readonly property var tokens: {
         try {
@@ -44,17 +44,23 @@ SettingsPage {
     readonly property var dLayouts: defaults.layouts || {}
     /// Where each row's live value comes from, by setting id (uqd's Explain); {} when unknown.
     readonly property var sources: snap.sources || {}
-    readonly property var layoutLabels: ({ dwindle: "Dwindle", master: "Master", scrolling: "Scrolling" })
+    readonly property var layoutLabels: ({ dwindle: "Dwindle", master: "Master", scrolling: "Scrolling", monocle: "Monocle", grid: "Grid", columns: "Columns" })
     /// Each layout drawn as window rectangles `[x, y, w, h]` (fractions of the tile).
     readonly property var layoutShapes: ({
         dwindle: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]],
         master: [[0, 0, 0.55, 1], [0.55, 0, 0.45, 1 / 3], [0.55, 1 / 3, 0.45, 1 / 3], [0.55, 2 / 3, 0.45, 1 / 3]],
-        scrolling: [[-0.3, 0, 0.42, 1], [0.12, 0, 0.6, 1], [0.72, 0, 0.5, 1]]
+        scrolling: [[-0.3, 0, 0.42, 1], [0.12, 0, 0.6, 1], [0.72, 0, 0.5, 1]],
+        monocle: [[0.08, 0.12, 0.92, 0.88], [0.04, 0.06, 0.92, 0.88], [0, 0, 0.92, 0.88]],
+        grid: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]],
+        columns: [[0, 0, 0.25, 1], [0.25, 0, 0.25, 1], [0.5, 0, 0.25, 1], [0.75, 0, 0.25, 1]]
     })
     readonly property var layoutHelp: ({
         dwindle: "Each new window splits the space of the one before.",
         master: "One large window, the others stacked beside it.",
-        scrolling: "Windows in columns on a strip that scrolls sideways."
+        scrolling: "Windows in columns on a strip that scrolls sideways.",
+        monocle: "One window at a time fills the screen.",
+        grid: "Windows in equal rows and columns.",
+        columns: "Every window a column, all the same width."
     })
     /// The default layout in effect: the saved one, else uQ's default.
     readonly property string currentLayout: layouts.default || dLayouts.default || "dwindle"
@@ -134,64 +140,9 @@ SettingsPage {
         page: page
     }
 
-    SettingsTab {
-        title: "Motion"
-        iconName: "tool-animator"
-
-        SettingsCard {
-            title: "Animations"
-            iconName: "tool-animator"
-
-            OverrideSwitch {
-                settingId: "animations"
-                iconName: "media-playback-start-symbolic"
-                source: page.sourceOf("animations")
-                onReapply: lm.reapply("look")
-                label: "Animations"
-                highlight: App.highlight
-                enabled: page.ready
-                fallback: !!page.dLook.animations
-                value: page.saved(page.look, "animations")
-                onChosen: v => page.setLook("animations", v)
-                Layout.fillWidth: true
-            }
-            OverrideSlider {
-                busy: lm.busy
-                settingId: "animation-speed"
-                iconName: "speedometer"
-                source: page.sourceOf("animation-speed")
-                onReapply: lm.reapply("look")
-                label: "Speed"
-                highlight: App.highlight
-                enabled: page.ready
-                from: 0.25
-                to: 4
-                stepSize: 0.05
-                fallback: page.num(page.dLook.animation_speed)
-                lowLabel: "Slower"
-                highLabel: "Faster"
-                value: page.saved(page.look, "animation_speed")
-                onChosen: v => page.setLook("animation_speed", v)
-                Layout.fillWidth: true
-            }
-        }
-        SettingsCard {
-            title: "Comfort"
-            iconName: "preferences-desktop-accessibility"
-
-            SwitchRow {
-                objectName: "reduceMotion"
-                settingId: "reduce-motion"
-                iconName: "preferences-desktop-accessibility"
-                label: "Reduce motion"
-                help: "Turns window animations off; fades and wallpaper changes happen at once."
-                highlight: App.highlight
-                value: !!page.snap.reduce_motion
-                enabled: page.ready && !lm.busy
-                Layout.fillWidth: true
-                onChosen: on => lm.setReduceMotion(on)
-            }
-        }
+    MotionTab {
+        lm: lm
+        page: page
     }
 
     LayoutsTab {

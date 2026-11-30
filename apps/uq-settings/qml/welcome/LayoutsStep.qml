@@ -27,7 +27,10 @@ QQC2.ScrollView {
     readonly property var layouts: [
         { id: "dwindle", name: "Dwindle", text: "Each new window splits the space of the one you're in, so they spiral inwards.", boxes: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] },
         { id: "master", name: "Master", text: "One large window on the left, and the rest stacked beside it.", boxes: [[0, 0, 0.6, 1], [0.6, 0, 0.4, 0.5], [0.6, 0.5, 0.4, 0.5]] },
-        { id: "scrolling", name: "Scrolling", text: "Windows sit side by side in columns, and the row scrolls sideways as you add more.", boxes: [[0, 0, 0.45, 1], [0.5, 0, 0.45, 1], [0.95, 0, 0.45, 1]] }
+        { id: "scrolling", name: "Scrolling", text: "Windows sit side by side in columns, and the row scrolls sideways as you add more.", boxes: [[0, 0, 0.45, 1], [0.5, 0, 0.45, 1], [0.95, 0, 0.45, 1]] },
+        { id: "monocle", name: "Monocle", text: "One window at a time fills the screen, and the others wait behind it.", boxes: [[0, 0, 1, 1]] },
+        { id: "grid", name: "Grid", text: "Windows share the screen in equal rows and columns.", boxes: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 1, 0.5]] },
+        { id: "columns", name: "Columns", text: "Every window is a column of the screen's height, all the same width.", boxes: [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]] }
     ]
 
     contentWidth: availableWidth

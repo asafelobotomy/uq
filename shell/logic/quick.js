@@ -3,7 +3,22 @@
 // Pure logic for the quick-settings panel and the OSD. No Quickshell imports; the QML layer
 // maps live objects to the plain shapes documented below.
 
-var LAYOUTS = ["dwindle", "master", "scrolling"];
+// Every window layout (uqd's names), as the panel's layout switch and the bar list them.
+var LAYOUTS = ["dwindle", "master", "scrolling", "monocle", "grid", "columns"];
+// A layout's sign beside a workspace on the bar; an unknown layout has dwindle's.
+var LAYOUT_GLYPHS = { dwindle: "◩", master: "▥", scrolling: "▤", monocle: "▣", grid: "▦", columns: "◫" };
+function layoutGlyph(l) {
+    return Object.prototype.hasOwnProperty.call(LAYOUT_GLYPHS, l) ? LAYOUT_GLYPHS[l] : LAYOUT_GLYPHS.dwindle;
+}
+// What a layout does, in a line (the switch's tooltip; the same words as Settings).
+var LAYOUT_HELP = {
+    dwindle: "Each new window splits the space of the one before.",
+    master: "One large window, the others stacked beside it.",
+    scrolling: "Windows in columns on a strip that scrolls sideways.",
+    monocle: "One window at a time fills the screen.",
+    grid: "Windows in equal rows and columns.",
+    columns: "Every window a column, all the same width."
+};
 // -e4 matches brightnessArgs, so the read and the steps report percent on the same scale.
 var BRIGHTNESS_READ = ["brightnessctl", "-m", "-e4"];
 var OSD_STARTUP_MS = 2000;

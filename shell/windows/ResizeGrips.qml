@@ -10,9 +10,10 @@ import "../logic/grips.js" as Grips
 
 // Resize grips: the gap between two tiled windows can be dragged, and only the gap moves: the
 // windows on either side share what they had, so their far edges stay where they are. Between
-// two columns, one widens by what the other gives up, both set at once as fractions of the
-// screen with the left one's left edge pinned (the bridge's `columns`: Hyprland's own resize
-// doesn't give a column the width it is asked for, and the layout would scroll); between two
+// two columns of the scrolling layout, one widens by what the other gives up, both set at once as
+// fractions of the screen with the left one's left edge pinned (the bridge's `columns`: Hyprland's
+// own resize doesn't give a column the width it is asked for, and the layout would scroll); in the
+// other layouts the left window is given its new width and Hyprland moves the split; between two
 // windows stacked in a column, the upper one's height changes and the lower one gets the rest. Under the pointer the gap shows
 // a small grip and a resize cursor. Which gaps count is in logic/grips.js.
 //
@@ -45,13 +46,18 @@ Scope {
             root.windows = out;
         }
     }
-    function refresh() {
-        HyprRefresh.request();
+    function refresh(layouts) {
+        HyprRefresh.request(layouts ? { workspaces: true } : null);
     }
 
     Component.onCompleted: {
         rebuild();
-        refresh();
+        refresh(true);
+    }
+    // A workspace was given another layout.
+    Connections {
+        target: Bridge
+        function onLayoutChanged(ws, layout) { root.refresh(true); }
     }
     Timer {
         id: debounce
@@ -70,9 +76,12 @@ Scope {
             case "changefloatingmode":
             case "fullscreen":
             case "pin":
+                root.refresh();
+                break;
             case "workspacev2":
             case "configreloaded":
-                root.refresh();
+                // The workspace shown, or its layout, may be another now.
+                root.refresh(true);
                 break;
             }
         }
@@ -97,8 +106,19 @@ Scope {
             required property var modelData
             readonly property var monitor: Hyprland.monitorFor(modelData)
             readonly property int wsId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : 0
+            // The workspace shown uses the scrolling layout: its columns are resized as columns
+            // (see above). In every other layout the window before the gap is resized and
+            // Hyprland moves the split, as it does for two windows stacked.
+            readonly property string tiledLayout: {
+                var o = monitor && monitor.activeWorkspace ? monitor.activeWorkspace.lastIpcObject : null;
+                return o && typeof o.tiledLayout === "string" ? o.tiledLayout : "";
+            }
+            readonly property bool scrolling: tiledLayout === "scrolling"
+            // Grid and columns (uQ's Lua layouts) and monocle size the windows themselves: a grip
+            // there would move nothing.
+            readonly property bool fixedSizes: tiledLayout === "monocle" || tiledLayout.indexOf("lua:") === 0
             readonly property var live: {
-                if (!root.enabled || wsId < 1)
+                if (!root.enabled || wsId < 1 || fixedSizes)
                     return [];
                 var d = win.modelData, on = [];
                 for (var i = 0; i < root.windows.length; i++) {
@@ -199,7 +219,7 @@ Scope {
                             root.dragging = true;
                             // A Full column is maximized as far as Hyprland is concerned, which
                             // would put its width back: un-maximize it first (it keeps its width).
-                            if (grip.col)
+                            if (grip.col && win.scrolling)
                                 [grip.modelData, grip.modelData.other].forEach(function (w) {
                                     if (w.fullscreen === 1)
                                         Bridge.call("Dispatch", ["fullscreen", { address: w.address, mode: "maximized" }])
@@ -213,7 +233,7 @@ Scope {
                             var d = win.modelData;
                             // Columns share the screen less gaps_out on each side; each takes its
                             // window's width plus its borders and gaps_in.
-                            want = grip.col
+                            want = grip.col && win.scrolling
                                 ? ["columns", Grips.columnsCall(grip.modelData, dx,
                                        d.width - WindowLook.gapLeft - WindowLook.gapRight,
                                        WindowLook.windowGap + 2 * WindowLook.border)]
