@@ -88,6 +88,7 @@ fn main() {
         QmlFile::from("qml/pages/look/EffectsTab.qml"),
         QmlFile::from("qml/pages/look/LayoutDrawing.qml"),
         QmlFile::from("qml/pages/look/LayoutsTab.qml"),
+        QmlFile::from("qml/pages/look/MotionTab.qml"),
         QmlFile::from("qml/pages/look/PixelSlider.qml"),
         QmlFile::from("qml/pages/look/WindowLookTab.qml"),
         QmlFile::from("qml/pages/ProfilesPage.qml"),

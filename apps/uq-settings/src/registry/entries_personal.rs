@@ -102,7 +102,7 @@ pub(crate) static WALLPAPER_SETTINGS: [SearchEntry; 6] = [
     ),
 ];
 
-pub(crate) static LOOK_SETTINGS: [SearchEntry; 16] = [
+pub(crate) static LOOK_SETTINGS: [SearchEntry; 22] = [
     entry(
         "gaps-inner",
         "Gaps between windows",
@@ -148,6 +148,36 @@ pub(crate) static LOOK_SETTINGS: [SearchEntry; 16] = [
         "animation-speed",
         "Animation speed",
         &["faster", "slower", "motion", "transitions"],
+    ),
+    entry(
+        "window-animation",
+        "How windows open and close",
+        &["animation style", "pop", "slide", "unfold", "transitions"],
+    ),
+    entry(
+        "workspace-animation",
+        "How workspaces switch",
+        &["animation style", "slide", "fade", "transitions"],
+    ),
+    entry(
+        "bounce",
+        "Springy windows",
+        &["spring", "bounce", "overshoot", "animation"],
+    ),
+    entry(
+        "dim-inactive",
+        "Dim windows without focus",
+        &["dimming", "darken", "inactive", "focus"],
+    ),
+    entry(
+        "dim-strength",
+        "How much to dim",
+        &["dimming", "darken", "inactive"],
+    ),
+    entry(
+        "wobble",
+        "Wobbly windows",
+        &["jelly", "compiz", "wobble", "effects"],
     ),
     entry(
         "reduce-motion",

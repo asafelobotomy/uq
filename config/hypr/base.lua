@@ -91,6 +91,10 @@ hl.config({
         rounding_power   = 2,
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
+        -- Dimming windows without focus is off; this is how dark it is when turned on
+        -- (Settings › Look and layouts › Effects). Hyprland's own 0.5 is very dark.
+        dim_inactive     = false,
+        dim_strength     = 0.2,
         shadow = {
             enabled      = true,
             range        = 4,
@@ -224,6 +228,24 @@ function uq.move(dir)
         hl.dispatch(hl.dsp.window.swap({ direction = dir }))
     end
 end
+-- Whether the focused tiled window sits against the right-hand side with a window to its left:
+-- then its left edge is the one that moves, and "wider" has to push it the other way.
+local function grows_leftwards()
+    local ok, res = pcall(function()
+        local w = hl.get_active_window()
+        local function ws_of(x) local v = x.workspace; return type(v) == "number" and v or v.id end
+        local mine, left, right = ws_of(w), w.at.x, w.at.x + w.size.x
+        local before, after = false, false
+        for _, o in ipairs(hl.get_windows()) do
+            if o.address ~= w.address and not o.floating and ws_of(o) == mine then
+                if o.at.x >= right - 1 then after = true end
+                if o.at.x + o.size.x <= left + 1 then before = true end
+            end
+        end
+        return before and not after
+    end)
+    return ok and res == true
+end
 -- Make the window wider (step > 0) or narrower: its column in the scrolling layout, the master
 -- area in master, the window's split in dwindle. Grid, columns and monocle size windows
 -- themselves, so there is nothing to change there.
@@ -233,11 +255,31 @@ function uq.resize(step)
         hl.dispatch(hl.dsp.window.resize({ x = step * 400, y = 0, relative = true }))
     elseif layout == "scrolling" then
         hl.dispatch(hl.dsp.layout(string.format("colresize %+.2f", step)))
-    elseif layout == "master" then
-        hl.dispatch(hl.dsp.layout(string.format("mfact %+.2f", step / 2)))
-    elseif layout == "dwindle" then
-        hl.dispatch(hl.dsp.window.resize({ x = step * 600, y = 0, relative = true }))
+    elseif layout == "master" or layout == "dwindle" then
+        if grows_leftwards() then step = -step end
+        if layout == "master" then
+            hl.dispatch(hl.dsp.layout(string.format("mfact %+.2f", step / 2)))
+        else
+            hl.dispatch(hl.dsp.window.resize({ x = step * 600, y = 0, relative = true }))
+        end
     end
+end
+-- Float the window, or tile it again. A window that floats at nearly the size of the screen
+-- looks as if nothing happened, so it is brought down to a size that shows it floats, and it
+-- always ends up in the middle of the screen (never partly off it).
+function uq.float()
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    pcall(function()
+        local w = hl.get_active_window()
+        if not (w and w.floating) then return end
+        local m = hl.get_active_monitor()
+        local mw, mh = m.width / (m.scale or 1), m.height / (m.scale or 1)
+        if w.size.x > mw * 0.8 or w.size.y > mh * 0.8 then
+            hl.dispatch(hl.dsp.window.resize({ x = math.floor(mw * 0.6), y = math.floor(mh * 0.6) }))
+        end
+    end)
+    local ok, w = pcall(hl.get_active_window)
+    if ok and w and w.floating then hl.dispatch(hl.dsp.window.center()) end
 end
 
 -- Animation curves and leaves are rendered into generated.lua (look.animation_speed scales them).
@@ -311,7 +353,7 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 -- kyko's drop-down terminal (Settings › kyko picks where it comes from).
 hl.bind("F12",                  hl.dsp.exec_cmd("kyko toggle"))
 hl.bind(mainMod .. " + Q",      hl.dsp.window.close())
-hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + V",      function() uq.float() end)
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 
 -- Launchers, quick settings, the notification centre, the lock and the power menu: Quickshell GlobalShortcuts (appid "uq"). Never locked, so they

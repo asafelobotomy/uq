@@ -1,4 +1,4 @@
-// Look's Effects tab: blur, shadows, dimming and opacity.
+// Look's Effects tab: blur, shadows, dimming and wobble.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -81,6 +81,63 @@ SettingsTab {
             fallback: !!page.dLook.shadow
             value: page.saved(page.look, "shadow")
             onChosen: v => page.setLook("shadow", v)
+            Layout.fillWidth: true
+        }
+    }
+    SettingsCard {
+        title: "Focus"
+        iconName: "view-visible"
+
+        OverrideSwitch {
+            settingId: "dim-inactive"
+            iconName: "contrast"
+            source: page.sourceOf("dim-inactive")
+            onReapply: lm.reapply("look")
+            label: "Dim windows without focus"
+            help: "The window you are working in stays bright, the others darken a little."
+            highlight: App.highlight
+            enabled: page.ready
+            fallback: !!page.dLook.dim_inactive
+            value: page.saved(page.look, "dim_inactive")
+            onChosen: v => page.setLook("dim_inactive", v)
+            Layout.fillWidth: true
+        }
+        OverrideSlider {
+            busy: lm.busy
+            settingId: "dim-strength"
+            iconName: "brightness-low"
+            source: page.sourceOf("dim-strength")
+            onReapply: lm.reapply("look")
+            label: "How much to dim"
+            highlight: App.highlight
+            enabled: page.ready
+            from: 0.05
+            to: 0.9
+            stepSize: 0.05
+            fallback: page.num(page.dLook.dim_strength)
+            lowLabel: "A little"
+            highLabel: "A lot"
+            value: page.saved(page.look, "dim_strength")
+            onChosen: v => page.setLook("dim_strength", v)
+            Layout.fillWidth: true
+        }
+    }
+    SettingsCard {
+        title: "Wobbly windows"
+        iconName: "preferences-desktop-effects"
+
+        OverrideSwitch {
+            settingId: "wobble"
+            iconName: "transform-shear-right"
+            source: page.sourceOf("wobble")
+            onReapply: lm.reapply("look")
+            label: "Windows wobble as they move"
+            help: "A window bends like jelly while you move or resize it. Needs Hyprland 0.57 or newer."
+            highlight: App.highlight
+            enabled: page.ready
+            fallback: !!page.dLook.wobble
+            value: page.saved(page.look, "wobble")
+            onChosen: v => page.setLook("wobble", v)
             Layout.fillWidth: true
         }
     }

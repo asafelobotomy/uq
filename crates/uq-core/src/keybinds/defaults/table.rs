@@ -41,7 +41,7 @@ pub(crate) static DEFAULTS: [Default; 73] = [
         label: "Float or tile the window",
         group: Group::Windows,
         combo: Some("SUPER + V"),
-        action: DefaultAction::Raw("hl.dsp.window.float({ action = \"toggle\" })"),
+        action: DefaultAction::Raw("function() uq.float() end"),
         locked: false,
         repeating: false,
         release: false,

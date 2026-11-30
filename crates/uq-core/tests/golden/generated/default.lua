@@ -51,7 +51,7 @@ hl.define_submap("uq_capture", function() hl.bind("SUPER + SHIFT + CTRL + ALT + 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'command -v kyko >/dev/null && exec kyko; exec kitty'"), { description = "uq:uq.terminal" })
 hl.bind("F12", hl.dsp.exec_cmd("kyko toggle"), { description = "uq:uq.terminal.dropdown" })
 hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "uq:uq.close" })
-hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }), { description = "uq:uq.float" })
+hl.bind("SUPER + V", function() uq.float() end, { description = "uq:uq.float" })
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "uq:uq.exit" })
 hl.bind("SUPER + Space", hl.dsp.global("uq:lookseedo"), { description = "uq:uq.lookseedo" })
 hl.bind("SUPER + period", hl.dsp.global("uq:emoji"), { description = "uq:uq.emoji" })

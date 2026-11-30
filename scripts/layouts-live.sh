@@ -4,7 +4,10 @@
 #
 #   scripts/layouts-live.sh
 #
-# EXPLORE (first pass): prints what each layout does with four windows and each shortcut.
+# On one workspace per layout (dwindle, master, scrolling, monocle, grid, columns), with four
+# windows: where the layout puts them, Super+arrows (focus), with Shift (move) and with Ctrl
+# (resize), the resize grips in the gaps, and Super+V (float and tile again). Screenshots go to
+# UQ_CAPTURE_DIR when it is set. Exit 77 = skipped.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -117,96 +120,156 @@ keys() { # "super shift" Left
 }
 lua() { hc eval "$1"; }
 
-echo "=========== lua api"
-lua 'local f = io.open("'"$tmp"'/api.txt", "w")
-local function dump(name, o)
-  f:write(name, " type=", type(o), "\n")
-  local ok, e = pcall(function() for k, v in pairs(o) do f:write("  ", tostring(k), " = ", tostring(v), "\n") end end)
-  if not ok then f:write("  pairs: ", tostring(e), "\n") end
-  local mt = getmetatable(o)
-  if mt then for k, v in pairs(mt) do f:write("  mt.", tostring(k), " = ", tostring(v), "\n")
-    if type(v) == "table" then for k2, v2 in pairs(v) do f:write("    ", tostring(k2), " = ", tostring(v2), "\n") end end end end
-  for _, k in ipairs({"layout", "tiled_layout", "tiledLayout", "id", "name", "windows", "has_fullscreen"}) do
-    local ok2, v = pcall(function() return o[k] end)
-    f:write("  .", k, " -> ", tostring(ok2), " ", tostring(v), "\n")
-  end
-end
-dump("workspace", hl.get_active_workspace())
-dump("hl", hl)
-dump("hl.layout", hl.layout)
-dump("hl.dsp", hl.dsp)
-dump("hl.dsp.window", hl.dsp.window)
-f:close()'
-cat "$tmp/api.txt" 2>/dev/null | head -150
-
 gap_drag() { # x y dx dy : press at x,y in a gap and drag
     send "move $(($1 - 30)) $2" "sleep 150" "move $1 $2" "sleep 400" "button 272 down" "sleep 100"
     local i; for i in $(seq 1 10); do send "move $(($1 + $3 * i / 10)) $(($2 + $4 * i / 10))" "sleep 30"; done
     send "sleep 200" "button 272 up"; drain; settle
 }
+win() { clients | jq -r --arg t "$1" --arg k "$2" '.[] | select(.title == $t) | {x: .at[0], y: .at[1], w: .size[0], h: .size[1], floating: .floating, geo: "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"} | .[$k]'; }
+focus() { hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$1")\" })" >/dev/null; settle 0.5; }
+# Distinct values of at[0] (k=0) or at[1] (k=1) among the workspace's tiled windows.
+distinct() { clients | jq --argjson k "$1" '[.[] | select(.workspace.id == '"$ws"' and .floating == false) | .at[$k]] | unique | length'; }
+# The tiled windows on the workspace that overlap another or reach outside the screen.
+untidy() {
+    clients | jq -r '[.[] | select(.workspace.id == '"$ws"' and .floating == false)] as $w
+        | [range(0; $w | length) as $i | $w[$i] as $a
+            | (if $a.at[0] < 0 or $a.at[1] < 0 or $a.at[0] + $a.size[0] > 1280 or $a.at[1] + $a.size[1] > 720 then "\($a.title) is off the screen" else empty end),
+              (range($i + 1; $w | length) as $j | $w[$j] as $b
+                | if $a.at[0] < $b.at[0] + $b.size[0] and $b.at[0] < $a.at[0] + $a.size[0]
+                     and $a.at[1] < $b.at[1] + $b.size[1] and $b.at[1] < $a.at[1] + $a.size[1]
+                  then "\($a.title) overlaps \($b.title)" else empty end)] | join("; ")'
+}
+near() { [ $(( $1 - $2 )) -le 3 ] && [ $(( $2 - $1 )) -le 3 ]; }
+
+# What Hyprland's Lua gives for a window and a screen (uq.float and uq.resize in base.lua read these).
+lua 'local f = io.open("'"$tmp"'/api.txt", "w")
+for name, get in pairs({ monitor = hl.get_active_monitor, workspace = hl.get_active_workspace }) do
+  local o = get()
+  for _, k in ipairs({ "width", "height", "scale", "x", "y", "size", "position", "id", "name", "tiled_layout" }) do
+    local ok, v = pcall(function() return o[k] end)
+    f:write(name, ".", k, " = ", tostring(ok and v), "\n")
+  end
+end
+f:close()' >/dev/null
+sed 's/^/  lua: /' "$tmp/api.txt" 2>/dev/null
+
 ws=1
 n=0
 for layout in dwindle master scrolling monocle lua:grid lua:columns; do
     n=$((n + 1)); ws=$n; tag=${layout#lua:}
-    echo "=========== $layout (workspace $ws)"
-    lua "hl.workspace_rule({ workspace = \"$ws\", layout = \"$layout\" })"
+    echo "=========== $tag (workspace $ws)"
+    lua "hl.workspace_rule({ workspace = \"$ws\", layout = \"$layout\" })" >/dev/null
     hc dispatch "hl.dsp.focus({ workspace = $ws })" >/dev/null; settle 0.6
     for w in a b c d; do open_window "$tag-$w"; settle 0.8; done
-    snap "  open"
-    keys super Left;  echo "  super+left active=$(active)"
-    keys super Left;  echo "  super+left active=$(active)"
-    keys super Right; echo "  super+right active=$(active)"
-    keys super Up;    echo "  super+up active=$(active)"
-    keys super Down;  echo "  super+down active=$(active)"
-    hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$tag-d")\" })" >/dev/null; settle 0.5
-    keys "super shift" Left;  snap "  super+shift+left"
-    keys "super shift" Right; snap "  super+shift+right"
-    keys "super shift" Up;    snap "  super+shift+up"
-    keys "super shift" Down;  snap "  super+shift+down"
-    keys "super ctrl" Right;  snap "  super+ctrl+right"
-    keys "super ctrl" Left;   snap "  super+ctrl+left"
-    hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$tag-a")\" })" >/dev/null; settle 0.5
-    keys "super ctrl" Right;  snap "  a: super+ctrl+right"
-    keys "super ctrl" Left;   snap "  a: super+ctrl+left"
-    if [ "$layout" = dwindle ] || [ "$layout" = master ]; then
-        ax=$(clients | jq -r --arg t "$tag-a" '.[] | select(.title == $t) | .at[0] + .size[0]')
-        gap_drag $((ax + 7)) 360 100 0; snap "  col grip +100 (gap at $((ax + 7)))"; shot "$tag-grip"
-        bx=$(clients | jq -r --arg t "$tag-b" '.[] | select(.title == $t) | .at[0] + 100')
-        by=$(clients | jq -r --arg t "$tag-b" '.[] | select(.title == $t) | .at[1] + .size[1]')
-        gap_drag "$bx" $((by + 7)) 0 60; snap "  row grip +60 (gap at $bx,$((by + 7)))"
+    snap "  open"; shot "$tag"
+    a="$tag-a"; d="$tag-d"
+
+    # Where the layout puts four windows.
+    case $tag in
+    dwindle|master|grid|columns)
+        u=$(untidy); [ -z "$u" ] || check "$tag: $u" ;;
+    esac
+    case $tag in
+    master)  [ "$(win "$a" h)" -gt 600 ] && [ "$(distinct 0)" = 2 ] || check "master: one tall window and a stack beside it expected" ;;
+    monocle) [ "$(distinct 0)" = 1 ] && [ "$(win "$d" w)" -gt 1200 ] || check "monocle: every window should fill the screen" ;;
+    grid)    [ "$(distinct 0)" = 2 ] && [ "$(distinct 1)" = 2 ] || check "grid: two rows of two expected" ;;
+    columns) [ "$(distinct 0)" = 4 ] && [ "$(distinct 1)" = 1 ] || check "columns: four columns side by side expected" ;;
+    scrolling) [ "$(win "$d" x)" -ge 0 ] && [ $(( $(win "$d" x) + $(win "$d" w) )) -le 1280 ] || check "scrolling: the focused window should be on screen" ;;
+    esac
+
+    # Super+arrows: focus moves in every layout (through the windows in monocle).
+    [ "$(active)" = "$d" ] || check "$tag: the window opened last should be focused (it is $(active))"
+    keys super Left
+    [ "$(active)" != "$d" ] || check "$tag: Super+Left didn't move focus"
+    if [ "$tag" = monocle ]; then
+        keys super Right
+        [ "$(active)" = "$d" ] || check "monocle: Super+Right should come back to $d (it is $(active))"
+        shot "$tag-cycled"
     fi
-    hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$tag-d")\" })" >/dev/null; settle 0.5
-    : >"$tmp/mark"; ev0=$(wc -l <"$tmp/events.log")
-    keys super v; snap "  super+v (float)"; shot "$tag-float"
-    tail -n +$((ev0 + 1)) "$tmp/events.log" | cut -d' ' -f2- | grep -v "^activelayout\|^windowtitle" | head -n 20 | sed 's/^/    ev: /'
-    keys "super shift" Right; snap "  floating: super+shift+right"
-    keys "super ctrl" Right; snap "  floating: super+ctrl+right"
-    keys super v; snap "  super+v again"
+
+    # Super+Shift+arrows: the window moves, and comes back.
+    focus "$d"; g0=$(win "$d" geo)
+    if [ "$tag" != monocle ]; then
+        keys "super shift" Left
+        [ "$(win "$d" x)" -lt "${g0%%,*}" ] || check "$tag: Super+Shift+Left didn't move $d left ($g0, now $(win "$d" geo))"
+        [ "$(active)" = "$d" ] || check "$tag: the moved window should keep focus"
+        keys "super shift" Right
+        [ "$(win "$d" geo)" = "$g0" ] || check "$tag: Super+Shift+Right didn't bring $d back ($g0, now $(win "$d" geo))"
+    fi
+    case $tag in
+    dwindle|master|grid)
+        y0=$(win "$d" y)
+        keys "super shift" Up
+        [ "$(win "$d" y)" -lt "$y0" ] || check "$tag: Super+Shift+Up didn't move $d up"
+        keys "super shift" Down
+        [ "$(win "$d" geo)" = "$g0" ] || check "$tag: Super+Shift+Down didn't bring $d back ($g0, now $(win "$d" geo))" ;;
+    esac
+
+    # Super+Ctrl+arrows: wider and narrower mean the focused window, whichever side it is on.
+    case $tag in
+    dwindle|master|scrolling)
+        for t in "$d" "$a" "$tag-c"; do
+            # The first scrolling window is Full (maximized), which has no wider.
+            [ "$tag" = scrolling ] && [ "$t" = "$a" ] && continue
+            focus "$t"; w0=$(win "$t" w)
+            keys "super ctrl" Right
+            [ "$(win "$t" w)" -gt $((w0 + 20)) ] || check "$tag: Super+Ctrl+Right didn't make $t wider ($w0, now $(win "$t" w))"
+            keys "super ctrl" Left
+            near "$(win "$t" w)" "$w0" || check "$tag: Super+Ctrl+Left didn't bring $t back to $w0 (now $(win "$t" w))"
+        done ;;
+    grid|columns|monocle)
+        focus "$d"; keys "super ctrl" Right
+        [ "$(win "$d" geo)" = "$g0" ] || check "$tag: Super+Ctrl+Right should leave the layout's own sizes alone" ;;
+    esac
+
+    # The grips in the gaps: between columns and between rows.
+    case $tag in
+    dwindle|master)
+        focus "$a"; w0=$(win "$a" w)
+        gap_drag $(( $(win "$a" x) + w0 + 7 )) 360 100 0
+        [ "$(win "$a" w)" -gt $((w0 + 60)) ] || check "$tag: dragging the gap beside $a didn't make it wider ($w0, now $(win "$a" w))"
+        shot "$tag-grip"
+        b="$tag-b"; h0=$(win "$b" h)
+        gap_drag $(( $(win "$b" x) + 100 )) $(( $(win "$b" y) + h0 + 7 )) 0 60
+        [ "$(win "$b" h)" -gt $((h0 + 30)) ] || check "$tag: dragging the gap under $b didn't make it taller ($h0, now $(win "$b" h))" ;;
+    esac
+
+    # Super+V: the window floats in the middle of the screen at a size that shows it floats,
+    # keeps the keyboard, and tiles again.
+    focus "$d"; ev0=$(wc -l <"$tmp/events.log")
+    # Who moves focus, should it move: every focus change with the Lua that was running.
+    lua 'uq_trace = io.open("'"$tmp"'/trace-'"$tag"'.txt", "w")
+uq_trace_sub = hl.on("window.active", function(w)
+  uq_trace:write(os.clock(), " active ", tostring(w and w.title), "\n", debug.traceback(), "\n"); uq_trace:flush()
+end)' >/dev/null
+    keys super v; shot "$tag-float"
+    lua 'if uq_trace_sub then pcall(function() uq_trace_sub:remove() end) end' >/dev/null
+    f="$tag: Super+V"
+    [ "$(win "$d" floating)" = true ] || check "$f didn't float $d"
+    if [ "$(active)" != "$d" ]; then
+        check "$f: the floated window lost the keyboard (to $(active))"
+        snap "  float"
+        sed 's/^/    trace: /' "$tmp/trace-$tag.txt" 2>/dev/null | head -n 60
+        tail -n +$((ev0 + 1)) "$tmp/events.log" | cut -d' ' -f2- | grep -v "^activelayout\|^windowtitle" | head -n 20 | sed 's/^/    ev: /'
+    fi
+    fx=$(win "$d" x); fy=$(win "$d" y); fw=$(win "$d" w); fh=$(win "$d" h)
+    [ "$fx" -ge 0 ] && [ "$fy" -ge 0 ] && [ $((fx + fw)) -le 1280 ] && [ $((fy + fh)) -le 720 ] \
+        || check "$f left $d partly off the screen ($(win "$d" geo))"
+    [ "$fw" -le 1024 ] || check "$f left $d as wide as the screen ($(win "$d" geo))"
+    focus "$d"
+    keys "super shift" Right
+    [ "$(win "$d" x)" -gt "$fx" ] || check "$tag: Super+Shift+Right didn't move the floating window"
+    keys "super ctrl" Right
+    [ "$(win "$d" w)" -gt "$fw" ] || check "$tag: Super+Ctrl+Right didn't widen the floating window"
+    keys super v
+    [ "$(win "$d" floating)" = false ] || check "$f again didn't tile $d"
+    [ "$(clients | jq '[.[] | select(.workspace.id == '"$ws"' and .floating)] | length')" = 0 ] \
+        || check "$f again floated another window"
 done
-echo "=========== options"
-for o in 'hl.config({ decoration = { wobble = { enabled = true } } })' \
-         'hl.config({ decoration = { dim_inactive = true, dim_strength = 0.2 } })' \
-         'hl.curve("uqSpring", { type = "spring", mass = 1, stiffness = 238.12, damping = 24.21 })' \
-         'hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "uqSpring" })' \
-         'hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "gnomed" })' \
-         'hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "slide" })' \
-         'hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "slidefade 20%" })' \
-         'hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.94, bezier = "almostLinear", style = "slidefadevert 20%" })' \
-         'hl.config({ decoration = { nonsense = true } })'; do
-    echo "$o -> $(lua "$o" 2>&1 | tr '\n' ' ') | errors: $(hc configerrors | tr '\n' ' ')"
-done
-shot options
-echo "=========== scrolling float without the shell"
-kill "$qs_pid" 2>/dev/null; sleep 1
-ws=7; lua 'hl.workspace_rule({ workspace = "7", layout = "scrolling" })'
-hc dispatch "hl.dsp.focus({ workspace = 7 })" >/dev/null; settle 0.6
-for w in a b; do open_window "bare-$w"; settle 0.8; done
-snap "  open"
-ev0=$(wc -l <"$tmp/events.log")
-keys super v; snap "  super+v (float)"
-tail -n +$((ev0 + 1)) "$tmp/events.log" | cut -d' ' -f2- | grep -v "^activelayout\|^windowtitle" | head -n 20 | sed 's/^/    ev: /'
-keys super v; snap "  super+v again"
-echo "=========== logs"
-grep -i "uq\[" "$tmp/qs.log" | tail -n 30
-hc configerrors
-exit 0
+
+warned=$(grep -c 'uq\[WIN-001\]' "$tmp/qs.log")
+[ "$warned" = 0 ] || { check "the shell logged $warned window errors"; grep 'uq\[WIN-001\]' "$tmp/qs.log" | head -n 10; }
+errs=$(hc configerrors | grep -v '^\s*$')
+[ -z "$errs" ] || check "Hyprland reports config errors: $errs"
+[ "$bad" = 0 ] || fail "layouts"
+echo "PASS: layouts"

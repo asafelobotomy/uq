@@ -140,64 +140,9 @@ SettingsPage {
         page: page
     }
 
-    SettingsTab {
-        title: "Motion"
-        iconName: "tool-animator"
-
-        SettingsCard {
-            title: "Animations"
-            iconName: "tool-animator"
-
-            OverrideSwitch {
-                settingId: "animations"
-                iconName: "media-playback-start-symbolic"
-                source: page.sourceOf("animations")
-                onReapply: lm.reapply("look")
-                label: "Animations"
-                highlight: App.highlight
-                enabled: page.ready
-                fallback: !!page.dLook.animations
-                value: page.saved(page.look, "animations")
-                onChosen: v => page.setLook("animations", v)
-                Layout.fillWidth: true
-            }
-            OverrideSlider {
-                busy: lm.busy
-                settingId: "animation-speed"
-                iconName: "speedometer"
-                source: page.sourceOf("animation-speed")
-                onReapply: lm.reapply("look")
-                label: "Speed"
-                highlight: App.highlight
-                enabled: page.ready
-                from: 0.25
-                to: 4
-                stepSize: 0.05
-                fallback: page.num(page.dLook.animation_speed)
-                lowLabel: "Slower"
-                highLabel: "Faster"
-                value: page.saved(page.look, "animation_speed")
-                onChosen: v => page.setLook("animation_speed", v)
-                Layout.fillWidth: true
-            }
-        }
-        SettingsCard {
-            title: "Comfort"
-            iconName: "preferences-desktop-accessibility"
-
-            SwitchRow {
-                objectName: "reduceMotion"
-                settingId: "reduce-motion"
-                iconName: "preferences-desktop-accessibility"
-                label: "Reduce motion"
-                help: "Turns window animations off; fades and wallpaper changes happen at once."
-                highlight: App.highlight
-                value: !!page.snap.reduce_motion
-                enabled: page.ready && !lm.busy
-                Layout.fillWidth: true
-                onChosen: on => lm.setReduceMotion(on)
-            }
-        }
+    MotionTab {
+        lm: lm
+        page: page
     }
 
     LayoutsTab {

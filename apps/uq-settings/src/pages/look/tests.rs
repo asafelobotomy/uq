@@ -32,6 +32,8 @@ fn defaults_match_base_lua() {
         ("look", "", "blur_passes", "blur", "passes"),
         ("look", "", "shadow", "shadow", "enabled"),
         ("look", "", "animations", "animations", "enabled"),
+        ("look", "", "dim_inactive", "decoration", "dim_inactive"),
+        ("look", "", "dim_strength", "decoration", "dim_strength"),
         ("layouts", "", "default", "general", "layout"),
         (
             "layouts",
@@ -352,35 +354,35 @@ async fn unknown_field_refused() {
 #[tokio::test]
 async fn every_field_round_trips() {
     let (r, page) = rig().await;
-    let mut writes = vec![
-        (look("gaps_in", json!(7)), "/look/gaps_in", json!(7)),
-        (look("gaps_out", json!(13)), "/look/gaps_out", json!(13)),
-        (
-            look("border_width", json!(3)),
-            "/look/border_width",
-            json!(3),
-        ),
-        (look("rounding", json!(9)), "/look/rounding", json!(9)),
-        (look("blur", json!(false)), "/look/blur", json!(false)),
-        (look("blur_size", json!(5)), "/look/blur_size", json!(5)),
-        (look("blur_passes", json!(2)), "/look/blur_passes", json!(2)),
-        (look("shadow", json!(false)), "/look/shadow", json!(false)),
-        (
-            look("animations", json!(false)),
-            "/look/animations",
-            json!(false),
-        ),
-        (
-            look("animation_speed", json!(1.5)),
-            "/look/animation_speed",
-            json!(1.5),
-        ),
-        (
-            option("", "default", json!("master")),
-            "/layouts/default",
-            json!("master"),
-        ),
-    ];
+    let mut writes = vec![(
+        option("", "default", json!("master")),
+        "/layouts/default",
+        json!("master"),
+    )];
+    for (field, value) in [
+        ("gaps_in", json!(7)),
+        ("gaps_out", json!(13)),
+        ("border_width", json!(3)),
+        ("rounding", json!(9)),
+        ("blur", json!(false)),
+        ("blur_size", json!(5)),
+        ("blur_passes", json!(2)),
+        ("shadow", json!(false)),
+        ("animations", json!(false)),
+        ("animation_speed", json!(1.5)),
+        ("window_animation", json!("slide")),
+        ("workspace_animation", json!("fade")),
+        ("bounce", json!(true)),
+        ("dim_inactive", json!(true)),
+        ("dim_strength", json!(0.3)),
+        ("wobble", json!(true)),
+    ] {
+        writes.push((
+            look(field, value.clone()),
+            Box::leak(format!("/look/{field}").into_boxed_str()),
+            value,
+        ));
+    }
     for (group, field, value) in [
         ("dwindle", "preserve_split", json!(false)),
         ("dwindle", "smart_split", json!(true)),

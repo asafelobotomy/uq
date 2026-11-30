@@ -15,6 +15,9 @@ hl.config({
         rounding = 14,
         blur = { enabled = true, size = 6, passes = 3 },
         shadow = { enabled = false },
+        dim_inactive = true,
+        dim_strength = 0.25,
+        wobble = { enabled = true },
     },
     animations = { enabled = true },
     dwindle = { preserve_split = true, smart_split = false, force_split = 2 },
@@ -51,15 +54,16 @@ hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1},  {0.32, 1} } }
 hl.curve("linear",       { type = "bezier", points = { {0, 0},     {1, 1}    } })
 hl.curve("almostLinear", { type = "bezier", points = { {0.5, 0.5}, {0.75, 1} } })
 hl.curve("quick",        { type = "bezier", points = { {0.15, 0},  {0.1, 1}  } })
+hl.curve("uqSpring", { type = "spring", mass = 1, stiffness = 238.12, damping = 24.21 })
 
 hl.animation({ leaf = "global",           enabled = true, speed = 6.67, bezier = "default" })
 hl.animation({ leaf = "border",           enabled = true, speed = 3.59, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows",          enabled = true, speed = 3.19, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn",        enabled = true, speed = 2.73, bezier = "easeOutQuint", style = "popin 87%" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 0.99, bezier = "linear",       style = "popin 87%" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 3.19, spring = "uqSpring" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 2.73, spring = "uqSpring",     style = "slide" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 0.99, bezier = "linear",       style = "slide" })
 hl.animation({ leaf = "fade",             enabled = true, speed = 2.02, bezier = "quick" })
 hl.animation({ leaf = "layers",           enabled = true, speed = 2.54, bezier = "easeOutQuint" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 1.29, bezier = "almostLinear", style = "slide" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 1.29, bezier = "almostLinear", style = "slidefade 20%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.29, bezier = "almostLinear", style = "slidefadevert 20%" })
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("XCURSOR_SIZE", "24")
@@ -73,7 +77,7 @@ hl.unbind("all")
 hl.define_submap("uq_capture", function() hl.bind("SUPER + SHIFT + CTRL + ALT + XF86Launch9", hl.dsp.submap("reset")) end)
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'command -v kyko >/dev/null && exec kyko; exec kitty'"), { description = "uq:uq.terminal" })
 hl.bind("F12", hl.dsp.exec_cmd("kyko toggle"), { description = "uq:uq.terminal.dropdown" })
-hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }), { description = "uq:uq.float" })
+hl.bind("SUPER + V", function() uq.float() end, { description = "uq:uq.float" })
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "uq:uq.exit" })
 hl.bind("SUPER + K", hl.dsp.global("uq:lookseedo"), { description = "uq:uq.lookseedo" })
 hl.bind("SUPER + period", hl.dsp.global("uq:emoji"), { description = "uq:uq.emoji" })
