@@ -129,4 +129,8 @@ SettingsTab {
             }
         }
     }
+
+    PointerCard {
+        host: page
+    }
 }

@@ -7,6 +7,22 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Night light.** Settings › Displays › Night light makes the screen's colours warmer: a switch, a warmth slider, and when it is on (all day, sunset to sunrise, or hours you set). Sunset and sunrise use the place set for the weather; until one is set, your hours are used. Quick settings has the same switch and warmth slider on its Display tab. It needs `hyprsunset`, which the package now installs.
+- **Settings › Accessibility**, a new page: **screen zoom** (up to 8×, the view follows the pointer), a **colour filter** for the whole screen (greyscale, inverted, and three for colour blindness), **Reduce motion**, and the way to text size, pointer size and screen scale.
+- **Zoom shortcuts**: Super+Ctrl+= zooms in, Super+Ctrl+- zooms out and Super+Ctrl+0 stops zooming. They are in Keyboard shortcuts with the rest.
+- **Keyboard: special keys** (Settings › Input). What Caps Lock does (Escape, Ctrl, swap with Ctrl, Super, Backspace or nothing), a Compose key for characters such as é, the key for a key's third character such as €, and whether Num Lock is on when you log in.
+- **Touchpad: more of what it can do.** Tap and drag, keeping a drag when a finger lifts for a moment, right-click by corner or by two-finger click, scrolling with two fingers or the edge, and left and right together as a middle click.
+- **Pointer and windows** (Settings › Input › Mouse): a window can take the keyboard when the pointer moves onto it, and the pointer can hide while you type or after it stays still.
+- **Suspend when plugged in.** The idle stages (Settings › Shell) have their own time for suspending on mains power; it was only possible on battery.
+- `scripts/access-live.sh`: a check on a real Hyprland with a real hyprsunset for the colour filters, the zoom shortcuts (pressed on a virtual keyboard) and the night light. It runs in CI.
+- **The lock screen and the login screen follow the 12 or 24-hour clock.** They always showed 24 hours. The login screen picks the change up through the settings helper, with no password for an administrator, like the theme.
+
+### Changed
+
+- Input's Keyboard and Touchpad tabs are files of their own, and the root helper's login-screen code moved to `service/greeter.rs` (the 400-line limit).
+
 ## [0.3.51] - 2026-11-30
 
 ### Added

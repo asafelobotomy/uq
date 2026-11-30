@@ -196,6 +196,11 @@ async fn every_field_round_trips() {
             json!(1300),
         ),
         (
+            setting("idle.suspend_ac", json!(3600)),
+            "/settings/idle/suspend_ac",
+            json!(3600),
+        ),
+        (
             setting("idle.locked_screen_off", json!(45)),
             "/settings/idle/locked_screen_off",
             json!(45),

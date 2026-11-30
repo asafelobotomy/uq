@@ -16,7 +16,16 @@ use crate::xkb_lists::{self, XkbLists};
 
 pub mod gestures;
 
-const KEYBOARD_FIELDS: [&str; 4] = ["layouts", "switch_combo", "repeat_rate", "repeat_delay"];
+const KEYBOARD_FIELDS: [&str; 8] = [
+    "layouts",
+    "switch_combo",
+    "repeat_rate",
+    "repeat_delay",
+    "caps_lock",
+    "compose_key",
+    "third_level",
+    "numlock",
+];
 const MOUSE_FIELDS: [&str; 5] = [
     "sensitivity",
     "accel_profile",
@@ -24,11 +33,16 @@ const MOUSE_FIELDS: [&str; 5] = [
     "left_handed",
     "scroll_factor",
 ];
-const TOUCHPAD_FIELDS: [&str; 4] = [
+const TOUCHPAD_FIELDS: [&str; 9] = [
     "natural_scroll",
     "tap_to_click",
     "disable_while_typing",
     "scroll_factor",
+    "tap_and_drag",
+    "drag_lock",
+    "click_method",
+    "scroll_method",
+    "middle_emulation",
 ];
 /// A device setting's fields are the mouse's.
 const DEVICE_FIELDS: [&str; 5] = MOUSE_FIELDS;
@@ -93,12 +107,17 @@ pub enum Op {
 /// scrolling), else Hyprland's own default. The page seeds "Use default" from this.
 pub fn defaults() -> Value {
     json!({
-        "keyboard": {"repeat_rate": 25, "repeat_delay": 600},
+        "keyboard": {"repeat_rate": 25, "repeat_delay": 600, "numlock": true},
         "touchpad": {
             "natural_scroll": false,
             "tap_to_click": true,
             "disable_while_typing": true,
             "scroll_factor": 1.0,
+            "tap_and_drag": true,
+            "drag_lock": false,
+            "click_method": "areas",
+            "scroll_method": "two_finger",
+            "middle_emulation": false,
         },
         // Hyprland's own, for the swipe options left unset.
         "swipe": {

@@ -10,6 +10,8 @@ mod entries_uq;
 use entries_uq::*;
 mod entries_devices;
 use entries_devices::*;
+mod entries_input;
+use entries_input::*;
 mod entries_system;
 use entries_system::*;
 mod core_pages;

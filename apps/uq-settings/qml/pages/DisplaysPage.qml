@@ -238,6 +238,8 @@ SettingsPage {
         }
     }
 
+    NightLightTab {}
+
     SettingsTab {
         title: "Workspaces"
         iconName: "virtual-desktops"

@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static CORE_PAGES: [PageInfo; 25] = [
+pub(crate) static CORE_PAGES: [PageInfo; 26] = [
     PageInfo {
         id: "appearance",
         name: "Appearance",
@@ -29,6 +29,15 @@ pub(crate) static CORE_PAGES: [PageInfo; 25] = [
         qml: "pages/WallpaperPage.qml",
         settings: &WALLPAPER_SETTINGS,
         domains: &["wallpaper"],
+    },
+    PageInfo {
+        id: "accessibility",
+        name: "Accessibility",
+        icon: "preferences-desktop-accessibility",
+        category: Category::Personal,
+        qml: "pages/AccessibilityPage.qml",
+        settings: &ACCESSIBILITY_SETTINGS,
+        domains: &[],
     },
     PageInfo {
         id: "displays",

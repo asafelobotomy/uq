@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
     entry(
         "pins",
         "Pinned apps",
@@ -102,6 +102,11 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
         "idle-suspend",
         "Suspend on battery",
         &["idle", "sleep", "power", "timeout"],
+    ),
+    entry(
+        "idle-suspend-ac",
+        "Suspend when plugged in",
+        &["idle", "sleep", "power", "timeout", "mains"],
     ),
     entry(
         "idle-locked-screen-off",

@@ -112,6 +112,8 @@ pub struct NightState {
     pub(crate) driver: Arc<dyn NightDriver>,
     /// `None` until the first tick; then the temperature in force (`None` inside is "off").
     pub(crate) applied: Option<Option<u16>>,
+    /// The last call failed and was logged; the retries stay quiet until one works.
+    pub(crate) failing: bool,
 }
 
 impl Default for NightState {
@@ -119,6 +121,7 @@ impl Default for NightState {
         Self {
             driver: Arc::new(NoNightDriver),
             applied: None,
+            failing: false,
         }
     }
 }
@@ -142,8 +145,16 @@ impl Desktop {
             return false;
         }
         match self.night.driver.set(want).await {
-            Ok(()) => self.night.applied = Some(want),
-            Err(e) => tracing::warn!("[NIGHT-001] night light: {e}"),
+            Ok(()) => {
+                self.night.applied = Some(want);
+                self.night.failing = false;
+            }
+            Err(e) => {
+                if !self.night.failing {
+                    tracing::warn!("[NIGHT-001] night light: {e}");
+                }
+                self.night.failing = true;
+            }
         }
         true
     }

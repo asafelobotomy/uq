@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 14] = [
+pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 19] = [
     entry(
         "display-arrangement",
         "Display arrangement",
@@ -94,127 +94,37 @@ pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 14] = [
         "Move workspaces back when a screen returns",
         &["workspace", "return", "dock"],
     ),
-];
-
-pub(crate) static INPUT_SETTINGS: [SearchEntry; 19] = [
     entry(
-        "keyboard-layouts",
-        "Keyboard layouts",
+        "night-light",
+        "Night light",
         &[
-            "keyboard", "language", "layout", "qwerty", "azerty", "dvorak",
+            "blue light",
+            "warm",
+            "redshift",
+            "night shift",
+            "eye strain",
+            "evening",
         ],
     ),
     entry(
-        "layout-switch",
-        "Switch layouts with",
-        &["keyboard", "language", "shortcut", "alt shift", "toggle"],
+        "night-warmth",
+        "Night light warmth",
+        &["colour temperature", "color temperature", "kelvin", "warm"],
     ),
     entry(
-        "repeat-delay",
-        "Delay before keys repeat",
-        &["keyboard", "repeat", "hold", "delay"],
+        "night-schedule",
+        "When night light is on",
+        &["sunset", "sunrise", "schedule", "hours", "all day"],
     ),
     entry(
-        "repeat-rate",
-        "Key repeat speed",
-        &["keyboard", "repeat", "rate", "typing"],
+        "night-from",
+        "Night light turns on at",
+        &["time", "evening", "start"],
     ),
     entry(
-        "mouse-speed",
-        "Pointer speed",
-        &["mouse", "sensitivity", "cursor", "faster", "slower"],
-    ),
-    entry(
-        "mouse-accel",
-        "Pointer acceleration",
-        &["mouse", "acceleration", "flat", "adaptive", "precision"],
-    ),
-    entry(
-        "mouse-natural-scroll",
-        "Natural scrolling",
-        &["mouse", "scroll direction", "reverse", "wheel"],
-    ),
-    entry(
-        "mouse-left-handed",
-        "Left-handed buttons",
-        &["mouse", "swap buttons", "left hand"],
-    ),
-    entry(
-        "mouse-scroll-speed",
-        "Scroll speed",
-        &["mouse", "wheel", "scrolling", "faster"],
-    ),
-    entry(
-        "touchpad-natural-scroll",
-        "Natural scrolling on the touchpad",
-        &["touchpad", "trackpad", "scroll direction", "reverse"],
-    ),
-    entry(
-        "tap-to-click",
-        "Tap to click",
-        &["touchpad", "trackpad", "tap", "click"],
-    ),
-    entry(
-        "disable-while-typing",
-        "Turn the touchpad off while typing",
-        &["touchpad", "trackpad", "palm", "typing"],
-    ),
-    entry(
-        "touchpad-scroll-speed",
-        "Touchpad scroll speed",
-        &["touchpad", "trackpad", "scrolling", "two finger"],
-    ),
-    entry(
-        "device-overrides",
-        "Settings for one pointing device",
-        &["mouse", "touchpad", "trackball", "per device", "device"],
-    ),
-    entry(
-        "gestures",
-        "Touchpad gestures",
-        &[
-            "gesture",
-            "swipe",
-            "pinch",
-            "fingers",
-            "three fingers",
-            "four fingers",
-            "touchpad",
-            "trackpad",
-        ],
-    ),
-    entry(
-        "gesture-swipe-distance",
-        "Swipe distance",
-        &["swipe", "gesture", "workspace", "how far", "sensitivity"],
-    ),
-    entry(
-        "gesture-swipe-invert",
-        "Reverse swipe direction",
-        &[
-            "swipe",
-            "gesture",
-            "natural",
-            "invert",
-            "reverse",
-            "direction",
-        ],
-    ),
-    entry(
-        "gesture-swipe-create",
-        "Swipe past the last workspace to make a new one",
-        &[
-            "swipe",
-            "gesture",
-            "new workspace",
-            "create",
-            "empty workspace",
-        ],
-    ),
-    entry(
-        "gesture-swipe-cancel",
-        "How far to swipe before it switches",
-        &["swipe", "gesture", "cancel", "threshold", "halfway"],
+        "night-to",
+        "Night light turns off at",
+        &["time", "morning", "end"],
     ),
 ];
 

@@ -44,7 +44,7 @@ fn theme_entries_on_appearance_page() {
 #[test]
 fn display_settings_have_keywords() {
     let page = find("displays").expect("the displays page is registered");
-    assert_eq!(page.settings.len(), 14);
+    assert_eq!(page.settings.len(), 19);
     for id in [
         "display-main",
         "display-bar",
@@ -78,7 +78,7 @@ fn search_finds_main_display() {
 #[test]
 fn gesture_settings_have_keywords() {
     let page = find("input").expect("the input page is registered");
-    assert_eq!(page.settings.len(), 19);
+    assert_eq!(page.settings.len(), 31);
     for (id, label) in [
         ("gestures", "Touchpad gestures"),
         ("gesture-swipe-distance", "Swipe distance"),

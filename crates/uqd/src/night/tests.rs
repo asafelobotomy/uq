@@ -54,8 +54,21 @@ async fn warmth_starts_hyprsunset_once_then_talks_to_it() {
 async fn turning_it_off_never_starts_hyprsunset() {
     let dir = tempfile::tempdir().unwrap();
     let d = rig(dir.path());
-    d.set(None).await.unwrap();
-    assert_eq!(log(dir.path()), ["ctl hyprsunset identity"]);
+    // A script written a moment ago can be "text file busy" while another test forks; the call
+    // is best effort, so ask again until it ran.
+    for _ in 0..40 {
+        d.set(None).await.unwrap();
+        if !log(dir.path()).is_empty() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    let lines = log(dir.path());
+    assert!(!lines.is_empty());
+    assert!(
+        lines.iter().all(|l| l == "ctl hyprsunset identity"),
+        "{lines:?}"
+    );
 }
 
 #[tokio::test]
