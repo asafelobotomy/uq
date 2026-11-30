@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.50] - 2026-11-30
+
 ### Added
 
 - **Three more window layouts: Monocle, Grid and Columns.** Monocle shows one window at a time, filling the screen (Super + arrows goes through them). Grid gives every window the same size in rows and columns, and Columns puts them side by side at equal widths. Pick one as the default in Settings › Look and layouts › Layouts or in the Welcome tour, per workspace in Workspaces, from quick settings, or with Super + Alt + O, G and C (beside D, M and S for Dwindle, Master and Scrolling).
