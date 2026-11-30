@@ -154,7 +154,11 @@ who() {
 expect() {
     who; local got=$holder
     if [ "$got" = "$1" ]; then echo "ok: $tag: $2: $1 has the keyboard"
-    else check "$tag: $2: $got has the keyboard, not $1 (Hyprland's active window: '$(active)')"; still "$tag-fail-$words"; fi
+    else
+        check "$tag: $2: $got has the keyboard, not $1 (Hyprland's active window: '$(active)')"; still "$tag-fail-$words"
+        clients | jq -c '[.[] | {t: .title, ws: .workspace.name, at, f: .focusHistoryID, fl: .floating}]' | sed 's/^/    windows: /'
+        grep -h "focused candidate" "$rt"/hypr/*/hyprland.log 2>/dev/null | tail -n 2 | sed 's/^/    hyprland: /'
+    fi
 }
 # A point of a window that is on the screen and that no floating window covers ("" if there is none).
 spot() {
@@ -254,10 +258,11 @@ for layout in dwindle scrolling; do
     else expect "$b" "the window moved to another workspace"; fi
     keys super "$other"; expect "$a" "the workspace the window moved to"
     keys "super shift" "$ws"; keys super "$ws"; click "$a"
-    keys "super shift" s; expect "$b" "the focused window sent to the scratchpad"
-    keys super s; expect "$a" "the scratchpad shown"; still "$tag-7-scratchpad"
+    # Sent to the scratchpad, a window is shown there straight away, still with the keyboard.
+    keys "super shift" s; expect "$a" "the focused window sent to the scratchpad (which opens)"; still "$tag-7-scratchpad"
     keys super s; expect "$b" "the scratchpad hidden"
-    keys super s; keys "super shift" "$ws"; settle; tidy "$a"
+    keys super s; expect "$a" "the scratchpad shown again"
+    keys "super shift" "$ws"; settle; tidy "$a"; expect "$a" "the window taken back out of the scratchpad"
 
     # ---- the shell's popups: they take the keyboard, and give it back to the same window ----
     for combo in "super:space:look=see>do_" "super:a:quick settings" "super:n:the notification centre" "super:Escape:the power menu"; do
