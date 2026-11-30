@@ -79,7 +79,7 @@ impl Layout {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error("unknown layout {0:?} (expected {})", Layout::NAMES)]
+#[error("unknown layout {0:?} (expected {names})", names = Layout::NAMES)]
 pub struct BadLayout(pub String);
 
 impl FromStr for Layout {

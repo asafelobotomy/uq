@@ -142,7 +142,7 @@ fn closed_values() {
         r#"{"kind":"workspace","name":"focus","workspace":11}"#,
         r#"{"kind":"workspace","name":"focus"}"#,
         r#"{"kind":"window","name":"focus","direction":"diag"}"#,
-        r#"{"kind":"uq","name":"layout","layout":"monocle"}"#,
+        r#"{"kind":"uq","name":"layout","layout":"spiral"}"#,
         r#"{"kind":"launch","app":"x.desktop; rm -rf ~"}"#,
         r#"{"kind":"command","command":""}"#,
         r#"{"kind":"command","command":"a\nb"}"#,

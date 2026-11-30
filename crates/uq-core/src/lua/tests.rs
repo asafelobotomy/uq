@@ -255,6 +255,6 @@ fn lua_string_escapes_control_bytes() {
 fn layout_parsing() {
     assert_eq!("scrolling".parse::<Layout>().unwrap(), Layout::Scrolling);
     assert_eq!(Layout::Master.as_str(), "master");
-    assert!("monocle".parse::<Layout>().is_err());
+    assert!("spiral".parse::<Layout>().is_err());
     assert!("Dwindle".parse::<Layout>().is_err());
 }

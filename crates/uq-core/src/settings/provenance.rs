@@ -101,7 +101,11 @@ pub fn expected(row: &OptionRow, state: &State, theme: &Theme) -> Option<Value> 
         // Reduce motion (`ui.reduce_motion`) renders animations off whatever `look` says.
         "look.animations" if s.ui.reduce_motion => Some(Value::Bool(false)),
         "look.animations" => b(look.animations),
-        "layouts.default" => lo.default.map(|l| Value::from(l.as_str())),
+        "look.dim_inactive" => b(look.dim_inactive),
+        "look.dim_strength" => f(look.dim_strength),
+        // Off is left out of the file (the option is new in Hyprland 0.57), so only on reads back.
+        "look.wobble" => look.wobble.filter(|on| *on).map(Value::from),
+        "layouts.default" => lo.default.map(|l| Value::from(l.hypr_name())),
         "layouts.dwindle.preserve_split" => b(lo.dwindle.preserve_split),
         "layouts.dwindle.smart_split" => b(lo.dwindle.smart_split),
         "layouts.dwindle.force_split" => lo.dwindle.force_split.map(|v| Value::from(v.as_int())),

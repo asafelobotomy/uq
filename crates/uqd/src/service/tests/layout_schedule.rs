@@ -111,10 +111,10 @@ async fn invalid_layout_rejected() {
     let mut r = rig();
     let err = r
         .desktop
-        .set_layout("1", "monocle", Origin::Settings)
+        .set_layout("1", "spiral", Origin::Settings)
         .await
         .unwrap_err();
-    assert!(matches!(err, DesktopError::InvalidLayout(ref l) if l == "monocle"));
+    assert!(matches!(err, DesktopError::InvalidLayout(ref l) if l == "spiral"));
 }
 
 #[tokio::test]

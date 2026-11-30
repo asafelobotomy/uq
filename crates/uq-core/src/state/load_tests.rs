@@ -79,11 +79,11 @@ fn unknown_workspace_layout_drops_only_that_rule() {
     let p = dir.path().join("state.toml");
     std::fs::write(
         &p,
-        format!("{BASE}{APPEARANCE}[layouts]\n\"1\" = \"master\"\n\"2\" = \"monocle\"\n\"3\" = \"scrolling\"\n"),
+        format!("{BASE}{APPEARANCE}[layouts]\n\"1\" = \"master\"\n\"2\" = \"spiral\"\n\"3\" = \"scrolling\"\n"),
     )
     .unwrap();
     let s = State::load(&p);
-    assert_kept(&s, "monocle");
+    assert_kept(&s, "spiral");
     assert_eq!(s.layouts.get("2"), None);
     assert!(p.exists());
 }

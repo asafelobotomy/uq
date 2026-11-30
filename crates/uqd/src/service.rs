@@ -74,7 +74,7 @@ pub enum Event {
 pub enum DesktopError {
     #[error("That theme isn't installed any more.")]
     UnknownTheme(String),
-    #[error("unknown layout {0:?} (expected {})", uq_core::lua::Layout::NAMES)]
+    #[error("unknown layout {0:?} (expected {names})", names = uq_core::lua::Layout::NAMES)]
     InvalidLayout(String),
     #[error("workspace name is empty")]
     EmptyWorkspace,

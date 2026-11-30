@@ -94,7 +94,7 @@ async fn dbus_round_trip() {
     assert_eq!(layouts.get("2").map(String::as_str), Some("scrolling"));
 
     let err = proxy
-        .call::<_, _, ()>("SetLayout", &("1", "monocle", ""))
+        .call::<_, _, ()>("SetLayout", &("1", "spiral", ""))
         .await
         .unwrap_err();
     match err {

@@ -315,7 +315,7 @@ mod tests {
             json!({"dwindle": {"force_split": "followMouse"}}),
             json!({"master": {"orientation": "diagonal"}}),
             json!({"master": {"new_status": 3}}),
-            json!({"default": "monocle"}),
+            json!({"default": "spiral"}),
         ] {
             assert!(LayoutOptions::from_section(&bad).is_err(), "{bad}");
         }
