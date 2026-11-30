@@ -144,6 +144,9 @@ jobs:
         run: |
           cargo test --manifest-path native/uq-consts/test/Cargo.toml --locked
           cargo clippy --manifest-path native/uq-consts/test/Cargo.toml --locked --all-targets -- -D warnings
+          cargo test --manifest-path native/uq-fs/test/Cargo.toml --locked
+          cargo clippy --manifest-path native/uq-fs/test/Cargo.toml --locked --all-targets -- -D warnings
+          rustfmt --check --edition 2024 native/uq-fs/uq_fs.rs
       - name: Python, JS and shell
         run: |
           python3 -m unittest discover -s native/uq-consts/test -v

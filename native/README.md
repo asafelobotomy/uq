@@ -10,6 +10,7 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 | [`uq-theme`](uq-theme/) | 1.1.0 | reading and following `tokens.json` (Rust, C++, Python), and following uQ's KDE colour scheme (C++) |
 | [`uq-diag`](uq-diag/) | 1.0.1 | problem codes, the log format and crash records (Rust, C++) |
 | [`uq-loc`](uq-loc/) | 1.0.0 | `check-loc.sh`: CI fails when a source file has more than 400 lines of code |
+| [`uq-fs`](uq-fs/) | 1.0.0 | the small file helpers for Rust: an all-or-nothing file write, "is this program installed", the XDG folders, percent-decoding |
 | [`../web/uq-tokens`](../web/uq-tokens/) | 1.0.0 | `tokens.json` as CSS custom properties for web front ends |
 | [`uq-pagetest`](../templates/settings-page-tests/) | 1.0.0 | what a Settings page is tested against: stand-ins for `org.uq.settings`, a fake `ctx`, and loaders for `logic.js` and `page.toml` in Node |
 
@@ -36,6 +37,10 @@ sources = ["src", "qml"]
 [uq-loc]
 version = "1.0.0"
 files = ["scripts/check-loc.sh"]
+
+[uq-fs]
+version = "1.0.0"
+files = ["src/uq_fs.rs"]
 
 [uq-pagetest]
 version = "1.0.0"
