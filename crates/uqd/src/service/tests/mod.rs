@@ -70,6 +70,7 @@ mod explain;
 mod history;
 mod launch;
 mod layout_schedule;
+mod night;
 mod settings;
 mod theme;
 mod verify_startup;

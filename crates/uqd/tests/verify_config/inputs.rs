@@ -86,11 +86,22 @@ pub(crate) fn settings() -> Settings {
     k.switch_combo = Some("grp:alt_shift_toggle".into());
     k.repeat_rate = Some(35);
     k.repeat_delay = Some(250);
+    k.caps_lock = Some(uq_core::settings::CapsLock::Escape);
+    k.compose_key = Some(uq_core::settings::ComposeKey::RightAlt);
+    k.third_level = Some(uq_core::settings::ThirdLevel::Menu);
+    k.numlock = Some(false);
     let t = &mut s.input.touchpad;
     t.natural_scroll = Some(true);
     t.tap_to_click = Some(false);
     t.disable_while_typing = Some(true);
     t.scroll_factor = Some(0.8);
+    (t.tap_and_drag, t.drag_lock, t.middle_emulation) = (Some(true), Some(true), Some(true));
+    t.click_method = Some(uq_core::settings::ClickMethod::Fingers);
+    t.scroll_method = Some(uq_core::settings::ScrollMethod::TwoFinger);
+    s.pointer.focus_follows = true;
+    s.pointer.hide_while_typing = true;
+    s.pointer.hide_after = Some(8);
+    s.a11y.zoom = 1.5;
     s.input.devices.insert(
         "logitech-g-pro".into(),
         DeviceOverride {

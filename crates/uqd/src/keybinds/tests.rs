@@ -232,7 +232,7 @@ async fn list_binds_includes_marked_user_lua_rows() {
     let p = r.desktop.paths().user_lua.clone();
     std::fs::write(&p, "hl.bind(\"SUPER + T\", d) -- uq:bind Terminal two\n").unwrap();
     let v: Value = serde_json::from_str(&r.desktop.list_binds().unwrap()).unwrap();
-    assert_eq!(v["binds"].as_array().unwrap().len(), 74);
+    assert_eq!(v["binds"].as_array().unwrap().len(), 77);
     assert_eq!(v["user_lua"][0]["line"], 1);
     assert_eq!(v["user_lua"][0]["combo"], "SUPER + T");
     assert_eq!(v["user_lua"][0]["text"], "Terminal two");

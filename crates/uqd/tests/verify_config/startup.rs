@@ -11,6 +11,11 @@ pub(crate) fn startup_all() -> StartupRender {
             ("QUOTED".into(), "\") hl.exec_cmd(\"x".into()),
         ],
         export: true,
+        // A colour filter (Settings › Accessibility): one of the shaders uqd writes.
+        screen_shader: Some(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../uq-core/src/lua/shaders/greyscale.frag"),
+        ),
         ..StartupRender::default()
     }
 }

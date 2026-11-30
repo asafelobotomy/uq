@@ -167,6 +167,7 @@ impl Desktop {
             .and_then(|l| plan::main_output(monitors, l))
             .map(|o| o.scale);
         let startup = StartupRender {
+            screen_shader: self.filter_shader(next)?,
             monitors: live
                 .as_deref()
                 .map(|l| monitor_render(monitors, l))
@@ -222,6 +223,26 @@ impl Desktop {
             theme,
             main_scale,
         })
+    }
+
+    /// The colour filter's shader (`a11y.color_filter`), written beside `generated.lua` before
+    /// the config that names it is verified. `None` for no filter.
+    fn filter_shader(&self, next: &State) -> Result<Option<PathBuf>, DesktopError> {
+        let Some((name, src)) = uq_core::lua::shader_source(next.settings.a11y.color_filter)
+        else {
+            return Ok(None);
+        };
+        let path = self
+            .paths
+            .generated_lua
+            .with_file_name("shaders")
+            .join(format!("{name}.frag"));
+        if std::fs::read_to_string(&path).ok().as_deref() != Some(src) {
+            let dir = path.parent().expect("a file in shaders/");
+            std::fs::create_dir_all(dir).map_err(io_err("making the colour filter folder"))?;
+            atomic_write(&path, src).map_err(io_err("writing the colour filter"))?;
+        }
+        Ok(Some(path))
     }
 
     /// Pass `shell.terminal` on to KDE apps and xdg-terminal-exec (`uq_core::terminal_pref`).
