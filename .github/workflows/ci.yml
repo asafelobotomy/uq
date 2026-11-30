@@ -157,7 +157,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           native/gen-check.sh
-          git diff --exit-code -- native web/uq-tokens
+          git diff --exit-code -- native web/uq-tokens templates/settings-page-tests
           native/test/check-uq-native.test.sh
           native/test/check-loc.test.sh
 

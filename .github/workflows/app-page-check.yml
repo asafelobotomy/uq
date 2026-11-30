@@ -1,0 +1,92 @@
+name: App page check
+
+# The "uQ Settings page" job of an app's CI, kept once here: the page's Node and QML tests
+# against uQ's page test kit (templates/settings-page-tests, vendored as tests/uq), then
+# `uqctl integrations check` of the app's uq/ folder with the uqctl of one uQ release. An app
+# calls it from its own ci.yml:
+#
+#   jobs:
+#     uq:
+#       name: uQ Settings page
+#       uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@<uQ tag or commit>
+#       with:
+#         uq-tag: <a uQ release, vX.Y.Z>
+#
+# `uq-tag` is its own input because a called workflow can't see which ref it was called at.
+
+on:
+  workflow_call:
+    inputs:
+      uq-tag:
+        description: The uQ release whose uqctl checks the folder (vX.Y.Z).
+        type: string
+        required: true
+      node-tests:
+        description: Glob of the page's Node tests; empty to skip them.
+        type: string
+        default: tests/uq/*.test.mjs
+      qml-input:
+        description: What qmltestrunner runs (a folder or one file); empty to skip the QML tests.
+        type: string
+        default: tests/uq
+      also:
+        description: A command of the repo to run as well (a packaging check, for example).
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    name: uQ Settings page
+    runs-on: ubuntu-24.04
+    env:
+      UQ_TAG: ${{ inputs.uq-tag }}
+      NODE_TESTS: ${{ inputs.node-tests }}
+      QML_INPUT: ${{ inputs.qml-input }}
+      ALSO: ${{ inputs.also }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the inputs
+        run: |
+          [[ "$UQ_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::uq-tag must be vX.Y.Z (got '$UQ_TAG')."; exit 1; }
+      - name: Page logic and manifest tests (Node)
+        if: inputs.node-tests != ''
+        run: node --test "$NODE_TESTS"
+      - name: Install Qt Quick and qmltestrunner
+        if: inputs.qml-input != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-declarative-dev-tools \
+            qml6-module-qtquick qml6-module-qtquick-layouts qml6-module-qtquick-controls \
+            qml6-module-qttest qml6-module-qtqml qml6-module-qtqml-workerscript \
+            qml6-module-qtquick-window qml6-module-qtquick-templates qml6-module-qtquick-dialogs
+      # QML_XHR_ALLOW_FILE_READ lets a page test read its fixtures.
+      - name: Page tests (QML, offscreen)
+        if: inputs.qml-input != ''
+        run: QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import tests/uq/stub -input "$QML_INPUT"
+      - name: The repo's own check
+        if: inputs.also != ''
+        run: bash -euo pipefail -c "$ALSO"
+      - name: Cache uqctl
+        id: uqctl
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.uq
+          key: uqctl-${{ inputs.uq-tag }}
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        if: steps.uqctl.outputs.cache-hit != 'true'
+        with:
+          toolchain: stable
+      - name: Build uqctl
+        if: steps.uqctl.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/asafelobotomy/uq --tag "$UQ_TAG" uqctl --root "$HOME/.uq"
+      # `--no-programs` skips only the "program exists" check: the app isn't installed here.
+      - name: uQ integration check
+        run: |
+          out=$("$HOME/.uq/bin/uqctl" integrations check --no-programs uq/)
+          echo "$out"
+          case "$out" in ok:*) ;; *) echo "::error::uqctl did not say ok"; exit 1 ;; esac

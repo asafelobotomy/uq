@@ -12,6 +12,7 @@ kits=(
     "uq-consts native/uq-consts uq_consts.rs uq_consts.rs uqconsts.h uq_consts.py uq-consts.js uq-consts.sh UqThemeBase.qml"
     "uq-tokens web/uq-tokens uq-tokens.js uq-tokens.js uq-tokens.css"
     "uq-loc native/uq-loc check-loc.sh check-loc.sh"
+    "uq-pagetest templates/settings-page-tests FakeContext.qml FakeContext.qml tst_components.qml toml-lite.mjs load-logic.mjs stub/org/uq/settings/ErrorCard.qml stub/org/uq/settings/HelpTip.qml stub/org/uq/settings/SettingRow.qml stub/org/uq/settings/SettingsCard.qml stub/org/uq/settings/SettingsPage.qml stub/org/uq/settings/SettingsTab.qml stub/org/uq/settings/SwitchRow.qml stub/org/uq/settings/UqAppIcon.qml stub/org/uq/settings/UqComboBox.qml stub/org/uq/settings/UqLabel.qml stub/org/uq/settings/ValueSlider.qml stub/org/uq/settings/qmldir"
 )
 all=""
 for k in "${kits[@]}"; do
