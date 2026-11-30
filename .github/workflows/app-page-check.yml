@@ -81,9 +81,12 @@ jobs:
         if: steps.uqctl.outputs.cache-hit != 'true'
         with:
           toolchain: stable
+      # uqctl links libxkbcommon from the release after v0.3.52 on (controller support).
       - name: Build uqctl
         if: steps.uqctl.outputs.cache-hit != 'true'
-        run: cargo install --locked --git https://github.com/asafelobotomy/uq --tag "$UQ_TAG" uqctl --root "$HOME/.uq"
+        run: |
+          sudo apt-get update && sudo apt-get install -y libxkbcommon-dev
+          cargo install --locked --git https://github.com/asafelobotomy/uq --tag "$UQ_TAG" uqctl --root "$HOME/.uq"
       # `--no-programs` skips only the "program exists" check: the app isn't installed here.
       - name: uQ integration check
         run: |
