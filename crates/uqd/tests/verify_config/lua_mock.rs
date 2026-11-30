@@ -97,7 +97,14 @@ local function proxy(name)
             end
           end
         end
-        binds[#binds + 1] = { key = args[1], dsp = desc[args[2]] or tostring(args[2]), opts = opts }
+        local dsp = desc[args[2]] or tostring(args[2])
+        -- A function bind is named by the uq.* helpers it calls (base.lua's layout-aware ones).
+        if type(args[2]) == "function" then
+          uq_calls = {}
+          args[2]()
+          if #uq_calls > 0 then dsp = table.concat(uq_calls, ";") end
+        end
+        binds[#binds + 1] = { key = args[1], dsp = dsp, opts = opts }
       end
       for _, a in ipairs(args) do
         if type(a) == "string" then
@@ -123,6 +130,18 @@ local function proxy(name)
   })
 end
 hl = proxy("hl")
+-- base.lua's `uq` helpers, recorded rather than run (base.lua's own definitions are ignored).
+uq_calls = {}
+uq = setmetatable({}, {
+  __index = function(_, k)
+    return function(...)
+      local a = {}
+      for _, v in ipairs({ ... }) do a[#a + 1] = tostring(v) end
+      uq_calls[#uq_calls + 1] = "uq." .. k .. "(" .. table.concat(a, ",") .. ")"
+    end
+  end,
+  __newindex = function() end,
+})
 local only = arg[1] == "--binds-only"
 for i = only and 2 or 1, #arg do dofile(arg[i]) end
 -- `bind <key> | <dispatcher> | <sorted options, without the description>`, in order.
