@@ -125,7 +125,7 @@ Island {
                         UqText {
                             Layout.alignment: Qt.AlignHCenter
                             text: typeof modelData.time === "number"
-                                ? Qt.formatTime(new Date(modelData.time * 1000), "HH") : ""
+                                ? Qt.formatTime(new Date(modelData.time * 1000), ShellPrefs.hourFormat(Settings.values.shell)) : ""
                             color: Theme.textMuted
                         }
                         IconImage {

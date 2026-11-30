@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
+import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
@@ -14,12 +15,17 @@ import "../widgets"
 import "../logic/net.js" as Net
 import "../logic/tray.js" as Tray
 import "../notif"
+import "../quick"
 import "islands"
+import "status"
 
-// Widgets from other apps, tray, media, network/VPN, audio, battery and the quick-settings
-// button. While a VPN is up a lock sits beside the network icon; a click on it shows the VPN's
-// name, type, server, addresses and where the internet sees the computer. Other apps' tray icons move to the Tray island while it is on the bar (as media
-// moves to Now playing).
+// Widgets from other apps, tray, media, network/VPN, Bluetooth, audio, battery and the
+// quick-settings button. Each of its own icons opens a dropdown under it (status/): the network
+// its Wi-Fi list and VPNs, the lock (there while a VPN is up) the VPN's name, type, server,
+// addresses and where the internet sees the computer, Bluetooth its devices, the speaker the
+// volumes and devices, the battery its charge and the power profile, the media icon what is
+// playing. Other apps' tray icons move to the Tray island while it is on the bar (as media moves
+// to Now playing).
 // Tray tooltips, track titles, SSIDs and VPN names are untrusted: they only reach UqText.
 Island {
     id: root
@@ -31,21 +37,26 @@ Island {
     // Medium shows network, sound, battery (with its level) and the button; Large adds the
     // volume level, then, in what is left, widgets from other apps, media and tray icons.
     readonly property bool wideTier: size === "medium" || size === "large"
-    // The network counts as its icon here, and the VPN lock (beside it while a VPN is up) as one
-    // more icon.
     readonly property bool showVpn: netItem.visible && vpnActive
+    // Bluetooth shows while it is on, where there is room for it.
+    readonly property var btAdapter: Bluetooth.defaultAdapter
+    readonly property bool btConnected: {
+        var ds = btAdapter && btAdapter.enabled ? btAdapter.devices.values : [];
+        for (var i = 0; i < ds.length; i++)
+            if (ds[i] && ds[i].connected)
+                return true;
+        return false;
+    }
+    readonly property bool showBt: !!btAdapter && btAdapter.enabled
+        && (size === "large" || (size === "medium" && battery === null))
     readonly property real fixedWidth: {
         var w = 0, n = 0;
-        var parts = [audioItem, batteryItem, quickButton];
+        var parts = [netItem, vpnButton, btItem, audioItem, batteryItem, quickButton];
         for (var i = 0; i < parts.length; i++)
             if (parts[i].visible) {
                 w += parts[i].implicitWidth > 0 ? parts[i].implicitWidth : parts[i].Layout.preferredWidth;
                 n++;
             }
-        if (netItem.visible) {
-            w += iconSize + (showVpn ? 4 + iconSize : 0);
-            n++;
-        }
         return w + Math.max(0, n - 1) * Theme.gapIn;
     }
     readonly property real spare: size === "large"
@@ -109,84 +120,13 @@ Island {
     // plain padlock.
     readonly property string vpnIcon: Quickshell.iconPath("network-vpn-symbolic", true) !== ""
         ? "network-vpn-symbolic" : "changes-prevent-symbolic"
+    readonly property string btIcon: {
+        var want = btConnected ? "bluetooth-active-symbolic" : "bluetooth-symbolic";
+        return Quickshell.iconPath(want, true) !== "" ? want : "bluetooth";
+    }
     readonly property var vpnRows: Net.vpnRows(vpnLabel, VpnStatus.vpnConn ? VpnStatus.nmDetails : null,
         VpnStatus.tsDetails, ip, Bridge.sharing, VpnStatus.torrentVpn)
     readonly property bool ipLookupOn: !(Settings.values.privacy && Settings.values.privacy.public_ip_lookup === false)
-    function toggleVpn() {
-        if (vpnPopup.open && vpnPopup.anchorItem === vpnButton) {
-            vpnPopup.hide();
-        } else {
-            VpnStatus.refreshDetails();
-            vpnPopup.show(vpnButton, vpnDetails);
-        }
-    }
-    LazyPopup {
-        id: vpnPopup
-    }
-    Component {
-        id: vpnDetails
-        ColumnLayout {
-            spacing: Theme.gapIn
-            width: Theme.fontSize * 24
-            RowLayout {
-                spacing: Theme.gapIn
-                IconImage {
-                    implicitSize: root.iconSize
-                    Layout.preferredWidth: root.iconSize
-                    Layout.preferredHeight: root.iconSize
-                    source: Quickshell.iconPath(root.vpnIcon, true)
-                }
-                UqText {
-                    text: root.vpnActive ? "VPN connected" : "No VPN"
-                    baseBold: true
-                    Layout.fillWidth: true
-                }
-            }
-            GridLayout {
-                columns: 2
-                columnSpacing: Theme.gapIn * 2
-                rowSpacing: 2
-                Layout.fillWidth: true
-                Repeater {
-                    model: root.vpnRows
-                    delegate: UqText {
-                        required property var modelData
-                        required property int index
-                        Layout.row: index
-                        Layout.column: 0
-                        text: modelData.label
-                        color: Theme.textMuted
-                    }
-                }
-                Repeater {
-                    model: root.vpnRows
-                    delegate: UqText {
-                        required property var modelData
-                        required property int index
-                        Layout.row: index
-                        Layout.column: 1
-                        Layout.fillWidth: true
-                        text: modelData.value
-                        baseFamily: modelData.label.indexOf("address") >= 0 ? Theme.fontMono : Theme.fontUi
-                    }
-                }
-            }
-            UqText {
-                visible: Bridge.sharing
-                text: "Where you connect from is hidden while the screen is shared."
-                color: Theme.textMuted
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            UqText {
-                visible: !Bridge.sharing && !root.ipLookupOn
-                text: "Turn on \"Look up my public IP address online\" in Settings to see where you appear to be."
-                color: Theme.textMuted
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-        }
-    }
 
     // --- audio ---
     readonly property var sink: Pipewire.defaultAudioSink
@@ -205,6 +145,95 @@ Island {
         return d && d.isLaptopBattery ? d : null;
     }
 
+    // --- dropdowns: one at a time, under the icon that asked; a second click closes it ---
+    LazyPopup {
+        id: drop
+    }
+    function toggleDrop(button, body) {
+        if (drop.open && drop.anchorItem === button) {
+            drop.hide();
+            return;
+        }
+        if (button === vpnButton)
+            VpnStatus.refreshDetails();
+        drop.show(button, body);
+    }
+    function dropOpen(button) {
+        return drop.open && drop.anchorItem === button;
+    }
+    Component {
+        id: vpnDetails
+        VpnDetails {
+            icon: root.vpnIcon
+            iconSize: root.iconSize
+            active: root.vpnActive
+            rows: root.vpnRows
+            ipLookupOn: root.ipLookupOn
+        }
+    }
+    Component {
+        id: netDrop
+        DropFrame {
+            id: netFrame
+            settingsLabel: "Network settings…"
+            settingsPage: "network"
+            emptyText: "No network device found."
+            onDismissed: drop.hide()
+            NetworkGroup {
+                Layout.fillWidth: true
+                active: true
+                onSetupRequested: netFrame.openSettings()
+            }
+            VpnGroup {
+                Layout.fillWidth: true
+                active: true
+            }
+        }
+    }
+    Component {
+        id: btDrop
+        DropFrame {
+            id: btFrame
+            settingsLabel: "Bluetooth settings…"
+            settingsPage: "bluetooth"
+            emptyText: "No Bluetooth adapter found."
+            onDismissed: drop.hide()
+            BluetoothGroup {
+                Layout.fillWidth: true
+                onSetupRequested: btFrame.openSettings()
+            }
+        }
+    }
+    Component {
+        id: soundDrop
+        DropFrame {
+            settingsLabel: "Sound settings…"
+            settingsPage: "sound"
+            onDismissed: drop.hide()
+            AudioGroup {
+                Layout.fillWidth: true
+                active: true
+            }
+        }
+    }
+    Component {
+        id: powerDrop
+        DropFrame {
+            settingsLabel: "Power settings…"
+            settingsPage: "power"
+            onDismissed: drop.hide()
+            PowerGroup {
+                Layout.fillWidth: true
+            }
+        }
+    }
+    Component {
+        id: mediaDrop
+        MediaDrop {
+            player: root.player
+        }
+    }
+
     // A widget's popup, or the widgets that didn't fit, under their icon: an island popup, so it
     // takes the keyboard (Esc closes it) and replaces any other bar popup.
     LazyPopup {
@@ -212,29 +241,9 @@ Island {
     }
     Component {
         id: overflowList
-        Column {
-            spacing: Theme.gapIn
-            Repeater {
-                model: widgetHost.overflow
-                delegate: Row {
-                    id: orow
-                    required property var modelData
-                    spacing: Theme.gapIn * 2
-                    // A widget that hid itself has no row.
-                    visible: !oslot.hiddenByWidget
-                    Slot {
-                        id: oslot
-                        kind: "bar"
-                        cell: root.cell
-                        widget: orow.modelData
-                    }
-                    UqText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, 220)
-                        text: orow.modelData.name
-                    }
-                }
-            }
+        WidgetOverflow {
+            overflow: widgetHost.overflow
+            cell: root.cell
         }
     }
 
@@ -278,88 +287,93 @@ Island {
             }
         }
 
-        // media (left to the Now playing island while that is on the bar)
-        Item {
+        // media (left to the Now playing island while that is on the bar): a click shows what is
+        // playing, a middle click plays or pauses, the wheel skips to the next track
+        StatusButton {
+            id: mediaItem
+            objectName: "mediaButton"
             visible: root.showMedia
-            Layout.preferredWidth: root.cell
-            Layout.preferredHeight: root.cell
-            Accessible.role: Accessible.Button
-            Accessible.name: root.player ? (root.playing ? "Pause " : "Play ") + String(root.player.trackTitle || "") : "Media"
-            RowLayout {
-                id: mediaRow
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+            cell: root.cell
+            open: root.dropOpen(mediaItem)
+            name: root.player ? (root.playing ? "Playing: " : "Paused: ") + String(root.player.trackTitle || "") : "Media"
+            onClicked: root.toggleDrop(mediaItem, mediaDrop)
+            onMiddleClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying()
+            onWheeled: if (root.player && root.player.canGoNext) root.player.next()
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
                 Layout.preferredHeight: root.iconSize
                 source: Quickshell.iconPath(root.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic", true)
             }
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying()
-                onWheel: function (w) {
-                    if (root.player && root.player.canGoNext)
-                        root.player.next();
-                }
-            }
         }
 
         // network
-        RowLayout {
+        StatusButton {
             id: netItem
+            objectName: "netButton"
             visible: !root.isIcon && (root.size !== "small" || root.battery === null)
-            spacing: 4
+            cell: root.cell
+            open: root.dropOpen(netItem)
+            name: "Network: " + (!root.netDevice ? "not connected"
+                : (root.netDevice.type === DeviceType.Wifi ? "Wi-Fi" : "wired"))
+            onClicked: root.toggleDrop(netItem, netDrop)
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
                 Layout.preferredHeight: root.iconSize
                 source: Quickshell.iconPath(root.netIcon, true)
             }
-            // The VPN: a lock, the same size and kind as the icons beside it.
-            Item {
-                id: vpnButton
-                objectName: "vpnLock"
-                visible: root.showVpn
-                readonly property bool open: vpnPopup.open && vpnPopup.anchorItem === vpnButton
+        }
+        // The VPN: a lock, the same size and kind as the icons beside it.
+        StatusButton {
+            id: vpnButton
+            objectName: "vpnLock"
+            visible: root.showVpn
+            cell: root.cell
+            open: root.dropOpen(vpnButton)
+            name: "VPN: " + root.vpnLabel
+            onClicked: root.toggleDrop(vpnButton, vpnDetails)
+            IconImage {
+                implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
-                Layout.preferredHeight: root.cell
-                Accessible.role: Accessible.Button
-                Accessible.name: "VPN: " + root.vpnLabel
-                Accessible.onPressAction: root.toggleVpn()
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: root.iconSize + 6
-                    height: root.iconSize + 6
-                    radius: Theme.radius - 2
-                    color: Theme.overlay
-                    visible: vpnButton.open || vpnMouse.containsMouse
-                }
-                IconImage {
-                    anchors.centerIn: parent
-                    implicitSize: root.iconSize
-                    source: Quickshell.iconPath(root.vpnIcon, true)
-                }
-                MouseArea {
-                    id: vpnMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: root.toggleVpn()
-                }
+                Layout.preferredHeight: root.iconSize
+                source: Quickshell.iconPath(root.vpnIcon, true)
             }
         }
 
-        // audio
-        Item {
+        // Bluetooth
+        StatusButton {
+            id: btItem
+            objectName: "btButton"
+            visible: root.showBt
+            cell: root.cell
+            open: root.dropOpen(btItem)
+            name: root.btConnected ? "Bluetooth: a device is connected" : "Bluetooth: on"
+            onClicked: root.toggleDrop(btItem, btDrop)
+            IconImage {
+                implicitSize: root.iconSize
+                Layout.preferredWidth: root.iconSize
+                Layout.preferredHeight: root.iconSize
+                source: Quickshell.iconPath(root.btIcon, true)
+            }
+        }
+
+        // audio: a click shows the volumes and devices, a middle click mutes, the wheel changes
+        // the volume
+        StatusButton {
             id: audioItem
+            objectName: "audioButton"
             visible: root.wideTier && root.sinkAudio !== null
-            Layout.preferredWidth: audioRow.implicitWidth
-            Layout.preferredHeight: root.cell
-            RowLayout {
-                id: audioRow
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+            cell: root.cell
+            open: root.dropOpen(audioItem)
+            name: "Sound: " + (root.sinkAudio ? (root.sinkAudio.muted ? "muted"
+                : Math.round(root.sinkAudio.volume * 100) + "%") : "no output")
+            onClicked: root.toggleDrop(audioItem, soundDrop)
+            onMiddleClicked: if (root.sinkAudio) root.sinkAudio.muted = !root.sinkAudio.muted
+            onWheeled: function (delta) {
+                if (root.sinkAudio)
+                    root.sinkAudio.volume = Net.stepVolume(root.sinkAudio.volume, delta);
+            }
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
@@ -374,21 +388,17 @@ Island {
                 text: root.sinkAudio ? Math.round(root.sinkAudio.volume * 100) + "%" : ""
                 color: root.sinkAudio && root.sinkAudio.muted ? Theme.textMuted : Theme.text
             }
-            }
-            MouseArea {
-                anchors.fill: parent
-                onWheel: function (w) {
-                    if (root.sinkAudio && w.angleDelta.y !== 0)
-                        root.sinkAudio.volume = Net.stepVolume(root.sinkAudio.volume, w.angleDelta.y);
-                }
-            }
         }
 
         // battery
-        RowLayout {
+        StatusButton {
             id: batteryItem
+            objectName: "batteryButton"
             visible: !root.isIcon && root.battery !== null
-            spacing: 4
+            cell: root.cell
+            open: root.dropOpen(batteryItem)
+            name: "Battery: " + (root.battery ? Net.batteryPct(root.battery.percentage) + "%" : "")
+            onClicked: root.toggleDrop(batteryItem, powerDrop)
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize

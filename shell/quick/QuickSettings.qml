@@ -9,7 +9,7 @@ import "../logic/quickui.js" as U
 
 // Quick settings (the Control Center): a 380 px panel, at most ~70% of the screen tall, with a
 // tab strip (Sound, Network, Display, System, Apps), the selected tab's groups in a scrolling
-// column, and the Settings… button under every tab. The selected tab stays while the panel is
+// column, and under every tab a button that opens that tab's page of Settings. The selected tab stays while the panel is
 // open and is kept for the next open; Apps shows only while an app tile has loaded. Keys: the
 // strip takes Left / Right / Home / End, and Ctrl+Tab / Ctrl+Shift+Tab (or Ctrl+Page Down /
 // Page Up) switch tabs from anywhere in the panel. Hung under the Status island's button when opened from it (on that island's screen),
@@ -193,6 +193,18 @@ PanelWindow {
             event.accepted = true;
         }
 
+        // The keyboard moved to a control below (or above) the visible part: bring it into view.
+        Window.onActiveFocusItemChanged: scrollHint.reveal(Window.activeFocusItem)
+
+        ScrollHint {
+            id: scrollHint
+            flick: flick
+            // `flick` sits inside the layout below: the same offset.
+            x: layout.x + flick.x + flick.width + Math.round((Theme.gapOut - width) / 2)
+            y: layout.y + flick.y + (flick.height - height) * (flick.contentY / Math.max(1, flick.contentHeight - flick.height))
+            z: 1
+        }
+
         ColumnLayout {
             id: layout
             anchors.fill: parent
@@ -251,10 +263,17 @@ PanelWindow {
                             id: network
                             Layout.fillWidth: true
                             active: root.shown
+                            onSetupRequested: settingsEntry.openPage("network")
+                        }
+
+                        VpnGroup {
+                            Layout.fillWidth: true
+                            active: root.shown
                         }
 
                         BluetoothGroup {
                             Layout.fillWidth: true
+                            onSetupRequested: settingsEntry.openPage("bluetooth")
                         }
                     }
 
@@ -290,6 +309,11 @@ PanelWindow {
                             Layout.fillWidth: true
                         }
 
+                        SessionGroup {
+                            Layout.fillWidth: true
+                            screen: root.target
+                        }
+
                         ShutdownGroup {
                             Layout.fillWidth: true
                             active: root.shown
@@ -320,7 +344,12 @@ PanelWindow {
             }
 
             SettingsEntry {
+                id: settingsEntry
+                objectName: "settingsEntry"
+                readonly property var link: U.tabSettings(root.tab)
                 Layout.fillWidth: true
+                page: link.page
+                label: link.label
             }
         }
     }

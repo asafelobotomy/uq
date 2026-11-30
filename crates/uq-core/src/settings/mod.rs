@@ -42,7 +42,7 @@ mod groups;
 pub use groups::*;
 
 /// Every key `Settings::apply` accepts; anything else is rejected.
-pub const SETTING_KEYS: [&str; 19] = [
+pub const SETTING_KEYS: [&str; 20] = [
     "pinned",
     "weather_location",
     "idle.dim",
@@ -62,6 +62,7 @@ pub const SETTING_KEYS: [&str; 19] = [
     "mouse.scroll_factor",
     "ui.reduce_motion",
     "ui.print_action",
+    "shell.clock_24h",
 ];
 
 /// Keys that change Hyprland's config: uqd renders, verifies and reloads for these instead of
@@ -360,6 +361,8 @@ impl Settings {
                 next.ui.print_action = serde_json::from_value(value)
                     .map_err(|_| invalid(key, "expected region, screen or window"))?;
             }
+            // The clock island's own switch (the bar writes it; Settings writes the section).
+            "shell.clock_24h" => next.shell.clock_24h = as_bool(key, &value)?,
             _ => return Err(SettingError::UnknownKey(key.to_string())),
         }
         if key.starts_with("idle.") {

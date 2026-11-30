@@ -3,10 +3,12 @@ import Quickshell
 import Quickshell.Widgets
 import "../../core"
 import "../../logic/net.js" as Net
+import ".."
 
 // One app's tray icon (a StatusNotifierItem), as the Tray island and the Status island draw it:
 // left click activates the app (or opens its menu when it only has a menu), right click opens
-// its menu, middle click is its secondary action, the wheel scrolls it. Hovering shows its
+// its menu in a uQ dropdown (TrayMenu), middle click is its secondary action, the wheel scrolls
+// it. Hovering shows its
 // tooltip title, which is untrusted and only reaches UqText.
 Item {
     id: trayItem
@@ -21,11 +23,24 @@ Item {
     Accessible.name: modelData.tooltipTitle || modelData.title || modelData.id || "Tray icon"
     Accessible.onPressAction: modelData.activate()
 
+    readonly property string title: modelData.tooltipTitle || modelData.title || ""
+    readonly property bool menuOpen: menuPopup.open && menuPopup.anchorItem === trayItem
+
     function openMenu() {
-        if (trayItem.modelData.hasMenu)
-            trayMenu.open();
+        if (!trayItem.modelData.hasMenu)
+            return;
+        if (trayItem.menuOpen)
+            menuPopup.hide();
+        else
+            menuPopup.show(trayItem, menuBody);
     }
 
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.radiusControl
+        color: Theme.overlay
+        visible: trayItem.menuOpen
+    }
     IconImage {
         anchors.centerIn: parent
         implicitSize: trayItem.iconSize
@@ -34,12 +49,16 @@ Item {
         source: Net.safeIconSource(trayItem.modelData.icon,
             Quickshell.iconPath("application-x-executable", true))
     }
-    QsMenuAnchor {
-        id: trayMenu
-        menu: trayItem.modelData.menu
-        anchor.item: trayItem
-        anchor.edges: Edges.Bottom
-        anchor.gravity: Edges.Bottom
+    LazyPopup {
+        id: menuPopup
+    }
+    Component {
+        id: menuBody
+        TrayMenu {
+            handle: trayItem.modelData.menu
+            title: trayItem.title
+            onDismissed: menuPopup.hide()
+        }
     }
     MouseArea {
         id: trayMouse
@@ -65,7 +84,7 @@ Item {
         implicitWidth: tipText.implicitWidth + Theme.gapIn * 2
         implicitHeight: tipText.implicitHeight + Theme.gapIn * 2
         color: "transparent"
-        visible: trayMouse.containsMouse && !trayMenu.visible && tipText.text !== ""
+        visible: trayMouse.containsMouse && !trayItem.menuOpen && tipText.text !== ""
         Rectangle {
             anchors.fill: parent
             color: Theme.surface
@@ -76,7 +95,7 @@ Item {
                 id: tipText
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, 260)
-                text: trayItem.modelData.tooltipTitle || trayItem.modelData.title || ""
+                text: trayItem.title
             }
         }
     }

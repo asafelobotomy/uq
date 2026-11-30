@@ -8,9 +8,10 @@ import ".."
 
 // The clock (`clock`). Icon: the hour over the minutes. Small: the time. Medium: the time and
 // the short date. Large: the time and the date as chosen (shell.bar.options.clock: seconds, and
-// no, short or long date). The 12/24-hour clock (shell.clock_24h) and UK/US dates
-// (shell.date_format) are set in Settings > Date and time. A click shows this month's calendar,
-// today framed, its weeks starting on Monday (UK) or Sunday (US).
+// no, short or long date). A click shows this month's calendar, today framed, its weeks starting
+// on Monday (UK) or Sunday (US), and under it the 12-hour / 24-hour switch (shell.clock_24h, also
+// in the island's own settings and in Settings > Date and time, where UK/US dates
+// (shell.date_format) are set too).
 Island {
     id: root
 
@@ -20,6 +21,15 @@ Island {
         : (opts.date === "none" ? "none" : (size === "medium" ? "short" : (opts.date === "long" ? "long" : "short")))
     readonly property var dates: ShellPrefs.datePatterns(Settings.values.shell)
     readonly property var weekLocale: Qt.locale(dates.locale)
+    readonly property bool h24: ShellPrefs.clock24(Settings.values.shell)
+    // The 12/24-hour clock: saved by uqd, which sends the settings back to every clock.
+    function setClock24(on) {
+        if (on === root.h24)
+            return;
+        Bridge.call("SetSetting", ShellPrefs.clock24Args(on)).catch(function (e) {
+            console.warn("uq[QUICK-001] 12/24-hour clock: " + e);
+        });
+    }
     readonly property string timeFormat: {
         var f = ShellPrefs.clockFormat(Settings.values.shell);
         return seconds ? f.replace("mm", "mm:ss") : f;
@@ -40,7 +50,7 @@ Island {
         spacing: -2
         UqText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clock.date, ShellPrefs.clockFormat(Settings.values.shell) === "HH:mm" ? "HH" : "h")
+            text: Qt.formatDateTime(clock.date, root.h24 ? "HH" : "h")
             baseBold: true
         }
         UqText {
@@ -140,6 +150,14 @@ Island {
                         baseBold: day.today
                     }
                 }
+            }
+            // 12-hour or 24-hour, each drawn as the time now.
+            ClockChoice {
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.gapIn
+                date: clock.date
+                h24: root.h24
+                onChosen: function (on) { root.setClock24(on); }
             }
         }
     }

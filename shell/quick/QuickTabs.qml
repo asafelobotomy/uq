@@ -67,6 +67,7 @@ Rectangle {
                 required property var modelData
                 readonly property string key: modelData.key
                 readonly property bool selected: root.current === key
+                objectName: "tab-" + key
 
                 Layout.fillWidth: true
                 // Equal widths: every tab asks for the same width and fills the rest.

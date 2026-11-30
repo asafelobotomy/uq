@@ -7,12 +7,15 @@ import "../logic/quickui.js" as U
 
 // Quick settings: the Wi-Fi switch and network list, and the wired link state.
 // SSIDs are untrusted: UqText only, one line, elided. A secured network that isn't known can't be
-// joined from here (the shell has no password prompt); it says "Set up in Settings" instead.
+// joined from here (the shell has no password prompt); it says "Set up in Settings", and a click
+// on it asks for the Network page (`setupRequested`).
 ColumnLayout {
     id: root
 
     // Set by QuickSettings: the window is open. The Wi-Fi scanner runs only while it is.
     property bool active: false
+    // A network that needs its password typed was chosen: open Settings on the Network page.
+    signal setupRequested()
 
     readonly property var devices: Networking.devices.values
     // Plain loops: `values` is a QList sequence, which Array.concat would not spread.
@@ -78,7 +81,9 @@ ColumnLayout {
         if (!n)
             return;
         var a = U.wifiAction(row);
-        if (a === "connect")
+        if (a === "setup")
+            root.setupRequested();
+        else if (a === "connect")
             n.connect();
         else if (a === "disconnect")
             n.disconnect();
@@ -120,7 +125,7 @@ ColumnLayout {
             implicitHeight: 28
             radius: Theme.radiusControl
             color: modelData.connected ? Theme.overlay
-                : (netMouse.containsMouse && action !== "setup" ? Theme.surfaceAlt : "transparent")
+                : (netMouse.containsMouse ? Theme.surfaceAlt : "transparent")
             activeFocusOnTab: true
             border.color: Theme.accent
             border.width: activeFocus ? 1 : 0

@@ -65,3 +65,38 @@ function fit(count, room, cell, gap) {
     var shown = Math.max(0, n - 1);
     return { shown: shown, more: count - shown };
 }
+
+// --- an app's tray menu, as uQ draws it (bar/islands/TrayMenu.qml) ---
+
+// A menu label for display: the access-key marker goes ("&Open" and "_Open" are "Open"; a
+// doubled "&&" or "__" is one literal character), tabs and line breaks become spaces, and it is
+// cut to 80 characters. An underscore between letters or digits ("my_file") is kept: it is part
+// of a name, not a marker. Untrusted text in, plain text out (for UqText).
+function menuLabel(text) {
+    if (typeof text !== "string")
+        return "";
+    var s = text.replace(/[\t\r\n]+/g, " ");
+    s = s.replace(/&(.)/g, "$1");
+    s = s.replace(/__/g, "\u0000").replace(/(^|[^A-Za-z0-9])_(?=\S)/g, "$1").replace(/\u0000/g, "_");
+    s = s.trim();
+    return s.length > 80 ? s.substring(0, 79) + "…" : s;
+}
+
+// The sign before a row: "✓" for a ticked check box, "●" for the chosen radio button, else "".
+// buttonType is QsMenuButtonType (0 none, 1 check box, 2 radio button); checkState is
+// Qt.CheckState (2 = checked).
+function menuMark(buttonType, checkState) {
+    if (checkState !== 2)
+        return "";
+    return buttonType === 1 ? "✓" : (buttonType === 2 ? "●" : "");
+}
+
+// Whether any row of a menu can carry a sign, so the rows keep a column for it.
+function menuHasMarks(entries) {
+    if (!entries)
+        return false;
+    for (var i = 0; i < entries.length; i++)
+        if (entries[i] && !entries[i].isSeparator && entries[i].buttonType > 0)
+            return true;
+    return false;
+}

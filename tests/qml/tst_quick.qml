@@ -119,6 +119,12 @@ TestCase {
         compare(Q.batteryLabel(82, false, 3600), "82% · 1 h");
         compare(Q.batteryLabel(82, true, 4800), "Charging 82%");
         compare(Q.batteryLabel(82.4, false, -5), "82%");
+        compare(Q.batteryLabel(82, true, 0, 2100), "Charging 82% · 35 min until full");
+        compare(Q.batteryLabel(82, true, 0, 5400), "Charging 82% · 1 h 30 min until full");
+        compare(Q.batteryLabel(82, true, 0, 0), "Charging 82%");
+        compare(Q.batteryLabel(82, false, 20), "82% · 1 min");
+        compare(Q.batteryLabel(100, false, 0, 0, true), "Fully charged");
+        compare(Q.batteryLabel(100, true, 0, 60, true), "Fully charged");
         compare(Q.profileLabel(0), "Power saver");
         compare(Q.profileLabel(1), "Balanced");
         compare(Q.profileLabel(2), "Performance");

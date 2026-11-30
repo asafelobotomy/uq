@@ -539,6 +539,11 @@ See [`docs/companion-pages.md`](docs/companion-pages.md).
   doesn't open when you press and release another key or mouse button while SUPER is held. On
   Hyprland 0.56 it can still open if you release SUPER while that other key is still down.
 - `SUPER+A` opens or closes quick settings (volume, mic, brightness, Wi-Fi, Bluetooth and more).
+- Each icon at the right of the bar opens a dropdown of its own on a click: network (Wi-Fi and
+  your saved VPNs), Bluetooth, sound (volume, output and input device), battery (time left, power
+  mode) and media. Each has a link to its Settings page. A right click on an app's tray icon
+  opens that app's menu, drawn by uQ; the arrow keys, Enter and Esc work in it.
+- A click on the time opens the calendar, which has a 12-hour / 24-hour switch at the bottom.
 - None of them works over the lock screen. All open on the focused monitor.
 
 Scripts can drive them through the shell's IPC (ignored while the screen is locked):

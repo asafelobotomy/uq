@@ -7,6 +7,9 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.51] - 2026-11-30
+
+<<<<<<< HEAD
 ### Fixed
 
 - **A dialog keeps the keyboard when the pointer leaves it.** With a dialog (or any floating window) open, moving the pointer onto the window behind it took the keyboard away from the dialog without a click, and the next keys went to the wrong window. The keyboard now only moves on a click, as it does between ordinary windows.
@@ -16,6 +19,24 @@ All notable changes to uQ are listed here. The format follows
 ### Added
 
 - A live check of where the keyboard goes (`scripts/focus-live.sh`, in the `windows` CI job): about 70 cases with real keyboard and pointer input in the Dwindle and Scrolling layouts. Opening, closing, clicking and hovering windows, tabs, an app's dialogs, second windows, popup menus and "are you sure?" boxes, floating, fullscreen, minimising, workspaces, the scratchpad, the shell's popups and notifications.
+=======
+## [0.3.51] - 2026-11-30
+
+### Added
+
+- **Every status icon on the bar has a dropdown of its own.** A click on the network icon shows Wi-Fi and your saved VPNs, the Bluetooth icon shows your devices, the speaker shows volume with the output and input device, the battery shows the time left and the power mode, and the music note shows what is playing. Each one has a link to its Settings page, closes on Esc or a second click, and the button at the end still opens all of quick settings. A middle click on the speaker still mutes and the wheel still changes the volume.
+- **Apps' tray menus are drawn by uQ.** A right click on a tray icon (and on the noti-fi bell, and on a row of the "+N" list) used to open a plain grey menu from the toolkit. It now opens a uQ menu with the theme's colours: check boxes and radio buttons show their state, submenus open in place with a Back row, and the arrow keys, Enter and Esc work.
+- **12-hour or 24-hour clock from the time itself.** The calendar under the time has a 12-hour / 24-hour switch, and a right click on the time has a **24-hour clock** row. It is the same setting as Settings › Date and time. The weather's hourly forecast follows it too (it always showed 24-hour times).
+- **Quick settings: turn a VPN on or off** (Network tab), **choose the microphone** (Sound tab, beside the output device), **Pair a new device…** (Bluetooth) and **Lock, Sleep, Log out, Restart and Shut down** (System tab; Restart and Shut down ask first, with the usual countdown).
+- **Quick settings: the Settings button goes to the right page.** It reads **Sound settings…**, **Network settings…**, **Display settings…** or **Power settings…** and opens that page, not whichever page Settings showed last.
+- `scripts/status-live.sh`: a check with real clicks for the status dropdowns, the VPN switch, the Settings links, the Restart question and the clock switch. It runs in CI.
+
+### Fixed
+
+- **Quick settings: "Set up in Settings" did nothing.** A click on that row under Wi-Fi or Bluetooth now opens the Network or Bluetooth page.
+- **Quick settings: a long tab gave no sign that it scrolls**, and Tab could move the focus to a row out of sight. A slim scroll bar now shows, and the focused row scrolls into view.
+- **Quick settings: the battery row could be missing** on laptops whose combined battery reports no power supply, and it showed no time while charging. It now reads, for example, "Charging 82% · 35 min until full".
+>>>>>>> origin/main
 
 ## [0.3.50] - 2026-11-30
 

@@ -61,4 +61,34 @@ TestCase {
         compare(T.fit(3, 26, 26, 5), { shown: 0, more: 3 });
         compare(T.fit(0, 0, 26, 5), { shown: 0, more: 0 });
     }
+
+
+    function test_menu_label() {
+        compare(T.menuLabel("&Open Steam"), "Open Steam");
+        compare(T.menuLabel("_Quit"), "Quit");
+        compare(T.menuLabel("Save && quit"), "Save & quit");
+        compare(T.menuLabel("my_file.txt"), "my_file.txt");
+        compare(T.menuLabel("a__b"), "a_b");
+        compare(T.menuLabel("Line one\n\tline two"), "Line one line two");
+        compare(T.menuLabel("  padded  "), "padded");
+        compare(T.menuLabel(null), "");
+        compare(T.menuLabel(12), "");
+        var long = T.menuLabel(new Array(200).join("x"));
+        compare(long.length, 80);
+        compare(long[79], "…");
+        // Markup stays text: the row draws it as plain text.
+        compare(T.menuLabel("<b>bold</b>"), "<b>bold</b>");
+    }
+
+    function test_menu_marks() {
+        compare(T.menuMark(1, 2), "✓");
+        compare(T.menuMark(2, 2), "●");
+        compare(T.menuMark(1, 0), "");
+        compare(T.menuMark(1, 1), "");
+        compare(T.menuMark(0, 2), "");
+        verify(T.menuHasMarks([{ buttonType: 0 }, { buttonType: 1 }]));
+        verify(!T.menuHasMarks([{ buttonType: 0 }, null, { isSeparator: true, buttonType: 1 }]));
+        verify(!T.menuHasMarks(null));
+        verify(!T.menuHasMarks([]));
+    }
 }
