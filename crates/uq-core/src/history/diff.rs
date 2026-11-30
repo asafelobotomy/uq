@@ -60,9 +60,12 @@ fn domain_value(st: &State, domain: &str) -> Value {
         "settings" => {
             let all = serde_json::to_value(&st.settings).expect("settings serialise");
             let mut m = Map::new();
-            // `mouse.*` is the `input` section's mouse part: it is recorded there, once, so
-            // the Input page owns it in History.
-            for key in SETTING_KEYS.iter().filter(|k| !k.starts_with("mouse.")) {
+            // `mouse.*` is the `input` section's mouse part and `shell.*` the `shell` section's:
+            // each is recorded there, once, so its own page owns it in History.
+            for key in SETTING_KEYS
+                .iter()
+                .filter(|k| !k.starts_with("mouse.") && !k.starts_with("shell."))
+            {
                 let v = key
                     .split('.')
                     .try_fold(&all, |v, part| v.get(part))

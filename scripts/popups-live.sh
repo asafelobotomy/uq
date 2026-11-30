@@ -4,7 +4,7 @@
 # island's popup opens on a click, takes the keyboard (Esc closes it) and closes on a second click;
 # one popup at a time, also against quick settings and the centre opened by key; the island menu;
 # the VPN lock; and other apps' tray icons (tests/live/fixtures/tray-app.qml): a click activates,
-# a right click opens the app's menu, and the "+N" list opens and activates the rest.
+# a right click opens the app's menu (drawn by uQ, keyboard first), and the "+N" list opens and activates the rest.
 #
 #   scripts/popups-live.sh
 #
@@ -302,12 +302,20 @@ else
     click $tl $ty
     for _ in $(seq 1 20); do grep -q TRAYACT "$tmp/tray.log" && break; sleep 0.1; done
     grep -q TRAYACT "$tmp/tray.log" && echo "ok: a click activates the app" || check "a click on a tray icon didn't activate its app"
+    # The app's menu is drawn by uQ (bar/islands/TrayMenu.qml): its first row has the keyboard.
     click $tl $ty 273
+    expect "a right click opens the app's menu" "closed popup"
     still 9-tray-menu
-    send "key Down" "key Return" "sleep 600"; drain
+    send "key Return" "sleep 600"; drain
     for _ in $(seq 1 20); do grep -q TRAYMENU "$tmp/tray.log" && break; sleep 0.1; done
-    grep -q TRAYMENU "$tmp/tray.log" && echo "ok: the app's menu opens and takes the keyboard" \
-        || { check "a right click didn't open a working app menu"; esc; }
+    grep -q TRAYMENU "$tmp/tray.log" && echo "ok: Enter chooses the menu's first row" \
+        || { check "Enter on the app's menu didn't choose its first row"; esc; }
+    expect "choosing a row closes the menu" "closed none"
+    click $tl $ty 273
+    send "key Down" "key Return" "sleep 600"; drain
+    for _ in $(seq 1 20); do grep -q TRAYCHECK "$tmp/tray.log" && break; sleep 0.1; done
+    grep -q TRAYCHECK "$tmp/tray.log" && echo "ok: Down and Enter toggle the menu's check box" \
+        || { check "the menu's check box row didn't answer the keyboard"; esc; }
     send "move 640 400" "sleep 600"; drain
     still 10-tray-tooltip-gone
     click $tm $ty

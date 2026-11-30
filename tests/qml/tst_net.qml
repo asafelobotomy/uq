@@ -198,4 +198,34 @@ TestCase {
         t.required = false;
         compare(Net.vpnRows("x", nm, null, null, false, t).filter(function (r) { return r.label === "Torrents"; }).length, 0);
     }
+
+
+    function test_nmcli_vpns() {
+        var text = "Home Wi-Fi:802-11-wireless:yes\nWork\\: VPN:vpn:no\nwg0:wireguard:yes\n"
+            + ":vpn:no\nbroken\nlo:loopback:yes\n";
+        var r = Net.parseNmcliVpns(text);
+        // Connected first; the Wi-Fi, the nameless row and the short line are left out.
+        compare(r, [
+            { name: "wg0", wireguard: true, active: true },
+            { name: "Work: VPN", wireguard: false, active: false }
+        ]);
+        compare(Net.parseNmcliVpns(null), []);
+        compare(Net.parseNmcliVpns(""), []);
+        var many = "";
+        for (var i = 0; i < 20; i++)
+            many += "vpn" + i + ":vpn:no\n";
+        compare(Net.parseNmcliVpns(many).length, 12);
+    }
+
+    function test_vpn_switch_args() {
+        compare(Net.vpnSwitchArgs("Work: VPN", true),
+                ["nmcli", "--wait", "30", "connection", "up", "id", "Work: VPN"]);
+        compare(Net.vpnSwitchArgs("wg0", false),
+                ["nmcli", "--wait", "30", "connection", "down", "id", "wg0"]);
+        // A name that looks like an option is still one argument after "id".
+        compare(Net.vpnSwitchArgs("--help; rm -rf ~", true)[6], "--help; rm -rf ~");
+        compare(Net.vpnSwitchArgs("", true), null);
+        compare(Net.vpnSwitchArgs(null, true), null);
+        compare(Net.vpnSwitchArgs(7, false), null);
+    }
 }

@@ -10,7 +10,7 @@ import "../notif"
 import "../logic/quick.js" as Q
 import "../logic/quickui.js" as U
 
-// Quick settings: power profile, battery, Do Not Disturb and Stay awake. Each row shows only
+// Quick settings and the battery dropdown: power profile, battery, Do Not Disturb and Stay awake. Each row shows only
 // when its backend is there: power-profiles-daemon, a present laptop battery, noti-fi.
 ColumnLayout {
     id: root
@@ -20,14 +20,15 @@ ColumnLayout {
     // profile is defined and the daemon's D-Bus service file is installed (either bus name).
     property bool ppdInstalled: ppdNew.loaded || ppdOld.loaded
     readonly property bool hasProfiles: ppdInstalled && PowerProfiles.profile !== undefined
-    readonly property var battery: U.batteryShown(UPower.displayDevice) ? UPower.displayDevice : null
+    readonly property var battery: U.laptopBattery(UPower.displayDevice, UPower.devices.values)
     readonly property string batteryText: {
         var b = battery;
         if (!b)
             return "";
         var charging = b.state === UPowerDeviceState.Charging;
         return Q.batteryLabel(b.percentage * 100, charging,
-            b.state === UPowerDeviceState.Discharging ? b.timeToEmpty : 0);
+            b.state === UPowerDeviceState.Discharging ? b.timeToEmpty : 0,
+            charging ? b.timeToFull : 0, b.state === UPowerDeviceState.FullyCharged);
     }
 
     spacing: Theme.gapIn * 2
