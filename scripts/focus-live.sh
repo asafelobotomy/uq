@@ -158,7 +158,7 @@ expect() {
         check "$tag: $2: $got has the keyboard, not $1 (Hyprland's active window: '$(active)')"; still "$tag-fail-$words"
         clients | jq -c '[.[] | {t: .title, ws: .workspace.name, at, f: .focusHistoryID, fl: .floating}]' | sed 's/^/    windows: /'
         hc layers -j | jq -c '[.. | objects | select(.namespace?) | .namespace] | unique' | sed 's/^/    layers: /'
-        [ -z "$(active)" ] && grep -hv aquamarine "$rt"/hypr/*/hyprland.log 2>/dev/null | tail -n 40 | cut -c1-200 | sed 's/^/    hyprland: /'
+        [ -z "$(active)" ] && tail -n 30 "$tmp/events.log" | cut -c1-160 | sed 's/^/    event: /'
     fi
 }
 # A point of a window that is on the screen and that no floating window covers ("" if there is none).
@@ -194,6 +194,8 @@ bridge_call() {
 dispatch() { bridge_call "{\"v\":1,\"id\":1,\"call\":\"Dispatch\",\"args\":$1}" >/dev/null; settle; }
 lua() { hc eval "$1" >/dev/null; }
 send "move 640 400"; drain
+socat -u "UNIX-CONNECT:$rt/hypr/$sig/.socket2.sock" - >"$tmp/events.log" 2>/dev/null &
+pids+=($!)
 
 n=0
 for layout in dwindle scrolling; do
