@@ -9,8 +9,8 @@ import "../logic/idle.js" as I
 
 // Idle stages (spec §2.7): one IdleMonitor per stage. Each respects inhibitors, so Stay awake
 // (the bar's IdleInhibitor) blocks them all. Dim 240 s, lock 300 s, screens off 360 s, suspend
-// on battery 1200 s once the lock is secure, and screens off 30 s after locking. A null stage is
-// disabled. Screens come back on through Hyprland's *_enables_dpms options. Suspend counts from
+// on battery 1200 s once the lock is secure, suspend while plugged in only when a time is set, and
+// screens off 30 s after locking. A null stage is disabled. Screens come back on through Hyprland's *_enables_dpms options. Suspend counts from
 // the last input (the monitor runs on battery alone) and only fires behind a secure lock.
 // Each monitor goes through a Rearm, so a changed timeout is applied (see Rearm.qml).
 // A sixth monitor tells logind when nobody is at the desktop (IdleHint, through the bridge), at
@@ -77,6 +77,13 @@ Scope {
     }
 
     Rearm {
+        id: suspendAcArm
+        readonly property var secs: I.suspendAc(root.idle)
+        want: I.suspendAcEnabled(root.ctx, secs)
+        timeout: secs || 0
+    }
+
+    Rearm {
         id: lockedOffArm
         want: root.on("lockedOff")
         timeout: root.stages.lockedOff || 0
@@ -106,6 +113,14 @@ Scope {
     IdleMonitor {
         enabled: suspendArm.armed
         timeout: suspendArm.timeout
+        respectInhibitors: true
+        onIsIdleChanged: if (isIdle) root.act("suspend")
+    }
+
+    // Plugged in (Settings › Power): off unless a time is set.
+    IdleMonitor {
+        enabled: suspendAcArm.armed
+        timeout: suspendAcArm.timeout
         respectInhibitors: true
         onIsIdleChanged: if (isIdle) root.act("suspend")
     }
