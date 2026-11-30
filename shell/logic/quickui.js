@@ -43,6 +43,20 @@ function sinkNodes(nodes) {
     return out;
 }
 
+// Hardware audio inputs (microphones, line in) from Pipewire.nodes.values: not a sink, not a
+// stream, and with audio.
+function sourceNodes(nodes) {
+    var out = [];
+    if (!nodes)
+        return out;
+    for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n && !n.isSink && !n.isStream && n.audio)
+            out.push(n);
+    }
+    return out;
+}
+
 // A node's label: description, then nickname, then name. Untrusted text, returned unchanged
 // for UqText (plain text, elided).
 function nodeLabel(node) {
@@ -65,6 +79,18 @@ function profileOptions(hasPerformance) {
 // The battery row shows only for a present laptop battery.
 function batteryShown(device) {
     return !!device && !!device.isLaptopBattery && !!device.isPresent;
+}
+
+// The battery quick settings and the Status island show: UPower's display device when it is a
+// present laptop battery, else the first such battery among `devices` (some machines' display
+// device reports no power supply). null when there is none.
+function laptopBattery(display, devices) {
+    if (batteryShown(display))
+        return display;
+    for (var i = 0; devices && i < devices.length; i++)
+        if (batteryShown(devices[i]))
+            return devices[i];
+    return null;
 }
 
 // --- network ---
@@ -385,4 +411,27 @@ function stepTab(shown, current, step) {
             at = i;
     var n = shown.length;
     return shown[(((at + (step | 0)) % n) + n) % n].key;
+}
+
+// --- Settings links ---
+
+// The Settings pages quick settings and the Status island's dropdowns may open.
+var SETTINGS_PAGES = ["sound", "network", "bluetooth", "displays", "power", "datetime"];
+
+// The fixed argv that opens Settings: on `page` when it is one of SETTINGS_PAGES, else on the
+// page Settings last showed. Never a shell string, and never a caller's own text.
+function settingsArgv(page) {
+    return SETTINGS_PAGES.indexOf(page) >= 0 ? ["uqctl", "settings", page] : ["uqctl", "settings"];
+}
+
+// The button under a quick-settings tab: its label and the Settings page it opens ("" for the
+// Apps tab and any unknown one: plain "Settings…").
+function tabSettings(tab) {
+    switch (tab) {
+    case "sound": return { label: "Sound settings…", page: "sound" };
+    case "network": return { label: "Network settings…", page: "network" };
+    case "display": return { label: "Display settings…", page: "displays" };
+    case "system": return { label: "Power settings…", page: "power" };
+    }
+    return { label: "Settings…", page: "" };
 }

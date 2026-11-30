@@ -100,10 +100,10 @@ Island {
                         // Read before hiding: hiding unloads this row.
                         var item = modelData;
                         morePopup.hide();
-                        // An app with only a menu opens it, under the island.
+                        // An app with only a menu opens it, in the same place.
                         if (item.onlyMenu && item.hasMenu) {
-                            moreMenu.menu = item.menu;
-                            moreMenu.open();
+                            root.menuItem = item;
+                            morePopup.show(moreButton, menuBody);
                         } else {
                             item.activate();
                         }
@@ -113,10 +113,14 @@ Island {
             }
         }
     }
-    QsMenuAnchor {
-        id: moreMenu
-        anchor.item: root
-        anchor.edges: Edges.Bottom
-        anchor.gravity: Edges.Bottom
+    // The listed app whose menu is open (one that has only a menu).
+    property var menuItem: null
+    Component {
+        id: menuBody
+        TrayMenu {
+            handle: root.menuItem ? root.menuItem.menu : null
+            title: root.menuItem ? (root.menuItem.tooltipTitle || root.menuItem.title || "") : ""
+            onDismissed: morePopup.hide()
+        }
     }
 }

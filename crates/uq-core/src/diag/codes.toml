@@ -364,7 +364,7 @@ fix = "Run `systemctl --user status uq-lock` to see why. Lock by hand before lea
 id = "QUICK-001"
 severity = "warn"
 title = "A quick setting failed"
-means = "A Quick settings toggle (theme, dark/light, wallpaper) couldn't be applied."
+means = "A Quick settings or bar control (theme, dark/light, wallpaper, a VPN switch, the 12/24-hour clock) couldn't be applied."
 fix = "Try it again in Settings; `uqctl log` shows uqd's side."
 
 [[code]]

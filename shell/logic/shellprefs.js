@@ -10,8 +10,24 @@ function islandOn(shell, id) {
     return shell.islands[id] !== false;
 }
 
+// shell.clock_24h: the 24-hour clock unless set to false (12-hour, with AM and PM).
+function clock24(shell) {
+    return !(shell && shell.clock_24h === false);
+}
+
 function clockFormat(shell) {
-    return (shell && shell.clock_24h === false) ? "h:mm AP" : "HH:mm";
+    return clock24(shell) ? "HH:mm" : "h:mm AP";
+}
+
+// A Qt pattern for a bare hour (the weather's hourly forecast): "14" or "2 PM".
+function hourFormat(shell) {
+    return clock24(shell) ? "HH" : "h AP";
+}
+
+// What a click on the clock's "24-hour clock" row sends: the SetSetting arguments that turn the
+// 24-hour clock on or off (uqd's shell.clock_24h, the same value Settings › Date and time writes).
+function clock24Args(on) {
+    return ["shell.clock_24h", on === true];
 }
 
 // shell.date_format: "us" (month first, weeks from Sunday) or "uk" (the default, and what any

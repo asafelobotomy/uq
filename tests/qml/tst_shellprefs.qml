@@ -65,4 +65,22 @@ TestCase {
         verify(!ShellPrefs.providerEnabled({ providers: [{ id: "windows", enabled: false }] }, "windows"));
         verify(ShellPrefs.providerEnabled({ providers: [{ id: "windows", enabled: false }] }, "files"));
     }
+
+
+    function test_clock_24() {
+        verify(ShellPrefs.clock24(undefined));
+        verify(ShellPrefs.clock24({}));
+        verify(ShellPrefs.clock24({ clock_24h: true }));
+        verify(!ShellPrefs.clock24({ clock_24h: false }));
+        compare(ShellPrefs.hourFormat({}), "HH");
+        compare(ShellPrefs.hourFormat({ clock_24h: false }), "h AP");
+    }
+
+    // What the clock's own switch sends to uqd: always the key and a real boolean.
+    function test_clock_24_args() {
+        compare(ShellPrefs.clock24Args(true), ["shell.clock_24h", true]);
+        compare(ShellPrefs.clock24Args(false), ["shell.clock_24h", false]);
+        compare(ShellPrefs.clock24Args("yes"), ["shell.clock_24h", false]);
+        compare(ShellPrefs.clock24Args(undefined), ["shell.clock_24h", false]);
+    }
 }

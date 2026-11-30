@@ -6,7 +6,8 @@ import "../core"
 import "../logic/quick.js" as Q
 import "../logic/quickui.js" as U
 
-// Quick settings: output volume, mute and device; mic mute and input volume.
+// Quick settings and the sound dropdown: output volume, mute and device; microphone mute, input
+// volume and device.
 // Pipewire node labels (description / nickname / name) are untrusted: UqText only, elided.
 // With no default sink (unplugged headphones, Pipewire not up) it shows "No output".
 ColumnLayout {
@@ -14,20 +15,20 @@ ColumnLayout {
 
     // Set by QuickSettings: the window is open. Nodes are only tracked while it is.
     property bool active: false
-    property bool showDevices: false
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var sinkAudio: sink && sink.audio ? sink.audio : null
     readonly property var sourceAudio: source && source.audio ? source.audio : null
     readonly property var sinks: U.sinkNodes(Pipewire.nodes.values)
+    readonly property var sources: U.sourceNodes(Pipewire.nodes.values)
     readonly property var tracked: {
         if (!active)
             return [];
-        var out = sinks.slice();
+        var out = sinks.concat(sources);
         if (sink && out.indexOf(sink) < 0)
             out.push(sink);
-        if (source)
+        if (source && out.indexOf(source) < 0)
             out.push(source);
         return out;
     }
@@ -35,7 +36,8 @@ ColumnLayout {
     spacing: Theme.gapIn * 2
 
     function wipe() {
-        showDevices = false;
+        outPicker.expanded = false;
+        inPicker.expanded = false;
     }
 
     // A slider move: raising from 0 while muted unmutes (quickui.volumeSet).
@@ -95,14 +97,14 @@ ColumnLayout {
     }
 
     UqText {
-        text: "Audio"
+        text: "Output"
         color: Theme.textMuted
         font.bold: true
     }
 
     // --- output ---
     UqText {
-        // The device header below says "Choose output" when sinks exist but none is default.
+        // The device chooser below says "Choose output" when sinks exist but none is default.
         visible: root.sinkAudio === null && root.sinks.length === 0
         Layout.fillWidth: true
         text: "No output"
@@ -136,101 +138,25 @@ ColumnLayout {
         }
     }
 
-    // Output device: the current sink, expanding to the list of hardware sinks.
-    Rectangle {
-        id: deviceHeader
-        visible: root.sinks.length > 0
+    // Output device: the current sink, opening to the list of hardware sinks.
+    DevicePicker {
+        id: outPicker
+        objectName: "outputPicker"
         Layout.fillWidth: true
-        implicitHeight: 28
-        radius: Theme.radiusControl
-        color: headerMouse.containsMouse ? Theme.overlay : "transparent"
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
-        activeFocusOnTab: true
-        border.color: Theme.accent
-        border.width: activeFocus ? 1 : 0
-        Accessible.role: Accessible.Button
-        Accessible.name: (root.showDevices ? "Hide output devices, current: " : "Choose output device, current: ")
-            + (root.sink ? U.nodeLabel(root.sink) : "none")
-        Accessible.onPressAction: root.showDevices = !root.showDevices
-        Keys.onSpacePressed: root.showDevices = !root.showDevices
-        Keys.onReturnPressed: root.showDevices = !root.showDevices
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theme.gapIn * 2
-            anchors.rightMargin: Theme.gapIn * 2
-            spacing: Theme.gapIn
-            UqText {
-                Layout.fillWidth: true
-                maximumLineCount: 1
-                text: root.sink ? U.nodeLabel(root.sink) : "Choose output"
-            }
-            UqText {
-                text: root.showDevices ? "▴" : "▾"
-                color: Theme.textMuted
-            }
-        }
-        MouseArea {
-            id: headerMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: root.showDevices = !root.showDevices
-        }
-    }
-    Repeater {
-        model: root.showDevices ? root.sinks : []
-        delegate: Rectangle {
-            id: devRow
-            required property var modelData
-            readonly property bool current: root.sink === modelData
-            readonly property string label: U.nodeLabel(modelData)
-            Layout.fillWidth: true
-            implicitHeight: 26
-            radius: Theme.radiusControl
-            color: current ? Theme.overlay : (devMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
-            activeFocusOnTab: true
-            border.color: Theme.accent
-            border.width: activeFocus ? 1 : 0
-            Accessible.role: Accessible.RadioButton
-            Accessible.checkable: true
-            Accessible.checked: current
-            Accessible.name: "Output device " + label
-            Accessible.onPressAction: devRow.choose()
-            Keys.onSpacePressed: devRow.choose()
-            Keys.onReturnPressed: devRow.choose()
-
-            function choose() {
-                Pipewire.preferredDefaultAudioSink = devRow.modelData;
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theme.gapIn * 4
-                anchors.rightMargin: Theme.gapIn * 2
-                spacing: Theme.gapIn
-                UqText {
-                    Layout.preferredWidth: 12
-                    text: devRow.current ? "●" : ""
-                    color: Theme.accent
-                }
-                UqText {
-                    Layout.fillWidth: true
-                    maximumLineCount: 1
-                    text: devRow.label
-                    color: devRow.current ? Theme.text : Theme.textMuted
-                }
-            }
-            MouseArea {
-                id: devMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: devRow.choose()
-            }
-        }
+        nodes: root.sinks
+        current: root.sink
+        kind: "output"
+        onChosen: function (node) { Pipewire.preferredDefaultAudioSink = node; }
     }
 
     // --- input ---
+    UqText {
+        visible: root.sourceAudio !== null || root.sources.length > 0
+        Layout.topMargin: Theme.gapIn
+        text: "Input"
+        color: Theme.textMuted
+        font.bold: true
+    }
     RowLayout {
         visible: root.sourceAudio !== null
         Layout.fillWidth: true
@@ -257,5 +183,16 @@ ColumnLayout {
             text: root.sourceAudio ? Math.round(root.sourceAudio.volume * 100) + "%" : ""
             color: Theme.textMuted
         }
+    }
+
+    // Input device: the current microphone, opening to the list of hardware inputs.
+    DevicePicker {
+        id: inPicker
+        objectName: "inputPicker"
+        Layout.fillWidth: true
+        nodes: root.sources
+        current: root.source
+        kind: "input"
+        onChosen: function (node) { Pipewire.preferredDefaultAudioSource = node; }
     }
 }

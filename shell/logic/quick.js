@@ -140,17 +140,28 @@ function nextSchedule(schedule, location) {
     return {mode: "off"};
 }
 
-function batteryLabel(percent, charging, secondsLeft) {
-    var p = Math.round(Number(percent) || 0);
-    if (charging)
-        return "Charging " + p + "%";
-    var s = Number(secondsLeft);
+// "1 h 20 min", "45 min" or "1 h" for a number of seconds; "" for none.
+function _duration(seconds) {
+    var s = Number(seconds);
     if (!(s > 0))
-        return p + "%";
-    var mins = Math.round(s / 60);
+        return "";
+    var mins = Math.max(1, Math.round(s / 60));
     var h = Math.floor(mins / 60), m = mins % 60;
-    var t = h > 0 ? (m > 0 ? h + " h " + m + " min" : h + " h") : mins + " min";
-    return p + "% · " + t;
+    return h > 0 ? (m > 0 ? h + " h " + m + " min" : h + " h") : mins + " min";
+}
+
+// The battery row: "82% · 1 h 20 min" (left) while it runs down, "Charging 82% · 35 min until
+// full" while it charges, "Fully charged" once full. The times are left out when UPower has none.
+function batteryLabel(percent, charging, secondsLeft, secondsToFull, full) {
+    var p = Math.round(Number(percent) || 0);
+    if (full === true)
+        return "Fully charged";
+    if (charging) {
+        var f = _duration(secondsToFull);
+        return "Charging " + p + "%" + (f !== "" ? " · " + f + " until full" : "");
+    }
+    var t = _duration(secondsLeft);
+    return t !== "" ? p + "% · " + t : p + "%";
 }
 
 // PowerProfile enum order (Quickshell.Services.UPower): PowerSaver=0, Balanced=1, Performance=2.

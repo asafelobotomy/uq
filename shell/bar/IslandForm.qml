@@ -12,7 +12,7 @@ import "islandform"
 // One island's settings (IslandSettings' popup and the Bar editor dialog show it): its size
 // (Icon, Small, Medium, Large, or Custom: wider than Large, one Icon size at a time), whether it
 // fills the bar's empty space beside its zone ("Fill the rest"), its text (font, bold / italic /
-// all capitals, text size), what it shows (the clock's seconds and date, the weather's city, the
+// all capitals, text size), what it shows (the clock's seconds, date and 12- or 24-hour time, the weather's city, the
 // stock symbols, the news feeds, the world clock's time zones), moving it, and removing it.
 // Changes are saved at once (BarLayout). User text (symbols, addresses, city names) only ever
 // reaches the screen through UqText.
@@ -229,35 +229,9 @@ Item {
             pop: pop
         }
 
-        // --- clock ---
-        ColumnLayout {
-            visible: pop.island === "clock"
-            spacing: 2
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.gapIn
-            MenuRow {
-                Layout.fillWidth: true
-                text: "Show seconds"
-                detail: pop.opts.seconds === true ? "On" : "Off"
-                Accessible.checkable: true
-                Accessible.checked: pop.opts.seconds === true
-                onActivated: BarLayout.setOptions("clock", { seconds: pop.opts.seconds !== true, date: pop.opts.date || "short" })
-            }
-            UqText {
-                text: "Date (Medium and Large)"
-                color: Theme.textMuted
-            }
-            Repeater {
-                model: [{ id: "none", name: "No date" }, { id: "short", name: "Short: Fri 13 Nov" },
-                        { id: "long", name: "Long: Friday 13 November" }]
-                delegate: MenuRow {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    text: modelData.name
-                    detail: (pop.opts.date || "short") === modelData.id ? "✓" : ""
-                    onActivated: BarLayout.setOptions("clock", { seconds: pop.opts.seconds === true, date: modelData.id })
-                }
-            }
+        // --- clock: seconds, the date, 12- or 24-hour ---
+        ClockOptions {
+            pop: pop
         }
 
         // --- system monitor: which readings the island shows ---

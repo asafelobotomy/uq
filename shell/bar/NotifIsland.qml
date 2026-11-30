@@ -9,6 +9,7 @@ import "../logic/notif.js" as N
 import "../logic/launcher.js" as L
 import "../logic/net.js" as Net
 import "../logic/tray.js" as Tray
+import "islands"
 
 // While noti-fi is the backend, its own tray icon stands in for the bell (and leaves the tray):
 // left click does what it does in the tray, right click opens its menu, middle click toggles Do
@@ -133,12 +134,17 @@ Island {
         }
     }
 
-    QsMenuAnchor {
+    // noti-fi's own menu, drawn as a uQ dropdown (islands/TrayMenu.qml).
+    LazyPopup {
         id: notifiMenu
-        menu: root.notifiItem ? root.notifiItem.menu : null
-        anchor.item: root
-        anchor.edges: Edges.Bottom
-        anchor.gravity: Edges.Bottom
+    }
+    Component {
+        id: notifiMenuBody
+        TrayMenu {
+            handle: root.notifiItem ? root.notifiItem.menu : null
+            title: "Notifications"
+            onDismissed: notifiMenu.hide()
+        }
     }
 
     MouseArea {
@@ -151,8 +157,12 @@ Island {
                 if (m.button === Qt.MiddleButton)
                     root.toggleDnd();
                 else if (m.button === Qt.RightButton || root.notifiItem.onlyMenu) {
-                    if (root.notifiItem.hasMenu)
-                        notifiMenu.open();
+                    if (!root.notifiItem.hasMenu)
+                        return;
+                    if (notifiMenu.open)
+                        notifiMenu.hide();
+                    else
+                        notifiMenu.show(root, notifiMenuBody);
                 } else
                     root.notifiItem.activate();
                 return;

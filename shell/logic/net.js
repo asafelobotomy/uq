@@ -1,35 +1,66 @@
 .pragma library
 
-// Parse `nmcli -t -f NAME,TYPE con show --active`. Terse mode escapes ':' and '\' with a
-// backslash inside fields. Names are untrusted and returned unchanged.
+// One line of nmcli's terse (-t) output -> its fields. Terse mode escapes ':' and '\' with a
+// backslash inside fields.
+function _terseFields(line) {
+    var fields = [], cur = "";
+    for (var j = 0; j < line.length; j++) {
+        var c = line[j];
+        if (c === "\\" && j + 1 < line.length) {
+            cur += line[j + 1];
+            j++;
+        } else if (c === ":") {
+            fields.push(cur);
+            cur = "";
+        } else {
+            cur += c;
+        }
+    }
+    fields.push(cur);
+    return fields;
+}
+
+// Parse `nmcli -t -f NAME,TYPE con show --active`. Names are untrusted and returned unchanged.
 function parseNmcliActive(text) {
     var out = [];
     if (typeof text !== "string")
         return out;
     var lines = text.split("\n");
     for (var i = 0; i < lines.length; i++) {
-        var line = lines[i];
-        if (line === "")
+        if (lines[i] === "")
             continue;
-        var fields = [], cur = "";
-        for (var j = 0; j < line.length; j++) {
-            var c = line[j];
-            if (c === "\\" && j + 1 < line.length) {
-                cur += line[j + 1];
-                j++;
-            } else if (c === ":") {
-                fields.push(cur);
-                cur = "";
-            } else {
-                cur += c;
-            }
-        }
-        fields.push(cur);
+        var fields = _terseFields(lines[i]);
         if (fields.length < 2)
             continue;
         out.push({ name: fields[0], type: fields[1] });
     }
     return out;
+}
+
+// Parse `nmcli -t -f NAME,TYPE,ACTIVE con show` -> the saved VPN and WireGuard connections,
+// [{name, wireguard, active}], connected first and otherwise as listed, at most 12. Names are
+// untrusted and returned unchanged.
+function parseNmcliVpns(text) {
+    var on = [], off = [];
+    if (typeof text !== "string")
+        return on;
+    var lines = text.split("\n");
+    for (var i = 0; i < lines.length; i++) {
+        var f = lines[i] === "" ? [] : _terseFields(lines[i]);
+        if (f.length < 3 || f[0] === "" || (f[1] !== "vpn" && f[1] !== "wireguard"))
+            continue;
+        var row = { name: f[0], wireguard: f[1] === "wireguard", active: f[2] === "yes" };
+        (row.active ? on : off).push(row);
+    }
+    return on.concat(off).slice(0, 12);
+}
+
+// The fixed argv that turns a saved connection on or off; the name is one argument (no shell).
+// A name that isn't a non-empty string -> null.
+function vpnSwitchArgs(name, up) {
+    if (typeof name !== "string" || name === "")
+        return null;
+    return ["nmcli", "--wait", "30", "connection", up ? "up" : "down", "id", name];
 }
 
 // Name of the first active VPN/WireGuard connection, or null.

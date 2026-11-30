@@ -128,6 +128,19 @@ fn fit_windows_switch() {
     assert!(s.fit_windows, "a wrong type keeps the default");
 }
 
+/// The clock island sets this one key itself (`SetSetting`); Settings writes the whole section.
+#[test]
+fn clock_24h_is_a_key_the_bar_can_set() {
+    let mut s = Settings::default();
+    assert!(s.shell.clock_24h);
+    s.apply("shell.clock_24h", json!(false)).unwrap();
+    assert!(!s.shell.clock_24h);
+    assert!(s.apply("shell.clock_24h", json!("12")).is_err());
+    assert!(!s.shell.clock_24h && !crate::settings::renders_config("shell.clock_24h"));
+    s.apply("shell.clock_24h", json!(true)).unwrap();
+    assert_eq!(s, Settings::default());
+}
+
 #[test]
 fn date_format_and_temp_unit() {
     let mut set = Settings::default();

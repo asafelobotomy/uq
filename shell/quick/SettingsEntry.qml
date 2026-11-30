@@ -2,15 +2,25 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import "../core"
+import "../logic/quickui.js" as U
 
-// The "Settings…" button at the bottom of quick settings: runs `uqctl settings` (which raises
-// uq-settings, or starts it) with a fixed argv, then closes the panel.
+// The button at the bottom of quick settings: "Sound settings…" under the Sound tab, and so on
+// (quickui.js tabSettings). It runs `uqctl settings [page]` (which raises uq-settings, or starts
+// it) with a fixed argv (quickui.js settingsArgv), then closes the panel. A group's own link
+// (a Wi-Fi network that needs its password, pairing a Bluetooth device) goes through openPage().
 Rectangle {
     id: root
 
-    function open() {
-        Quickshell.execDetached(["uqctl", "settings"]);
+    // The Settings page this opens ("" for the page Settings last showed) and what it says.
+    property string page: ""
+    property string label: "Settings…"
+
+    function openPage(id) {
+        Quickshell.execDetached(U.settingsArgv(id));
         Surfaces.close();
+    }
+    function open() {
+        openPage(root.page);
     }
 
     Layout.fillWidth: true
@@ -22,7 +32,7 @@ Rectangle {
     border.color: Theme.accent
     border.width: activeFocus ? 1 : 0
     Accessible.role: Accessible.Button
-    Accessible.name: "Settings"
+    Accessible.name: root.label
     Accessible.onPressAction: root.open()
     Keys.onSpacePressed: root.open()
     Keys.onReturnPressed: root.open()
@@ -32,7 +42,7 @@ Rectangle {
         anchors.leftMargin: Theme.gapIn * 2
         anchors.rightMargin: Theme.gapIn * 2
         verticalAlignment: Text.AlignVCenter
-        text: "Settings…"
+        text: root.label
     }
     MouseArea {
         id: mouse

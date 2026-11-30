@@ -6,13 +6,16 @@ import "../core"
 import "../logic/quickui.js" as U
 
 // Quick settings: the Bluetooth adapter switch and paired devices (connect/disconnect, battery).
-// Hidden without an adapter. Device names are untrusted: UqText only, one line, elided.
+// Under them a row that opens Settings to pair a new one (`setupRequested`). Hidden without an
+// adapter. Device names are untrusted: UqText only, one line, elided.
 ColumnLayout {
     id: root
 
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool enabledNow: adapter ? adapter.enabled : false
     readonly property var paired: adapter && enabledNow ? U.btDevices(adapter.devices.values) : []
+    // "Pair a new device…" was chosen: open Settings on the Bluetooth page.
+    signal setupRequested()
 
     visible: adapter !== null
     spacing: Theme.gapIn * 2
@@ -102,6 +105,41 @@ ColumnLayout {
                 hoverEnabled: true
                 onClicked: dev.toggle()
             }
+        }
+    }
+
+    // Pairing needs a device list and sometimes a PIN: Settings has both.
+    Rectangle {
+        id: pairRow
+        objectName: "btPair"
+        visible: root.enabledNow
+        Layout.fillWidth: true
+        implicitHeight: 28
+        radius: Theme.radiusControl
+        color: pairMouse.containsMouse ? Theme.surfaceAlt : "transparent"
+        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        activeFocusOnTab: true
+        border.color: Theme.accent
+        border.width: activeFocus ? 1 : 0
+        Accessible.role: Accessible.Button
+        Accessible.name: "Pair a new Bluetooth device in Settings"
+        Accessible.onPressAction: root.setupRequested()
+        Keys.onSpacePressed: root.setupRequested()
+        Keys.onReturnPressed: root.setupRequested()
+
+        UqText {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.gapIn * 2
+            anchors.rightMargin: Theme.gapIn * 2
+            verticalAlignment: Text.AlignVCenter
+            text: "Pair a new device…"
+            color: Theme.textMuted
+        }
+        MouseArea {
+            id: pairMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: root.setupRequested()
         }
     }
 }
