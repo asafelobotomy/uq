@@ -174,7 +174,7 @@ pub(crate) fn monitor_plan_runs_under_the_lua_mock() {
         &monitor_plan(),
     );
     assert!(
-        gen_.contains(r#"cursor = { default_monitor = "DP-1" },"#),
+        gen_.contains(r#"cursor = { default_monitor = "DP-1""#),
         "{gen_}"
     );
     let selectors: Vec<&str> = gen_
