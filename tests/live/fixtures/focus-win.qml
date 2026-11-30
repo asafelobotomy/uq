@@ -5,7 +5,7 @@
 //   F5  a modal dialog ("<name>-modal"; Escape closes it)
 //   F6  a second, non-modal window ("<name>-tool")
 //   F7  a popup menu ("<name>-menu", an xdg_popup; Escape closes it)
-//   F9  the modal dialog, 2.5 s later (a dialog an app opens by itself)
+//   F9  the modal dialog, 4 s later (a dialog an app opens by itself)
 // With "confirm", closing the window asks first ("<name>-confirm": Return closes, Escape keeps).
 import QtQuick
 import QtQuick.Window
@@ -63,7 +63,7 @@ Window {
     }
     Timer {
         id: later
-        interval: 2500
+        interval: 4000
         onTriggered: modal.visible = true
     }
     Child {

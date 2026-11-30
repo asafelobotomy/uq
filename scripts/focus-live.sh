@@ -224,7 +224,7 @@ for layout in dwindle scrolling; do
     key F7; expect "$a-menu" "a popup menu opened"; still "$tag-3-menu"
     key Escape; expect "$a" "the popup menu closed"
     key F9; click "$b"; expect "$b" "another window clicked, before the first one's dialog opens"
-    settle 3
+    settle 4.5
     who; echo "note: $tag: a dialog that a background window opened by itself: $holder has the keyboard"
     still "$tag-4-late-dialog"
     tidy "$a"
@@ -243,7 +243,7 @@ for layout in dwindle scrolling; do
     key Escape; expect "$a" "the dialog over the fullscreen window closed"
     lua "hl.dispatch(hl.dsp.window.fullscreen({ mode = \"fullscreen\" }))"; settle; click "$a"
     dispatch "[\"minimise\",{\"address\":\"$(addr_of "$a")\",\"from_ws\":$ws}]"; expect "$b" "the focused window was minimised"
-    dispatch "[\"restore\",{\"address\":\"$(addr_of "$a")\"}]"; expect "$a" "the minimised window was restored"
+    dispatch "[\"restore\",{\"address\":\"$(addr_of "$a")\",\"to_ws\":$ws}]"; expect "$a" "the minimised window was restored"
 
     # ---- workspaces and the scratchpad ----
     tidy "$a"
