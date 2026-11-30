@@ -19,6 +19,8 @@ EnvironmentFile=-%S/uq/theme/shell.env
 ExecStart=/usr/bin/qs -p /usr/share/uq/shell
 # The clipboard history is part of the shell: start it with the shell (it stops with the session).
 ExecStartPost=-/usr/bin/systemctl --user --no-block start uqlip.service
+# So are controller support and the on-screen keyboard's typing (uqpad).
+ExecStartPost=-/usr/bin/systemctl --user --no-block start uqpad.service
 Restart=always
 RestartSec=1
 KillMode=process

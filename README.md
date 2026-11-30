@@ -636,6 +636,46 @@ everything not pinned, **Esc** closes.
 - `uqlip` is a user service (`uqlip.service`) started with the shell. It needs the compositor to
   offer `ext-data-control` or `wlr-data-control` (Hyprland does).
 
+### Game controllers and the on-screen keyboard (uqpad)
+
+Plug in or pair a game controller (Xbox, PlayStation, Switch, 8BitDo, a Steam Deck's own pad) and
+it drives the whole desktop: windows in every layout, the bar and its islands, look=see>do_, the
+app menu, popups and Settings. There is nothing to set up.
+
+| | On the desktop | Hold **Select** | Keyboard up |
+|---|---|---|---|
+| **D-pad** | arrow keys | focus the window on that side | move over the keys |
+| **A** / **B** | Enter / Escape | maximise / close the window | type the key / close |
+| **X** / **Y** | on-screen keyboard / look=see>do_ | float / next layout | Backspace / Space |
+| **L1** / **R1** | previous / next field | previous / next workspace | text cursor left / right |
+| **L2** / **R2** | right click / click | send the window to the previous / next workspace | Shift / click |
+| **Left stick** | scroll | move the window | move over the keys |
+| **Right stick** | pointer (its click: middle click) | pointer | pointer (its click: signs) |
+| **Start** | app menu | power menu | Enter |
+
+- **Select**, tapped, walks the bar: the pointer jumps to the first thing on it, left and right
+  step to the next, **A** clicks it, **X** opens its menu, up and down turn the wheel on it (volume),
+  **B** leaves. With Select held, the left stick click opens notifications and the right one quick settings.
+- **Games keep the controller.** While a game has focus (a Steam game, gamescope, Big Picture, an
+  emulator, a Windows game under Wine, or any window whose program has the controller open) uQ
+  stands back, and takes over again when you leave the game. Hold **both stick clicks** for a
+  moment to switch by hand; a note on screen says which way it went.
+- **The on-screen keyboard** floats over everything and never takes the focus from what you are
+  typing into. Drag the bar at its top to move it. It works with a mouse or a touch screen too:
+  `uqctl osk toggle`, or the button in Settings › Controller. `⇧` once is one capital, twice is
+  caps lock; **Ctrl**, **Super** and **Alt** hold for the next key, so Ctrl then C copies. `#+=`
+  shows the signs, which include characters a US keyboard lacks (£, €, ¥).
+- Nintendo pads confirm with their **A** (the right-hand button) on their own; Settings ›
+  Controller › Feel can set it either way, with pointer and scroll speed and the stick dead zone.
+- `uqctl pad status` shows what is connected, `uqctl pad buttons` prints the whole button list,
+  `uqctl pad pause` and `resume` switch it off and on.
+- `uqpad` is a user service (`uqpad.service`) started with the shell. It reads controllers straight
+  from the kernel (nothing is grabbed, so games read them too) and sends ordinary keys and clicks
+  through the compositor's virtual-keyboard and virtual-pointer protocols. Settings live in
+  `~/.config/uq/uqpad.toml`.
+- Not yet: the lock screen and the login screen have no on-screen keyboard, so a password still
+  needs a real keyboard.
+
 ### Notifications
 
 The Notifications island in the bar shows the latest app's icon (or a bell), how many

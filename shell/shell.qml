@@ -19,6 +19,7 @@ import "windows"
 import "services"
 import "desktop"
 import "clip"
+import "osk"
 
 ShellRoot {
     // NotifBackend is a lazily created singleton: this binding touches it so it picks a backend
@@ -103,6 +104,13 @@ ShellRoot {
 
     // The floating preview a screenshot ends in (copy, discard), shown by `uq-screenshot`.
     ShotPreview {}
+
+    // The on-screen keyboard and the line to uqpad, which types for it and reads game
+    // controllers (osk/). The toast says when the controller is left to a game.
+    PadLinkIo {}
+    OskRoutes {}
+    Osk {}
+    PadToast {}
 
     // Welcome in Settings, once, on the first login (Phase 5 spec §5.1).
     WelcomeTrigger {}

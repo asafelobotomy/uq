@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Game controllers drive the desktop.** Plug in or pair an Xbox, PlayStation, Switch or other controller and it works at once: the d-pad is the arrow keys, A and B are Enter and Escape, the right stick is the pointer with the triggers as its buttons, the left stick scrolls, Start opens the app menu and Y opens look=see>do_. Hold Select for windows: the d-pad moves focus, the left stick moves the window, A maximises, B closes, X floats, Y goes to the next layout, the shoulders change workspace and the triggers send the window along. It works the same in all six layouts because it calls what the keyboard shortcuts call. README has the whole table; `uqctl pad buttons` prints it.
+- **A tap of Select walks the bar.** The pointer jumps to the first thing on the bar and a ring marks it; left and right step along every island, status icon and tray icon, A clicks, X opens its menu, up and down turn the wheel on it, B leaves.
+- **A floating on-screen keyboard.** X on the controller opens it (also `uqctl osk toggle` and Settings › Controller). It floats over everything, can be dragged anywhere, and never takes the keyboard focus from the window you are typing into. With a controller the d-pad moves over the keys, A types, X is Backspace, Y is Space, the left trigger is Shift and Start is Enter; a mouse or a touch screen works too. It has Ctrl, Super and Alt (held for the next key), arrows, Tab, Esc and Del, caps lock, and a signs layer that includes £, € and ¥.
+- **Games keep the controller.** While a Steam game, gamescope, Big Picture, an emulator, a Windows game under Wine, or any window whose program has the controller open is focused, uQ leaves the controller alone, and takes it back when you leave. Holding both stick clicks switches by hand, and a note on screen says "Controller left to the game" or "Controller on".
+- **Settings › Controller.** What is connected, on and off, pause, the games rule with lists for windows that always or never count as games, pointer speed, scroll speed, the stick dead zone, which button confirms (Nintendo pads use their A on their own), and the button list.
+- `uqpad`, the service behind it (`uqpad.service`, started with the shell), with `uqctl pad status|pause|resume|buttons|config` and problem codes `PAD-001` to `PAD-004`.
+- `scripts/pad-live.sh`: a check on the real shell and Hyprland that presses a controller's buttons (a real kernel gamepad in CI) and checks what the desktop did. It runs in CI.
+
 ## [0.3.51] - 2026-11-30
 
 ### Added
