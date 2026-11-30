@@ -22,7 +22,7 @@ All notable changes to uQ are listed here. The format follows
 
 ### Fixed
 
-- **The resize grips between windows work in Dwindle and Master.** Dragging the gap between two columns did nothing outside the Scrolling layout (the log filled with `Unknown dwindle layoutmsg`).
+- **The resize grips between windows work in Dwindle and Master.** Dragging the gap between two columns did nothing outside the Scrolling layout (the log filled with `Unknown dwindle layoutmsg`). Layouts that size the windows themselves (Monocle, Grid, Columns) show no grips.
 - **Floating a window in the Scrolling layout keeps the keyboard on it.** Focus jumped to the window beside it, so a second Super + V floated that one too instead of tiling the first again.
 - **Super + arrows in Monocle** go to the next and previous window (they did nothing, as no window has a neighbour there).
 

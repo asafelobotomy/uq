@@ -109,12 +109,16 @@ Scope {
             // The workspace shown uses the scrolling layout: its columns are resized as columns
             // (see above). In every other layout the window before the gap is resized and
             // Hyprland moves the split, as it does for two windows stacked.
-            readonly property bool scrolling: {
+            readonly property string tiledLayout: {
                 var o = monitor && monitor.activeWorkspace ? monitor.activeWorkspace.lastIpcObject : null;
-                return !!o && o.tiledLayout === "scrolling";
+                return o && typeof o.tiledLayout === "string" ? o.tiledLayout : "";
             }
+            readonly property bool scrolling: tiledLayout === "scrolling"
+            // Grid and columns (uQ's Lua layouts) and monocle size the windows themselves: a grip
+            // there would move nothing.
+            readonly property bool fixedSizes: tiledLayout === "monocle" || tiledLayout.indexOf("lua:") === 0
             readonly property var live: {
-                if (!root.enabled || wsId < 1)
+                if (!root.enabled || wsId < 1 || fixedSizes)
                     return [];
                 var d = win.modelData, on = [];
                 for (var i = 0; i < root.windows.length; i++) {

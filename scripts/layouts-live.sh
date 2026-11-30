@@ -220,6 +220,9 @@ for layout in dwindle master scrolling monocle lua:grid lua:columns; do
             near "$(win "$t" w)" "$w0" || check "$tag: Super+Ctrl+Left didn't bring $t back to $w0 (now $(win "$t" w))"
         done ;;
     grid|columns|monocle)
+        # No grips where the layout sizes the windows itself.
+        [ "$(hc layers -j | jq '[.. | objects | select(.namespace? == "uq-resize")] | length')" = 0 ] \
+            || check "$tag: resize grips are shown, and would move nothing"
         focus "$d"; keys "super ctrl" Right
         [ "$(win "$d" geo)" = "$g0" ] || check "$tag: Super+Ctrl+Right should leave the layout's own sizes alone" ;;
     esac
