@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **A dialog from an app you are not using no longer takes the keyboard.** When an app in the background opens a dialog by itself, what you are typing stays in the window you are in, and the dialog waits for a click. A newly started app, and a dialog of the app you are using, get the keyboard as before.
+
 ## [0.3.52] - 2026-11-30
 
 ### Fixed
