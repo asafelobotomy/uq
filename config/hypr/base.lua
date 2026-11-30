@@ -134,6 +134,60 @@ hl.config({
     },
 })
 
+-----------------
+---- LAYOUTS ----
+-----------------
+
+-- Hyprland's own layouts are dwindle, master, scrolling and monocle. uQ adds two, written here
+-- with Hyprland's layout API and offered beside the others (Settings › Look and layouts) as
+-- "lua:grid" and "lua:columns".
+local opposite = { left = "right", right = "left", top = "bottom", bottom = "top" }
+-- `area` cut into `n` equal parts, from `side` on.
+local function equal_parts(ctx, area, n, side)
+    local parts = {}
+    for i = 1, n do
+        local left = n - i + 1
+        if left == 1 then
+            parts[i] = area
+        else
+            parts[i] = ctx:split(area, side, 1 / left)
+            area = ctx:split(area, opposite[side], 1 - 1 / left)
+        end
+    end
+    return parts
+end
+-- Grid: windows in equal rows and columns, as near square as their number allows. The last row
+-- is shared by the windows it has, so no cell is left empty.
+hl.layout.register("grid", {
+    recalculate = function(ctx)
+        local n = #ctx.targets
+        if n == 0 then
+            return
+        end
+        local cols = math.ceil(math.sqrt(n))
+        local rows = math.ceil(n / cols)
+        local row_areas = equal_parts(ctx, ctx.area, rows, "top")
+        local i = 1
+        for r = 1, rows do
+            local in_row = r < rows and cols or n - cols * (rows - 1)
+            local cells = equal_parts(ctx, row_areas[r], in_row, "left")
+            for c = 1, in_row do
+                ctx.targets[i]:place(cells[c])
+                i = i + 1
+            end
+        end
+    end,
+})
+-- Columns: every window a column of the screen's height, all the same width.
+hl.layout.register("columns", {
+    recalculate = function(ctx)
+        local n = #ctx.targets
+        for i, target in ipairs(ctx.targets) do
+            target:place(ctx:column(i, n))
+        end
+    end,
+})
+
 -- Animation curves and leaves are rendered into generated.lua (look.animation_speed scales them).
 
 -- The shell's popups, menus, OSD and notifications come and go in QML (shell/core/UqCard.qml,
