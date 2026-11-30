@@ -102,10 +102,12 @@ async fn main() -> ExitCode {
         return setup::main(apps, json, quiet);
     }
     if let Cmd::Greeter {
-        cmd: greeter_cmd::GreeterCmd::SyncTheme { theme, variant },
+        cmd:
+            cmd
+            @ (greeter_cmd::GreeterCmd::SyncTheme { .. } | greeter_cmd::GreeterCmd::SyncClock { .. }),
     } = &cli.cmd
     {
-        return greeter_cmd::sync_theme(theme, variant).await;
+        return greeter_cmd::sync(cmd).await;
     }
     if let Cmd::Greeter { cmd } = &cli.cmd {
         // Local files and systemctl only: no uqd.

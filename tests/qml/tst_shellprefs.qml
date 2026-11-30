@@ -27,6 +27,16 @@ TestCase {
         compare(ShellPrefs.clockFormat({ clock_24h: false }), "h:mm AP");
     }
 
+    function test_clock_from_state_file() {
+        verify(ShellPrefs.clock24FromState(undefined));
+        verify(ShellPrefs.clock24FromState(""));
+        verify(ShellPrefs.clock24FromState("[settings.shell]\nclock_24h = true\n"));
+        verify(!ShellPrefs.clock24FromState("[settings]\nx = 1\n\n[settings.shell]\nterminal = \"\"\nclock_24h = false # 12\n"));
+        // Only the shell table's key counts.
+        verify(ShellPrefs.clock24FromState("[other]\nclock_24h = false\n"));
+        verify(ShellPrefs.clock24FromState("[settings.shell]\n[settings.ui]\nclock_24h = false\n"));
+    }
+
     function test_date_format() {
         compare(ShellPrefs.dateFormat(undefined), "uk");
         compare(ShellPrefs.dateFormat({}), "uk");

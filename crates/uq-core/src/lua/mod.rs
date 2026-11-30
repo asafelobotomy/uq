@@ -17,10 +17,10 @@ mod look;
 mod monitors;
 mod rules;
 mod startup;
+pub use extras::{SHADERS, shader_source};
 pub use gestures::{emit_gesture, emit_gestures};
 pub use input::emit_devices;
 pub use keybinds::{emit_bind, emit_binds};
-pub use extras::{SHADERS, shader_source};
 pub use look::{ANIMATION_LEAVES, CURVES};
 pub use monitors::{
     MAX_GREETER_MONITORS, MonitorRender, emit_cursor, emit_monitor_line, emit_monitors,

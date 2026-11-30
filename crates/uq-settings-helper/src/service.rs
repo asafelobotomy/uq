@@ -149,8 +149,11 @@ impl Helper {
             )));
         }
         self.authorize(sender, Action::Greeter).await?;
-        let body = templates::greeter(&theme, variant, hide_users, reduce_motion);
-        self.write(&self.cfg.greeter_toml(), body.as_bytes()).await
+        let _g = self.lock.lock().await;
+        let path = self.cfg.greeter_toml();
+        let clock = flag(&greeter_table(&path), "clock_24h", true);
+        let body = templates::greeter(&theme, variant, hide_users, reduce_motion, clock);
+        write_atomic(&path, body.as_bytes()).map_err(|e| failed(&path, e))
     }
 
     /// `SyncGreeterTheme`: the login screen's theme and variant only; `hide_users` and
@@ -177,17 +180,43 @@ impl Helper {
         // or `reduce_motion` that lands in between is not overwritten with the old values.
         let _g = self.lock.lock().await;
         let path = self.cfg.greeter_toml();
-        let current: Option<toml::Table> = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|t| t.parse().ok());
-        let flag = |k: &str| {
-            current
-                .as_ref()
+        let t = greeter_table(&path);
+        let body = templates::greeter(
+            &theme,
+            variant,
+            flag(&t, "hide_users", false),
+            flag(&t, "reduce_motion", false),
+            flag(&t, "clock_24h", true),
+        );
+        write_atomic(&path, body.as_bytes()).map_err(|e| failed(&path, e))
+    }
+
+    /// `SyncGreeterClock`: the login screen's 12 or 24-hour clock only, so it shows the time
+    /// the way the desktop's clock does. Everything else in `/etc/uq/greeter.toml` stays as it
+    /// is; a file that is missing or names no shipped theme is left alone.
+    pub async fn sync_greeter_clock(
+        &self,
+        sender: &str,
+        clock_24h: bool,
+    ) -> Result<(), HelperError> {
+        self.authorize(sender, Action::GreeterTheme).await?;
+        let _g = self.lock.lock().await;
+        let path = self.cfg.greeter_toml();
+        let t = greeter_table(&path);
+        let text = |k: &str| {
+            t.as_ref()
                 .and_then(|t| t.get(k))
-                .and_then(toml::Value::as_bool)
-                .unwrap_or(false)
+                .and_then(toml::Value::as_str)
         };
-        let body = templates::greeter(&theme, variant, flag("hide_users"), flag("reduce_motion"));
+        let theme = ThemeName::parse(text("theme").unwrap_or_default())?;
+        let variant = GreeterVariant::parse(text("variant").unwrap_or_default())?;
+        let body = templates::greeter(
+            &theme,
+            variant,
+            flag(&t, "hide_users", false),
+            flag(&t, "reduce_motion", false),
+            clock_24h,
+        );
         write_atomic(&path, body.as_bytes()).map_err(|e| failed(&path, e))
     }
 
@@ -312,6 +341,19 @@ pub struct HelperIface {
     helper: Arc<Helper>,
 }
 
+/// `/etc/uq/greeter.toml` as it is now; `None` when it is missing or unreadable.
+fn greeter_table(path: &Path) -> Option<toml::Table> {
+    std::fs::read_to_string(path).ok()?.parse().ok()
+}
+
+/// A switch of the current login-screen file, `default` when the file doesn't say.
+fn flag(t: &Option<toml::Table>, key: &str, default: bool) -> bool {
+    t.as_ref()
+        .and_then(|t| t.get(key))
+        .and_then(toml::Value::as_bool)
+        .unwrap_or(default)
+}
+
 fn sender_of(header: &zbus::message::Header<'_>) -> Result<String, HelperError> {
     header
         .sender()
@@ -361,6 +403,16 @@ impl HelperIface {
         self.helper
             .sync_greeter_theme(&sender, theme, variant)
             .await
+    }
+
+    async fn sync_greeter_clock(
+        &self,
+        clock_24h: bool,
+        #[zbus(header)] header: zbus::message::Header<'_>,
+    ) -> Result<(), HelperError> {
+        let _busy = self.helper.activity.begin();
+        let sender = sender_of(&header)?;
+        self.helper.sync_greeter_clock(&sender, clock_24h).await
     }
 
     async fn set_greeter_wallpaper(

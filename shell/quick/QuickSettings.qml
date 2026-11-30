@@ -291,6 +291,10 @@ PanelWindow {
                             active: root.shown
                         }
 
+                        NightGroup {
+                            Layout.fillWidth: true
+                        }
+
                         ThemeGroup {
                             Layout.fillWidth: true
                             active: root.shown

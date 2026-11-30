@@ -279,6 +279,7 @@ ShellRoot {
                 visible: !win.isMain
                 anchors.centerIn: parent
                 date: clock.date
+                h24: root.config.clock24
             }
 
             Loader {
@@ -293,6 +294,7 @@ ShellRoot {
                     sessions: root.sessions
                     stateData: root.stateData
                     reduceMotion: root.config.reduceMotion
+                    clock24: root.config.clock24
                     date: clock.date
                     focus: true
                     onPowerRequested: action => root.power(action)

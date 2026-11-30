@@ -90,6 +90,10 @@ is asked for an administrator password, and the background request then fails. T
 theme names the package doesn't ship pre-rendered, so your own themes leave the login screen as it
 was. A different login theme chosen in Settings lasts until the next theme change.
 
+The clock follows the desktop too: when the clock's 12 or 24-hour style changes, uqd runs
+`uqctl greeter sync-clock`, which sets `clock_24h` in `/etc/uq/greeter.toml` under the same polkit
+action. The lock screen reads the style from your own settings.
+
 ## Fingerprint login
 
 Fingerprint login is **off** at the greeter. greetd runs one PAM conversation at a time, so the

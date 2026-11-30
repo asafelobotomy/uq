@@ -29,13 +29,15 @@ pub fn greeter(
     variant: GreeterVariant,
     hide_users: bool,
     reduce_motion: bool,
+    clock_24h: bool,
 ) -> String {
     format!(
         "# Written by uq-settings-helper for uQ Settings (Login screen).\n\
          theme = \"{}\"\n\
          variant = \"{}\"\n\
          hide_users = {hide_users}\n\
-         reduce_motion = {reduce_motion}\n",
+         reduce_motion = {reduce_motion}\n\
+         clock_24h = {clock_24h}\n",
         theme.as_str(),
         variant.as_str()
     )
@@ -126,12 +128,13 @@ mod tests {
     #[test]
     fn greeter_golden() {
         assert_eq!(
-            greeter(&theme("dracula"), GreeterVariant::Light, true, false),
+            greeter(&theme("dracula"), GreeterVariant::Light, true, false, false),
             "# Written by uq-settings-helper for uQ Settings (Login screen).\n\
              theme = \"dracula\"\n\
              variant = \"light\"\n\
              hide_users = true\n\
-             reduce_motion = false\n"
+             reduce_motion = false\n\
+             clock_24h = false\n"
         );
     }
 
@@ -139,13 +142,14 @@ mod tests {
     fn greeter_output_parses_back() {
         for v in GreeterVariant::ALL {
             for (h, r) in [(false, false), (true, true), (false, true)] {
-                let out = greeter(&theme("my-theme-2"), v, h, r);
+                let out = greeter(&theme("my-theme-2"), v, h, r, !h);
                 let t: toml::Table = out.parse().unwrap();
                 assert_eq!(t["theme"].as_str(), Some("my-theme-2"));
                 assert_eq!(t["variant"].as_str(), Some(v.as_str()));
                 assert_eq!(t["hide_users"].as_bool(), Some(h));
                 assert_eq!(t["reduce_motion"].as_bool(), Some(r));
-                assert_eq!(t.len(), 4);
+                assert_eq!(t["clock_24h"].as_bool(), Some(!h));
+                assert_eq!(t.len(), 5);
             }
         }
     }

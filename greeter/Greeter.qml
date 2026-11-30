@@ -24,6 +24,7 @@ FocusScope {
     // greeter.toml's reduce_motion. Hyprland's animations are always off in the greeter and it
     // has no fades of its own; this stops the user list from coasting or animating its scroll.
     property bool reduceMotion: false
+    property bool clock24: true
 
     property string selectedUser: ""
     property int sessionIndex: 0
@@ -117,6 +118,7 @@ FocusScope {
         anchors.top: parent.top
         anchors.topMargin: Math.max(Theme.gapOut * 2, parent.height * 0.08)
         date: greeter.date
+        h24: greeter.clock24
     }
 
     AuthCard {

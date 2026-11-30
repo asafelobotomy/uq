@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import "core"
 import "auth"
 import "logic/lock.js" as L
+import "logic/shellprefs.js" as Prefs
 
 // One lock surface per screen, laid out like the login screen (greeter/Greeter.qml): the login
 // wallpaper (or uQ's backdrop), the clock at the top, and a card in the middle with the avatar,
@@ -40,6 +41,17 @@ WlSessionLockSurface {
         onLoadFailed: surface.faceExists = false
     }
 
+    // The desktop's 12 or 24-hour choice, read from uqd's saved settings.
+    property bool clock24: true
+    FileView {
+        path: Theme.uqDir + "/state.toml"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: surface.clock24 = Prefs.clock24FromState(text())
+        onLoadFailed: surface.clock24 = true
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -55,6 +67,7 @@ WlSessionLockSurface {
         anchors.top: parent.top
         anchors.topMargin: Math.max(Theme.gapOut * 2, parent.height * 0.08)
         date: clock.date
+        h24: surface.clock24
     }
 
     AuthCard {

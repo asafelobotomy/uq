@@ -21,13 +21,15 @@ TestCase {
     }
 
     function test_greeter_config_defaults_and_validation() {
-        compare(G.greeterConfig(""), { theme: "graphite", variant: "dark", hideUsers: false, reduceMotion: false });
+        compare(G.greeterConfig(""), { theme: "graphite", variant: "dark", hideUsers: false, reduceMotion: false, clock24: true });
         compare(G.greeterConfig(null).theme, "graphite");
+        compare(G.greeterConfig("clock_24h = false\n").clock24, false);
+        compare(G.greeterConfig("clock_24h = \"no\"\n").clock24, true);
         compare(G.greeterConfig('theme = "rosewood"\nvariant = "light"\nhide_users = true\nreduce_motion = true\n'),
-                { theme: "rosewood", variant: "light", hideUsers: true, reduceMotion: true });
+                { theme: "rosewood", variant: "light", hideUsers: true, reduceMotion: true, clock24: true });
         // A theme name can't walk out of the rendered directory; a bad variant falls back.
         compare(G.greeterConfig('theme = "../../etc"\nvariant = "dim"\n'),
-                { theme: "graphite", variant: "dark", hideUsers: false, reduceMotion: false });
+                { theme: "graphite", variant: "dark", hideUsers: false, reduceMotion: false, clock24: true });
         compare(G.greeterConfig('hide_users = "yes"\n').hideUsers, false);
     }
 

@@ -81,10 +81,7 @@ async fn a_new_warmth_or_turning_it_off_reaches_the_driver_at_the_next_tick() {
     r.desktop.tick_night_at(at(12, 1)).await;
     set(&mut r, "night.enabled", json!(false)).await;
     r.desktop.tick_night_at(at(12, 2)).await;
-    assert_eq!(
-        *fake.calls.lock().unwrap(),
-        [Some(4000), Some(2500), None]
-    );
+    assert_eq!(*fake.calls.lock().unwrap(), [Some(4000), Some(2500), None]);
 }
 
 #[tokio::test]
@@ -117,7 +114,10 @@ async fn a_colour_filter_writes_its_shader_and_names_it_in_the_config() {
     let mut r = rig();
     set(&mut r, "a11y.color_filter", json!("greyscale")).await;
     let paths = r.desktop.paths().clone();
-    let shader = paths.generated_lua.with_file_name("shaders").join("greyscale.frag");
+    let shader = paths
+        .generated_lua
+        .with_file_name("shaders")
+        .join("greyscale.frag");
     assert!(fs::read_to_string(&shader).unwrap().contains("fragColor"));
     let generated = fs::read_to_string(&paths.generated_lua).unwrap();
     assert!(
@@ -137,5 +137,9 @@ async fn zoom_and_pointer_settings_are_rendered_and_reloaded() {
     let generated = fs::read_to_string(&r.desktop.paths().generated_lua).unwrap();
     assert!(generated.contains("zoom_factor = 2.0"), "{generated}");
     assert!(generated.contains("follow_mouse = 1"), "{generated}");
-    assert!(r.comp.calls().iter().any(|c| c == "reload"), "{:?}", r.comp.calls());
+    assert!(
+        r.comp.calls().iter().any(|c| c == "reload"),
+        "{:?}",
+        r.comp.calls()
+    );
 }

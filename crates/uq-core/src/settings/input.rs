@@ -21,8 +21,8 @@ pub use keyboard::{
     valid_variant,
 };
 mod touchpad;
-pub use touchpad::{ClickMethod, ScrollMethod, TouchpadSettings};
 use std::collections::BTreeMap;
+pub use touchpad::{ClickMethod, ScrollMethod, TouchpadSettings};
 mod lenient;
 use lenient::*;
 

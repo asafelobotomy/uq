@@ -298,7 +298,10 @@ impl KeyboardSettings {
             self.repeat_delay = None;
         }
         if self.key_clash().is_some() {
-            errors.push(invalid(KEY, "compose and third-level keys cleared: same key"));
+            errors.push(invalid(
+                KEY,
+                "compose and third-level keys cleared: same key",
+            ));
             (self.compose_key, self.third_level) = (None, None);
         }
         self

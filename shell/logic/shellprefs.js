@@ -91,3 +91,23 @@ function fitWindows(shell) {
 function edgeStyle(shell) {
     return shell && shell.edge_style === "peek" ? "peek" : "tab";
 }
+
+// The same answer read from uqd's state.toml, for the lock screen (a process of its own, which
+// never talks to uqd): 12-hour only when [settings.shell] says clock_24h = false. Anything else,
+// a missing or unreadable file included, is uQ's 24-hour default.
+function clock24FromState(text) {
+    if (typeof text !== "string")
+        return true;
+    var lines = text.split(/\r?\n/);
+    var inShell = false;
+    for (var i = 0; i < lines.length; i++) {
+        var head = /^\s*\[([^\]]*)\]\s*(#.*)?$/.exec(lines[i]);
+        if (head) {
+            inShell = head[1].trim() === "settings.shell";
+            continue;
+        }
+        if (inShell && /^\s*clock_24h\s*=\s*false\s*(#.*)?$/.test(lines[i]))
+            return false;
+    }
+    return true;
+}
