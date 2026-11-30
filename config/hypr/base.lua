@@ -215,8 +215,11 @@ function uq.refocus()
         if best then hl.dispatch(hl.dsp.focus({ window = "address:" .. best.address })) end
     end)
 end
+-- A moment later, not at once: moving through monocle's windows passes through "nobody" too.
 hl.on("window.active", function(win)
-    if not (win and win.address) then uq.refocus() end
+    if not (win and win.address) then
+        pcall(hl.timer, uq.refocus, { timeout = 80, type = "oneshot" })
+    end
 end)
 
 local function tiled_layout()

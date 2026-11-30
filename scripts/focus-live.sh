@@ -239,16 +239,6 @@ for layout in dwindle scrolling; do
     keys super q; expect "$c-confirm" "its \"are you sure?\" opened"; still "$tag-5-confirm"
     key Escape; expect "$c" "\"are you sure?\" cancelled"
     keys super q; key Return 1; expect "$a" "\"are you sure?\" confirmed and the window gone"
-    if [ "$holder" = nobody ]; then # PROBE
-        echo "probe: activewindow: $(hc activewindow -j | tr -d '\n' | cut -c1-200)"
-        echo "probe: lua active: $(hc eval 'local ok, w = pcall(hl.get_active_window); hl.notification = nil; error(tostring(ok) .. " " .. tostring(w and w.address) .. " " .. tostring(w and w.title))' 2>&1 | tail -n 1 | cut -c1-200)"
-        hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$a")\" })"; settle
-        who; echo "probe: after a plain focus dispatch: $holder has the keyboard, active '$(active)'"
-        hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$b")\" })"; settle
-        who; echo "probe: after focusing the other window: $holder has the keyboard, active '$(active)'"
-        hc dispatch "hl.dsp.focus({ window = \"address:$(addr_of "$a")\" })"; settle
-        who; echo "probe: and back: $holder has the keyboard, active '$(active)'"
-    fi
 
     # ---- float, fullscreen, minimise ----
     tidy "$a"
