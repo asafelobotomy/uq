@@ -6,6 +6,7 @@ import "../core"
 import "../clip"
 import "../notif"
 import "../session"
+import "../osk"
 
 // Everything that opens the launchers from outside the bar, routed to Surfaces: the Hyprland
 // global shortcuts (base.lua binds `uq:lookseedo`, `uq:emoji`, `uq:calc`, `uq:appmenu`, `uq:quick-settings` and
@@ -121,6 +122,21 @@ Scope {
         name: "power-menu"
         description: "Open or close the power menu"
         onPressed: Surfaces.ipc("toggle", "powermenu")
+    }
+
+    // A game controller's buttons for the surfaces (uqpad, through PadLink): Start is the app
+    // menu, Y look=see>do_, and with Select held Start is the power menu and the stick clicks
+    // the notification centre and quick settings. The same doors as the shortcuts above.
+    Connections {
+        target: PadLink
+        function onEvent(what, verb, name) {
+            if (what !== "shell" || verb !== "toggle" || Bridge.locked)
+                return;
+            if (name === "notifcentre")
+                NotifBackend.toggleCentre();
+            else
+                Surfaces.ipc("toggle", name);
+        }
     }
 
     // qs ipc -p /usr/share/uq/shell call uq open|close|toggle lookseedo|appmenu|quicksettings|powermenu

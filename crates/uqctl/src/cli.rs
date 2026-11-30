@@ -85,6 +85,16 @@ pub(crate) enum Cmd {
         #[command(subcommand)]
         cmd: clip_cmd::ClipCmd,
     },
+    /// Game controllers (uqpad): what is connected, pause and resume, what each button does.
+    Pad {
+        #[command(subcommand)]
+        cmd: pad_cmd::PadCmd,
+    },
+    /// The on-screen keyboard: show, hide or toggle it.
+    Osk {
+        #[command(subcommand)]
+        cmd: pad_cmd::OskCmd,
+    },
     /// Show the wallpaper, or set a picture as it (`uqctl wallpaper set -- PICTURE`).
     Wallpaper {
         #[command(subcommand)]

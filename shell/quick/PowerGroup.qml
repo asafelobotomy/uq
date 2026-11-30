@@ -9,6 +9,7 @@ import "../core"
 import "../notif"
 import "../logic/quick.js" as Q
 import "../logic/quickui.js" as U
+import "../osk"
 
 // Quick settings and the battery dropdown: power profile, battery, Do Not Disturb and Stay awake. Each row shows only
 // when its backend is there: power-profiles-daemon, a present laptop battery, noti-fi.
@@ -138,5 +139,19 @@ ColumnLayout {
         label: "Stay awake"
         on: StayAwake.enabled
         onToggled: StayAwake.enabled = !StayAwake.enabled
+    }
+
+    // --- On-screen keyboard ---
+    ToggleRow {
+        objectName: "oskToggle"
+        glyph: "⌨"
+        label: "On-screen keyboard"
+        on: OskState.open
+        onToggled: {
+            OskState.toggle();
+            // Out of the way, so what the keyboard types has somewhere to go.
+            if (OskState.open)
+                Surfaces.close();
+        }
     }
 }

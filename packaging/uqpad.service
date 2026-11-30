@@ -1,0 +1,24 @@
+[Unit]
+Description=uQ game controller support and on-screen keyboard typing
+Documentation=https://github.com/asafelobotomy/uq
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+# A session component, not an app (see uqd.service).
+Slice=session.slice
+ExecCondition=/bin/sh -c 'test -n "$HYPRLAND_INSTANCE_SIGNATURE" && test -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock"'
+ExecStart=/usr/bin/uqpad
+Restart=on-failure
+RestartSec=2
+# Its socket types keys for whoever connects: owner only.
+UMask=0077
+NoNewPrivileges=yes
+# It reads controllers (logind gives the seat's user access to them) and talks to the compositor
+# and its own socket, never the network. These need no mount namespace, so they work in a user
+# service everywhere.
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native

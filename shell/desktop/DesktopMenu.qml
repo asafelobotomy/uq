@@ -9,6 +9,7 @@ import "../session"
 import "../logic/desktopmenu.js" as D
 import "../logic/appmenu.js" as M
 import "../logic/quickui.js" as U
+import "../osk"
 
 // The desktop menu: a right click on empty desktop space (the wallpaper layer, Wallpaper.qml)
 // opens it at the pointer, on that screen. It is the "desktopmenu" surface in Surfaces, so it
@@ -349,5 +350,11 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // A controller's d-pad steps over what is in here.
+    PanelWalker {
+        window: win
+        active: win.visible
     }
 }
