@@ -10,8 +10,9 @@
 # it; 1 when a check failed.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=scripts/lib-live.sh
+. "$root/scripts/lib-live.sh"
 
-skip() { echo "SKIP: $*"; exit 77; }
 for bin in Hyprland hyprctl qs timeout; do
     command -v "$bin" >/dev/null 2>&1 || skip "$bin is not installed"
 done
@@ -20,7 +21,6 @@ ls /dev/dri/card* >/dev/null 2>&1 || skip "no DRM device"
 tmp=$(mktemp -d /tmp/uqx.XXXXXX)
 rt="$tmp/rt"; mkdir -m 700 "$rt"
 pids=()
-cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null; done; wait 2>/dev/null; rm -rf "$tmp"; }
 trap cleanup EXIT
 fail() { echo "FAIL: $*"; for f in hypr qs systemctl; do [ -f "$tmp/$f.log" ] && { echo "--- $f.log"; tail -n 30 "$tmp/$f.log"; }; done; exit 1; }
 
@@ -68,7 +68,6 @@ done
 [ -n "$sig" ] || fail "Hyprland never opened its socket"
 wl=$(find "$rt" -maxdepth 1 -name 'wayland-*' ! -name '*.lock' -printf '%f\n' | head -n1)
 [ -n "$wl" ] || fail "no Wayland socket"
-hc() { env XDG_RUNTIME_DIR="$rt" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@"; }
 
 env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" HYPRLAND_INSTANCE_SIGNATURE="$sig" QT_QPA_PLATFORM=wayland \
     qs -p "$tmp/shell/shell.qml" >"$tmp/qs.log" 2>&1 &
