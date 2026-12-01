@@ -232,8 +232,10 @@ for layout in dwindle scrolling; do
     key Escape; expect "$a" "the popup menu closed"
     key F9; click "$b"; expect "$b" "another window clicked, before the first one's dialog opens"
     settle 4.5
-    who; echo "note: $tag: a dialog that a background window opened by itself: $holder has the keyboard"
+    expect "$b" "a dialog that a background app opened by itself (typing stays where it was)"
     still "$tag-4-late-dialog"
+    [ -n "$(addr_of "$a-modal")" ] || check "$tag: the background app's dialog never opened"
+    click "$a-modal"; expect "$a-modal" "a click on that dialog"
     tidy "$a"
     open_win "$c" confirm; expect "$c" "a window that asks before it closes"
     keys super q; expect "$c-confirm" "its \"are you sure?\" opened"; still "$tag-5-confirm"
