@@ -33,6 +33,7 @@ mod pages;
 mod plugin_host;
 mod plugins;
 mod power_model;
+mod prefs_model;
 mod printers_model;
 mod problems_model;
 mod profiles_model;

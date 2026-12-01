@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DEFAULTS: [Default; 73] = [
+pub(crate) static DEFAULTS: [Default; 76] = [
     Default {
         id: "uq.terminal",
         label: "Open a terminal",
@@ -807,6 +807,39 @@ pub(crate) static DEFAULTS: [Default; 73] = [
         group: Group::Profiles,
         combo: None,
         action: DefaultAction::Exec("uqctl profile next"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.zoom.in",
+        label: "Zoom the screen in",
+        group: Group::AppsAndDesktop,
+        combo: Some("SUPER + CTRL + equal"),
+        action: DefaultAction::Raw("function() uq.zoom(0.5) end"),
+        locked: false,
+        repeating: true,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.zoom.out",
+        label: "Zoom the screen out",
+        group: Group::AppsAndDesktop,
+        combo: Some("SUPER + CTRL + minus"),
+        action: DefaultAction::Raw("function() uq.zoom(-0.5) end"),
+        locked: false,
+        repeating: true,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.zoom.reset",
+        label: "Stop zooming the screen",
+        group: Group::AppsAndDesktop,
+        combo: Some("SUPER + CTRL + 0"),
+        action: DefaultAction::Raw("function() uq.zoom(0) end"),
         locked: false,
         repeating: false,
         release: false,

@@ -17,6 +17,8 @@ pub struct StartupRender {
     pub export: bool,
     /// The workspace plan and the default monitor, from one read of the live screens.
     pub monitors: MonitorRender,
+    /// The colour filter's shader file (`a11y.color_filter`), where uqd wrote it.
+    pub screen_shader: Option<std::path::PathBuf>,
 }
 
 impl Default for StartupRender {
@@ -26,6 +28,7 @@ impl Default for StartupRender {
             env: Vec::new(),
             export: true,
             monitors: MonitorRender::default(),
+            screen_shader: None,
         }
     }
 }
@@ -38,6 +41,7 @@ pub fn startup_render(state: &State, main: Option<f64>, dev_session: bool) -> St
         env: env::session_env(&state.env, &state.compat, main),
         export: !dev_session,
         monitors: MonitorRender::default(),
+        screen_shader: None,
     }
 }
 

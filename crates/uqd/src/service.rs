@@ -146,6 +146,8 @@ pub struct Desktop {
     pub(crate) dev_session: bool,
     /// The main screen's scale the installed config was rendered with (R13).
     pub(crate) main_scale: Option<f64>,
+    /// The night light's driver and what it was last told (`crate::night`).
+    pub(crate) night: crate::night::NightState,
     /// What the file sync last found (`crate::startup`).
     pub(crate) files: FileReport,
     /// What the user's themes folder looked like when it was last read (`crate::themes`).
@@ -223,6 +225,7 @@ impl Desktop {
             active,
             dev_session: false,
             main_scale: None,
+            night: Default::default(),
             files: FileReport::default(),
             user_themes: Vec::new(),
             skipped_themes: Vec::new(),

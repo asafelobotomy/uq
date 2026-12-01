@@ -340,6 +340,15 @@ function uq.float()
     if ok and w and w.floating then hl.dispatch(hl.dsp.window.center()) end
 end
 
+-- Zoom the screen in (step > 0) or out around the pointer, between 1 (no zoom) and 8 times; a
+-- step of 0 puts it back to no zoom.
+function uq.zoom(step)
+    local now = 1
+    pcall(function() now = tonumber(hl.get_config("cursor.zoom_factor")) or 1 end)
+    local to = step == 0 and 1 or math.max(1, math.min(8, now + step))
+    hl.config({ cursor = { zoom_factor = to } })
+end
+
 -- Animation curves and leaves are rendered into generated.lua (look.animation_speed scales them).
 
 -- The shell's popups, menus, OSD and notifications come and go in QML (shell/core/UqCard.qml,
@@ -507,3 +516,8 @@ hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = tr
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+
+-- Screen zoom (Settings › Accessibility sets the zoom the session starts with).
+hl.bind(mainMod .. " + CTRL + equal", function() uq.zoom(0.5) end,  { repeating = true })
+hl.bind(mainMod .. " + CTRL + minus", function() uq.zoom(-0.5) end, { repeating = true })
+hl.bind(mainMod .. " + CTRL + 0",     function() uq.zoom(0) end)

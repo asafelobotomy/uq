@@ -158,7 +158,7 @@ async fn keybinds_section_and_list_binds_over_dbus() {
     assert!(err.to_string().contains("Mine"), "{err}");
     let list: String = s.proxy.call("ListBinds", &()).await.unwrap();
     let list: serde_json::Value = serde_json::from_str(&list).unwrap();
-    assert_eq!(list["binds"].as_array().unwrap().len(), 74);
+    assert_eq!(list["binds"].as_array().unwrap().len(), 77);
     assert_eq!(list["binds"][5]["combo"], "SUPER + K");
     assert_eq!(list["limits"]["custom"], 100);
     let explained: String = s.proxy.call("Explain", &("keybinds",)).await.unwrap();

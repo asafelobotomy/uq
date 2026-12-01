@@ -36,7 +36,7 @@ ColumnLayout {
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
     UqLabel {
-        text: "Each stage comes after the one above it: dim, then lock, then screen off, then suspend on battery. A stage can be switched off."
+        text: "Each stage comes after the one above it: dim, then lock, then screen off, then suspend. A stage can be switched off."
         wrapMode: Text.Wrap
         opacity: 0.7
         Layout.fillWidth: true
@@ -99,6 +99,21 @@ ColumnLayout {
         useLabel: "Off"
         value: root.minutes("suspend_battery")
         onChosen: v => root.stage("suspend_battery", v)
+        Layout.fillWidth: true
+    }
+    OverrideSpin {
+        busy: root.busy
+        settingId: "idle-suspend-ac"
+        label: "Suspend when plugged in after"
+        highlight: root.highlight
+        enabled: root.enabled
+        from: 1
+        to: 1440
+        fallback: 60
+        unit: "min"
+        useLabel: "Off"
+        value: root.minutes("suspend_ac")
+        onChosen: v => root.stage("suspend_ac", v)
         Layout.fillWidth: true
     }
     SettingRow {

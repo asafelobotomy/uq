@@ -279,6 +279,25 @@ async fn round_trip_every_field() {
         ),
     ];
     let mut writes = writes;
+    for (part, field, value) in [
+        ("keyboard", "caps_lock", json!("escape")),
+        ("keyboard", "compose_key", json!("right_alt")),
+        ("keyboard", "third_level", json!("menu")),
+        ("keyboard", "numlock", json!(false)),
+        ("touchpad", "tap_and_drag", json!(false)),
+        ("touchpad", "drag_lock", json!(true)),
+        ("touchpad", "click_method", json!("fingers")),
+        ("touchpad", "scroll_method", json!("edge")),
+        ("touchpad", "middle_emulation", json!(true)),
+    ] {
+        let op = if part == "keyboard" {
+            kb(field, value.clone())
+        } else {
+            touchpad(field, value.clone())
+        };
+        let pointer = Box::leak(format!("/input/{part}/{field}").into_boxed_str());
+        writes.push((op, pointer, value));
+    }
     for (field, value) in [
         ("sensitivity", json!(0.25)),
         ("accel_profile", json!("flat")),

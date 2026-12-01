@@ -67,6 +67,19 @@ TestCase {
                           I.stages({ suspend_battery: null })), false);
     }
 
+    function test_suspend_while_plugged_in() {
+        // Off unless a time is set, and never from a bad value.
+        compare(I.suspendAc(undefined), null);
+        compare(I.suspendAc({}), null);
+        compare(I.suspendAc({ suspend_ac: null }), null);
+        compare(I.suspendAc({ suspend_ac: "soon" }), null);
+        compare(I.suspendAc({ suspend_ac: 1800 }), 1800);
+        // Runs on mains alone.
+        compare(I.suspendAcEnabled(ctx({}), 1800), true);
+        compare(I.suspendAcEnabled(ctx({ onBattery: true }), 1800), false);
+        compare(I.suspendAcEnabled(ctx({}), null), false);
+    }
+
     function test_suspend_allowed() {
         // Checked when the suspend monitor fires: only behind a secure lock.
         compare(I.suspendAllowed(ctx({})), false);

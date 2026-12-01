@@ -377,6 +377,7 @@ async fn introspection_lists_exactly_the_nine_methods() {
             "SetGreeterWallpaper",
             "SetLogindPowerActions",
             "SetStartupBanner",
+            "SyncGreeterClock",
             "SyncGreeterTheme"
         ]
     );

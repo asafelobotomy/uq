@@ -8,12 +8,15 @@ Column {
 
     property date date: new Date()
     property real sizeFactor: 1
+    // False shows 12 hours with AM and PM, as the desktop's clock does when set that way.
+    property bool h24: true
 
     spacing: Theme.gapOut
 
     UqText {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Qt.formatDateTime(clock.date, "HH:mm")
+        objectName: "clockTime"
+        text: Qt.formatDateTime(clock.date, clock.h24 ? "HH:mm" : "h:mm AP")
         font.pixelSize: Theme.fontSize * 6 * clock.sizeFactor
         Accessible.role: Accessible.StaticText
         Accessible.name: "Time " + text

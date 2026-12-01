@@ -5,25 +5,21 @@ use super::*;
 pub(crate) const USER_LUA_STUB: &str =
     "-- Your own Hyprland settings. uQ reads this file last and never rewrites it.\n";
 
-/// With uQ's login screen installed, match its theme to the desktop's: `uqctl greeter sync-theme`
-/// asks the root helper, which polkit lets an active local administrator do without a prompt.
-/// Best effort and in the background; a theme the login screen doesn't ship (your own) or a
-/// missing helper just leaves the login screen as it was.
-pub(crate) fn sync_login_theme(name: &str, variant: Variant) {
+/// With uQ's login screen installed, keep it in step with the desktop: `uqctl greeter sync-theme`
+/// and `sync-clock` ask the root helper, which polkit lets an active local administrator do
+/// without a prompt. Best effort and in the background; a theme the login screen doesn't ship
+/// (your own) or a missing helper just leaves the login screen as it was.
+fn sync_login(args: Vec<String>) {
     if !std::path::Path::new("/etc/uq/greeter.toml").is_file() {
         return;
     }
-    let (name, variant) = (name.to_string(), variant.as_str());
-    tokio::spawn(async move {
+    let Ok(rt) = tokio::runtime::Handle::try_current() else {
+        return;
+    };
+    rt.spawn(async move {
         let _ = tokio::process::Command::new("uqctl")
-            .args([
-                "greeter",
-                "sync-theme",
-                "--theme",
-                &name,
-                "--variant",
-                variant,
-            ])
+            .arg("greeter")
+            .args(args)
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
@@ -31,6 +27,17 @@ pub(crate) fn sync_login_theme(name: &str, variant: Variant) {
             .status()
             .await;
     });
+}
+
+pub(crate) fn sync_login_theme(name: &str, variant: Variant) {
+    let args = ["sync-theme", "--theme", name, "--variant", variant.as_str()];
+    sync_login(args.map(String::from).to_vec());
+}
+
+/// The login screen's clock shows 12 or 24 hours as the desktop's does.
+pub(crate) fn sync_login_clock(h24: bool) {
+    let args = ["sync-clock", "--h24", if h24 { "true" } else { "false" }];
+    sync_login(args.map(String::from).to_vec());
 }
 
 impl Desktop {
@@ -65,6 +72,9 @@ impl Desktop {
             .map_err(io_err("saving state"))?;
         let old = std::mem::replace(&mut self.state, next);
         self.sync_files(&old);
+        if old.settings.shell.clock_24h != self.state.settings.shell.clock_24h {
+            sync_login_clock(self.state.settings.shell.clock_24h);
+        }
         // A schedule tick keeps the last entry ids, so it never moves the undo target.
         // A hotplug switch is automatic, like a schedule flip: never journalled, no restore point.
         if matches!(origin, Origin::Schedule | Origin::Hotplug) {
@@ -167,6 +177,7 @@ impl Desktop {
             .and_then(|l| plan::main_output(monitors, l))
             .map(|o| o.scale);
         let startup = StartupRender {
+            screen_shader: self.filter_shader(next)?,
             monitors: live
                 .as_deref()
                 .map(|l| monitor_render(monitors, l))
@@ -222,6 +233,25 @@ impl Desktop {
             theme,
             main_scale,
         })
+    }
+
+    /// The colour filter's shader (`a11y.color_filter`), written beside `generated.lua` before
+    /// the config that names it is verified. `None` for no filter.
+    fn filter_shader(&self, next: &State) -> Result<Option<PathBuf>, DesktopError> {
+        let Some((name, src)) = uq_core::lua::shader_source(next.settings.a11y.color_filter) else {
+            return Ok(None);
+        };
+        let path = self
+            .paths
+            .generated_lua
+            .with_file_name("shaders")
+            .join(format!("{name}.frag"));
+        if std::fs::read_to_string(&path).ok().as_deref() != Some(src) {
+            let dir = path.parent().expect("a file in shaders/");
+            std::fs::create_dir_all(dir).map_err(io_err("making the colour filter folder"))?;
+            atomic_write(&path, src).map_err(io_err("writing the colour filter"))?;
+        }
+        Ok(Some(path))
     }
 
     /// Pass `shell.terminal` on to KDE apps and xdg-terminal-exec (`uq_core::terminal_pref`).

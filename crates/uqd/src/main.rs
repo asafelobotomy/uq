@@ -71,6 +71,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Arc::new(GSettings::default()),
     )?
     .with_power(Arc::new(SystemPowerProfiles::default()))
+    .with_night_driver(Arc::new(uqd::night::Hyprsunset::default()))
     .with_dev_session(dev);
     desktop.startup().await;
     let data_dirs = xdg_data_dirs();
@@ -146,7 +147,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             (
                 d.launch_flush_due(now),
                 d.files_failing(),
-                d.next_schedule_event(chrono::Local::now()),
+                // The earlier of the dark/light schedule's and the night light's next change.
+                [
+                    d.next_schedule_event(chrono::Local::now()),
+                    d.next_night_event(chrono::Local::now()),
+                ]
+                .into_iter()
+                .flatten()
+                .min(),
             )
         };
         let watching = nested_rx.is_some() && flat_rx.is_some() && wall.is_some();
@@ -197,6 +205,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             && let Err(e) = d.tick_schedule_at(chrono::Local::now()).await
         {
             tracing::warn!("[THEME-005] scheduled theme change failed: {e}");
+        }
+        if files || schedule {
+            d.tick_night_at(chrono::Local::now()).await;
         }
     }
     shared

@@ -8,3 +8,5 @@ variant = "dark"
 hide_users = false
 # No motion on the login screen.
 reduce_motion = false
+# A 24-hour clock; false shows 12 hours with am and pm. Follows the desktop's clock.
+clock_24h = true

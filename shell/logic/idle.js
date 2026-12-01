@@ -35,6 +35,17 @@ function stages(idle) {
     return out;
 }
 
+// Suspend while plugged in (idle.suspend_ac) is off unless it is set: seconds, or null.
+function suspendAc(idle) {
+    return secs(idle, "suspend_ac", null);
+}
+
+// The plugged-in suspend monitor runs on mains alone and, like the battery one, counts from the
+// last input; suspendAllowed() guards the moment it fires.
+function suspendAcEnabled(ctx, t) {
+    return typeof t === "number" && t > 0 && !!ctx && !ctx.onBattery;
+}
+
 function mediaBlocksLock(idle) {
     return !!(idle && typeof idle === "object" && idle.media_blocks_lock === true);
 }

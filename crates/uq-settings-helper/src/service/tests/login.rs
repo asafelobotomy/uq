@@ -81,6 +81,20 @@ async fn sync_greeter_theme_keeps_the_other_settings() {
         f.checks().last(),
         Some(&(":1.5".to_string(), Action::GreeterTheme))
     );
+    // The clock's style is its own call; a theme change keeps it, and it keeps the theme.
+    assert_eq!(t["clock_24h"].as_bool(), Some(true));
+    f.helper.sync_greeter_clock(":1.5", false).await.unwrap();
+    f.helper
+        .sync_greeter_theme(":1.5", "dracula", "light")
+        .await
+        .unwrap();
+    let t: toml::Table = fs::read_to_string(f.path("etc/uq/greeter.toml"))
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert_eq!(t["clock_24h"].as_bool(), Some(false));
+    assert_eq!(t["theme"].as_str(), Some("dracula"));
+    assert_eq!(t["hide_users"].as_bool(), Some(true));
     // A theme that isn't shipped is refused before polkit is asked.
     let n = f.checks().len();
     assert!(

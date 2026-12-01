@@ -35,6 +35,13 @@ pub enum GreeterCmd {
         #[arg(long)]
         variant: String,
     },
+    /// Match the login screen's clock (12 or 24 hours) to the desktop's; uqd runs this when the
+    /// clock's style changes.
+    #[command(hide = true)]
+    SyncClock {
+        #[arg(long, action = clap::ArgAction::Set)]
+        h24: bool,
+    },
 }
 
 /// Written by uq-settings-helper's `SetGreeterMonitors`.
@@ -237,7 +244,9 @@ pub fn main(cmd: &GreeterCmd) -> ExitCode {
     let res = match cmd {
         GreeterCmd::Enable => enable(&root, uid, &mut SystemRunner),
         GreeterCmd::Disable => disable(&root, uid, &mut SystemRunner),
-        GreeterCmd::SyncTheme { .. } => unreachable!("handled by sync_theme in main"),
+        GreeterCmd::SyncTheme { .. } | GreeterCmd::SyncClock { .. } => {
+            unreachable!("handled by sync in main")
+        }
         GreeterCmd::MonitorsLua { file } => {
             return match monitors_lua(file) {
                 Ok(lines) => {
@@ -273,22 +282,28 @@ mod tests;
 )]
 trait Helper {
     fn sync_greeter_theme(&self, theme: &str, variant: &str) -> zbus::Result<()>;
+    fn sync_greeter_clock(&self, clock_24h: bool) -> zbus::Result<()>;
 }
 
-/// `sync-theme`: ask uq-settings-helper (system bus, polkit-checked) to write the theme.
-pub async fn sync_theme(theme: &str, variant: &str) -> ExitCode {
+/// `sync-theme` and `sync-clock`: ask uq-settings-helper (system bus, polkit-checked) to write
+/// the login screen's file.
+pub async fn sync(cmd: &GreeterCmd) -> ExitCode {
     let res: zbus::Result<()> = async {
         let conn = zbus::Connection::system().await?;
-        HelperProxy::new(&conn)
-            .await?
-            .sync_greeter_theme(theme, variant)
-            .await
+        let helper = HelperProxy::new(&conn).await?;
+        match cmd {
+            GreeterCmd::SyncTheme { theme, variant } => {
+                helper.sync_greeter_theme(theme, variant).await
+            }
+            GreeterCmd::SyncClock { h24 } => helper.sync_greeter_clock(*h24).await,
+            _ => Ok(()),
+        }
     }
     .await;
     match res {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("uqctl: the login screen's theme was not changed: {e}");
+            eprintln!("uqctl: the login screen was not changed: {e}");
             ExitCode::FAILURE
         }
     }

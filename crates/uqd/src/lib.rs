@@ -12,6 +12,7 @@ pub mod hypr_events;
 mod keybinds;
 mod monitors;
 mod native_defaults;
+pub mod night;
 pub mod notify;
 mod outputs;
 pub mod pick;

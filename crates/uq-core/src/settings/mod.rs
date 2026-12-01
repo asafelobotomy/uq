@@ -7,6 +7,7 @@ pub(crate) use load::{check_kept, lenient};
 
 mod appearance;
 pub mod bar;
+mod extras;
 mod input;
 mod layouts;
 mod load;
@@ -17,9 +18,13 @@ mod shell;
 mod wallpaper;
 pub use appearance::{Appearance, valid_theme_name};
 pub use bar::{BarEdit, BarItem, BarLayout, BarOptions};
+pub use extras::{
+    A11y, ColorFilter, EXTRA_KEYS, NightLight, NightSchedule, PointerSettings, parse_hhmm,
+};
 pub use input::{
-    DeviceOverride, InputSettings, KbLayout, KeyboardSettings, TouchpadSettings, input_summary,
-    valid_device_name, valid_layout, valid_switch_combo, valid_variant,
+    CapsLock, ClickMethod, ComposeKey, DeviceOverride, InputSettings, KbLayout, KeyboardSettings,
+    ScrollMethod, ThirdLevel, TouchpadSettings, input_summary, valid_device_name, valid_layout,
+    valid_switch_combo, valid_variant,
 };
 pub use layouts::{
     DwindleOptions, ForceSplit, LayoutOptions, MasterOptions, NewStatus, Orientation,
@@ -42,13 +47,14 @@ mod groups;
 pub use groups::*;
 
 /// Every key `Settings::apply` accepts; anything else is rejected.
-pub const SETTING_KEYS: [&str; 20] = [
+pub const SETTING_KEYS: [&str; 31] = [
     "pinned",
     "weather_location",
     "idle.dim",
     "idle.lock",
     "idle.screen_off",
     "idle.suspend_battery",
+    "idle.suspend_ac",
     "idle.locked_screen_off",
     "idle.media_blocks_lock",
     "notif.backend",
@@ -63,12 +69,26 @@ pub const SETTING_KEYS: [&str; 20] = [
     "ui.reduce_motion",
     "ui.print_action",
     "shell.clock_24h",
+    "night.enabled",
+    "night.temperature",
+    "night.schedule",
+    "night.from",
+    "night.to",
+    "a11y.zoom",
+    "a11y.color_filter",
+    "pointer.focus_follows",
+    "pointer.hide_while_typing",
+    "pointer.hide_after",
 ];
 
 /// Keys that change Hyprland's config: uqd renders, verifies and reloads for these instead of
-/// taking the light commit path. `ui.reduce_motion` turns Hyprland's animations off.
+/// taking the light commit path. `ui.reduce_motion` turns Hyprland's animations off; the
+/// night light (`night.*`) is hyprsunset's, not Hyprland's config.
 pub fn renders_config(key: &str) -> bool {
-    key.starts_with("mouse.") || key == "ui.reduce_motion"
+    key.starts_with("mouse.")
+        || key.starts_with("a11y.")
+        || key.starts_with("pointer.")
+        || key == "ui.reduce_motion"
 }
 
 /// Whole-section domains handled by [`Settings::section`] / [`Settings::set_section`].
@@ -156,6 +176,12 @@ pub struct Settings {
     pub input: InputSettings,
     #[serde(deserialize_with = "lenient")]
     pub ui: UiSettings,
+    #[serde(deserialize_with = "lenient")]
+    pub night: NightLight,
+    #[serde(deserialize_with = "lenient")]
+    pub a11y: A11y,
+    #[serde(deserialize_with = "lenient")]
+    pub pointer: PointerSettings,
 }
 
 pub(crate) fn invalid(key: &str, reason: impl Into<String>) -> SettingError {
@@ -332,6 +358,7 @@ impl Settings {
             "idle.lock" => next.idle.lock = as_opt_secs(key, &value)?,
             "idle.screen_off" => next.idle.screen_off = as_opt_secs(key, &value)?,
             "idle.suspend_battery" => next.idle.suspend_battery = as_opt_secs(key, &value)?,
+            "idle.suspend_ac" => next.idle.suspend_ac = as_opt_secs(key, &value)?,
             "idle.locked_screen_off" => {
                 next.idle.locked_screen_off = as_secs(key, &value, 10, 600)?;
             }
@@ -363,6 +390,7 @@ impl Settings {
             }
             // The clock island's own switch (the bar writes it; Settings writes the section).
             "shell.clock_24h" => next.shell.clock_24h = as_bool(key, &value)?,
+            _ if next.apply_extra(key, &value)? => {}
             _ => return Err(SettingError::UnknownKey(key.to_string())),
         }
         if key.starts_with("idle.") {
@@ -375,6 +403,16 @@ impl Settings {
                 return Err(invalid(
                     key,
                     "enabled stages must be strictly increasing (dim < lock < screen_off < suspend_battery)",
+                ));
+            }
+            // Plugged in, the computer suspends after the screen stages too.
+            let before = [i.dim, i.lock, i.screen_off].into_iter().flatten().max();
+            if let (Some(ac), Some(b)) = (i.suspend_ac, before)
+                && ac <= b
+            {
+                return Err(invalid(
+                    key,
+                    "suspend while plugged in must come after dim, lock and screen off",
                 ));
             }
         }

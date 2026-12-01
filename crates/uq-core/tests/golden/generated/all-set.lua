@@ -28,14 +28,18 @@ hl.config({
         natural_scroll = false,
         left_handed = false,
         scroll_factor = 1.0,
+        follow_mouse = 1,
         kb_layout = "us,de",
         kb_variant = ",nodeadkeys",
-        kb_options = "grp:alt_shift_toggle",
+        kb_options = "grp:alt_shift_toggle,caps:escape,compose:ralt,lv3:menu_switch",
+        numlock_by_default = false,
         repeat_rate = 35,
         repeat_delay = 250,
-        touchpad = { natural_scroll = true, tap_to_click = false, disable_while_typing = true, scroll_factor = 0.8 },
+        scroll_method = "edge",
+        touchpad = { natural_scroll = true, tap_to_click = false, disable_while_typing = true, scroll_factor = 0.8, tap_and_drag = true, drag_lock = 1, clickfinger_behavior = true, middle_button_emulation = true },
     },
     gestures = { workspace_swipe_distance = 400, workspace_swipe_invert = false, workspace_swipe_create_new = true, workspace_swipe_cancel_ratio = 0.4 },
+    cursor = { hide_on_key_press = true, inactive_timeout = 8, zoom_factor = 1.5 },
 })
 
 -- Monitors
@@ -147,6 +151,9 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, des
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "uq:uq.media.pause" })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "uq:uq.media.play" })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true, description = "uq:uq.media.prev" })
+hl.bind("SUPER + CTRL + equal", function() uq.zoom(0.5) end, { repeating = true, description = "uq:uq.zoom.in" })
+hl.bind("SUPER + CTRL + minus", function() uq.zoom(-0.5) end, { repeating = true, description = "uq:uq.zoom.out" })
+hl.bind("SUPER + CTRL + 0", function() uq.zoom(0) end, { description = "uq:uq.zoom.reset" })
 hl.bind("SUPER + F1", hl.dsp.global("uq:lookseedo"), { description = "uq:k-0001" })
 hl.bind("SUPER + F2", hl.dsp.window.float({ action = "toggle" }), { description = "uq:k-0002" })
 hl.bind("SUPER + F3", hl.dsp.focus({ workspace = 9 }), { description = "uq:k-0003" })

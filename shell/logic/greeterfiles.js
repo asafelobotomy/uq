@@ -140,7 +140,7 @@ function greeterConfig(text) {
     var theme = typeof t.theme === "string" && NAME_RE.test(t.theme) ? t.theme : DEFAULT_THEME;
     var variant = t.variant === "light" || t.variant === "dark" ? t.variant : DEFAULT_VARIANT;
     return { theme: theme, variant: variant, hideUsers: _bool(t.hide_users, false),
-             reduceMotion: _bool(t.reduce_motion, false) };
+             reduceMotion: _bool(t.reduce_motion, false), clock24: _bool(t.clock_24h, true) };
 }
 
 // The pre-rendered tokens.json for a config; the default theme's when `fallback` is set.

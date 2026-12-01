@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::str::FromStr;
 
+mod extras;
 mod gestures;
 mod input;
 mod keybinds;
@@ -16,6 +17,7 @@ mod look;
 mod monitors;
 mod rules;
 mod startup;
+pub use extras::{SHADERS, shader_source};
 pub use gestures::{emit_gesture, emit_gestures};
 pub use input::emit_devices;
 pub use keybinds::{emit_bind, emit_binds};
@@ -217,12 +219,22 @@ pub fn emit_generated_with_apps(
         look.rounding.unwrap_or(ui.radius)
     );
     look::emit_decoration_extras(&mut out, look);
+    extras::emit_screen_shader(&mut out, startup);
     let _ = writeln!(out, "    }},");
     look::emit_option_tables(&mut out, look, lo);
-    input::emit_input(&mut out, &settings.mouse, &settings.input);
+    input::emit_input(
+        &mut out,
+        &settings.mouse,
+        &settings.input,
+        &settings.pointer,
+    );
     gestures::emit_swipe(&mut out, &settings.input.swipe);
     emit_xwayland(&mut out, startup);
-    emit_cursor(&mut out, &startup.monitors);
+    emit_cursor(
+        &mut out,
+        &startup.monitors,
+        &extras::cursor_fields(&settings.pointer, &settings.a11y),
+    );
     let _ = writeln!(out, "}})");
     let monitors = emit_monitors(&settings.monitors);
     if !monitors.is_empty() {

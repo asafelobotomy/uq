@@ -70,16 +70,17 @@ pub fn monitor_render(m: &Monitors, live: &[LiveOutput]) -> MonitorRender {
 
 /// Inside `hl.config({ … })`: `cursor = { default_monitor = "DP-1" },` so the session starts on
 /// the main display (Hyprland reads it at startup). Nothing without one.
-pub fn emit_cursor(out: &mut String, r: &MonitorRender) {
-    if let Some(name) = r
+pub fn emit_cursor(out: &mut String, r: &MonitorRender, extra: &[String]) {
+    let mut fields: Vec<String> = r
         .default_monitor
         .as_deref()
         .filter(|n| valid_output_name(n))
-    {
-        out.push_str(&format!(
-            "    cursor = {{ default_monitor = {} }},\n",
-            lua_string(name)
-        ));
+        .map(|name| format!("default_monitor = {}", lua_string(name)))
+        .into_iter()
+        .collect();
+    fields.extend(extra.iter().cloned());
+    if !fields.is_empty() {
+        out.push_str(&format!("    cursor = {{ {} }},\n", fields.join(", ")));
     }
 }
 
@@ -260,7 +261,7 @@ mod tests {
     fn default_render_is_empty() {
         let r = MonitorRender::default();
         let mut out = String::new();
-        emit_cursor(&mut out, &r);
+        emit_cursor(&mut out, &r, &[]);
         assert_eq!(out, "");
         let m = Monitors::default();
         let two = [live("DP-1", "A", 0), live("DP-2", "B", 1920)];
@@ -274,7 +275,7 @@ mod tests {
             ..MonitorRender::default()
         };
         let mut out = String::new();
-        emit_cursor(&mut out, &r);
+        emit_cursor(&mut out, &r, &[]);
         assert_eq!(out, "    cursor = { default_monitor = \"DP-1\" },\n");
         // A name that isn't a valid output name never reaches the file.
         let bad = MonitorRender {
@@ -282,7 +283,7 @@ mod tests {
             ..MonitorRender::default()
         };
         let mut out = String::new();
-        emit_cursor(&mut out, &bad);
+        emit_cursor(&mut out, &bad, &[]);
         assert_eq!(out, "");
     }
 

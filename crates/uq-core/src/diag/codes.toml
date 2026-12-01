@@ -467,3 +467,11 @@ severity = "warn"
 title = "A crash report couldn't be saved"
 means = "A crash happened but its report couldn't be written."
 fix = "Check that ~/.local/state/uq/crashes is writable and the disk isn't full."
+
+# ---- NIGHT: the night light -----------------------------------------------------------------
+[[code]]
+id = "NIGHT-001"
+severity = "warn"
+title = "The night light couldn't be changed"
+means = "uQ asked hyprsunset to warm the screen or to put its colours back, and it didn't answer. uQ tries again at the next change."
+fix = "Check that hyprsunset is installed (`pacman -Q hyprsunset`) and that nothing else is changing the screen's colours (gammastep, wlsunset). `uqctl log --area NIGHT` shows the reason."

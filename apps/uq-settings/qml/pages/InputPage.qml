@@ -131,101 +131,9 @@ SettingsPage {
         }
     ]
 
-    SettingsTab {
-        title: "Keyboard"
-        iconName: "input-keyboard"
-
-        SettingsCard {
-            title: "Layouts"
-            iconName: "keyboard-layout"
-
-            SettingRow {
-                settingId: "keyboard-layouts"
-                iconName: "favorite"
-                label: "The first one is the one you start with"
-                highlight: App.highlight
-                enabled: page.ready
-                source: page.sourceOf("keyboard-layouts")
-                Layout.fillWidth: true
-            }
-            KeyboardLayoutList {
-                layouts: page.keyboard.layouts || []
-                xkbLayouts: page.xkb.layouts || []
-                variants: page.xkb.variants || ({})
-                enabled: page.ready && !im.busy
-                Layout.fillWidth: true
-                Layout.leftMargin: Kirigami.Units.largeSpacing
-                Layout.rightMargin: Kirigami.Units.largeSpacing
-                onReordered: l => page.setKeyboard("layouts", l)
-                onRemoved: i => page.setKeyboard("layouts", page.layoutsWithout(i))
-                onAdded: (code, variant) => {
-                    const entry = variant ? { layout: code, variant: variant } : { layout: code };
-                    page.setKeyboard("layouts", (page.keyboard.layouts || []).concat([entry]));
-                }
-            }
-            OverrideCombo {
-                settingId: "layout-switch"
-                iconName: "document-swap"
-                label: "Switch layouts with"
-                help: "Needs two layouts or more."
-                highlight: App.highlight
-                enabled: page.ready && (page.keyboard.layouts || []).length > 1
-                source: page.sourceOf("layout-switch")
-                themeLabel: "Don't switch with keys"
-                choices: (page.xkb.switch_options || []).map(o => o[0])
-                labels: page.switchNames
-                value: page.saved(page.keyboard, "switch_combo")
-                onChosen: v => page.setKeyboard("switch_combo", v)
-                Layout.fillWidth: true
-            }
-        }
-
-        SettingsCard {
-            title: "Holding a key down"
-            iconName: "media-repeat-all"
-
-            OverrideSpin {
-                busy: im.busy
-                settingId: "repeat-delay"
-                iconName: "chronometer"
-                label: "Delay before keys repeat"
-                highlight: App.highlight
-                enabled: page.ready
-                source: page.sourceOf("repeat-delay")
-                useLabel: "Use default"
-                from: 100
-                to: 2000
-                fallback: page.dKeyboard.repeat_delay || 600
-                unit: "ms"
-                value: page.saved(page.keyboard, "repeat_delay")
-                onChosen: v => page.setKeyboard("repeat_delay", v)
-                Layout.fillWidth: true
-            }
-            OverrideSpin {
-                busy: im.busy
-                settingId: "repeat-rate"
-                iconName: "media-seek-forward"
-                label: "Key repeat speed"
-                highlight: App.highlight
-                enabled: page.ready
-                source: page.sourceOf("repeat-rate")
-                useLabel: "Use default"
-                from: 1
-                to: 100
-                fallback: page.dKeyboard.repeat_rate || 25
-                unit: "per second"
-                value: page.saved(page.keyboard, "repeat_rate")
-                onChosen: v => page.setKeyboard("repeat_rate", v)
-                Layout.fillWidth: true
-            }
-            QQC2.TextField {
-                placeholderText: "Hold a key here to try it"
-                Accessible.name: "Hold a key here to try it"
-                Layout.fillWidth: true
-                Layout.leftMargin: Kirigami.Units.largeSpacing
-                Layout.rightMargin: Kirigami.Units.largeSpacing
-            }
-        }
+    KeyboardTab {
+        im: im
+        page: page
     }
 
     MouseTab {
@@ -233,77 +141,9 @@ SettingsPage {
         page: page
     }
 
-    SettingsTab {
-        title: "Touchpad"
-        iconName: "input-touchpad"
-        available: page.hasTouchpad
-
-        SettingsCard {
-            title: "Tapping and typing"
-            iconName: "input-touchpad"
-
-            OverrideSwitch {
-                settingId: "tap-to-click"
-                iconName: "hand"
-                label: "Tap to click"
-                highlight: App.highlight
-                enabled: page.ready
-                source: page.sourceOf("tap-to-click")
-                fallback: page.dTouchpad.tap_to_click !== false
-                value: page.saved(page.touchpad, "tap_to_click")
-                onChosen: v => page.setTouchpad("tap_to_click", v)
-                Layout.fillWidth: true
-            }
-            OverrideSwitch {
-                settingId: "disable-while-typing"
-                iconName: "input-keyboard"
-                label: "Turn the touchpad off while typing"
-                highlight: App.highlight
-                enabled: page.ready
-                source: page.sourceOf("disable-while-typing")
-                fallback: page.dTouchpad.disable_while_typing !== false
-                value: page.saved(page.touchpad, "disable_while_typing")
-                onChosen: v => page.setTouchpad("disable_while_typing", v)
-                Layout.fillWidth: true
-            }
-        }
-
-        SettingsCard {
-            title: "Scrolling"
-            iconName: "transform-browse"
-
-            OverrideSwitch {
-                settingId: "touchpad-natural-scroll"
-                iconName: "transform-browse"
-                label: "Natural scrolling on the touchpad"
-                help: "The page follows your fingers, as on a phone."
-                highlight: App.highlight
-                enabled: page.ready
-                source: page.sourceOf("touchpad-natural-scroll")
-                fallback: page.dTouchpad.natural_scroll === true
-                value: page.saved(page.touchpad, "natural_scroll")
-                onChosen: v => page.setTouchpad("natural_scroll", v)
-                Layout.fillWidth: true
-            }
-            OverrideSlider {
-                busy: im.busy
-                settingId: "touchpad-scroll-speed"
-                iconName: "arrow-down"
-                label: "Touchpad scroll speed"
-                highlight: App.highlight
-                enabled: page.ready
-                source: page.sourceOf("touchpad-scroll-speed")
-                from: 0.1
-                to: 5
-                stepSize: 0.1
-                fallback: page.dTouchpad.scroll_factor || 1
-                lowLabel: "Slower"
-                highLabel: "Faster"
-                value: page.saved(page.touchpad, "scroll_factor")
-                onChosen: v => page.setTouchpad("scroll_factor", v)
-                Layout.fillWidth: true
-            }
-        }
+    TouchpadTab {
+        im: im
+        page: page
     }
 
     SettingsTab {

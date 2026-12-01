@@ -21,6 +21,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use uq_core::settings::Monitors;
 mod files;
+mod greeter;
 pub use files::*;
 
 /// The largest wallpaper copied (Phase 5 §4.1).
@@ -126,69 +127,6 @@ impl Helper {
         self.authorize(sender, Action::Power).await?;
         let body = templates::logind(lid, lid_on_ac, power_key);
         self.write(&self.cfg.logind_dropin(), body.as_bytes()).await
-    }
-
-    /// `SetGreeterAppearance`: `/etc/uq/greeter.toml`. The theme and variant must name a
-    /// shipped pre-rendered variant.
-    pub async fn set_greeter_appearance(
-        &self,
-        sender: &str,
-        theme: &str,
-        variant: &str,
-        hide_users: bool,
-        reduce_motion: bool,
-    ) -> Result<(), HelperError> {
-        let theme = ThemeName::parse(theme)?;
-        let variant = GreeterVariant::parse(variant)?;
-        let tokens = self.cfg.rendered_tokens(&theme, variant);
-        if !std::fs::metadata(&tokens).is_ok_and(|m| m.is_file()) {
-            return Err(HelperError::InvalidArgument(format!(
-                "{}-{} isn't an installed theme variant",
-                theme.as_str(),
-                variant.as_str()
-            )));
-        }
-        self.authorize(sender, Action::Greeter).await?;
-        let body = templates::greeter(&theme, variant, hide_users, reduce_motion);
-        self.write(&self.cfg.greeter_toml(), body.as_bytes()).await
-    }
-
-    /// `SyncGreeterTheme`: the login screen's theme and variant only; `hide_users` and
-    /// `reduce_motion` stay as they are in `/etc/uq/greeter.toml` (false when it is missing or
-    /// unreadable). The theme and variant must name a shipped pre-rendered variant.
-    pub async fn sync_greeter_theme(
-        &self,
-        sender: &str,
-        theme: &str,
-        variant: &str,
-    ) -> Result<(), HelperError> {
-        let theme = ThemeName::parse(theme)?;
-        let variant = GreeterVariant::parse(variant)?;
-        let tokens = self.cfg.rendered_tokens(&theme, variant);
-        if !std::fs::metadata(&tokens).is_ok_and(|m| m.is_file()) {
-            return Err(HelperError::InvalidArgument(format!(
-                "{}-{} isn't an installed theme variant",
-                theme.as_str(),
-                variant.as_str()
-            )));
-        }
-        self.authorize(sender, Action::GreeterTheme).await?;
-        // Read and write under one hold of the write lock, so a Settings change to `hide_users`
-        // or `reduce_motion` that lands in between is not overwritten with the old values.
-        let _g = self.lock.lock().await;
-        let path = self.cfg.greeter_toml();
-        let current: Option<toml::Table> = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|t| t.parse().ok());
-        let flag = |k: &str| {
-            current
-                .as_ref()
-                .and_then(|t| t.get(k))
-                .and_then(toml::Value::as_bool)
-                .unwrap_or(false)
-        };
-        let body = templates::greeter(&theme, variant, flag("hide_users"), flag("reduce_motion"));
-        write_atomic(&path, body.as_bytes()).map_err(|e| failed(&path, e))
     }
 
     /// `SetGreeterWallpaper`: copy the passed file byte for byte to
@@ -361,6 +299,16 @@ impl HelperIface {
         self.helper
             .sync_greeter_theme(&sender, theme, variant)
             .await
+    }
+
+    async fn sync_greeter_clock(
+        &self,
+        clock_24h: bool,
+        #[zbus(header)] header: zbus::message::Header<'_>,
+    ) -> Result<(), HelperError> {
+        let _busy = self.helper.activity.begin();
+        let sender = sender_of(&header)?;
+        self.helper.sync_greeter_clock(&sender, clock_24h).await
     }
 
     async fn set_greeter_wallpaper(

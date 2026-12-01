@@ -11,6 +11,11 @@ pub(crate) fn startup_all() -> StartupRender {
             ("QUOTED".into(), "\") hl.exec_cmd(\"x".into()),
         ],
         export: true,
+        // A colour filter (Settings › Accessibility): one of the shaders uqd writes.
+        screen_shader: Some(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../uq-core/src/lua/shaders/greyscale.frag"),
+        ),
         ..StartupRender::default()
     }
 }
@@ -169,7 +174,7 @@ pub(crate) fn monitor_plan_runs_under_the_lua_mock() {
         &monitor_plan(),
     );
     assert!(
-        gen_.contains(r#"cursor = { default_monitor = "DP-1" },"#),
+        gen_.contains(r#"cursor = { default_monitor = "DP-1""#),
         "{gen_}"
     );
     let selectors: Vec<&str> = gen_

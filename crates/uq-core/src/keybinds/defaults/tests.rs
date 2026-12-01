@@ -27,8 +27,8 @@ fn the_terminal_runs_in_its_own_app_scope() {
 
 #[test]
 fn table_has_60_rows_58_bound() {
-    assert_eq!(defaults().len(), 73);
-    assert_eq!(defaults().iter().filter(|d| d.combo.is_some()).count(), 71);
+    assert_eq!(defaults().len(), 76);
+    assert_eq!(defaults().iter().filter(|d| d.combo.is_some()).count(), 74);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn default_combos_parse_and_never_conflict() {
         let c = parse(d.combo.unwrap()).unwrap_or_else(|e| panic!("{}: {e}", d.id));
         assert!(seen.insert(c), "{} repeats a combo", d.id);
     }
-    assert_eq!(seen.len(), 71);
+    assert_eq!(seen.len(), 74);
 }
 
 #[test]
@@ -129,7 +129,14 @@ fn locked_and_repeating_as_base_lua() {
         .collect();
     assert_eq!(
         rep,
-        ["uq.vol-up", "uq.vol-down", "uq.bright-up", "uq.bright-down"]
+        [
+            "uq.vol-up",
+            "uq.vol-down",
+            "uq.bright-up",
+            "uq.bright-down",
+            "uq.zoom.in",
+            "uq.zoom.out"
+        ]
     );
     // The launcher rows are never locked; base.lua says the same line by line.
     for id in [

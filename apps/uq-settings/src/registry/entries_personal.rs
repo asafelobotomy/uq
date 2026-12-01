@@ -1,4 +1,4 @@
-//! Search entries for the Personal pages: appearance, wallpaper and look.
+//! Search entries for the Personal pages: appearance, wallpaper, look and accessibility.
 
 use super::*;
 
@@ -216,5 +216,30 @@ pub(crate) static LOOK_SETTINGS: [SearchEntry; 22] = [
         "scrolling-options",
         "Scrolling layout options",
         &["columns", "column width", "tiling"],
+    ),
+];
+
+pub(crate) static ACCESSIBILITY_SETTINGS: [SearchEntry; 3] = [
+    entry(
+        "screen-zoom",
+        "Screen zoom",
+        &["magnifier", "magnify", "enlarge", "bigger", "low vision"],
+    ),
+    entry(
+        "color-filter",
+        "Colour filter",
+        &[
+            "color blind",
+            "colour blind",
+            "greyscale",
+            "grayscale",
+            "invert",
+            "black and white",
+        ],
+    ),
+    entry(
+        "a11y-reduce-motion",
+        "Reduce motion",
+        &["animations", "motion sickness", "accessibility"],
     ),
 ];

@@ -7,8 +7,19 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.53] - 2026-11-30
+
 ### Added
 
+- **Night light.** Settings › Displays › Night light makes the screen's colours warmer: a switch, a warmth slider, and when it is on (all day, sunset to sunrise, or hours you set). Sunset and sunrise use the place set for the weather; until one is set, your hours are used. Quick settings has the same switch and warmth slider on its Display tab. It needs `hyprsunset`, which the package now installs.
+- **Settings › Accessibility**, a new page: **screen zoom** (up to 8×, the view follows the pointer), a **colour filter** for the whole screen (greyscale, inverted, and three for colour blindness), **Reduce motion**, and the way to text size, pointer size and screen scale.
+- **Zoom shortcuts**: Super+Ctrl+= zooms in, Super+Ctrl+- zooms out and Super+Ctrl+0 stops zooming. They are in Keyboard shortcuts with the rest.
+- **Keyboard: special keys** (Settings › Input). What Caps Lock does (Escape, Ctrl, swap with Ctrl, Super, Backspace or nothing), a Compose key for characters such as é, the key for a key's third character such as €, and whether Num Lock is on when you log in.
+- **Touchpad: more of what it can do.** Tap and drag, keeping a drag when a finger lifts for a moment, right-click by corner or by two-finger click, scrolling with two fingers or the edge, and left and right together as a middle click.
+- **Pointer and windows** (Settings › Input › Mouse): a window can take the keyboard when the pointer moves onto it, and the pointer can hide while you type or after it stays still.
+- **Suspend when plugged in.** The idle stages (Settings › Shell) have their own time for suspending on mains power; it was only possible on battery.
+- `scripts/access-live.sh`: a check on a real Hyprland with a real hyprsunset for the colour filters, the zoom shortcuts (pressed on a virtual keyboard) and the night light. It runs in CI.
+- **The lock screen and the login screen follow the 12 or 24-hour clock.** They always showed 24 hours. The login screen picks the change up through the settings helper, with no password for an administrator, like the theme.
 - **For apps: the page test kit is pinned.** The stand-ins a Settings page is tested against (`templates/settings-page-tests`) are now the kit `uq-pagetest` 1.0.0, with a loader for a page's `logic.js` and a reader for `page.toml` in Node. An app lists it in `uq/native.toml` as a folder (`dir = "tests/uq"`), and `check-uq-native.sh` keeps every file the same as uQ's and copies new ones with `--sync`.
 - **For apps: two CI jobs to call instead of copy.** `app-tag-release.yml` tags a merged release PR and starts the release; `app-page-check.yml` runs a page's tests and `uqctl integrations check` with the uqctl of a named uQ release.
 - **For apps: the small page helpers, once.** The kit `uq-page` 1.0.0 (`native/uq-page/uq-page.js`) has the five helpers every page's `logic.js` wrote for itself: `isCancelled`, `isObject`, `plural`, `clip` and `withNote`. A page imports it with `.import "uq-page.js" as UqPage`; pages take it up as they are next changed.
@@ -26,6 +37,7 @@ All notable changes to uQ are listed here. The format follows
 
 ### Changed
 
+- Input's Keyboard and Touchpad tabs are files of their own, and the root helper's login-screen code moved to `service/greeter.rs` (the 400-line limit).
 - **A dialog from an app you are not using no longer takes the keyboard.** When an app in the background opens a dialog by itself, what you are typing stays in the window you are in, and the dialog waits for a click. A newly started app, and a dialog of the app you are using, get the keyboard as before.
 
 ## [0.3.52] - 2026-11-30
