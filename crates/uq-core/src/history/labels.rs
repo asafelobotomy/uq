@@ -77,6 +77,7 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("settings", "night.to") => "Night light until",
         ("settings", "a11y.zoom") => "Screen zoom",
         ("settings", "a11y.color_filter") => "Colour filter",
+        ("settings", "a11y.screen_keyboard") => "On-screen keyboard",
         ("settings", "pointer.focus_follows") => "Focus follows the pointer",
         ("settings", "pointer.hide_while_typing") => "Hide the pointer while typing",
         ("settings", "pointer.hide_after") => "Hide the pointer when idle",

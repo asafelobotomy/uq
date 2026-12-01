@@ -119,3 +119,14 @@ fn filters_name_their_shader_files() {
         json!("tritanopia")
     );
 }
+
+#[test]
+fn the_screen_keyboard_is_a_switch_that_leaves_hyprland_alone() {
+    let mut s = Settings::default();
+    assert!(!s.a11y.screen_keyboard);
+    set(&mut s, "a11y.screen_keyboard", json!(true)).unwrap();
+    assert!(s.a11y.screen_keyboard);
+    assert!(set(&mut s, "a11y.screen_keyboard", json!("yes")).is_err());
+    assert!(!crate::settings::renders_config("a11y.screen_keyboard"));
+    assert!(crate::settings::renders_config("a11y.zoom"));
+}

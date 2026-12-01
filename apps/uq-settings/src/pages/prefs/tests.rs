@@ -42,6 +42,7 @@ async fn writes_one_key_at_a_time() {
         ("night.from", json!("21:30")),
         ("a11y.zoom", json!(2.5)),
         ("a11y.color_filter", json!("greyscale")),
+        ("a11y.screen_keyboard", json!(true)),
         ("pointer.focus_follows", json!(true)),
         ("pointer.hide_while_typing", json!(true)),
         ("pointer.hide_after", json!(5)),
@@ -56,7 +57,10 @@ async fn writes_one_key_at_a_time() {
         json!({"enabled": true, "temperature": 3200, "schedule": "custom",
                "from": "21:30", "to": "06:00"})
     );
-    assert_eq!(s["a11y"], json!({"zoom": 2.5, "color_filter": "greyscale"}));
+    assert_eq!(
+        s["a11y"],
+        json!({"zoom": 2.5, "color_filter": "greyscale", "screen_keyboard": true})
+    );
     assert_eq!(
         s["pointer"],
         json!({"focus_follows": true, "hide_while_typing": true, "hide_after": 5})

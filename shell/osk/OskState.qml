@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import "../core"
 import "../logic/osk.js" as K
 
 // The on-screen keyboard's state: open or not, which layer, Shift and the held modifiers, the
@@ -29,6 +30,17 @@ QtObject {
     property real posY: -1
     // Locked while the session is: the lock screen has the keyboard to itself.
     property bool locked: false
+
+    // Settings › Accessibility › On-screen keyboard: up now and at every login. Closing it
+    // (its own button, the controller, the Control Center) only puts it away for now.
+    property var values: Settings.values
+    readonly property bool wanted: !!(values && values.a11y && values.a11y.screen_keyboard === true)
+    onWantedChanged: {
+        if (wanted)
+            show();
+        else
+            hide();
+    }
 
     readonly property var layout: K.rows({ signs: signs, shift: shiftNow })
 
