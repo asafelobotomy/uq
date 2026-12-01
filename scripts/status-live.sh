@@ -15,8 +15,9 @@
 # the checks held; 77 when this environment can't run it; 1 when a check failed.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=scripts/lib-live.sh
+. "$root/scripts/lib-live.sh"
 
-skip() { echo "SKIP: $*"; exit 77; }
 for bin in qs dbus-daemon gcc wayland-scanner; do
     command -v "$bin" >/dev/null 2>&1 || skip "$bin is not installed"
 done
@@ -29,7 +30,6 @@ fi
 tmp=$(mktemp -d /tmp/uqs.XXXXXX)
 rt="$tmp/rt"; mkdir -m 700 "$rt"
 pids=()
-cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null; done; wait 2>/dev/null; rm -rf "$tmp"; }
 trap cleanup EXIT
 fail() { echo "FAIL: $*"; for f in comp qs; do [ -f "$tmp/$f.log" ] && { echo "--- $f.log"; tail -n 40 "$tmp/$f.log"; }; done; exit 1; }
 
@@ -173,8 +173,7 @@ done
 [ -n "$wl" ] || skip "$comp opened no Wayland socket"
 sig=$(find "$rt/hypr" -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -n1)
 if [ "$comp" = Hyprland ]; then
-    hc() { env XDG_RUNTIME_DIR="$rt" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@"; }
-    for _ in $(seq 1 25); do [ -S "$rt/hypr/$sig/.socket.sock" ] && break; sleep 0.2; done
+        for _ in $(seq 1 25); do [ -S "$rt/hypr/$sig/.socket.sock" ] && break; sleep 0.2; done
     hc monitors 2>/dev/null | grep -q Monitor || hc output create headless >/dev/null 2>&1
 fi
 sleep 0.5
@@ -193,23 +192,8 @@ sleep 1.5    # the first nmcli answers are in by now
 cap=${UQ_CAPTURE_DIR:-}
 still() { [ -n "$cap" ] && command -v grim >/dev/null 2>&1 && { mkdir -p "$cap"; env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim "$cap/status-$1.png" 2>/dev/null; }; }
 
-mkfifo "$tmp/in"
-env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" "$tmp/uqinput" 1280 720 <"$tmp/in" >"$tmp/uqinput.out" 2>&1 &
-pids+=($!)
-exec 7>"$tmp/in"
-for _ in $(seq 1 50); do grep -q ready "$tmp/uqinput.out" && break; sleep 0.1; done
-grep -q ready "$tmp/uqinput.out" || fail "uqinput: $(cat "$tmp/uqinput.out")"
-sent=0
-send() { sent=$((sent + $#)); printf '%s\n' "$@" >&7; }
-drain() {
-    for _ in $(seq 1 300); do
-        [ "$(grep -c '^ok' "$tmp/uqinput.out")" -ge "$sent" ] && return 0
-        sleep 0.1
-    done
-    fail "uqinput didn't finish its commands ($(tail -n 3 "$tmp/uqinput.out"))"
-}
+live_start_input 1280 720
 bad=0
-check() { echo "FAIL: $*"; bad=1; }
 state() { grep 'STATE ' "$tmp/qs.log" | tail -n1 | sed 's/.*STATE //'; }
 expect() {   # expect "WHAT" "SURFACE POPUP"
     for _ in $(seq 1 15); do [ "$(state)" = "$2" ] && { echo "ok: $1 ($2)"; return 0; }; sleep 0.1; done

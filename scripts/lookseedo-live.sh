@@ -15,8 +15,9 @@
 # can't run it; 1 when a check failed.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=scripts/lib-live.sh
+. "$root/scripts/lib-live.sh"
 
-skip() { echo "SKIP: $*"; exit 77; }
 for bin in Hyprland hyprctl qs dbus-daemon jq foot kitty socat gcc wayland-scanner; do
     command -v "$bin" >/dev/null 2>&1 || skip "$bin is not installed"
 done
@@ -27,9 +28,7 @@ uqctl=${UQCTL:-$root/target/debug/uqctl}
 tmp=$(mktemp -d /tmp/uql.XXXXXX)
 rt="$tmp/rt"; mkdir -m 700 "$rt"
 pids=()
-cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null; done; wait 2>/dev/null; rm -rf "$tmp"; }
 trap cleanup EXIT
-fail() { echo "FAIL: $*"; for f in hypr qs; do [ -f "$tmp/$f.log" ] && { echo "--- $f.log"; tail -n 40 "$tmp/$f.log"; }; done; exit 1; }
 
 "$root/tests/live/tools/build-uqinput.sh" "$tmp/uqinput" || skip "uqinput didn't build"
 
@@ -67,19 +66,9 @@ LUA
 env XDG_RUNTIME_DIR="$rt" LIBGL_ALWAYS_SOFTWARE=1 UQ_DEV_SESSION=1 PATH="$tmp/bin:$PATH" \
     Hyprland -c "$tmp/hypr.lua" >"$tmp/hypr.log" 2>&1 &
 pids+=($!)
-sig=""
-for _ in $(seq 1 50); do
-    sig=$(find "$rt/hypr" -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -n1)
-    [ -n "$sig" ] && [ -S "$rt/hypr/$sig/.socket.sock" ] && break
-    sleep 0.2
-done
+live_wait_hypr
 [ -n "$sig" ] || skip "Hyprland never opened its socket"
-hc() { env XDG_RUNTIME_DIR="$rt" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@"; }
-wl=""
-for _ in $(seq 1 25); do
-    wl=$(find "$rt" -maxdepth 1 -name 'wayland-*' ! -name '*.lock' -printf '%f\n' | head -n1)
-    [ -n "$wl" ] && break; sleep 0.2
-done
+live_wait_wayland
 [ -n "$wl" ] || skip "no Wayland socket"
 [ -n "$(hc monitors -j | jq -r '.[0].name // empty')" ] || hc output create headless >/dev/null 2>&1
 sleep 0.5
@@ -110,27 +99,12 @@ if [ -n "$cap" ] && command -v grim >/dev/null 2>&1; then
 fi
 still() { [ -n "$cap" ] && shot "$cap/lookseedo-$1.png"; }
 
-mkfifo "$tmp/in"
-env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" "$tmp/uqinput" 1280 720 <"$tmp/in" >"$tmp/uqinput.out" 2>&1 &
-pids+=($!)
-exec 7>"$tmp/in"
-for _ in $(seq 1 50); do grep -q ready "$tmp/uqinput.out" && break; sleep 0.1; done
-grep -q ready "$tmp/uqinput.out" || fail "uqinput: $(cat "$tmp/uqinput.out")"
-sent=0
-send() { sent=$((sent + $#)); printf '%s\n' "$@" >&7; }
-drain() {
-    for _ in $(seq 1 300); do
-        [ "$(grep -c '^ok' "$tmp/uqinput.out")" -ge "$sent" ] && return 0
-        sleep 0.1
-    done
-    fail "uqinput didn't finish its commands ($(tail -n 3 "$tmp/uqinput.out"))"
-}
+live_start_input 1280 720
 ipc() { "${shell_env[@]}" timeout 10 qs ipc -p "$root/shell" call uq "$1" lookseedo 2>/dev/null; }
 layers() { hc layers -j | jq '[.. | objects | select(has("levels")) | .levels["3"][]? | select(.namespace == "uq-lookseedo")] | length'; }
 wait_layers() { for _ in $(seq 1 40); do [ "$(layers)" -eq "$1" ] && return 0; sleep 0.2; done; return 1; }
 active() { hc activewindow -j | jq -r '.class // ""'; }
 bad=0
-check() { echo "FAIL: $*"; bad=1; }
 
 # --- 1. open: Recents and the pinned squares ------------------------------------------------
 [ "$(ipc open)" = ok ] || fail "qs ipc open lookseedo did not answer ok"
