@@ -57,6 +57,28 @@ printf '\n[uq-diag]\nversion = "%s"\nfiles = ["src/uq_diag.rs"]\ncodes = "uq/dia
 ok scripts/check-uq-native.sh
 echo 'log("[APP-002] y");' >> src/main.rs
 no scripts/check-uq-native.sh
+sed -i '$d' src/main.rs
+
+# A kit placed as a folder (uq-pagetest): --sync copies every file to its place under `dir`,
+# an edited or missing file fails, and a skipped one may be the repo's own.
+v_page=$(head -1 "$uq/templates/settings-page-tests/FakeContext.qml" | grep -oE '[0-9.]+$')
+printf '\n[uq-pagetest]\nversion = "0.0.1"\ndir = "tests/uq"\n' >> uq/native.toml
+no scripts/check-uq-native.sh
+ok scripts/check-uq-native.sh --sync "$uq"
+ok grep -q "version = \"$v_page\"" uq/native.toml
+ok test -f tests/uq/stub/org/uq/settings/qmldir
+ok test -f tests/uq/load-logic.mjs
+ok scripts/check-uq-native.sh
+echo "// local edit" >> tests/uq/FakeContext.qml
+no scripts/check-uq-native.sh
+echo 'skip = ["FakeContext.qml"]' >> uq/native.toml
+ok scripts/check-uq-native.sh
+rm tests/uq/toml-lite.mjs
+no scripts/check-uq-native.sh
+ok scripts/check-uq-native.sh --sync "$uq"
+ok grep -q "local edit" tests/uq/FakeContext.qml
+printf '[uq-pagetest]\nversion = "%s"\ndir = "tests/uq"\nfiles = ["tests/uq/FakeContext.qml"]\n' "$v_page" > "$tmp/bad3.toml"
+no scripts/check-uq-native.sh "$tmp/bad3.toml"
 
 [ $fails = 0 ] && echo "check-uq-native: all tests passed"
 exit $fails

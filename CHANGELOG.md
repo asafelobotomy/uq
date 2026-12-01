@@ -9,6 +9,10 @@ All notable changes to uQ are listed here. The format follows
 
 ### Added
 
+- **For apps: the page test kit is pinned.** The stand-ins a Settings page is tested against (`templates/settings-page-tests`) are now the kit `uq-pagetest` 1.0.0, with a loader for a page's `logic.js` and a reader for `page.toml` in Node. An app lists it in `uq/native.toml` as a folder (`dir = "tests/uq"`), and `check-uq-native.sh` keeps every file the same as uQ's and copies new ones with `--sync`.
+- **For apps: two CI jobs to call instead of copy.** `app-tag-release.yml` tags a merged release PR and starts the release; `app-page-check.yml` runs a page's tests and `uqctl integrations check` with the uqctl of a named uQ release.
+- **For apps: the small page helpers, once.** The kit `uq-page` 1.0.0 (`native/uq-page/uq-page.js`) has the five helpers every page's `logic.js` wrote for itself: `isCancelled`, `isObject`, `plural`, `clip` and `withNote`. A page imports it with `.import "uq-page.js" as UqPage`; pages take it up as they are next changed.
+- **For apps: one set of file helpers for Rust.** The kit `uq-fs` 1.0.0 (`native/uq-fs/uq_fs.rs`, no dependencies) has the all-or-nothing file write (synced, keeps the file's permissions, leaves no temp file behind), "is this program installed", the XDG folders and percent-decoding that eleven repos each had their own copy of.
 - **Game controllers drive the desktop.** Plug in or pair an Xbox, PlayStation, Switch or other controller and it works at once: the d-pad is the arrow keys, A and B are Enter and Escape, the right stick is the pointer with the triggers as its buttons, the left stick scrolls, Start opens the app menu and Y opens look=see>do_. Hold Select for windows: the d-pad moves focus, the left stick moves the window, A maximises, B closes, X floats, Y goes to the next layout, the shoulders change workspace and the triggers send the window along. It works the same in all six layouts because it calls what the keyboard shortcuts call. README has the whole table; `uqctl pad buttons` prints it.
 - **A tap of Select walks the bar.** The pointer jumps to the first thing on the bar and a ring marks it; left and right step along every island, status icon and tray icon, A clicks, X opens its menu, up and down turn the wheel on it, B leaves.
 - **A floating on-screen keyboard.** X on the controller opens it (also `uqctl osk toggle` and Settings › Controller). It floats over everything, can be dragged anywhere, and never takes the keyboard focus from the window you are typing into. With a controller the d-pad moves over the keys, A types, X is Backspace, Y is Space, the left trigger is Shift and Start is Enter; a mouse or a touch screen works too. It has Ctrl, Super and Alt (held for the next key), arrows, Tab, Esc and Del, caps lock, and a signs layer that includes £, € and ¥.
@@ -32,6 +36,7 @@ All notable changes to uQ are listed here. The format follows
 ### Added
 
 - A live check of where the keyboard goes (`scripts/focus-live.sh`, in the `windows` CI job): about 90 cases with real keyboard and pointer input in the Dwindle and Scrolling layouts. Opening, closing, clicking and hovering windows, tabs, an app's dialogs, second windows, popup menus and "are you sure?" boxes, floating, fullscreen, minimising, workspaces, the scratchpad, the shell's popups and notifications.
+
 ## [0.3.51] - 2026-11-30
 
 ### Added

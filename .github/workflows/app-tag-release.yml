@@ -1,0 +1,87 @@
+name: App tag release
+
+# The "Tag release" job every repo of the uQ family runs, kept once here. A repo calls it from its
+# own tag-release.yml, which keeps the trigger (a push to main that changes the version file):
+#
+#   jobs:
+#     tag:
+#       permissions:
+#         contents: write # create the tag
+#         actions: write # start the release workflow
+#       uses: asafelobotomy/uq/.github/workflows/app-tag-release.yml@<uQ tag or commit>
+#       with:
+#         version-file: Cargo.toml
+#
+# When the version in `version-file` has no vX.Y.Z tag yet (the merge of a release PR), this
+# creates the tag on that commit and starts `start` on it. The tag is made with GITHUB_TOKEN, and
+# GitHub does not start workflows for pushes made with that token, so the release workflow is
+# started explicitly (workflow_dispatch) on the tag. That workflow still checks the tag against
+# the version before it publishes anything. Pushing a tag by hand works the same way.
+
+on:
+  workflow_call:
+    inputs:
+      version-file:
+        description: >-
+          The file that holds the version: Cargo.toml (the first `version = "X.Y.Z"` line),
+          package.json (its `version`), or a file holding only the version (VERSION).
+        type: string
+        default: Cargo.toml
+      start:
+        description: The workflow to start on the new tag.
+        type: string
+        default: release.yml
+      fields:
+        description: >-
+          Inputs for that workflow, as space-separated key=value words; `{tag}` stands for the new
+          tag (for example `tag={tag} publish=true`).
+        type: string
+        default: ''
+
+permissions: {}
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag
+      actions: write # start the release workflow
+    steps:
+      - name: Tag the new version and start the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          VERSION_FILE: ${{ inputs.version-file }}
+          START: ${{ inputs.start }}
+          FIELDS: ${{ inputs.fields }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION_FILE" =~ ^[A-Za-z0-9._/-]+$ && "$START" =~ ^[A-Za-z0-9._-]+\.yml$ ]] || {
+            echo "::error::Bad version-file or start input."
+            exit 1
+          }
+          raw=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/$VERSION_FILE?ref=$SHA")
+          case "${VERSION_FILE##*/}" in
+            Cargo.toml) version=$(printf '%s\n' "$raw" | sed -n 's/^version = "\(.*\)"$/\1/p' | head -n1) ;;
+            package.json) version=$(printf '%s' "$raw" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).version') ;;
+            *) version=$(printf '%s\n' "$raw" | head -n1 | tr -d '[:space:]') ;;
+          esac
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Cannot read a release version from $VERSION_FILE (got '$version')."
+            exit 1
+          fi
+          tag="v$version"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "$tag already exists; nothing to tag."
+            exit 0
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$tag" -f sha="$SHA" >/dev/null
+          echo "Tagged $SHA as $tag."
+          args=()
+          for field in $FIELDS; do
+            [[ "$field" =~ ^[A-Za-z0-9_-]+=[A-Za-z0-9_.{}-]*$ ]] || { echo "::error::Bad field '$field'."; exit 1; }
+            args+=(-f "${field//\{tag\}/$tag}")
+          done
+          gh workflow run "$START" --repo "$GITHUB_REPOSITORY" --ref "$tag" "${args[@]}"
+          echo "Started $START on $tag." | tee -a "$GITHUB_STEP_SUMMARY"
