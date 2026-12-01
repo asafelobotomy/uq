@@ -28,6 +28,10 @@ All notable changes to uQ are listed here. The format follows
 
 - **A dialog from an app you are not using no longer takes the keyboard.** When an app in the background opens a dialog by itself, what you are typing stays in the window you are in, and the dialog waits for a click. A newly started app, and a dialog of the app you are using, get the keyboard as before.
 
+### Internal
+
+- **Live test scripts share their helpers.** The 16 `scripts/*-live.sh` checks each carried the same exit helpers, `hyprctl` wrapper, socket waits and virtual keyboard and pointer set-up. Those are now in `scripts/lib-live.sh`, which each script sources; a script that needs one to differ still defines its own. No check changed what it tests.
+
 ## [0.3.52] - 2026-11-30
 
 ### Fixed

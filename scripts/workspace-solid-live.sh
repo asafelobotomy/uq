@@ -14,8 +14,9 @@
 # checks held; 77 when this environment can't run it; 1 when a check failed.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=scripts/lib-live.sh
+. "$root/scripts/lib-live.sh"
 
-skip() { echo "SKIP: $*"; exit 77; }
 for bin in Hyprland hyprctl jq foot grim python3; do
     command -v "$bin" >/dev/null 2>&1 || skip "$bin is not installed"
 done
@@ -25,7 +26,6 @@ golden=$root/crates/uq-core/tests/golden/generated/default.lua
 
 tmp=$(mktemp -d /tmp/uql.XXXXXX)
 pids=()
-cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null; done; wait 2>/dev/null; rm -rf "$tmp"; }
 trap cleanup EXIT
 fail() { echo "FAIL: $*"; exit 1; }
 cap=${UQ_CAPTURE_DIR:-}
@@ -87,8 +87,7 @@ LUA
         [ -n "$wl" ] && break; sleep 0.2
     done
     [ -n "$wl" ] || skip "no Wayland socket"
-    hc() { env XDG_RUNTIME_DIR="$rt" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@"; }
-    [ -n "$(hc monitors -j | jq -r '.[0].name // empty')" ] || hc output create headless >/dev/null 2>&1
+        [ -n "$(hc monitors -j | jq -r '.[0].name // empty')" ] || hc output create headless >/dev/null 2>&1
     sleep 0.5
     hc configerrors | grep -v '^\s*$' | sed "s/^/$label: config error: /"
     for _ in $(seq 1 15); do   # Hyprland's first-run notice is a window: close it
