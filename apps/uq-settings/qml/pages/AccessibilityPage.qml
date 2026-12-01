@@ -1,5 +1,5 @@
-// Accessibility: screen zoom, colour filters and reduced motion in one place, with the way to
-// the text and pointer sizes. Everything is a plain setting of the settings service, read and
+// Accessibility: screen zoom, colour filters, reduced motion and the on-screen keyboard in one
+// place, with the way to the text and pointer sizes. Everything is a plain setting of the settings service, read and
 // written through PrefsModel; a refused change shows why and the control goes back.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -225,6 +225,19 @@ SettingsPage {
         SettingsCard {
             title: "Pointer and keyboard"
             iconName: "tool-pointer"
+
+            SwitchRow {
+                objectName: "screenKeyboard"
+                settingId: "screen-keyboard"
+                iconName: "input-keyboard-virtual"
+                label: "On-screen keyboard"
+                help: "Shows a keyboard on the screen now and each time you log in, for a mouse, a touch screen or a game controller. The Control Center and a controller's X button show and hide it at any time."
+                highlight: App.highlight
+                enabled: page.ready && !pm.busy
+                value: page.a11y.screen_keyboard === true
+                onChosen: v => page.set("a11y.screen_keyboard", v)
+                Layout.fillWidth: true
+            }
 
             SettingRow {
                 settingId: "pointer-link"

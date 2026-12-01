@@ -247,5 +247,18 @@ Item {
             compare([downs, ups], [1, 1]);
             compare(k.Accessible.name, "q");
         }
+
+        function test_the_accessibility_switch_shows_and_hides_it() {
+            OskState.values = { a11y: { screen_keyboard: true } };
+            verify(OskState.open);
+            // Put away for now; the switch going off and on brings it back.
+            OskState.hide();
+            verify(!OskState.open);
+            OskState.values = { a11y: { screen_keyboard: false } };
+            OskState.values = { a11y: { screen_keyboard: true } };
+            verify(OskState.open);
+            OskState.values = {};
+            verify(!OskState.open);
+        }
     }
 }

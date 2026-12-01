@@ -47,7 +47,7 @@ mod groups;
 pub use groups::*;
 
 /// Every key `Settings::apply` accepts; anything else is rejected.
-pub const SETTING_KEYS: [&str; 31] = [
+pub const SETTING_KEYS: [&str; 32] = [
     "pinned",
     "weather_location",
     "idle.dim",
@@ -76,6 +76,7 @@ pub const SETTING_KEYS: [&str; 31] = [
     "night.to",
     "a11y.zoom",
     "a11y.color_filter",
+    "a11y.screen_keyboard",
     "pointer.focus_follows",
     "pointer.hide_while_typing",
     "pointer.hide_after",
@@ -86,7 +87,7 @@ pub const SETTING_KEYS: [&str; 31] = [
 /// night light (`night.*`) is hyprsunset's, not Hyprland's config.
 pub fn renders_config(key: &str) -> bool {
     key.starts_with("mouse.")
-        || key.starts_with("a11y.")
+        || (key.starts_with("a11y.") && key != "a11y.screen_keyboard")
         || key.starts_with("pointer.")
         || key == "ui.reduce_motion"
 }

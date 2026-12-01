@@ -219,7 +219,7 @@ pub(crate) static LOOK_SETTINGS: [SearchEntry; 22] = [
     ),
 ];
 
-pub(crate) static ACCESSIBILITY_SETTINGS: [SearchEntry; 3] = [
+pub(crate) static ACCESSIBILITY_SETTINGS: [SearchEntry; 4] = [
     entry(
         "screen-zoom",
         "Screen zoom",
@@ -241,5 +241,10 @@ pub(crate) static ACCESSIBILITY_SETTINGS: [SearchEntry; 3] = [
         "a11y-reduce-motion",
         "Reduce motion",
         &["animations", "motion sickness", "accessibility"],
+    ),
+    entry(
+        "screen-keyboard",
+        "On-screen keyboard",
+        &["virtual keyboard", "touch", "controller", "gamepad", "osk"],
     ),
 ];

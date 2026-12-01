@@ -101,6 +101,9 @@ pub struct A11y {
     /// Screen zoom, 1 (off) to 8 times (`cursor:zoom_factor`).
     pub zoom: f64,
     pub color_filter: ColorFilter,
+    /// The shell's on-screen keyboard is up, now and at every login. The shell reads it;
+    /// Hyprland's config doesn't change with it.
+    pub screen_keyboard: bool,
 }
 
 impl Default for A11y {
@@ -108,6 +111,7 @@ impl Default for A11y {
         Self {
             zoom: 1.0,
             color_filter: ColorFilter::Off,
+            screen_keyboard: false,
         }
     }
 }
@@ -128,7 +132,7 @@ pub struct PointerSettings {
 }
 
 /// The keys of these groups, in [`super::SETTING_KEYS`] order.
-pub const EXTRA_KEYS: [&str; 10] = [
+pub const EXTRA_KEYS: [&str; 11] = [
     "night.enabled",
     "night.temperature",
     "night.schedule",
@@ -136,6 +140,7 @@ pub const EXTRA_KEYS: [&str; 10] = [
     "night.to",
     "a11y.zoom",
     "a11y.color_filter",
+    "a11y.screen_keyboard",
     "pointer.focus_follows",
     "pointer.hide_while_typing",
     "pointer.hide_after",
@@ -172,6 +177,7 @@ impl Settings {
                 self.a11y.color_filter = serde_json::from_value(value.clone())
                     .map_err(|_| invalid(key, format!("expected {}", ColorFilter::NAMES)))?;
             }
+            "a11y.screen_keyboard" => self.a11y.screen_keyboard = as_bool(key, value)?,
             "pointer.focus_follows" => self.pointer.focus_follows = as_bool(key, value)?,
             "pointer.hide_while_typing" => self.pointer.hide_while_typing = as_bool(key, value)?,
             "pointer.hide_after" => {
