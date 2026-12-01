@@ -125,6 +125,39 @@ fn a_game_taking_focus_pauses_and_leaving_it_resumes() {
 }
 
 #[test]
+fn the_keyboard_open_over_a_game_takes_the_controller_until_it_closes() {
+    let mut c = core(Config::default());
+    // romforge's fullscreen mode reads the pad itself, so it counts as a game.
+    c.focus(Some(game()), true);
+    assert!(c.mapper.paused());
+    assert_eq!(c.status()["osk_in_games"], true);
+    let reply = c.request(Request::Osk { open: true });
+    assert_eq!(
+        (reply["paused"].clone(), reply["osk"].clone()),
+        (false.into(), true.into())
+    );
+    c.outbox.clear();
+    c.sink.0.clear();
+    tap(&mut c, Button::Right, 0);
+    tap(&mut c, Button::West, 100);
+    assert_eq!(c.outbox, [r#"{"dir":"right","do":"nav","ev":"osk"}"#]);
+    assert_eq!(c.sink.0, ["key BackSpace 0 down", "key BackSpace 0 up"]);
+    // Closed: the game has the controller again.
+    let reply = c.request(Request::Osk { open: false });
+    assert_eq!(
+        (reply["paused"].clone(), reply["why"].clone()),
+        (true.into(), "game".into())
+    );
+    c.sink.0.clear();
+    tap(&mut c, Button::South, 200);
+    assert!(
+        c.sink.0.iter().all(|l| l == "release_all"),
+        "{:?}",
+        c.sink.0
+    );
+}
+
+#[test]
 fn the_chord_switches_control_on_inside_a_game_until_focus_moves() {
     let mut c = core(Config::default());
     c.focus(Some(game()), false);

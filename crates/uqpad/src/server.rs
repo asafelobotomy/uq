@@ -77,7 +77,11 @@ impl<S: Sink, C: Compositor> Core<S, C> {
         match self.choice {
             Some(true) => Some(Why::You),
             Some(false) => None,
-            None => (self.game && self.config.pause_in_games).then_some(Why::Game),
+            // While the on-screen keyboard is up the controller types on it, even over a game
+            // (a game's own text field, or a front end such as romforge asking for it).
+            None => {
+                (self.game && self.config.pause_in_games && !self.osk_open).then_some(Why::Game)
+            }
         }
     }
 
@@ -91,6 +95,8 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             "pads": self.pads,
             "enabled": self.config.enabled,
             "osk": self.osk_open,
+            // Clients (romforge) read this to know the controller drives the keyboard over a game.
+            "osk_in_games": true,
         })
     }
 
@@ -215,6 +221,7 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             Request::Osk { open } => {
                 self.osk_open = open;
                 self.mapper.set_osk(open);
+                self.sync_pause();
             }
             Request::Bar { active } => self.mapper.set_bar(active),
             Request::Panel { open } => self.mapper.set_panel(open),

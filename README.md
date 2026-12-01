@@ -662,7 +662,8 @@ app menu, popups and Settings. There is nothing to set up.
 - **Games keep the controller.** While a game has focus (a Steam game, gamescope, Big Picture, an
   emulator, a Windows game under Wine, or any window whose program has the controller open) uQ
   stands back, and takes over again when you leave the game. Hold **both stick clicks** for a
-  moment to switch by hand; a note on screen says which way it went.
+  moment to switch by hand; a note on screen says which way it went. While the on-screen keyboard
+  is open, the controller types on it even over a game, and goes back to the game when it closes.
 - **The on-screen keyboard** floats over everything and never takes the focus from what you are
   typing into. Drag the bar at its top to move it. It works with a mouse or a touch screen too:
   `uqctl osk toggle`, or the button in Settings › Controller. `⇧` once is one capital, twice is
@@ -676,6 +677,11 @@ app menu, popups and Settings. There is nothing to set up.
   from the kernel (nothing is grabbed, so games read them too) and sends ordinary keys and clicks
   through the compositor's virtual-keyboard and virtual-pointer protocols. Settings live in
   `~/.config/uq/uqpad.toml`.
+- Other apps can use the keyboard: `uqctl osk show` and `hide`, and the socket
+  `$XDG_RUNTIME_DIR/uq/uqpad.sock` (one JSON line each way; `{"cmd":"status"}` answers with `osk`,
+  whether the keyboard is open, `paused`, `pads`, and `osk_in_games: true`, meaning the controller
+  drives the keyboard while it is open even when the app counts as a game). romforge's fullscreen
+  search uses it this way.
 - Not yet: the lock screen and the login screen have no on-screen keyboard, so a password still
   needs a real keyboard.
 
