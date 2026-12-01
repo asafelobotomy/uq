@@ -82,6 +82,9 @@ jobs:
           esac
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "uQ at $ref"
+      # uqctl links libxkbcommon from v0.3.53 on (controller support, uq#246).
+      - name: Install libxkbcommon
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev
       - name: uQ at that version
         run: |
           git clone -q --depth 1 --branch "${{ steps.ref.outputs.ref }}" https://github.com/asafelobotomy/uq.git uq-at
