@@ -19,7 +19,7 @@ bad() { echo "FAIL: $*"; fail=1; }
 # --- 1. the stub's API is a subset of the real one ---
 members() { sed -nE 's/^ *(readonly +)?(default +)?property +[A-Za-z<>]+ +([A-Za-z_][A-Za-z0-9_]*).*/\3/p; s/^ *signal +([A-Za-z_][A-Za-z0-9_]*).*/\1/p' "$@"; }
 while read -r name _ file; do
-    case "$name" in module|'') continue ;; esac
+    case "$name" in module|''|'#'*) continue ;; esac
     [ -f "$real/$file" ] || { bad "stub $file has no real component"; continue; }
     known=$(members "$real/$file"; grep -q '^SettingRow' "$real/$file" && members "$real/SettingRow.qml")
     for m in $(members "$stub/$file"); do

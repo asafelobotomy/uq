@@ -132,6 +132,9 @@ jobs:
           ref: main
           path: companions/uqbit
           persist-credentials: false
+      # uqctl links libxkbcommon (through uqpad, since controller support, uq#246).
+      - name: Install libxkbcommon
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev
       - name: Build uqctl
         run: cargo build -j 2 -p uqctl --locked
       - name: Check each companion's pages

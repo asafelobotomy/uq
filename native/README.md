@@ -10,7 +10,10 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 | [`uq-theme`](uq-theme/) | 1.1.0 | reading and following `tokens.json` (Rust, C++, Python), and following uQ's KDE colour scheme (C++) |
 | [`uq-diag`](uq-diag/) | 1.0.1 | problem codes, the log format and crash records (Rust, C++) |
 | [`uq-loc`](uq-loc/) | 1.0.0 | `check-loc.sh`: CI fails when a source file has more than 400 lines of code |
+| [`uq-fs`](uq-fs/) | 1.0.0 | the small file helpers for Rust: an all-or-nothing file write, "is this program installed", the XDG folders, percent-decoding |
+| [`uq-page`](uq-page/) | 1.0.0 | `uq-page.js`: the helpers every Settings page's `logic.js` had (`isCancelled`, `isObject`, `plural`, `clip`, `withNote`) |
 | [`../web/uq-tokens`](../web/uq-tokens/) | 1.0.0 | `tokens.json` as CSS custom properties for web front ends |
+| [`uq-pagetest`](../templates/settings-page-tests/) | 1.0.0 | what a Settings page is tested against: stand-ins for `org.uq.settings`, a fake `ctx`, and loaders for `logic.js` and `page.toml` in Node |
 
 ## In an app
 
@@ -35,6 +38,18 @@ sources = ["src", "qml"]
 [uq-loc]
 version = "1.0.0"
 files = ["scripts/check-loc.sh"]
+
+[uq-fs]
+version = "1.0.0"
+files = ["src/uq_fs.rs"]
+
+[uq-page]
+version = "1.0.0"
+files = ["uq/pages/myapp/uq-page.js"]
+
+[uq-pagetest]
+version = "1.0.0"
+dir = "tests/uq"                    # a kit that is a folder: every file, at its place under dir
 ```
 
 Every repo in the uQ family keeps each source file to 400 lines of code (blank and comment-only
@@ -55,6 +70,17 @@ scripts/check-uq-native.sh --sync ../uq
 ```
 
 copies every listed file's current version (and the script itself) and bumps the pins.
+
+## Workflows apps call
+
+Two jobs every app's CI had its own copy of are kept in uQ's `.github/workflows/` and called
+(`uses: asafelobotomy/uq/.github/workflows/<file>@<uQ tag or commit>`):
+
+- `app-tag-release.yml`: tags a merged release PR and starts the release workflow.
+- `app-page-check.yml`: the page's Node and QML tests, then `uqctl integrations check` with the
+  uqctl of the uQ release named in `uq-tag`.
+
+Each file's first comment shows the call.
 
 ## Changing a kit here
 

@@ -121,7 +121,7 @@ module exports is Settings' own and may change. All of them show text as plain t
 |---|---|---|
 | `UqLabel` | a `Label` that never interprets markup; use it for every piece of text | everything `QtQuick.Controls` `Label` has (`textFormat` is fixed to plain text) |
 | `UqComboBox` | a `ComboBox` whose value and rows are plain text | everything `ComboBox` has; give it a list of strings as `model` |
-| `SettingRow` | one setting: a label on the left, the controls you put inside on the right; flashes when Settings search jumps to it | `settingId`, `label`, `highlight` (bind it to the page's `highlight`), `flashing` (read-only); children are the controls |
+| `SettingRow` | one setting: a label on the left, the controls you put inside on the right; flashes when Settings search jumps to it | `settingId`, `label`, `help` (a longer explanation, shown as a "?" after the label), `highlight` (bind it to the page's `highlight`), `flashing` (read-only); children are the controls |
 | `SwitchRow` | a `SettingRow` with a switch; after a flip the switch shows `value` again until you change `value`, so a refused change snaps back | `value`, `chosen(bool value)`, `toggle` (the switch, read-only) |
 | `ValueSlider` | a `SettingRow` with a slider; `chosen` comes 400 ms after the last move | `value`, `from`, `to`, `stepSize`, `lowLabel`, `highLabel`, `busy` (when it turns false the slider shows `value` again), `chosen(real value)`, `slider` (read-only) |
 | `ErrorCard` | a card for something that failed | `title`, `detail` |

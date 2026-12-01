@@ -20,12 +20,17 @@ All notable changes to uQ are listed here. The format follows
 - **Suspend when plugged in.** The idle stages (Settings › Shell) have their own time for suspending on mains power; it was only possible on battery.
 - `scripts/access-live.sh`: a check on a real Hyprland with a real hyprsunset for the colour filters, the zoom shortcuts (pressed on a virtual keyboard) and the night light. It runs in CI.
 - **The lock screen and the login screen follow the 12 or 24-hour clock.** They always showed 24 hours. The login screen picks the change up through the settings helper, with no password for an administrator, like the theme.
+- **For apps: the page test kit is pinned.** The stand-ins a Settings page is tested against (`templates/settings-page-tests`) are now the kit `uq-pagetest` 1.0.0, with a loader for a page's `logic.js` and a reader for `page.toml` in Node. An app lists it in `uq/native.toml` as a folder (`dir = "tests/uq"`), and `check-uq-native.sh` keeps every file the same as uQ's and copies new ones with `--sync`.
+- **For apps: two CI jobs to call instead of copy.** `app-tag-release.yml` tags a merged release PR and starts the release; `app-page-check.yml` runs a page's tests and `uqctl integrations check` with the uqctl of a named uQ release.
+- **For apps: the small page helpers, once.** The kit `uq-page` 1.0.0 (`native/uq-page/uq-page.js`) has the five helpers every page's `logic.js` wrote for itself: `isCancelled`, `isObject`, `plural`, `clip` and `withNote`. A page imports it with `.import "uq-page.js" as UqPage`; pages take it up as they are next changed.
+- **For apps: one set of file helpers for Rust.** The kit `uq-fs` 1.0.0 (`native/uq-fs/uq_fs.rs`, no dependencies) has the all-or-nothing file write (synced, keeps the file's permissions, leaves no temp file behind), "is this program installed", the XDG folders and percent-decoding that eleven repos each had their own copy of.
 - **Game controllers drive the desktop.** Plug in or pair an Xbox, PlayStation, Switch or other controller and it works at once: the d-pad is the arrow keys, A and B are Enter and Escape, the right stick is the pointer with the triggers as its buttons, the left stick scrolls, Start opens the app menu and Y opens look=see>do_. Hold Select for windows: the d-pad moves focus, the left stick moves the window, A maximises, B closes, X floats, Y goes to the next layout, the shoulders change workspace and the triggers send the window along. It works the same in all six layouts because it calls what the keyboard shortcuts call. README has the whole table; `uqctl pad buttons` prints it.
 - **A tap of Select walks the bar.** The pointer jumps to the first thing on the bar and a ring marks it; left and right step along every island, status icon and tray icon, A clicks, X opens its menu, up and down turn the wheel on it, B leaves.
 - **A floating on-screen keyboard.** X on the controller opens it (also `uqctl osk toggle` and Settings › Controller). It floats over everything, can be dragged anywhere, and never takes the keyboard focus from the window you are typing into. With a controller the d-pad moves over the keys, A types, X is Backspace, Y is Space, the left trigger is Shift and Start is Enter; a mouse or a touch screen works too. It has Ctrl, Super and Alt (held for the next key), arrows, Tab, Esc and Del, caps lock, and a signs layer that includes £, € and ¥.
 - **The controller works inside popups too.** With a bar popup, a status dropdown, a tray menu, the Control Center, the notification centre, the clipboard, the power menu, the desktop menu or a password prompt open, the d-pad steps from one thing in it to the next, a ring shows where you are and A clicks it. On a slider, left and right change it. B closes the popup.
 - **The on-screen keyboard is in the Control Center** (System tab), and it follows your theme: colours, corners, gaps, border, font and text size.
 - **Games keep the controller.** While a Steam game, gamescope, Big Picture, an emulator, a Windows game under Wine, or any window whose program has the controller open is focused, uQ leaves the controller alone, and takes it back when you leave. Holding both stick clicks switches by hand, and a note on screen says "Controller left to the game" or "Controller on".
+- **The keyboard over a game.** While the on-screen keyboard is open the controller types on it, even when a game (or an app that reads the controller itself, such as romforge's fullscreen mode) has the focus; it goes back to the game when the keyboard closes. `uqpad`'s `status` says so with `osk_in_games`, so apps can open uQ's keyboard for their text fields (`uqctl osk show`).
 - **Settings › Controller.** What is connected, on and off, pause, the games rule with lists for windows that always or never count as games, pointer speed, scroll speed, the stick dead zone, which button confirms (Nintendo pads use their A on their own), and the button list.
 - `uqpad`, the service behind it (`uqpad.service`, started with the shell), with `uqctl pad status|pause|resume|buttons|config` and problem codes `PAD-001` to `PAD-004`.
 - `scripts/pad-live.sh`: a check on the real shell and Hyprland that presses a controller's buttons (a real kernel gamepad in CI) and checks what the desktop did. It runs in CI.
@@ -33,6 +38,7 @@ All notable changes to uQ are listed here. The format follows
 ### Changed
 
 - Input's Keyboard and Touchpad tabs are files of their own, and the root helper's login-screen code moved to `service/greeter.rs` (the 400-line limit).
+- **A dialog from an app you are not using no longer takes the keyboard.** When an app in the background opens a dialog by itself, what you are typing stays in the window you are in, and the dialog waits for a click. A newly started app, and a dialog of the app you are using, get the keyboard as before.
 
 ## [0.3.52] - 2026-11-30
 
@@ -45,6 +51,7 @@ All notable changes to uQ are listed here. The format follows
 ### Added
 
 - A live check of where the keyboard goes (`scripts/focus-live.sh`, in the `windows` CI job): about 90 cases with real keyboard and pointer input in the Dwindle and Scrolling layouts. Opening, closing, clicking and hovering windows, tabs, an app's dialogs, second windows, popup menus and "are you sure?" boxes, floating, fullscreen, minimising, workspaces, the scratchpad, the shell's popups and notifications.
+
 ## [0.3.51] - 2026-11-30
 
 ### Added

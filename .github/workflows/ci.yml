@@ -153,10 +153,15 @@ jobs:
         run: |
           cargo test --manifest-path native/uq-consts/test/Cargo.toml --locked
           cargo clippy --manifest-path native/uq-consts/test/Cargo.toml --locked --all-targets -- -D warnings
+          cargo test --manifest-path native/uq-fs/test/Cargo.toml --locked
+          cargo clippy --manifest-path native/uq-fs/test/Cargo.toml --locked --all-targets -- -D warnings
+          cargo clippy --manifest-path native/uq-fs/test/e2024/Cargo.toml --locked --all-targets -- -D warnings
+          rustfmt --check --edition 2024 native/uq-fs/uq_fs.rs
       - name: Python, JS and shell
         run: |
           python3 -m unittest discover -s native/uq-consts/test -v
           python3 -m unittest discover -s native/uq-theme/test -v
+          node --test native/uq-page/test/uq-page.test.mjs
       - name: C++ and QML
         run: |
           cmake -S native/uq-consts/test -B /tmp/uqconsts-build
@@ -166,7 +171,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           native/gen-check.sh
-          git diff --exit-code -- native web/uq-tokens
+          git diff --exit-code -- native web/uq-tokens templates/settings-page-tests
           native/test/check-uq-native.test.sh
           native/test/check-loc.test.sh
 

@@ -221,6 +221,37 @@ hl.on("window.active", function(win)
         pcall(hl.timer, uq.refocus, { timeout = 80, type = "oneshot" })
     end
 end)
+-- A dialog that an app you are not using opens by itself does not take the keyboard: what you
+-- are typing stays where it is, and the dialog waits for a click. That is a floating window
+-- from a program that already has a window, opened while another program's window has the
+-- keyboard. A newly started app, and a dialog of the app in use, get the keyboard as before.
+local before_open
+hl.on("window.open_early", function()
+    local ok, w = pcall(hl.get_active_window)
+    before_open = ok and w and w.address and { address = w.address, pid = w.pid } or nil
+end)
+hl.on("window.open", function(win)
+    pcall(function()
+        local prev = before_open
+        before_open = nil
+        if not (win and win.address and win.floating and prev) then return end
+        if prev.address == win.address or prev.pid == win.pid then return end
+        local sibling = false
+        for _, o in ipairs(hl.get_windows()) do
+            if o.address ~= win.address and o.pid == win.pid then sibling = true end
+        end
+        if not sibling then return end
+        local theirs, mine = win.address, prev.address
+        hl.timer(function()
+            pcall(function()
+                local a = hl.get_active_window()
+                if a and a.address == theirs then
+                    hl.dispatch(hl.dsp.focus({ window = "address:" .. mine }))
+                end
+            end)
+        end, { timeout = 40, type = "oneshot" })
+    end)
+end)
 
 local function tiled_layout()
     local ok, ws = pcall(hl.get_active_workspace)

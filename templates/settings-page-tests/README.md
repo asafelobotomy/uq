@@ -8,7 +8,21 @@ tests/uq/stub/org/uq/settings/   stand-ins for the components pages may use (UqL
 tests/uq/FakeContext.qml         a stand-in `ctx`: canned command and D-Bus answers, a call log
 tests/uq/tst_page.qml            an example test: loads the page, gives it the fake ctx
 tests/uq/tst_components.qml      checks the stub itself (keep or drop)
+tests/uq/load-logic.mjs          loads a page's logic.js (and what it `.import`s) into Node
+tests/uq/toml-lite.mjs           reads page.toml in Node, for tests of the manifest
 ```
+
+Everything but `tst_page.qml` is the kit **uq-pagetest**: don't edit your copies. Pin them in
+`uq/native.toml` and `scripts/check-uq-native.sh` keeps them the same as uQ's (uQ's
+`native/README.md`):
+
+```toml
+[uq-pagetest]
+version = "1.0.0"
+dir = "tests/uq"
+```
+
+`scripts/check-uq-native.sh --sync ../uq` then copies the kit's current files into `tests/uq/`.
 
 1. In `tst_page.qml`, point `pageUrl` at your page: `Qt.resolvedUrl("../../uq/pages/<id>/Page.qml")`.
 2. Give `FakeContext` the answers your page expects: `commands` (command id → result, or a
@@ -29,5 +43,4 @@ tests/uq/tst_components.qml      checks the stub itself (keep or drop)
 
 The stub matches the components as documented for `uq_api = 1` in uQ's
 `docs/settings-pages.md` ("Components pages may use"); uQ's own tests check that every property
-and signal of the stub exists on the real component. Refresh your copy when you move to a newer
-uQ.
+and signal of the stub exists on the real component.
