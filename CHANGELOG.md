@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.54] - 2026-12-01
+
 ### Added
 
 - **Settings › Accessibility has an on-screen keyboard switch.** On, the keyboard is up now and each time you log in. Closing it only puts it away for now; the Control Center, a controller's X button and `uqctl osk toggle` still show and hide it at any time.
