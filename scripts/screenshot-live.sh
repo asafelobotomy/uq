@@ -172,6 +172,8 @@ wait_layers 0 || check "the preview stayed after Discard"
 sleep 1.1
 snap screen || check "a third capture failed: $(cat "$tmp/snap.out")"
 wait_layers 1 || check "the preview never appeared for the third capture"
+# The card pops in (it grows to full size): click its buttons once it has.
+sleep 0.8
 h=$(newest); n=$(nshots)
 read -r lx ly lw lh <<<"$(geom)"
 click $((lx + lw - 12 - 14)) $((ly + 12 + 14))
@@ -182,6 +184,7 @@ wait_layers 0 || check "the close button didn't dismiss the preview"
 sleep 1.1
 snap screen || check "a capture for Mark up failed: $(cat "$tmp/snap.out")"
 wait_layers 1 || check "no preview for the Mark up capture"
+sleep 0.8
 m=$(newest)
 read -r lx ly lw lh <<<"$(geom)"
 click $((lx + 135)) $((ly + lh - 12 - 14))
