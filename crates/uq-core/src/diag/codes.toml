@@ -323,8 +323,8 @@ fix = "Check that uqd is running (`systemctl --user status uqd`)."
 id = "SHELL-002"
 severity = "info"
 title = "Brightness control is off"
-means = "brightnessctl isn't installed, so the brightness slider and keys are hidden."
-fix = "Install brightnessctl if this computer has a built-in screen."
+means = "uqctl couldn't be started, so the brightness slider and keys are hidden."
+fix = "Reinstall uq (`uqctl brightness` should print the screen's brightness)."
 
 [[code]]
 id = "WIN-001"

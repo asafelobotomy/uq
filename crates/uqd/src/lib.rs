@@ -14,6 +14,7 @@ mod monitors;
 mod native_defaults;
 pub mod night;
 pub mod notify;
+mod one_keyring;
 mod outputs;
 pub mod pick;
 pub mod power;
