@@ -403,7 +403,7 @@ fn signal_rule(path: &str, iface: &str, member: &str) -> zbus::Result<MatchRule<
 /// Our session. The bridge runs in a user service, outside any session scope, so the pid lookup
 /// usually fails; then the user's display session (logind's pick of the graphical session); then
 /// `XDG_SESSION_ID`, which may be missing or stale.
-async fn find_session(
+pub(crate) async fn find_session(
     conn: &Connection,
     uid: Option<u32>,
     xdg_id: Option<String>,
@@ -466,7 +466,7 @@ async fn inhibit_delay_max(conn: &Connection) -> Option<u64> {
 }
 
 /// Our uid: the owner of `/proc/self`.
-fn own_uid() -> Option<u32> {
+pub(crate) fn own_uid() -> Option<u32> {
     use std::os::unix::fs::MetadataExt;
     std::fs::metadata("/proc/self").ok().map(|m| m.uid())
 }

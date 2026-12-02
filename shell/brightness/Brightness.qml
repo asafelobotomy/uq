@@ -4,9 +4,9 @@ import Quickshell.Io
 import "../logic/quick.js" as Q
 import "../logic/quickui.js" as U
 
-// Backlight via `brightnessctl` with a fixed argv (spec §2.2); never a shell. One Process at a
+// Backlight via `uqctl brightness` (sysfs, logind's SetBrightness) with a fixed argv (spec §2.2); never a shell. One Process at a
 // time: a step while one is running, or with no backlight device, is a no-op, so key-repeat
-// never queues processes. A missing brightnessctl or no backlight just leaves `available` false,
+// never queues processes. A missing uqctl or no backlight just leaves `available` false,
 // with one log line at most and no retry.
 QtObject {
     id: root
@@ -81,14 +81,14 @@ QtObject {
                 Qt.callLater(function () { root.finish(root.buf); });
                 return;
             }
-            // A command that fails to start (brightnessctl not installed) emits neither started
+            // A command that fails to start (uqctl not on PATH) emits neither started
             // nor exited, only runningChanged.
             root.settled = true;
             root.mode = "";
             root.available = false;
             if (!root.warned) {
                 root.warned = true;
-                console.info("uq[SHELL-002] brightnessctl unavailable; brightness disabled");
+                console.info("uq[SHELL-002] uqctl brightness unavailable; brightness disabled");
             }
         }
     }

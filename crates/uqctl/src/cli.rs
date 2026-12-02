@@ -152,6 +152,9 @@ pub(crate) enum Cmd {
     },
     /// Re-render every config file from uqd's state.
     Reload,
+    /// The screen backlight: print it, or `up`, `down` or a percent (`40%`). What the
+    /// brightness keys and the quick-settings slider run.
+    Brightness { change: Option<String> },
     /// Start an app by its desktop id (e.g. `org.mozilla.firefox`), as the shell does: with its
     /// fix from Apps and scaling, in its own scope. `--terminal` starts the terminal chosen in
     /// Settings › Default apps instead (what Super+Return runs).

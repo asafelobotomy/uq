@@ -19,7 +19,7 @@ PROVISION_REV=2
 GUEST_PACKAGES=(
     hyprland quickshell qt6-declarative qt6ct kitty foot
     wireplumber pipewire pipewire-pulse networkmanager bluez bluez-utils
-    power-profiles-daemon upower brightnessctl playerctl fprintd libfprint hyprlock
+    power-profiles-daemon upower playerctl fprintd libfprint hyprlock
     libnotify wtype grim jq polkit mesa ttf-dejavu inter-font ttf-jetbrains-mono
     papirus-icon-theme noto-fonts-emoji mpv mpv-mpris xdg-desktop-portal-hyprland wf-recorder
     hostapd iw python
