@@ -9,6 +9,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [0.3.58] - 2026-12-02
 
+### Changed
+
+- Dolphin feels more at home on uQ: the Places panel gets Screenshots under Pictures (once; remove
+  it and it stays gone), the right-click menu loses Plasma's Activities submenu (uQ has no
+  activities), and the Terminal panel (F4), which only said "Konsole is not installed", is hidden
+  until Konsole is. Shift+F4 still opens uQ's terminal.
+- **PDFs open in uQview.** uQview 0.2.0 reads PDFs, so Settings › Default apps offers it (marked as a uQ app) for PDF documents, and at login uQ gives it PDFs when you have never chosen an app for them, as it does for pictures, videos and music.
+
 ### Fixed
 
 - **Dolphin's "Open with › Other application…" lists your apps.** Outside Plasma, KDE apps showed an empty "Choose application" window, because only Plasma's session names the menu file they read the list from (KDE bugs 486184 and 486209, a common report on Hyprland). uQ's session now sets `XDG_MENU_PREFIX` to the menu that is installed (Plasma's, else Arch's) and rebuilds KDE's app cache at login. A prefix you set yourself, or your own `applications.menu`, is kept.
