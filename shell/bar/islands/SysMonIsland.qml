@@ -161,11 +161,14 @@ Island {
             MenuRow {
                 id: openMonitor
                 Layout.fillWidth: true
-                text: "Open a system monitor"
+                text: "Open the task manager"
+                // uQ Tasks first, then another desktop's monitor if it isn't installed.
                 onActivated: {
-                    Bridge.call("Launch", [{ desktop_id: "org.gnome.SystemMonitor.desktop" }]).catch(function () {
-                        Bridge.call("Launch", [{ desktop_id: "org.kde.plasma-systemmonitor.desktop" }]).catch(function () {
-                            Bridge.call("Launch", [{ desktop_id: "btop.desktop" }]).catch(function () {});
+                    Bridge.call("Launch", [{ desktop_id: "io.github.asafelobotomy.uqtasks.desktop" }]).catch(function () {
+                        Bridge.call("Launch", [{ desktop_id: "org.gnome.SystemMonitor.desktop" }]).catch(function () {
+                            Bridge.call("Launch", [{ desktop_id: "org.kde.plasma-systemmonitor.desktop" }]).catch(function () {
+                                Bridge.call("Launch", [{ desktop_id: "btop.desktop" }]).catch(function () {});
+                            });
                         });
                     });
                     popup.hide();
