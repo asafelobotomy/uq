@@ -41,7 +41,7 @@ var fields = {
       "label": "Sharp X11 apps"
     },
     {
-      "description": "Apps built on Electron, such as many chat apps and code editors, run natively for sharp text. Applies to apps started after the change.",
+      "description": "Apps built on Electron, such as many chat apps and code editors, run natively for sharp text and so files can be dragged out of them. Recent Electron apps always do; this changes older ones. Applies to apps started after the change.",
       "key": "electron_wayland",
       "label": "Run Electron apps on Wayland"
     },
