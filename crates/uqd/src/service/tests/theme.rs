@@ -149,13 +149,8 @@ async fn apps_files_another_app_rewrote_are_themed_again_unless_switched_off() {
         .await
         .unwrap();
     assert_eq!(fs::read_to_string(&conf).unwrap(), theirs);
-    // Their colours stay. Dolphin's Terminal-panel switch is added below them: it is uQ's
-    // Dolphin setup (`uq_core::dolphin`), not theming, like the terminal kdeglobals names.
-    let body = fs::read_to_string(&kg).unwrap();
-    assert!(
-        body.starts_with(breeze) && !body.contains("ColorScheme=uQ"),
-        "{body}"
-    );
+    // Switched off, kdeglobals is theirs alone: not even the Dolphin Terminal-panel key.
+    assert_eq!(fs::read_to_string(&kg).unwrap(), breeze);
 }
 
 #[tokio::test]

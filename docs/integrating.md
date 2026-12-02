@@ -377,7 +377,8 @@ setting is missing, so a choice made in Dolphin is kept:
 - The Terminal panel (F4) is hidden while Konsole isn't installed: it embeds Konsole and
   otherwise only says so. That is KDE's `[KDE Action Restrictions]
   action/show_terminal_panel=false` in `~/.config/kdeglobals`, taken out again once Konsole is
-  installed. "Open Terminal" (Shift+F4) opens uQ's terminal either way.
+  installed, and left alone while app theming is switched off (`kdeglobals` is then the
+  user's). "Open Terminal" (Shift+F4) opens uQ's terminal either way.
 - The Places panel gets "Screenshots" (`<Pictures>/Screenshots`, where uq-screenshot saves) under
   Pictures, once Dolphin has made its places file and the folder exists. It is added once: a
   place the user removes stays removed.

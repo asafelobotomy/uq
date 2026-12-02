@@ -6,7 +6,8 @@
 //!   and otherwise only says "Konsole is not installed"; "Open Terminal" (Shift+F4) still opens
 //!   uQ's terminal. This is KDE's own switch, `[KDE Action Restrictions]
 //!   action/show_terminal_panel=false` in `~/.config/kdeglobals`, and uqd takes it out again once
-//!   Konsole is installed;
+//!   Konsole is installed. It is skipped while app theming is switched off, which leaves
+//!   `kdeglobals` to the user;
 //! - its Places panel gets "Screenshots" under Pictures, where uq-screenshot saves, once: a place
 //!   the user removes stays removed.
 
@@ -217,10 +218,12 @@ pub fn konsole_installed() -> bool {
         .is_some_and(|paths| std::env::split_paths(&paths).any(|d| d.join("konsole").is_file()))
 }
 
-/// Every step above. `Ok(true)` when any file changed.
-pub fn apply(p: &Paths) -> io::Result<bool> {
+/// Every step above. `Ok(true)` when any file changed. `kdeglobals` is false when app theming
+/// is switched off in Settings: then `kdeglobals` is the user's alone, and the Terminal panel
+/// step is skipped.
+pub fn apply(p: &Paths, kdeglobals: bool) -> io::Result<bool> {
     let menu = crate::servicemenus::hide_plasma_only(p)?;
-    let panel = sync_terminal_panel(p, konsole_installed())?;
+    let panel = kdeglobals && sync_terminal_panel(p, konsole_installed())?;
     let place = add_screenshots_place(p)?;
     Ok(menu || panel || place)
 }

@@ -347,7 +347,7 @@ impl Desktop {
                     self.sync_terminal(None);
                     // Dolphin set up for uQ: Plasma's own submenus hidden, no Konsole-less
                     // Terminal panel, a Screenshots place (`uq_core::dolphin`).
-                    if let Err(e) = uq_core::dolphin::apply(&self.paths) {
+                    if let Err(e) = uq_core::dolphin::apply(&self.paths, theme_apps) {
                         tracing::warn!("[THEME-003] Dolphin's menu: {e}");
                     }
                     let cursor = self
