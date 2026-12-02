@@ -367,9 +367,21 @@ Icon=my-app
 Exec=my-app --flag %f               # %f one path, %F several
 ```
 
-uqd hides Plasma's own "Set as Wallpaper" submenu in a uQ session (`[Show]
-wallpaperfileitemaction=false` in `~/.config/kservicemenurc`, only while the key is missing):
-it needs plasmashell. Dolphin's Configure › Context Menu turns it back on.
+In a uQ session uqd also sets Dolphin up for uQ (`uq_core::dolphin`), each step only while the
+setting is missing, so a choice made in Dolphin is kept:
+
+- Plasma's own "Set as Wallpaper" and "Activities" submenus are hidden (`[Show]
+  wallpaperfileitemaction=false` and `kactivitymanagerd_fileitem_linking_plugin=false` in
+  `~/.config/kservicemenurc`): they need plasmashell and Plasma's activities. Dolphin's
+  Configure › Context Menu turns them back on.
+- The Terminal panel (F4) is hidden while Konsole isn't installed: it embeds Konsole and
+  otherwise only says so. That is KDE's `[KDE Action Restrictions]
+  action/show_terminal_panel=false` in `~/.config/kdeglobals`, taken out again once Konsole is
+  installed, and left alone while app theming is switched off (`kdeglobals` is then the
+  user's). "Open Terminal" (Shift+F4) opens uQ's terminal either way.
+- The Places panel gets "Screenshots" (`<Pictures>/Screenshots`, where uq-screenshot saves) under
+  Pictures, once Dolphin has made its places file and the folder exists. It is added once: a
+  place the user removes stays removed.
 
 ## Window rules
 
