@@ -36,6 +36,16 @@ function folderLabel(p, home) {
     return dir;
 }
 
+// A finished recording: the video and a still of its first frame (an absolute .png path, or ""
+// when there is none). Null for a path that isn't a video.
+function showVideo(path, thumb) {
+    if (!/^\//.test(String(path)) || !/\.(mp4|mkv|webm)$/i.test(String(path)))
+        return null;
+    if (!validPath(String(path).replace(/\.(mp4|mkv|webm)$/i, ".png")))
+        return null;
+    return { path: path, copied: false, video: true, thumb: validPath(thumb) ? thumb : "" };
+}
+
 // A new capture. Returns the preview state, or null for a path that isn't one (state unchanged).
 // `copied` is whether the script already put the image on the clipboard.
 function show(path, copied) {
@@ -50,7 +60,18 @@ function status(state, discarded, failed) {
         return "Discarded";
     if (failed)
         return "Couldn't copy, is wl-clipboard installed?";
+    if (state.video)
+        return state.copied ? "Recording copied" : "Recording saved";
     return state.copied ? "Copied to clipboard" : "Saved";
+}
+
+// The clipboard for a capture: a picture goes as the image, a video as the file itself
+// (text/uri-list, which file managers and chat apps paste as an attachment).
+function copyCommand(state) {
+    if (state.video)
+        return ["sh", "-c", "printf '%s\\r\\n' \"$1\" | exec wl-copy --type text/uri-list >/dev/null 2>&1",
+                "sh", fileUrl(state.path)];
+    return ["sh", "-c", "exec wl-copy --type image/png < \"$1\" >/dev/null 2>&1", "sh", state.path];
 }
 
 // "c.png in ~/Pictures/Screenshots" (the caption's second line).
@@ -63,4 +84,10 @@ function where(p, home) {
 var VIEWER = "uqview";
 function viewerCommand(p, markup) {
     return markup ? [VIEWER, "--markup", p] : [VIEWER, "--", p];
+}
+
+// A recording opens in the media player.
+var PLAYER = "reelo";
+function playerCommand(p) {
+    return [PLAYER, "--", p];
 }

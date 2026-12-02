@@ -49,7 +49,10 @@ optdepends=(
   'sound-theme-freedesktop: the test sound on the Sound settings page'
   'xorg-xrandr: tells X11 apps which display is the main one'
   'grim: screenshots (Print)'
-  'slurp: pick an area for a screenshot (Print)'
+  'slurp: pick an area for a screenshot when the uQ shell is not running'
+  'gpu-screen-recorder: screen recording (Shift+Print)'
+  'wf-recorder: screen recording where gpu-screen-recorder is not installed'
+  'ffmpeg: a still of each screen recording in its preview'
   'wl-clipboard: copy screenshots to the clipboard (Copy in the preview)'
   'uqview: Mark up and Open in the screenshot preview; the image viewer'
   'kate: KWrite, a plain text editor'
@@ -107,6 +110,7 @@ package() {
   # The uQ session entry: runs `uqctl setup` on first login, then Hyprland.
   install -Dm755 packaging/uq-session "$pkgdir/usr/bin/uq-session"
   install -Dm755 packaging/uq-screenshot "$pkgdir/usr/bin/uq-screenshot"
+  install -Dm755 packaging/uq-record "$pkgdir/usr/bin/uq-record"
   install -Dm644 packaging/org.uq.Screenshot.desktop "$pkgdir/usr/share/applications/org.uq.Screenshot.desktop"
   install -Dm644 packaging/uq.desktop "$pkgdir/usr/share/wayland-sessions/uq.desktop"
   install -Dm644 config/hypr/base.lua "$pkgdir/usr/share/uq/hypr/base.lua"
