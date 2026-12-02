@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.59] - 2026-12-02
+
 ### Fixed
 
 - **"Run on" in Fix this app reaches Electron apps again.** Electron 38 dropped the `ELECTRON_OZONE_PLATFORM_HINT` variable uQ set, so choosing Wayland or X11 for an Electron app (Discord, VS Code, Obsidian, Slack…) did nothing. uQ now also adds Electron's `--ozone-platform=` flag (and the size flag), as it does for Chromium browsers. The hint under Run on says that on X11 files can't be dragged out of the app into most other apps.
