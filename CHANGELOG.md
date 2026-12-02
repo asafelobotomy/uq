@@ -7,6 +7,13 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Dolphin feels more at home on uQ: the Places panel gets Screenshots under Pictures (once; remove
+  it and it stays gone), the right-click menu loses Plasma's Activities submenu (uQ has no
+  activities), and the Terminal panel (F4), which only said "Konsole is not installed", is hidden
+  until Konsole is. Shift+F4 still opens uQ's terminal.
+
 ## [0.3.57] - 2026-12-02
 
 ### Changed

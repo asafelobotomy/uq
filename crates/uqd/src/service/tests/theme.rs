@@ -149,6 +149,7 @@ async fn apps_files_another_app_rewrote_are_themed_again_unless_switched_off() {
         .await
         .unwrap();
     assert_eq!(fs::read_to_string(&conf).unwrap(), theirs);
+    // Switched off, kdeglobals is theirs alone: not even the Dolphin Terminal-panel key.
     assert_eq!(fs::read_to_string(&kg).unwrap(), breeze);
 }
 
@@ -193,17 +194,27 @@ async fn dolphin_shows_uqs_set_as_wallpaper_not_plasmas() {
     let conf = uq_core::servicemenus::conf_path(r.desktop.paths());
     assert_eq!(
         fs::read_to_string(&conf).unwrap(),
-        "[Show]\nwallpaperfileitemaction=false\n"
+        "[Show]\nkactivitymanagerd_fileitem_linking_plugin=false\nwallpaperfileitemaction=false\n"
+    );
+    // Dolphin's Konsole-less Terminal panel is hidden too (no konsole on the test PATH).
+    let kde = fs::read_to_string(uq_core::kdeglobals::conf_path(r.desktop.paths())).unwrap();
+    assert!(
+        kde.contains("[KDE Action Restrictions]\naction/show_terminal_panel=false\n"),
+        "{kde}"
     );
     // Turned back on in Dolphin: kept.
-    fs::write(&conf, "[Show]\nwallpaperfileitemaction=true\n").unwrap();
+    fs::write(
+        &conf,
+        "[Show]\nwallpaperfileitemaction=true\nkactivitymanagerd_fileitem_linking_plugin=true\n",
+    )
+    .unwrap();
     r.desktop
         .set_theme("gruvbox", Variant::Dark, Origin::Settings)
         .await
         .unwrap();
     assert_eq!(
         fs::read_to_string(&conf).unwrap(),
-        "[Show]\nwallpaperfileitemaction=true\n"
+        "[Show]\nwallpaperfileitemaction=true\nkactivitymanagerd_fileitem_linking_plugin=true\n"
     );
     // Not in another desktop.
     let mut off = rig_with(false, |_| {});
