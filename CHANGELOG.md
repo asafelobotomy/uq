@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.55] - 2026-12-02
+
 ### Changed
 
 - One keyring: GNOME Keyring, which the login screen unlocks, now also keeps KDE apps' passwords
