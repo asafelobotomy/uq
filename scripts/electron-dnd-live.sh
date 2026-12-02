@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# Dragging files out of an Electron app on a real (headless) Hyprland: a stand-in Electron app
+# (tests/live/fixtures/electron-dnd) drags a file three ways (webContents.startDrag, an HTML drag
+# with text/uri-list, DownloadURL) into Dolphin and into a GTK 4 drop target, once with Electron on
+# Wayland and once on X11 (XWayland). Then it aborts a drag (Escape, and a release over nothing) and
+# checks that clicks still reach both windows afterwards. The pointer and keyboard are virtual
+# (tests/live/tools/uqinput).
+#
+#   scripts/electron-dnd-live.sh [--modes "wayland x11"] [--targets "dolphin gtk"]
+#
+# Prints one line per case and writes them to $UQ_CAPTURE_DIR/electron-dnd.md. Needs Hyprland,
+# Xwayland, electron, dolphin, python-gobject + gtk4, jq, socat, gcc, wayland, libxkbcommon and a
+# DRM card (see scripts/smoke-in-container.sh). Exit 0 when it ran and every case in
+# ELECTRON_DND_EXPECT held, 77 when this environment can't run it, 1 otherwise. Without
+# ELECTRON_DND_EXPECT it only reports (exit 0).
+set -u
+root=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=scripts/lib-live.sh
+. "$root/scripts/lib-live.sh"
+modes="wayland x11" targets="dolphin gtk"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --modes) modes=${2:?}; shift ;;
+        --targets) targets=${2:?}; shift ;;
+        *) echo "unknown option $1" >&2; exit 2 ;;
+    esac
+    shift
+done
+for bin in Hyprland hyprctl Xwayland electron dolphin python3 dbus-daemon jq gcc wayland-scanner; do
+    command -v "$bin" >/dev/null 2>&1 || skip "$bin is not installed"
+done
+ls /dev/dri/card* >/dev/null 2>&1 || skip "no DRM device"
+fix=$root/tests/live/fixtures/electron-dnd
+tmp=$(mktemp -d /tmp/uqdnd.XXXXXX)
+rt="$tmp/rt"; mkdir -m 700 "$rt"
+pids=()
+trap cleanup EXIT
+live_logs=(hypr electron target)
+bad=0
+"$root/tests/live/tools/build-uqinput.sh" "$tmp/uqinput" || skip "uqinput didn't build"
+dbus-daemon --session --address="unix:path=$tmp/bus" --nofork --nopidfile >"$tmp/dbus.log" 2>&1 &
+pids+=($!)
+
+cat >"$tmp/hypr.lua" <<LUA
+require([[$root/config/hypr/base.lua]])
+hl.monitor({ output = "", mode = "1280x720", position = "auto", scale = 1 })
+hl.config({ general = { layout = "dwindle", gaps_in = 5, gaps_out = 12, border_size = 2 },
+            misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
+LUA
+x_before=$(ls /tmp/.X11-unix 2>/dev/null)
+env XDG_RUNTIME_DIR="$rt" LIBGL_ALWAYS_SOFTWARE=1 UQ_DEV_SESSION=1 Hyprland -c "$tmp/hypr.lua" >"$tmp/hypr.log" 2>&1 &
+pids+=($!)
+live_wait_hypr
+[ -n "$sig" ] || skip "Hyprland never opened its socket"
+live_wait_wayland
+[ -n "$wl" ] || skip "no Wayland socket"
+[ -n "$(hc monitors -j | jq -r '.[0].name // empty')" ] || hc output create headless >/dev/null 2>&1
+sleep 1
+echo "hyprland: $(hc version -j | jq -r '.tag // .version')  electron: $(electron --version 2>/dev/null)"
+for _ in $(seq 1 30); do
+    xd=$(comm -13 <(printf '%s\n' "$x_before" | sort) <(ls /tmp/.X11-unix 2>/dev/null | sort) | head -n1)
+    [ -n "$xd" ] && break; sleep 0.2
+done
+display=":${xd#X}"
+[ -n "$xd" ] || { echo "no Xwayland display: x11 mode skipped"; modes=${modes//x11/}; }
+for _ in $(seq 1 15); do # Hyprland's first-run notice
+    a=$(clients | jq -r '.[] | select(.class | test("hyprland")) | .address' | head -n1)
+    [ -n "$a" ] && { hc dispatch "hl.dsp.window.close({ window = \"address:$a\" })" >/dev/null; sleep 0.5; break; }
+    sleep 0.2
+done
+live_start_input 1280 720
+
+src=$tmp/src/drag-me.txt dest=$tmp/dest
+mkdir -p "$tmp/src" "$dest"; echo "dragged" >"$src"
+genv=(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" DISPLAY="$display" HYPRLAND_INSTANCE_SIGNATURE="$sig"
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" LIBGL_ALWAYS_SOFTWARE=1 XDG_CURRENT_DESKTOP=Hyprland HOME="$tmp/home")
+mkdir -p "$tmp/home"
+
+win() { # TITLE-REGEX -> "x y w h xwayland" of the first matching window
+    clients | jq -r --arg t "$1" '[.[] | select(.title | test($t))][0] | select(.) | "\(.at[0]) \(.at[1]) \(.size[0]) \(.size[1]) \(.xwayland)"'
+}
+wait_win() { for _ in $(seq 1 75); do [ -n "$(win "$1")" ] && return 0; sleep 0.2; done; return 1; }
+# point TITLE FX FY: layout coordinates at that fraction of the window.
+point() { local x y w h; read -r x y w h _ <<<"$(win "$1")"; echo "$((x + w * $2 / 100)) $((y + h * $3 / 100))"; }
+glide() { # X0 Y0 X1 Y1: move in 24 steps
+    local i
+    for i in $(seq 1 24); do send "move $(($1 + ($3 - $1) * i / 24)) $(($2 + ($4 - $2) * i / 24))" "sleep 30"; done
+}
+row() { printf '| %s | %s | %s | %s |\n' "$@" | tee -a "$tmp/report.md"; }
+clicks() { grep -c '^DND click' "$tmp/electron.log"; }
+active() { hc activewindow -j | jq -r '.title // ""'; }
+expect() { # CASE RESULT: fail when ELECTRON_DND_EXPECT names CASE=other-result
+    local want
+    want=$(printf '%s\n' ${ELECTRON_DND_EXPECT:-} | sed -n "s/^$1=//p")
+    [ -z "$want" ] || [ "$want" = "$2" ] || check "$1: wanted $want, got $2"
+}
+
+start_pair() { # MODE TARGET
+    local flags=(--no-sandbox --disable-gpu)
+    [ "$1" = x11 ] && flags+=(--ozone-platform=x11) || flags+=(--ozone-platform=wayland)
+    "${genv[@]}" DND_FILE="$src" electron "${flags[@]}" "$fix" >"$tmp/electron.log" 2>&1 &
+    epid=$!; pids+=("$epid")
+    wait_win '^dnd-src$' || fail "the Electron window never opened ($1)"
+    sleep 1.5
+    case "$2" in
+        dolphin) "${genv[@]}" QT_QPA_PLATFORM=wayland dolphin --new-window "$dest" >"$tmp/target.log" 2>&1 &
+                 ttitle='Dolphin|dest' ;;
+        gtk) "${genv[@]}" GDK_BACKEND=wayland GSK_RENDERER=cairo python3 "$fix/gtk-target.py" >"$tmp/target.log" 2>&1 &
+             ttitle='^dnd-gtk$' ;;
+    esac
+    tpid=$!; pids+=("$tpid")
+    wait_win "$ttitle" || fail "the $2 window never opened"
+    sleep 2.5
+    echo "windows: $(clients | jq -c '[.[] | {title, xwayland, at, size}]')"
+}
+stop_pair() { kill "$epid" "$tpid" 2>/dev/null; wait "$epid" "$tpid" 2>/dev/null; sleep 1; }
+
+drag_case() { # MODE TARGET SOURCE(file 25 25|uri 75 25|dl 25 75)
+    local m=$1 t=$2 s=$3 sx sy tx ty before got
+    case "$s" in file) set -- 25 25 ;; uri) set -- 75 25 ;; dl) set -- 25 75 ;; esac
+    rm -f "$dest"/*; before=$(grep -c GTKDROP "$tmp/target.log")
+    read -r sx sy <<<"$(point '^dnd-src$' "$1" "$2")"
+    read -r tx ty <<<"$(point "$ttitle" 50 60)"
+    send "move $sx $sy" "sleep 200" "button 272 down" "sleep 150"
+    glide "$sx" "$sy" "$((sx + 40))" "$((sy + 40))"
+    glide "$((sx + 40))" "$((sy + 40))" "$tx" "$ty"
+    send "sleep 600"
+    [ "$t" = dolphin ] && send "mod ctrl down" "sleep 300"
+    send "button 272 up" "sleep 200"
+    [ "$t" = dolphin ] && send "mod ctrl up"
+    send "sleep 1500"; drain
+    case "$t" in
+        dolphin) got=$(ls "$dest" | tr '\n' ' ') ;;
+        gtk) got=$(grep GTKDROP "$tmp/target.log" | tail -n +"$((before + 1))" | grep -v ready | head -n1 | cut -c9-) ;;
+    esac
+    local res=dropped
+    [ -n "$got" ] || res=nothing
+    row "$m" "$t" "$s" "$res ${got:+($got)}"
+    expect "$m-$t-$s" "$res"
+    # Unstick anything a failed drop left behind before the next case.
+    send "key Escape" "sleep 300"; drain
+}
+
+abort_case() { # MODE TARGET HOW(escape|nowhere)
+    local m=$1 t=$2 how=$3 sx sy tx ty px py c0 res=ok
+    read -r sx sy <<<"$(point '^dnd-src$' 25 25)"
+    read -r tx ty <<<"$(point "$ttitle" 50 60)"
+    read -r px py <<<"$(point '^dnd-src$' 75 75)"
+    send "move $sx $sy" "sleep 200" "button 272 down" "sleep 150"
+    glide "$sx" "$sy" "$((sx + 40))" "$((sy + 40))"
+    if [ "$how" = escape ]; then
+        glide "$((sx + 40))" "$((sy + 40))" "$tx" "$ty"
+        send "sleep 500" "key Escape" "sleep 500" "button 272 up"
+    else # let go over the click pad, which takes no drops
+        glide "$((sx + 40))" "$((sy + 40))" "$px" "$py"
+        send "sleep 500" "button 272 up"
+    fi
+    send "sleep 1000"; drain
+    # Does a click still reach the target, then Electron?
+    send "move $tx $ty" "sleep 200" "button 272 down" "sleep 80" "button 272 up" "sleep 700"; drain
+    local errs=()
+    [[ "$(active)" =~ $ttitle ]] || errs+=("click on $t didn't focus it (active: $(active))")
+    c0=$(clicks)
+    send "move $px $py" "sleep 200" "button 272 down" "sleep 80" "button 272 up" "sleep 700"; drain
+    [ "$(clicks)" -gt "$c0" ] || errs+=("click on Electron didn't arrive")
+    [ ${#errs[@]} -eq 0 ] || res=$(IFS=';'; echo "${errs[*]}")
+    row "$m" "$t" "abort-$how" "input after: $res"
+    [ "$res" = ok ] || check "$m-$t-abort-$how: $res"
+}
+
+printf '| Electron on | Target | Drag | Result |\n|---|---|---|---|\n' | tee "$tmp/report.md"
+for m in $modes; do
+    for t in $targets; do
+        start_pair "$m" "$t"
+        for s in file uri dl; do drag_case "$m" "$t" "$s"; done
+        abort_case "$m" "$t" escape
+        abort_case "$m" "$t" nowhere
+        echo "--- electron log ($m $t)"; grep '^DND' "$tmp/electron.log" | tr '\n' ' '; echo
+        grep -iE 'drag|dnd|data.?device|offer' "$tmp/target.log" | tail -n 5
+        stop_pair
+    done
+done
+echo "--- Hyprland's drag lines"; grep -iE 'drag|dnd|offer' "$tmp/hypr.log" | tail -n 40
+[ -n "${UQ_CAPTURE_DIR:-}" ] && { mkdir -p "$UQ_CAPTURE_DIR"; cp "$tmp/report.md" "$UQ_CAPTURE_DIR/electron-dnd.md"; }
+exit "$bad"

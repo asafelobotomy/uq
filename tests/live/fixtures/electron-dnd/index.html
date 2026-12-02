@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>dnd-src</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 16px sans-serif; }
+  body { display: grid; grid-template: 1fr 1fr / 1fr 1fr; }
+  div { display: grid; place-items: center; border: 2px solid #333; user-select: none; }
+  #file { background: #9cf; } #uri { background: #fc9; } #dl { background: #cf9; } #pad { background: #eee; }
+</style></head>
+<body>
+  <!-- Top left: webContents.startDrag (what most Electron apps use for "drag a file out"). -->
+  <div id="file" draggable="true">startDrag</div>
+  <!-- Top right: an HTML drag that carries text/uri-list (chat attachments, editors). -->
+  <div id="uri" draggable="true">uri-list</div>
+  <!-- Bottom left: DownloadURL (Chromium's "drag a download out"). -->
+  <div id="dl" draggable="true">DownloadURL</div>
+  <!-- Bottom right: counts clicks, to see input still works after a drag. -->
+  <div id="pad">clicks: 0</div>
+<script>
+  const uri = "file://" + window.dnd.file;
+  let clicks = 0;
+  document.getElementById("file").addEventListener("dragstart", (e) => { e.preventDefault(); window.dnd.drag(); });
+  document.getElementById("uri").addEventListener("dragstart", (e) => {
+    e.dataTransfer.setData("text/uri-list", uri);
+    e.dataTransfer.setData("text/plain", uri);
+    window.dnd.log("dragstart uri");
+  });
+  document.getElementById("dl").addEventListener("dragstart", (e) => {
+    e.dataTransfer.setData("DownloadURL", "text/plain:dl-me.txt:" + uri);
+    window.dnd.log("dragstart dl");
+  });
+  for (const id of ["file", "uri", "dl"]) {
+    document.getElementById(id).addEventListener("dragend", (e) =>
+      window.dnd.log("dragend " + id + " effect=" + e.dataTransfer.dropEffect));
+  }
+  document.getElementById("pad").addEventListener("mousedown", () => {
+    clicks += 1;
+    document.getElementById("pad").textContent = "clicks: " + clicks;
+    window.dnd.log("click " + clicks);
+  });
+</script>
+</body></html>
