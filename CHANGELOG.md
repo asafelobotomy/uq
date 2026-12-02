@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.56] - 2026-12-02
+
 ### Added
 
 - **Screen recording.** Shift+Print opens the area picker: drag out an area, click a window, or press Enter (or Screen) for the whole screen; Sound adds what the computer plays. While it records, the Status island on the bar shows a red dot, the time so far and a stop square: click it, or press Shift+Print again, to stop. The video is saved to `~/Videos/Screencasts` and shown in the same preview card as screenshots, with a still of its first frame: Copy puts the file on the clipboard, Open plays it in reelo. The new `uq-record` records with `gpu-screen-recorder` (hardware encoding, with a CPU fallback), or `wf-recorder` where that isn't installed.
@@ -15,6 +17,16 @@ All notable changes to uQ are listed here. The format follows
 ### Changed
 
 - **Ctrl+Print takes a screenshot of the screen** (it was Shift+Print, which now records). A Shift+Print you set yourself in Keyboard shortcuts stays yours.
+
+## [0.3.55] - 2026-12-02
+
+### Added
+
+- **Set as wallpaper, from Dolphin.** Right-click a picture in Dolphin and pick *Set as wallpaper*: the same change Settings makes, so `uqctl undo` takes it back. When it can't be done (uQ isn't running), a notification says why. kyko, oysterAV and crumbs add their own entries (*Open in kyko*, *Scan with oysterAV*, *Uninstall with crumbs…*); `docs/integrating.md` lists them and how an app adds one.
+
+### Fixed
+
+- **Plasma's "Set as Wallpaper" submenu is hidden in Dolphin on uQ.** It came with plasma-integration and only works with plasmashell running. uqd turns it off in `~/.config/kservicemenurc` while nothing there names it; Dolphin's Configure › Context Menu turns it back on.
 
 ## [0.3.54] - 2026-12-01
 
