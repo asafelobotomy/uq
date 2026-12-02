@@ -60,15 +60,19 @@ pub(crate) fn hostile_rules_run_as_one_call_each() {
         String::from_utf8_lossy(&out.stderr)
     );
     let count = |name: &str| text.lines().filter(|l| *l == name).count();
+    // base.lua has rules of its own (the shell's popups animate themselves; password prompts
+    // stay out of screen shares).
+    let base = std::fs::read_to_string(repo().join("config/hypr/base.lua")).unwrap();
+    let base_layer_rules = base.matches("hl.layer_rule(").count();
+    let base_window_rules = base.matches("hl.window_rule(").count();
     assert_eq!(
         count("hl.window_rule"),
-        hostile.window.len() + base_rules("hl.window_rule("),
+        hostile.window.len() + base_window_rules,
         "{text}"
     );
-    // base.lua has rules of its own: uqportal's dialogs float, the shell's popups animate.
     assert_eq!(
         count("hl.layer_rule"),
-        hostile.layer.len() + base_rules("hl.layer_rule("),
+        hostile.layer.len() + base_layer_rules,
         "{text}"
     );
     // base.lua's own hl.exec_cmd calls are expected; the payload is not.
@@ -121,6 +125,7 @@ pub(crate) fn app_rules_run_as_one_call_each() {
         String::from_utf8_lossy(&out.stderr)
     );
     let count = |name: &str| text.lines().filter(|l| *l == name).count();
+    // Three from the rendered config, the rest from base.lua (password prompts, uqportal).
     assert_eq!(
         count("hl.window_rule"),
         rules().window.len() + 3 + base_rules("hl.window_rule("),

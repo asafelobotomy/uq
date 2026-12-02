@@ -123,6 +123,14 @@ pub const APPS: [App; 17] = [
         bins: &["uqview"],
     },
     App {
+        id: "uqword",
+        name: "uQword",
+        description: "Writes notes, text and code in uQ's theme, with a Markdown preview.",
+        package: "uqword",
+        integrations: &["uqword"],
+        bins: &["uqword"],
+    },
+    App {
         id: "reelo",
         name: "reelo",
         description: "Plays video and music in uQ's theme, with uQ's media controls.",

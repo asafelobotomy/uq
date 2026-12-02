@@ -193,3 +193,9 @@ repo = "asafelobotomy/uqbit"
 aur = ["uqbit"]
 pkgbuild = ["packaging/aur/uqbit/PKGBUILD"]
 needs = { uq-api = 2, uq-theme = 1, uq-diag = 1 }
+
+[package.uqword]
+repo = "asafelobotomy/uqword"
+aur = ["uqword"]
+pkgbuild = ["packaging/aur/uqword/PKGBUILD"]
+needs = { uq-api = 2, uq-theme = 1, uq-diag = 1 }

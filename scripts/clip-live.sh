@@ -139,6 +139,12 @@ still 1-bar
 send "mod super down" "mod shift down" "key v" "mod shift up" "mod super up" "sleep 900"; drain
 wait_popup 1 || check "SUPER+SHIFT+V did not open the history"
 still 2-popup
+# The history is private: a screenshot, a recording or a shared screen shows a black box in its
+# place (base.lua's uq-base:private-layers rule, no_screen_share).
+geo=$(hc layers -j | jq -r '[.. | objects | select(.namespace? == "uq-clip")][0] | "\(.x + 30),\(.y + 30) \(.w - 60)x\(.h - 60)"')
+lit=$(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim -t ppm -g "$geo" - 2>/dev/null | tail -n +4 | tr -d '\000' | wc -c)
+all=$(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim -t ppm -g "$geo" - 2>/dev/null | tail -n +4 | wc -c)
+[ "$all" -gt 1000 ] && [ "$lit" -lt $((all / 100)) ] || check "the history shows in a screenshot ($lit of $all bytes lit at $geo)"
 send "type first" "sleep 600"; drain
 still 3-filtered
 send "key Return" "sleep 900"; drain
