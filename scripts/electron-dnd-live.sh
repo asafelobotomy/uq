@@ -86,6 +86,11 @@ glide() { # X0 Y0 X1 Y1: move in 24 steps
     local i
     for i in $(seq 1 24); do send "move $(($1 + ($3 - $1) * i / 24)) $(($2 + ($4 - $2) * i / 24))" "sleep 30"; done
 }
+wiggle() { # X Y: small moves over the target, as a hand would (XDND wants motion after enter)
+    local i
+    for i in 1 2 3 4 5 6; do send "move $(($1 + (i % 2) * 12)) $(($2 + i * 3))" "sleep 120"; done
+    send "move $1 $2" "sleep 400"
+}
 row() { printf '| %s | %s | %s | %s |\n' "$@" | tee -a "$tmp/report.md"; }
 clicks() { grep -c '^DND click' "$tmp/electron.log"; }
 active() { hc activewindow -j | jq -r '.title // ""'; }
@@ -103,7 +108,7 @@ start_pair() { # MODE TARGET
     wait_win '^dnd-src$' || fail "the Electron window never opened ($1)"
     sleep 1.5
     case "$2" in
-        dolphin) "${genv[@]}" QT_QPA_PLATFORM=wayland dolphin --new-window "$dest" >"$tmp/target.log" 2>&1 &
+        dolphin) "${genv[@]}" QT_QPA_PLATFORM=wayland QT_LOGGING_RULES="kf.kio.*=true;qt.qpa.wayland*=true;kf.coreaddons*=true" dolphin --new-window "$dest" >"$tmp/target.log" 2>&1 &
                  ttitle='Dolphin|dest' ;;
         gtk) "${genv[@]}" GDK_BACKEND=wayland GSK_RENDERER=cairo python3 "$fix/gtk-target.py" >"$tmp/target.log" 2>&1 &
              ttitle='^dnd-gtk$' ;;
@@ -124,14 +129,14 @@ drag_case() { # MODE TARGET SOURCE(file 25 25|uri 75 25|dl 25 75)
     send "move $sx $sy" "sleep 200" "button 272 down" "sleep 150"
     glide "$sx" "$sy" "$((sx + 40))" "$((sy + 40))"
     glide "$((sx + 40))" "$((sy + 40))" "$tx" "$ty"
-    send "sleep 600"
+    wiggle "$tx" "$ty"
     [ "$t" = dolphin ] && send "mod ctrl down" "sleep 300"
     send "button 272 up" "sleep 200"
     [ "$t" = dolphin ] && send "mod ctrl up"
     send "sleep 1500"; drain
     case "$t" in
         dolphin) got=$(ls "$dest" | tr '\n' ' ') ;;
-        gtk) got=$(grep GTKDROP "$tmp/target.log" | tail -n +"$((before + 1))" | grep -v ready | head -n1 | cut -c9-) ;;
+        gtk) got=$(grep GTKDROP "$tmp/target.log" | tail -n +"$((before + 1))" | grep -v -e ready -e formats | head -n1 | cut -c9-) ;;
     esac
     local res=dropped
     [ -n "$got" ] || res=nothing
@@ -176,7 +181,8 @@ for m in $modes; do
         abort_case "$m" "$t" escape
         abort_case "$m" "$t" nowhere
         echo "--- electron log ($m $t)"; grep '^DND' "$tmp/electron.log" | tr '\n' ' '; echo
-        grep -iE 'drag|dnd|data.?device|offer' "$tmp/target.log" | tail -n 5
+        grep -E 'GTKDROP formats' "$tmp/target.log" | sort | uniq -c
+        grep -iE 'drag|dnd|offer|portal|mime' "$tmp/target.log" | grep -v GTKDROP | sort | uniq -c | tail -n 15
         stop_pair
     done
 done

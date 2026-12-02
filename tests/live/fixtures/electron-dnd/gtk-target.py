@@ -14,6 +14,12 @@ def on_drop(_t, value, _x, _y):
     return True
 
 
+def on_enter(t, _x, _y):
+    drop = t.get_current_drop()
+    print("GTKDROP formats " + (drop.get_formats().to_string() if drop else "?"), flush=True)
+    return Gdk.DragAction.COPY
+
+
 def activate(app):
     win = Gtk.ApplicationWindow(application=app, title="dnd-gtk")
     win.set_default_size(600, 500)
@@ -21,6 +27,7 @@ def activate(app):
     target = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
     target.set_gtypes([Gdk.FileList, str])
     target.connect("drop", on_drop)
+    target.connect("enter", on_enter)
     label.add_controller(target)
     win.set_child(label)
     win.present()
