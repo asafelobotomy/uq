@@ -98,7 +98,7 @@ expect() { # CASE RESULT: fail when ELECTRON_DND_EXPECT names CASE=other-result
 start_pair() { # MODE TARGET
     local flags=(--no-sandbox --disable-gpu)
     [ "$1" = x11 ] && flags+=(--ozone-platform=x11) || flags+=(--ozone-platform=wayland)
-    "${genv[@]}" DND_FILE="$src" electron "${flags[@]}" "$fix" >"$tmp/electron.log" 2>&1 &
+    "${genv[@]}" DND_FILE="$src" electron "${flags[@]}" "$fix/main.js" >"$tmp/electron.log" 2>&1 &
     epid=$!; pids+=("$epid")
     wait_win '^dnd-src$' || fail "the Electron window never opened ($1)"
     sleep 1.5

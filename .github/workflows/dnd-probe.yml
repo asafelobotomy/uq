@@ -31,7 +31,7 @@ jobs:
             set -e
             pacman -Syu --noconfirm --needed hyprland xorg-xwayland electron dolphin python-gobject gtk4 jq socat gcc pkgconf wayland wayland-protocols libxkbcommon dbus seatd ttf-dejavu grim >/dev/null
             pacman -Q hyprland electron dolphin gtk4 | tr "\n" " "; echo
-            useradd -m -u "$UID_" tester; chmod 666 "$SMOKE_CARD"
+            dbus-uuidgen --ensure=/etc/machine-id; useradd -m -u "$UID_" tester; chmod 666 "$SMOKE_CARD"
             SEATD_VTBOUND=0 seatd -u tester -l error &
             su tester -c "cd /src && export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd UQ_CAPTURE_DIR=/src/captures && timeout 900 scripts/electron-dnd-live.sh"'
       - name: Report
