@@ -105,7 +105,13 @@ ShellRoot {
     PickOverlay {}
 
     // The floating preview a screenshot ends in (copy, discard), shown by `uq-screenshot`.
-    ShotPreview {}
+    ShotPreview {
+        id: shotPreview
+    }
+    // The area picker for screenshots (Print) and recordings (Shift+Print), in place of slurp.
+    AreaPicker {
+        onOpened: shotPreview.close()
+    }
 
     // The on-screen keyboard and the line to uqpad, which types for it and reads game
     // controllers (osk/). The toast says when the controller is left to a game.

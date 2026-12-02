@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DEFAULTS: [Default; 76] = [
+pub(crate) static DEFAULTS: [Default; 77] = [
     Default {
         id: "uq.terminal",
         label: "Open a terminal",
@@ -186,7 +186,7 @@ pub(crate) static DEFAULTS: [Default; 76] = [
         id: "uq.screenshot.screen",
         label: "Take a screenshot of the screen",
         group: Group::AppsAndDesktop,
-        combo: Some("SHIFT + Print"),
+        combo: Some("CTRL + Print"),
         action: DefaultAction::Exec("uq-screenshot screen"),
         locked: false,
         repeating: false,
@@ -199,6 +199,17 @@ pub(crate) static DEFAULTS: [Default; 76] = [
         group: Group::AppsAndDesktop,
         combo: Some("SUPER + Print"),
         action: DefaultAction::Exec("uq-screenshot window"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.record",
+        label: "Record the screen, or stop recording",
+        group: Group::AppsAndDesktop,
+        combo: Some("SHIFT + Print"),
+        action: DefaultAction::Exec("uq-record"),
         locked: false,
         repeating: false,
         release: false,

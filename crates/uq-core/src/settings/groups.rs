@@ -94,7 +94,8 @@ pub struct UiSettings {
     pub print_action: PrintAction,
 }
 
-/// What Print takes a screenshot of. Shift+Print and Super+Print keep their own jobs.
+/// What Print takes a screenshot of. Ctrl+Print, Super+Print and Shift+Print (recording) keep
+/// their own jobs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PrintAction {

@@ -8,11 +8,15 @@ import Quickshell.Hyprland
 import "../core"
 import "../logic/screenshot.js" as S
 
-// The floating preview every screenshot ends in (never a new window): the capture, where it was
-// saved, and Copy, Mark up, Open, Discard and a close button (Mark up and Open only when the uqview
-// image viewer is installed; it's checked each time a preview shows). `uq-screenshot` calls
+// The floating preview every screenshot and screen recording ends in (never a new window): the
+// capture, where it was saved, and Copy, Mark up, Open, Discard and a close button (Mark up and
+// Open only when the uqview image viewer is installed; it's checked each time a preview shows).
+// `uq-screenshot` calls
 //   qs ipc -p /usr/share/uq/shell call screenshot present <file.png> <copied|none>
-// once the file is saved (and, normally, already on the clipboard). It stays for SHOW_MS, or
+// once the file is saved (and, normally, already on the clipboard). `uq-record` calls
+//   qs ipc -p /usr/share/uq/shell call screenshot presentVideo <file.mp4> <still.png|"">
+// for a recording: the still of its first frame stands for it, Copy puts the file on the
+// clipboard, and Open plays it in reelo (when installed). There is no Mark up for a video. It stays for SHOW_MS, or
 // while the pointer is over it, and never takes keyboard focus; the window's input mask covers
 // only the card, so clicks beside it reach the windows below. Hidden while locked.
 PanelWindow {
@@ -38,7 +42,12 @@ PanelWindow {
     }
 
     function open(path, copied) {
-        var s = S.show(path, copied);
+        return root.showState(S.show(path, copied));
+    }
+    function openVideo(path, thumb) {
+        return root.showState(S.showVideo(path, thumb));
+    }
+    function showState(s) {
         if (s === null)
             return false;
         root.copyFailed = false;
@@ -56,7 +65,7 @@ PanelWindow {
     function copy() {
         if (root.shot === null || root.discarded)
             return;
-        copier.command = ["sh", "-c", "exec wl-copy --type image/png < \"$1\" >/dev/null 2>&1", "sh", root.shot.path];
+        copier.command = S.copyCommand(root.shot);
         copier.running = true;
         hideTimer.restart();
     }
@@ -64,7 +73,8 @@ PanelWindow {
     function view(markup) {
         if (root.shot === null || root.discarded || !root.hasViewer)
             return;
-        Quickshell.execDetached(S.viewerCommand(root.shot.path, markup));
+        Quickshell.execDetached(root.shot.video ? S.playerCommand(root.shot.path)
+            : S.viewerCommand(root.shot.path, markup));
         root.close();
     }
     function discard() {
@@ -102,6 +112,11 @@ PanelWindow {
                 return "ignored";
             return root.open(path, copied) ? "ok" : "ignored";
         }
+        function presentVideo(path: string, thumb: string): string {
+            if (Bridge.locked)
+                return "ignored";
+            return root.openVideo(path, thumb) ? "ok" : "ignored";
+        }
         function dismiss(): string {
             root.close();
             return "ok";
@@ -127,13 +142,13 @@ PanelWindow {
         onExited: function (code) {
             root.copyFailed = code !== 0;
             if (code === 0 && root.shot !== null)
-                root.shot = { path: root.shot.path, copied: true };
+                root.shot = Object.assign({}, root.shot, { copied: true });
         }
     }
     Process { id: remover }
     Process {
         id: viewerCheck
-        command: ["sh", "-c", "command -v " + S.VIEWER + " >/dev/null"]
+        command: ["sh", "-c", "command -v " + (root.shot && root.shot.video ? S.PLAYER : S.VIEWER) + " >/dev/null"]
         onExited: function (code) {
             root.hasViewer = code === 0;
         }
@@ -186,7 +201,7 @@ PanelWindow {
         border.color: Theme.border
         border.width: Theme.borderWidth
         Accessible.role: Accessible.Pane
-        Accessible.name: "Screenshot preview"
+        Accessible.name: root.shot && root.shot.video ? "Recording preview" : "Screenshot preview"
 
         HoverHandler { id: hover }
 
@@ -237,18 +252,35 @@ PanelWindow {
                 Image {
                     id: img
                     anchors.fill: parent
-                    source: root.shot ? S.fileUrl(root.shot.path) : ""
+                    source: !root.shot ? "" : (root.shot.video ? (root.shot.thumb ? S.fileUrl(root.shot.thumb) : "")
+                        : S.fileUrl(root.shot.path))
                     asynchronous: true
                     cache: false
                     fillMode: Image.PreserveAspectFit
                     sourceSize.width: root.cardWidth * root.dpr
                     Accessible.role: Accessible.Graphic
-                    Accessible.name: "The screenshot"
+                    Accessible.name: root.shot && root.shot.video ? "The recording's first frame" : "The screenshot"
+                }
+                // A recording: a play mark over its still.
+                Rectangle {
+                    visible: root.shot !== null && root.shot.video === true
+                    anchors.centerIn: parent
+                    width: 44
+                    height: 44
+                    radius: 22
+                    color: Qt.rgba(0, 0, 0, 0.55)
+                    UqText {
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: 2
+                        text: "▶"
+                        color: "white"
+                        font.pixelSize: 18
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.copy()
+                    onClicked: root.shot && root.shot.video ? root.view(false) : root.copy()
                 }
             }
 
@@ -263,7 +295,7 @@ PanelWindow {
                 }
                 ShotButton {
                     label: "Mark up"
-                    visible: root.hasViewer
+                    visible: root.hasViewer && !(root.shot && root.shot.video)
                     onActivated: root.view(true)
                 }
                 ShotButton {

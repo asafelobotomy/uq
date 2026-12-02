@@ -616,6 +616,23 @@ What the bridge does with the rows:
 Rows are shown as plain text, labelled with the provider's `Name`. uQ never runs anything a
 provider sends; picking a row only calls back its `Activate`.
 
+### Screenshots and screen recording
+
+**Print** takes a screenshot of an area (Settings › Shell › Screenshots can make it the screen or
+the window instead): uQ's area picker dims the screen, the window under the pointer lights up with
+its size, and you drag out an area, click a window, or press **Enter** for the whole screen
+(**Esc** cancels). **Ctrl + Print** takes the screen and **Super + Print** the focused window.
+Each screenshot is saved to `~/Pictures/Screenshots`, copied, and shown in a small preview in the
+corner (Copy, Mark up and Open in uqview, Discard). Nothing opens a window.
+
+**Shift + Print** records the screen: the same picker, with **Sound** to add what the computer
+plays. While it records, the Status island shows a red dot, the time and a stop square; click it,
+or press Shift + Print again, to stop. The video goes to `~/Videos/Screencasts` and the preview
+shows its first frame: Copy puts the file on the clipboard (to paste into a chat or a folder),
+Open plays it in reelo. `uq-record` uses `gpu-screen-recorder` (the GPU encodes, the CPU when it
+can't), or `wf-recorder` where that isn't installed. From a terminal: `uq-record` (start or
+stop), `uq-record stop`, `uq-record status`.
+
 ### Clipboard history (uqlip)
 
 `uqlip` keeps what you copy, text and images, so you can get it back. Press **Super + Shift + V**
