@@ -45,7 +45,8 @@ cat >"$tmp/hypr.lua" <<LUA
 require([[$root/config/hypr/base.lua]])
 hl.monitor({ output = "", mode = "1280x720", position = "auto", scale = 1 })
 hl.config({ general = { layout = "dwindle", gaps_in = 5, gaps_out = 12, border_size = 2 },
-            misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
+            misc = { disable_hyprland_logo = true, disable_splash_rendering = true },
+            debug = { disable_logs = false } })
 LUA
 x_before=$(ls /tmp/.X11-unix 2>/dev/null)
 env XDG_RUNTIME_DIR="$rt" LIBGL_ALWAYS_SOFTWARE=1 UQ_DEV_SESSION=1 Hyprland -c "$tmp/hypr.lua" >"$tmp/hypr.log" 2>&1 &
