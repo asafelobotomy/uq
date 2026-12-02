@@ -25,7 +25,7 @@ pub struct App {
     pub bins: &'static [&'static str],
 }
 
-pub const APPS: [App; 16] = [
+pub const APPS: [App; 17] = [
     App {
         id: "noti-fi",
         name: "noti-fi",
@@ -137,6 +137,14 @@ pub const APPS: [App; 16] = [
         package: "uqbit",
         integrations: &["uqbit"],
         bins: &["uqbit"],
+    },
+    App {
+        id: "uqportal",
+        name: "uqportal",
+        description: "uQ's file picker and Open with dialog for browsers and Flatpak apps.",
+        package: "uqportal",
+        integrations: &["uqportal"],
+        bins: &["uqportal"],
     },
     App {
         id: "bindaru",
