@@ -19,8 +19,9 @@ var LAYOUT_HELP = {
     grid: "Windows in equal rows and columns.",
     columns: "Every window a column, all the same width."
 };
-// -e4 matches brightnessArgs, so the read and the steps report percent on the same scale.
-var BRIGHTNESS_READ = ["brightnessctl", "-m", "-e4"];
+// `uqctl brightness` (uQ's own, in place of brightnessctl): sysfs to read, logind to write, on
+// brightnessctl's -e4 percent scale, so reads and steps report percent the same way.
+var BRIGHTNESS_READ = ["uqctl", "brightness"];
 var OSD_STARTUP_MS = 2000;
 var MAX_WIFI_ROWS = 20;
 
@@ -45,7 +46,8 @@ function osdShouldShow(startedAtMs, nowMs, prevNodeId, nodeId) {
     return prevNodeId === nodeId;
 }
 
-// `brightnessctl -m` lines: device,class,current,percent%,max. First `backlight` line wins.
+// `uqctl brightness` lines (brightnessctl's -m shape): device,class,current,percent%,max. First
+// `backlight` line wins.
 function brightnessParse(stdout) {
     if (typeof stdout !== "string")
         return null;
@@ -70,7 +72,7 @@ function brightnessParse(stdout) {
 }
 
 function brightnessArgs(dir) {
-    return ["brightnessctl", "-m", "-e4", "-n2", "set", dir < 0 ? "5%-" : "5%+"];
+    return ["uqctl", "brightness", dir < 0 ? "down" : "up"];
 }
 
 function _signal(s) {
@@ -219,4 +221,30 @@ function osdSettledId(node, settling) {
 // shows the levels itself, so its sliders and the keys stay quiet while it is open.
 function osdAllowed(openSurface) {
     return openSurface !== "quicksettings";
+}
+
+// The player the media keys act on: the playing one, else the first, as the Now playing island
+// shows. `players` is a plain array of objects with `isPlaying`; none -> null.
+function mediaKeyPlayer(players) {
+    if (!players || !players.length)
+        return null;
+    for (var i = 0; i < players.length; i++)
+        if (players[i] && players[i].isPlaying)
+            return players[i];
+    return players[0] || null;
+}
+
+// What a media key does to `p` (an MprisPlayer, or a plain object with the same fields), by the
+// key's name: "next", "play-pause" or "previous". Returns the method to call, or "" when the
+// player can't do it (or the name is unknown).
+function mediaKeyMethod(p, key) {
+    if (!p)
+        return "";
+    if (key === "next")
+        return p.canGoNext ? "next" : "";
+    if (key === "previous")
+        return p.canGoPrevious ? "previous" : "";
+    if (key === "play-pause")
+        return p.canTogglePlaying ? "togglePlaying" : "";
+    return "";
 }

@@ -61,7 +61,11 @@ fn unchecked_layout_and_media_never_reach_the_shell() {
         layout: None,
         media: Some("$(id)".into()),
     };
-    assert!(a.lua().contains("playerctl play-pause\")"), "{}", a.lua());
+    assert!(
+        a.lua().ends_with("(\"uq:media-play-pause\")"),
+        "{}",
+        a.lua()
+    );
 }
 
 #[test]

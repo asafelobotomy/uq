@@ -1,0 +1,227 @@
+#!/bin/bash
+# /usr/bin/uq-record: uQ's screen recorder, bound to Shift+Print.
+#
+#   uq-record [toggle]   Stop the recording, or start one: the shell's area picker opens (drag an
+#                        area, click a window, or Enter for the whole screen). Without the shell
+#                        it records the screen under the pointer.
+#   uq-record start [--audio] area "X,Y WxH" | screen [OUTPUT]
+#                        Record that (the picker runs this). It stays running while it records,
+#                        then shows the video in the shell's preview card. --audio adds what the
+#                        computer plays.
+#   uq-record stop       End the recording (the Status island's stop button runs this).
+#   uq-record status     "recording <file>" (exit 0) or "idle" (exit 1).
+#
+# Videos go to $(xdg-user-dir VIDEOS)/Screencasts/Recording_YYYYMMDD_HHMMSS.mp4. The recorder is
+# gpu-screen-recorder (hardware encoding, falls back to the CPU) or, where that isn't installed,
+# wf-recorder. While it records, $XDG_RUNTIME_DIR/uq-record.state says so (pid=, file=,
+# started= in ms); the shell's Status island reads it for the timer and the stop button.
+# UQ_REC_* overrides are for tests/shell/record.sh only.
+set -u
+
+gsr=${UQ_REC_GSR:-gpu-screen-recorder}
+wfr=${UQ_REC_WFR:-wf-recorder}
+ffmpeg=${UQ_REC_FFMPEG:-ffmpeg}
+notify=${UQ_REC_NOTIFY:-notify-send}
+hyprctl=${UQ_REC_HYPRCTL:-hyprctl}
+qs=${UQ_REC_QS:-qs}
+shell_dir=${UQ_REC_SHELL:-/usr/share/uq/shell}
+rt=${XDG_RUNTIME_DIR:-/tmp}
+statef=$rt/uq-record.state
+lock=$rt/uq-record.lock
+
+have() { command -v "$1" >/dev/null 2>&1; }
+say() { have "$notify" && "$notify" -a "Screen recording" "$@" >/dev/null 2>&1; }
+fail() {
+    say -u critical "Recording failed" "$1"
+    printf 'uq-record: %s\n' "$1" >&2
+    exit 1
+}
+usage() {
+    printf 'usage: uq-record [toggle|stop|status]\n       uq-record start [--audio] area "X,Y WxH" | screen [OUTPUT]\n' >&2
+    exit 2
+}
+# The shell's answer: its last line (qs can print warnings, such as a locale one, before it).
+shell_call() { timeout 5 "$qs" ipc -p "$shell_dir" call "$@" 2>/dev/null | tail -n 1; }
+
+# The recorder's pid while a recording runs; a state file left by one that died is removed.
+recording_pid() {
+    [ -r "$statef" ] || return 1
+    local pid
+    pid=$(sed -n 's/^pid=//p' "$statef")
+    if [[ $pid =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+        printf '%s\n' "$pid"
+        return 0
+    fi
+    rm -f "$statef"
+    return 1
+}
+
+# The output under the pointer, as Hyprland names it.
+focused_output() {
+    "$hyprctl" monitors -j 2>/dev/null | jq -r '[.[] | select(.focused)][0].name // empty'
+}
+
+stop() {
+    local pid
+    pid=$(recording_pid) || return 0
+    kill -INT "$pid" 2>/dev/null
+    # The recorder finishes the file on SIGINT; wait for it so the next Shift+Print can start a
+    # new one, but don't hang on one that won't stop.
+    for _ in $(seq 1 100); do
+        kill -0 "$pid" 2>/dev/null || return 0
+        sleep 0.1
+    done
+    kill -TERM "$pid" 2>/dev/null
+    return 0
+}
+
+start() {
+    local audio=0 kind="" geo="" out="" x=0 y=0 w=0 h=0
+    [ "${1:-}" = --audio ] && { audio=1; shift; }
+    kind=${1:-}
+    case "$kind" in
+    area)
+        geo=${2:-}
+        [[ $geo =~ ^(-?[0-9]+),(-?[0-9]+)\ ([0-9]+)x([0-9]+)$ ]] || usage
+        # Encoders want even sizes: drop the odd pixel at the right and bottom.
+        x=${BASH_REMATCH[1]} y=${BASH_REMATCH[2]}
+        w=$((BASH_REMATCH[3] / 2 * 2)) h=$((BASH_REMATCH[4] / 2 * 2))
+        ;;
+    screen)
+        out=${2:-}
+        [ -z "$out" ] || [[ $out =~ ^[A-Za-z0-9._-]+$ ]] || usage
+        ;;
+    *) usage ;;
+    esac
+
+    # One recording at a time: the lock is held for as long as this one runs.
+    if have flock; then
+        exec 9>"$lock" && flock -n 9 || exit 0
+    fi
+    recording_pid >/dev/null && exit 0
+
+    local rec=""
+    if have "$gsr"; then
+        rec=gsr
+    elif have "$wfr"; then
+        rec=wfr
+    else
+        fail "install gpu-screen-recorder to record the screen."
+    fi
+
+    local videos=${UQ_REC_DIR:-}
+    if [ -z "$videos" ]; then
+        videos=$(xdg-user-dir VIDEOS 2>/dev/null)
+        [ -n "$videos" ] && [ "$videos" != "$HOME" ] || videos=$HOME/Videos
+        videos=$videos/Screencasts
+    fi
+    mkdir -p "$videos" || fail "can't create $videos."
+    local stamp file
+    stamp=$(date +%Y%m%d_%H%M%S)
+    file=$videos/Recording_$stamp.mp4
+
+    [ "$kind" = screen ] && [ -z "$out" ] && out=$(focused_output)
+    local args=()
+    if [ "$kind" = area ]; then
+        [ "$w" -ge 2 ] && [ "$h" -ge 2 ] || fail "the area is too small to record."
+        if [ "$rec" = gsr ]; then
+            args=(-w region -region "${w}x${h}+${x}+${y}")
+        else
+            args=(-g "$x,$y ${w}x${h}")
+        fi
+    elif [ "$rec" = gsr ]; then
+        # No output name (no Hyprland to ask): the monitor at 0,0.
+        if [ -n "$out" ]; then args=(-w "$out"); else args=(-w region -region 0x0+0+0); fi
+    elif [ -n "$out" ]; then
+        args=(-o "$out")
+    fi
+    if [ "$rec" = gsr ]; then
+        args+=(-f 60 -fallback-cpu-encoding yes)
+        [ "$audio" = 1 ] && args+=(-a default_output)
+        args=("$gsr" "${args[@]}" -o "$file")
+    else
+        if [ "$audio" = 1 ]; then
+            local sink
+            sink=$(pactl get-default-sink 2>/dev/null)
+            if [ -n "$sink" ]; then args+=("--audio=$sink.monitor"); else args+=(--audio); fi
+        fi
+        args=("$wfr" "${args[@]}" -f "$file")
+    fi
+
+    local log
+    log=$(mktemp "$rt/uq-record-log.XXXXXX") || fail "no room for the recording's log."
+    local t0
+    t0=$(date +%s%3N)
+    # SIGINT is how the recorder is told to finish the file, but a background job of a script (or
+    # of whatever started this one) can start with it ignored: give it back its default.
+    env --default-signal=INT,TERM,HUP "${args[@]}" </dev/null >"$log" 2>&1 9>&- &
+    local pid=$!
+    printf 'pid=%s\nfile=%s\nstarted=%s\n' "$pid" "$file" "$t0" >"$statef.new" && mv -f "$statef.new" "$statef"
+    # Shift+Print, the stop button or a session ending stops the recorder; so does stopping this.
+    trap 'kill -INT "$pid" 2>/dev/null' INT TERM HUP
+    if [ "$(shell_call recording changed)" != ok ]; then
+        say "Recording the screen" "Press Shift+Print to stop."
+    fi
+    # `wait` returns early when a trapped signal arrives: keep waiting for the recorder itself.
+    local rc=0
+    wait "$pid"; rc=$?
+    while kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done
+    rm -f "$statef"
+    shell_call recording changed >/dev/null
+    exec 9>&-
+
+    # Stopped, it exits 0 (or by the signal: 130, or 143 when it wouldn't stop). Anything else is a
+    # recorder that failed, and what it left is not a video.
+    if [ ! -s "$file" ] || { [ "$rc" != 0 ] && [ "$rc" != 130 ] && [ "$rc" != 143 ]; }; then
+        rm -f "$file"
+        local why
+        why=$(grep -v '^\s*$' "$log" | tail -n 1)
+        rm -f "$log"
+        fail "nothing was recorded${why:+: $why}"
+    fi
+    rm -f "$log"
+
+    # A still for the preview card (the first frame), when ffmpeg is there.
+    local thumb=""
+    if have "$ffmpeg"; then
+        thumb=$rt/uq-record-$stamp.png
+        timeout 10 "$ffmpeg" -loglevel error -y -i "$file" -frames:v 1 -vf "scale=640:-2" "$thumb" \
+            </dev/null >/dev/null 2>&1 || thumb=""
+        [ -n "$thumb" ] && [ -s "$thumb" ] || thumb=""
+    fi
+    if [ "$(shell_call screenshot presentVideo "$file" "$thumb")" != ok ]; then
+        say "Recording saved" "${file/#$HOME/\~}"
+    fi
+    # The preview has had the still by now; it is only ever in the runtime dir.
+    [ -n "$thumb" ] && (sleep 60; rm -f "$thumb") </dev/null >/dev/null 2>&1 &
+    exit 0
+}
+
+case "${1:-toggle}" in
+toggle)
+    [ $# -le 1 ] || usage
+    if recording_pid >/dev/null; then
+        stop
+        exit 0
+    fi
+    [ "$(shell_call areapick open record)" = ok ] && exit 0
+    # No shell to draw the picker: record the screen under the pointer.
+    start screen
+    ;;
+start)
+    shift
+    start "$@"
+    ;;
+stop)
+    stop
+    ;;
+status)
+    if recording_pid >/dev/null; then
+        printf 'recording %s\n' "$(sed -n 's/^file=//p' "$statef")"
+        exit 0
+    fi
+    echo idle
+    exit 1
+    ;;
+*) usage ;;
+esac

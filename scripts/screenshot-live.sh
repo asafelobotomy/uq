@@ -3,7 +3,9 @@
 # (tests/live/tools/uqinput): every capture is saved, copied and shown in the floating preview
 # (never a new window); Copy puts the image back on the clipboard, Discard deletes the file, the
 # close button dismisses; a second capture works after the first (wl-copy is still serving the
-# clipboard then).
+# clipboard then). An area is dragged out in the shell's own area picker (Print). Shift+Print's
+# recorder (uq-record, with wf-recorder) records the screen picked with Enter until it is stopped,
+# and the video ends in the same preview card.
 #
 #   scripts/screenshot-live.sh
 #
@@ -106,10 +108,22 @@ active() { hc activewindow -j | jq -r '.class // ""'; }
 bad=0
 
 pics="$tmp/pics"
-# The real script, the real shell; only the area picker is a stub (a person drags it).
-printf '#!/bin/sh\necho "200,150 400x300"\n' >"$tmp/bin/slurp"; chmod +x "$tmp/bin/slurp"
+# The real scripts and the real shell. The picker runs `uq-screenshot`/`uq-record` from PATH: these
+# run the checkout's copies, saving here. wf-recorder records (gpu-screen-recorder needs a GPU).
+vids="$tmp/vids"
+cat >"$tmp/bin/uq-screenshot" <<SH
+#!/bin/sh
+UQ_SHOT_DIR="$pics" UQ_SHOT_SHELL="$root/shell" exec "$root/packaging/uq-screenshot" "\$@"
+SH
+cat >"$tmp/bin/uq-record" <<SH
+#!/bin/sh
+UQ_REC_DIR="$vids" UQ_REC_SHELL="$root/shell" UQ_REC_GSR=/nonexistent exec "$root/packaging/uq-record" "\$@"
+SH
+chmod +x "$tmp/bin/uq-screenshot" "$tmp/bin/uq-record"
+picker() { hc layers -j | grep -o '"namespace": *"uq-areapick"' | wc -l; }
+wait_picker() { for _ in $(seq 1 40); do [ "$(picker)" -ge 1 ] && return 0; sleep 0.2; done; return 1; }
 snap() { # mode
-    "${shell_env[@]}" UQ_SHOT_DIR="$pics" UQ_SHOT_SHELL="$root/shell" UQ_SHOT_SLURP="$tmp/bin/slurp" \
+    "${shell_env[@]}" UQ_SHOT_DIR="$pics" UQ_SHOT_SHELL="$root/shell" \
         timeout 30 "$root/packaging/uq-screenshot" "$1" >"$tmp/snap.out" 2>&1
 }
 newest() { ls -1t "$pics"/Screenshot_*.png 2>/dev/null | head -n1; }
@@ -149,10 +163,15 @@ sleep 0.5
 clip_matches "$f" || check "Copy did not put the screenshot back on the clipboard"
 still 2-copied
 
-# --- 3. a second capture while wl-copy still serves the clipboard -------------------------------
+# --- 3. a second capture while wl-copy still serves the clipboard, an area dragged in the picker ---
 sleep 1.1
 snap region || check "uq-screenshot region failed: $(cat "$tmp/snap.out")"
-g=$(newest)
+wait_picker || check "the area picker never appeared"
+sleep 0.5; still 3-picker
+send "move 200 150" "sleep 200" "button 272 down" "sleep 80" "move 400 300" "sleep 80" "move 600 450" \
+    "sleep 300" "button 272 up" "sleep 300"; drain
+for _ in $(seq 1 40); do g=$(newest); [ -n "$g" ] && [ "$g" != "$f" ] && break; sleep 0.25; done
+[ "$(picker)" = 0 ] || check "the picker stayed after the drag"
 [ -n "$g" ] && [ "$g" != "$f" ] || check "the second capture saved nothing (the lock was still held?)"
 [ "$(png_size "$g")" = 400x300 ] || check "the area capture is $(png_size "$g"), not 400x300"
 [ "$(layers)" = 1 ] || check "the preview isn't showing the second capture"
@@ -201,6 +220,25 @@ sleep 1.1; snap screen || check "a fourth capture failed"
 wait_layers 1 || check "no preview for the fourth capture"
 for _ in $(seq 1 80); do [ "$(layers)" = 0 ] && break; sleep 0.25; done
 [ "$(layers)" = 0 ] || check "the preview never went away by itself"
+
+# --- 7. Shift+Print: record the screen (Enter in the picker), stop it, the video is previewed ----
+if command -v wf-recorder >/dev/null 2>&1; then
+    rstate="$rt/uq-record.state"
+    "${shell_env[@]}" uq-record || check "uq-record failed"
+    wait_picker || check "the picker never appeared for a recording"
+    send "move 640 400" "sleep 200" "key Return" "sleep 300"; drain
+    for _ in $(seq 1 40); do [ -s "$rstate" ] && break; sleep 0.25; done
+    [ -s "$rstate" ] || check "Enter in the picker started no recording"
+    sleep 2.5; still 7-recording
+    "${shell_env[@]}" uq-record || check "Shift+Print didn't stop the recording"
+    [ ! -e "$rstate" ] || check "the recording's state file stayed"
+    v=$(ls -1t "$vids"/Recording_*.mp4 2>/dev/null | head -n1)
+    [ -n "$v" ] && [ -s "$v" ] || check "no video was saved in $vids"
+    wait_layers 1 || check "the recording's preview never appeared"
+    sleep 0.8; still 7-video-preview
+else
+    echo "recording: skipped (no wf-recorder)"
+fi
 
 if [ -n "$grabber" ]; then
     sleep 0.5; kill "$grabber" 2>/dev/null

@@ -338,7 +338,7 @@ QQC2.ScrollView {
         SettingRow {
             settingId: "print-key"
             label: "Print key takes a screenshot of"
-            help: "Every screenshot is saved, copied and shown in a small preview in the corner, where you can copy it again or discard it. An area opens a selection first. Shift+Print always takes the screen and Super+Print the window."
+            help: "Every screenshot is saved, copied and shown in a small preview in the corner, where you can copy it again or discard it. An area opens a selection first: drag out an area or click a window. Ctrl+Print always takes the screen and Super+Print the window. Shift+Print records the screen (to Videos/Screencasts); press it again, or the stop button in the bar, to stop."
             highlight: App.highlight
             enabled: page.ready
             Layout.fillWidth: true

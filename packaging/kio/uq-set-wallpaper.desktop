@@ -1,0 +1,16 @@
+# Dolphin (KIO) service menu: "Set as wallpaper" on pictures. Installed to
+# /usr/share/kio/servicemenus/. It runs `uqctl wallpaper set`, the same change Settings makes
+# (so `uqctl undo` takes it back); when that fails (uQ isn't running, the file isn't a picture),
+# a notification says why instead of nothing happening. The types are the ones the wallpaper
+# draws (shell/wallpaper/Wallpaper.qml readableFormats).
+[Desktop Entry]
+Type=Service
+MimeType=image/png;image/jpeg;image/webp;image/jxl;image/avif;
+X-KDE-Protocols=file
+X-KDE-MaxNumberOfUrls=1
+Actions=set-wallpaper
+
+[Desktop Action set-wallpaper]
+Name=Set as wallpaper
+Icon=preferences-desktop-wallpaper
+Exec=sh -c 'msg=$(uqctl wallpaper set -- "$1" 2>&1) || notify-send -a uQ -i preferences-desktop-wallpaper "The wallpaper was not changed" "$msg"' uq-set-wallpaper %f

@@ -3,9 +3,12 @@
 # Spectacle, which needs KWin and won't run here).
 #
 #   uq-screenshot [print]    What Settings > Input > Print key says (default: region).
-#   uq-screenshot region     Pick an area with slurp (nothing is captured until you let go).
+#   uq-screenshot region     Pick an area in the shell's area picker (drag an area, click a
+#                            window, Enter for the screen); nothing is captured until you let go.
+#                            The picker then runs `area` or `screen`. Without the shell, slurp.
 #   uq-screenshot window     The focused window.
-#   uq-screenshot screen     The screen under the pointer.
+#   uq-screenshot screen [OUTPUT]    The screen under the pointer, or that output.
+#   uq-screenshot area "X,Y WxH"     That area (what the picker runs).
 #
 # Every capture is saved to $(xdg-user-dir PICTURES)/Screenshots/Screenshot_YYYYMMDD_HHMMSS.png,
 # copied to the clipboard, and shown in the shell's floating preview (Copy, Discard, close). It
@@ -15,11 +18,12 @@
 # Print can't open two selectors. The lock is held only while capturing; nothing started here
 # (wl-copy stays alive to serve the clipboard) inherits it, or the next press would do nothing
 # until the clipboard changed.
-# Needs grim, slurp and wl-copy. UQ_SHOT_* overrides are for tests/shell/screenshot.sh and
+# Needs grim and wl-copy (slurp only where the shell isn't running). UQ_SHOT_* overrides are for tests/shell/screenshot.sh and
 # scripts/screenshot-live.sh only.
 set -u
 
 mode=${1:-print}
+arg=${2:-}
 grim=${UQ_SHOT_GRIM:-grim}
 slurp=${UQ_SHOT_SLURP:-slurp}
 copy=${UQ_SHOT_COPY:-wl-copy}
@@ -43,11 +47,22 @@ if [ "$mode" = print ]; then
         ui && $1 == "print_action" { gsub(/[" ]/, "", $3); print $3; exit }' "$state" 2>/dev/null)
     case "$mode" in region | screen | window) ;; *) mode=region ;; esac
 fi
-case "$mode" in region | screen | window) ;; *)
-    printf 'usage: uq-screenshot [print|region|window|screen]\n' >&2
+usage() {
+    printf 'usage: uq-screenshot [print|region|window|screen [OUTPUT]|area "X,Y WxH"]\n' >&2
     exit 2
-    ;;
+}
+case "$mode" in
+region | window) [ $# -le 1 ] || usage ;;
+screen) [ -z "$arg" ] || [[ $arg =~ ^[A-Za-z0-9._-]+$ ]] || usage ;;
+area) [[ $arg =~ ^-?[0-9]+,-?[0-9]+\ [1-9][0-9]*x[1-9][0-9]*$ ]] || usage ;;
+*) usage ;;
 esac
+
+# An area is picked in the shell, which then runs `uq-screenshot area …` itself.
+if [ "$mode" = region ] && have "$grim" &&
+    [ "$(timeout 5 "$qs" ipc -p "$shell_dir" call areapick open shot 2>/dev/null | tail -n 1)" = ok ]; then
+    exit 0
+fi
 
 # Only one capture at a time (a held lock is another capture in progress). Closed again before
 # the copy and the preview, and never passed on to them.
@@ -78,8 +93,12 @@ window_geometry() {
 
 # Take the capture into $file. A failed one leaves nothing behind.
 case "$mode" in
+area)
+    "$grim" -g "$arg" "$file" || fail "the area couldn't be captured."
+    ;;
 region)
-    have "$slurp" || fail "slurp isn't installed."
+    # Only without the shell's picker (it answered above otherwise).
+    have "$slurp" || fail "the area picker needs the uQ shell (or slurp)."
     errf=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/uq-shot.XXXXXX") || fail "no room for the capture."
     trap 'rm -f "$errf"' EXIT
     geo=$("$slurp" -d 2>"$errf") && [ -n "$geo" ] || {
@@ -95,7 +114,7 @@ window)
     "$grim" -g "$geo" "$file" || fail "the window couldn't be captured."
     ;;
 screen)
-    out=$(focused_output)
+    out=${arg:-$(focused_output)}
     if [ -n "$out" ]; then "$grim" -o "$out" "$file"; else "$grim" "$file"; fi ||
         fail "the screen couldn't be captured."
     ;;
@@ -112,7 +131,7 @@ if have "$copy"; then
 fi
 
 # The preview, in the shell. "ok" means it is showing.
-shown=$(timeout 5 "$qs" ipc -p "$shell_dir" call screenshot present "$file" "$copied" 2>/dev/null)
+shown=$(timeout 5 "$qs" ipc -p "$shell_dir" call screenshot present "$file" "$copied" 2>/dev/null | tail -n 1)
 if [ "$shown" != ok ] && have "$notify"; then
     # No shell to show it: say where it is. No action, so nothing ever opens a viewer.
     body=${file/#$HOME/\~}

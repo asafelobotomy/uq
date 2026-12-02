@@ -6,12 +6,12 @@
 // named below, so tests can pass plain objects.
 
 // Fixed argv for an absolute brightness. The percent is rounded and clamped to 0..100
-// (brightnessctl's -n2 keeps the panel lit at 0). Anything that isn't a finite number -> null.
+// (`uqctl brightness` keeps the panel lit at 0). Anything that isn't a finite number -> null.
 function brightnessSetArgs(percent) {
     if (typeof percent !== "number" || !isFinite(percent))
         return null;
     var n = Math.max(0, Math.min(100, Math.round(percent)));
-    return ["brightnessctl", "-m", "-e4", "-n2", "set", n + "%"];
+    return ["uqctl", "brightness", n + "%"];
 }
 
 // A slider move from `prev` to `next` (both 0..1). Raising from 0 while muted unmutes; any

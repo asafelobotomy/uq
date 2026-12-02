@@ -51,7 +51,7 @@ Island {
         && (size === "large" || (size === "medium" && battery === null))
     readonly property real fixedWidth: {
         var w = 0, n = 0;
-        var parts = [netItem, vpnButton, btItem, audioItem, batteryItem, quickButton];
+        var parts = [recordItem, netItem, vpnButton, btItem, audioItem, batteryItem, quickButton];
         for (var i = 0; i < parts.length; i++)
             if (parts[i].visible) {
                 w += parts[i].implicitWidth > 0 ? parts[i].implicitWidth : parts[i].Layout.preferredWidth;
@@ -273,6 +273,12 @@ Island {
                 else
                     widgetPopup.show(anchor, overflowList);
             }
+        }
+
+        // A screen recording: the time and a stop button (status/RecordButton.qml).
+        RecordButton {
+            id: recordItem
+            cell: root.cell
         }
 
         // tray: as many as fit at Large (icons uQ already shows elsewhere stay out, logic/tray.js),

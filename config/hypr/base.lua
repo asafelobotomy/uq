@@ -359,7 +359,7 @@ end
 hl.layer_rule({
     name    = "uq-base:shell-popups",
     enabled = true,
-    match   = { namespace = "^(uq-bar-popup|uq-desktop-menu|uq-clip|uq-osd|uq-notif|uq-notif-centre|uq-polkit|kyko)$" },
+    match   = { namespace = "^(uq-bar-popup|uq-desktop-menu|uq-clip|uq-osd|uq-notif|uq-notif-centre|uq-polkit|uq-areapick|kyko)$" },
     no_anim = true,
 })
 
@@ -449,11 +449,14 @@ hl.bind(mainMod .. " + Escape",  hl.dsp.global("uq:power-menu"))
 -- SUPER+ALT+B: edit the bar (move, resize, add and remove islands; Esc finishes).
 hl.bind(mainMod .. " + ALT + B", hl.dsp.global("uq:edit-bar"))
 -- Screenshots (uq-screenshot): Print does what Settings > Input > Print key says (an area by
--- default); Shift+Print the screen; Super+Print the focused window. Each is saved to
--- ~/Pictures/Screenshots, copied, and shown in the shell's floating preview.
+-- default, picked in the shell); Ctrl+Print the screen; Super+Print the focused window. Each is
+-- saved to ~/Pictures/Screenshots, copied, and shown in the shell's floating preview.
+-- Shift+Print records the screen (uq-record): pick an area, a window or the screen; Shift+Print
+-- again, or the stop button in the bar, ends it.
 hl.bind("Print",                  hl.dsp.exec_cmd("uq-screenshot print"))
-hl.bind("SHIFT + Print",          hl.dsp.exec_cmd("uq-screenshot screen"))
+hl.bind("CTRL + Print",           hl.dsp.exec_cmd("uq-screenshot screen"))
 hl.bind(mainMod .. " + Print",    hl.dsp.exec_cmd("uq-screenshot window"))
+hl.bind("SHIFT + Print",          hl.dsp.exec_cmd("uq-record"))
 
 -- Per-workspace layout (persisted by uqd)
 hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("uqctl layout set current dwindle"))
@@ -511,11 +514,11 @@ hl.bind("XF86AudioMute",         hl.dsp.global("uq:mute"),        { locked = tru
 hl.bind("XF86AudioMicMute",      hl.dsp.global("uq:mic-mute"),    { locked = true })
 hl.bind("XF86MonBrightnessUp",   hl.dsp.global("uq:bright-up"),   { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.global("uq:bright-down"), { locked = true, repeating = true })
--- Media keys
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+-- Media keys go through the shell too (Mpris, the playing player); see shell/osd/MediaRoutes.qml.
+hl.bind("XF86AudioNext",  hl.dsp.global("uq:media-next"),       { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.global("uq:media-play-pause"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.global("uq:media-play-pause"), { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.global("uq:media-previous"),   { locked = true })
 
 -- Screen zoom (Settings › Accessibility sets the zoom the session starts with).
 hl.bind(mainMod .. " + CTRL + equal", function() uq.zoom(0.5) end,  { repeating = true })
