@@ -4,7 +4,7 @@
 # pkgver is the Cargo.toml version with '-rc.N' written 'rcN' (pacman forbids '-');
 # scripts/bump-version.sh keeps them in step.
 pkgname=uq
-pkgver=0.3.54
+pkgver=0.3.55
 pkgrel=1
 _tag=${pkgver/rc/-rc.}
 # The uq-hyprland-pin this release's config/hypr/base.lua is tested with: equal to
@@ -108,6 +108,8 @@ package() {
   install -Dm755 packaging/uq-session "$pkgdir/usr/bin/uq-session"
   install -Dm755 packaging/uq-screenshot "$pkgdir/usr/bin/uq-screenshot"
   install -Dm644 packaging/org.uq.Screenshot.desktop "$pkgdir/usr/share/applications/org.uq.Screenshot.desktop"
+  # Dolphin's "Set as wallpaper" on pictures (kyko, oysterAV and crumbs ship their own entries).
+  install -Dm644 packaging/kio/uq-set-wallpaper.desktop "$pkgdir/usr/share/kio/servicemenus/uq-set-wallpaper.desktop"
   install -Dm644 packaging/uq.desktop "$pkgdir/usr/share/wayland-sessions/uq.desktop"
   install -Dm644 config/hypr/base.lua "$pkgdir/usr/share/uq/hypr/base.lua"
   install -dm755 "$pkgdir/usr/share/uq"
