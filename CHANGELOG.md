@@ -13,6 +13,7 @@ All notable changes to uQ are listed here. The format follows
   it and it stays gone), the right-click menu loses Plasma's Activities submenu (uQ has no
   activities), and the Terminal panel (F4), which only said "Konsole is not installed", is hidden
   until Konsole is. Shift+F4 still opens uQ's terminal.
+- **PDFs open in uQview.** uQview 0.2.0 reads PDFs, so Settings › Default apps offers it (marked as a uQ app) for PDF documents, and at login uQ gives it PDFs when you have never chosen an app for them, as it does for pictures, videos and music.
 
 ## [0.3.57] - 2026-12-02
 

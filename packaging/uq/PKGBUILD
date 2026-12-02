@@ -52,7 +52,7 @@ optdepends=(
   'wf-recorder: screen recording where gpu-screen-recorder is not installed'
   'ffmpeg: a still of each screen recording in its preview'
   'wl-clipboard: copy screenshots to the clipboard (Copy in the preview)'
-  'uqview: Mark up and Open in the screenshot preview; the image viewer'
+  'uqview: Mark up and Open in the screenshot preview; the image and PDF viewer'
   'kate: KWrite, a plain text editor'
 )
 # Keep !lto: rustc links with lld, and makepkg's LTO flags make the cxx-qt C++ objects unreadable to it.
