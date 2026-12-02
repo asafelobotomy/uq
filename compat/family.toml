@@ -182,6 +182,12 @@ aur = ["reelo"]
 pkgbuild = ["packaging/aur/reelo/PKGBUILD"]
 needs = { uq-api = 2, uq-theme = 1, uq-diag = 1 }
 
+[package.uqportal]
+repo = "asafelobotomy/uqportal"
+aur = ["uqportal"]
+pkgbuild = ["packaging/aur/uqportal/PKGBUILD"]
+needs = { uq-api = 2, uq-theme = 1, uq-diag = 1 }
+
 [package.uqbit]
 repo = "asafelobotomy/uqbit"
 aur = ["uqbit"]
