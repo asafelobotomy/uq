@@ -269,8 +269,9 @@ for key, name in pairs(osd_keys) do
   end
 end
 for _, b in ipairs(binds) do
-  if b.dsp:find("wpctl", 1, true) or b.dsp:find("brightnessctl", 1, true) then
-    error("a wpctl/brightnessctl exec bind is left: " .. b.dsp)
+  if b.dsp:find("wpctl", 1, true) or b.dsp:find("brightnessctl", 1, true)
+      or b.dsp:find("playerctl", 1, true) then
+    error("a wpctl/brightnessctl/playerctl exec bind is left: " .. b.dsp)
   end
 end
 print("ok " .. #calls)

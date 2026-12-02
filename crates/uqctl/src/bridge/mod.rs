@@ -13,7 +13,7 @@ mod feeds;
 mod files;
 pub(crate) mod launch;
 mod locknotify;
-mod logind;
+pub(crate) mod logind;
 pub(crate) mod net;
 mod news;
 mod notifowner;
