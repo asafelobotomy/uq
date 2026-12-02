@@ -131,6 +131,14 @@ pub const APPS: [App; 17] = [
         bins: &["uqword"],
     },
     App {
+        id: "uqtasks",
+        name: "uQ Tasks",
+        description: "Shows what is running by app, ends what hangs, and graphs every device.",
+        package: "uqtasks",
+        integrations: &["uqtasks"],
+        bins: &["uqtasks"],
+    },
+    App {
         id: "reelo",
         name: "reelo",
         description: "Plays video and music in uQ's theme, with uQ's media controls.",
