@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **PDFs open in uQview.** uQview 0.2.0 reads PDFs, so Settings › Default apps offers it (marked as a uQ app) for PDF documents, and at login uQ gives it PDFs when you have never chosen an app for them, as it does for pictures, videos and music.
+
 ## [0.3.54] - 2026-12-01
 
 ### Added
