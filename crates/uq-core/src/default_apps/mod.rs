@@ -122,7 +122,8 @@ pub const KINDS: [Kind; 11] = [
         label: "PDF documents",
         mimes: &["application/pdf"],
         family: None,
-        native: &[],
+        // uQview opens PDFs from 0.2.0; older ones don't list the type, so aren't offered.
+        native: &[UQVIEW],
     },
     Kind {
         id: "archives",

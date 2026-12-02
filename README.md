@@ -565,7 +565,10 @@ prints `ok` or `ignored`.
 
 `XF86AudioRaiseVolume`, `XF86AudioLowerVolume`, `XF86AudioMute`, `XF86AudioMicMute`,
 `XF86MonBrightnessUp` and `XF86MonBrightnessDown` go through the shell (`uq:vol-up`, `uq:vol-down`,
-`uq:mute`, `uq:mic-mute`, `uq:bright-up`, `uq:bright-down`). They work over the lock screen; the
+`uq:mute`, `uq:mic-mute`, `uq:bright-up`, `uq:bright-down`), and so do the media keys
+(`uq:media-next`, `uq:media-play-pause`, `uq:media-previous`), which act on the playing player,
+else the first, as Now playing shows it. Brightness is `uqctl brightness [up|down|40%]`: it reads
+`/sys/class/backlight` and asks logind to set it, so no brightnessctl or playerctl is needed. They work over the lock screen; the
 volume and brightness keys repeat while held, and the mute keys don't. Each press shows an OSD: noti-fi's when it answers, otherwise uQ's own on the
 focused monitor. Audio changes in the first 2 s after login are quiet (no OSD). With no output,
 input or backlight device, the matching key does nothing.

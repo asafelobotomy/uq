@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../core"
 import "../brightness"
 
-// Quick settings: the screen brightness slider. Hidden when brightnessctl finds no backlight.
+// Quick settings: the screen brightness slider. Hidden when `uqctl brightness` finds no backlight.
 ColumnLayout {
     id: root
 
@@ -19,7 +19,7 @@ ColumnLayout {
         brightRetry.stop();
     }
 
-    // One brightnessctl at a time: while one runs, keep the latest value and retry shortly, so a
+    // One `uqctl brightness` at a time: while one runs, keep the latest value and retry shortly, so a
     // drag lands on where the handle stopped without queueing a process per move.
     function setBrightness(fraction) {
         pendingBrightness = Math.round(fraction * 100);
