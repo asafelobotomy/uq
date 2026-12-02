@@ -345,6 +345,10 @@ impl Desktop {
                     // KDE's and xdg-terminal-exec's terminal (Dolphin's "Open Terminal Here",
                     // GTK apps): the one chosen in Settings, else uQ's unless one is named.
                     self.sync_terminal(None);
+                    // Dolphin: uQ's "Set as wallpaper", not Plasma's (`uq_core::servicemenus`).
+                    if let Err(e) = uq_core::servicemenus::hide_plasma_wallpaper(&self.paths) {
+                        tracing::warn!("[THEME-003] Dolphin's menu: {e}");
+                    }
                     let cursor = self
                         .comp
                         .set_cursor(&theme.icons.cursor_theme, theme.icons.cursor_size)
