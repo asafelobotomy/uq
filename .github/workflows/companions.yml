@@ -132,6 +132,12 @@ jobs:
           ref: main
           path: companions/uqbit
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: asafelobotomy/uqword
+          ref: main
+          path: companions/uqword
+          persist-credentials: false
       # uqctl links libxkbcommon (through uqpad, since controller support, uq#246).
       - name: Install libxkbcommon
         run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev
@@ -144,4 +150,5 @@ jobs:
             companions/xzram/uq companions/scale_tail/uq companions/oysterav/uq \
             companions/appofholding/uq companions/hauler/uq companions/bindaru/uq \
             companions/romforge/uq companions/emobie/uq companions/bindle/uq \
-            companions/reelo/uq companions/uqview/uq companions/kyko/uq companions/uqbit/uq
+            companions/reelo/uq companions/uqview/uq companions/kyko/uq companions/uqbit/uq \
+            companions/uqword/uq
