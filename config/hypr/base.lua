@@ -41,7 +41,7 @@ hl.monitor({
 -- `uq-dev session` (a nested dev desktop, docs/developing.md) sets UQ_DEV_SESSION and runs a
 -- checkout's own uqd and shell: there both hooks do nothing, or they would repoint the installed
 -- uqd and shell at the nested session and stop them, bar and all, when it closes.
-local session_env = "WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME DISPLAY XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME XDG_SESSION_TYPE XDG_SESSION_ID"
+local session_env = "WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME DISPLAY XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME XDG_SESSION_TYPE XDG_SESSION_ID GTK_USE_PORTAL"
 hl.on("hyprland.start", function()
     hl.exec_cmd("test -n \"$UQ_DEV_SESSION\" || { dbus-update-activation-environment --systemd " .. session_env .. "; systemctl --user restart uqd.service; systemctl --user restart uq-shell.service; systemctl --user -q is-enabled scdr-session.service && systemctl --user restart scdr-session.service; }")
 end)
@@ -75,6 +75,9 @@ local function have_file(path)
 end
 local kde_theme = have_file("/usr/lib/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so")
 hl.env("QT_QPA_PLATFORMTHEME", kde_theme and "kde" or "qt6ct")
+-- With uqportal (uQ's file picker and Open with dialog) installed, GTK apps outside Flatpak
+-- (Firefox, Thunderbird, GIMP) ask the portal for their file dialogs too, so they get uQ's.
+if have_file("/usr/bin/uqportal") then hl.env("GTK_USE_PORTAL", "1") end
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -361,6 +364,15 @@ hl.layer_rule({
     enabled = true,
     match   = { namespace = "^(uq-bar-popup|uq-desktop-menu|uq-clip|uq-osd|uq-notif|uq-notif-centre|uq-polkit|uq-areapick|kyko)$" },
     no_anim = true,
+})
+-- uqportal's file picker and Open with dialog float in the middle of the screen, like the app
+-- dialogs they stand in for (an app's Wayland window handle doesn't always reach the portal).
+hl.window_rule({
+    name    = "uq-base:uqportal-dialogs",
+    enabled = true,
+    match   = { class = "^(io\\.github\\.asafelobotomy\\.uqportal)$" },
+    float   = true,
+    center  = true,
 })
 
 ---------------

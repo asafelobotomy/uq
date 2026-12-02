@@ -122,6 +122,12 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: asafelobotomy/uqportal
+          ref: main
+          path: companions/uqportal
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           repository: asafelobotomy/kyko
           ref: main
           path: companions/kyko
@@ -144,4 +150,4 @@ jobs:
             companions/xzram/uq companions/scale_tail/uq companions/oysterav/uq \
             companions/appofholding/uq companions/hauler/uq companions/bindaru/uq \
             companions/romforge/uq companions/emobie/uq companions/bindle/uq \
-            companions/reelo/uq companions/uqview/uq companions/kyko/uq companions/uqbit/uq
+            companions/reelo/uq companions/uqview/uq companions/kyko/uq companions/uqbit/uq companions/uqportal/uq
