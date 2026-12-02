@@ -7,10 +7,10 @@ TestCase {
 
     // Fixed argv, integer percent clamped to 0..100; anything non-numeric is refused.
     function test_brightness_set_args() {
-        compare(U.brightnessSetArgs(40), ["brightnessctl", "-m", "-e4", "-n2", "set", "40%"]);
-        compare(U.brightnessSetArgs(40.6), ["brightnessctl", "-m", "-e4", "-n2", "set", "41%"]);
-        compare(U.brightnessSetArgs(150)[5], "100%");
-        compare(U.brightnessSetArgs(-3)[5], "0%");
+        compare(U.brightnessSetArgs(40), ["uqctl", "brightness", "40%"]);
+        compare(U.brightnessSetArgs(40.6), ["uqctl", "brightness", "41%"]);
+        compare(U.brightnessSetArgs(150)[2], "100%");
+        compare(U.brightnessSetArgs(-3)[2], "0%");
         compare(U.brightnessSetArgs(NaN), null);
         compare(U.brightnessSetArgs(undefined), null);
         compare(U.brightnessSetArgs("50; rm -rf ~"), null);

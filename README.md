@@ -559,7 +559,10 @@ prints `ok` or `ignored`.
 
 `XF86AudioRaiseVolume`, `XF86AudioLowerVolume`, `XF86AudioMute`, `XF86AudioMicMute`,
 `XF86MonBrightnessUp` and `XF86MonBrightnessDown` go through the shell (`uq:vol-up`, `uq:vol-down`,
-`uq:mute`, `uq:mic-mute`, `uq:bright-up`, `uq:bright-down`). They work over the lock screen; the
+`uq:mute`, `uq:mic-mute`, `uq:bright-up`, `uq:bright-down`), and so do the media keys
+(`uq:media-next`, `uq:media-play-pause`, `uq:media-previous`), which act on the playing player,
+else the first, as Now playing shows it. Brightness is `uqctl brightness [up|down|40%]`: it reads
+`/sys/class/backlight` and asks logind to set it, so no brightnessctl or playerctl is needed. They work over the lock screen; the
 volume and brightness keys repeat while held, and the mute keys don't. Each press shows an OSD: noti-fi's when it answers, otherwise uQ's own on the
 focused monitor. Audio changes in the first 2 s after login are quiet (no OSD). With no output,
 input or backlight device, the matching key does nothing.
@@ -612,6 +615,23 @@ What the bridge does with the rows:
 
 Rows are shown as plain text, labelled with the provider's `Name`. uQ never runs anything a
 provider sends; picking a row only calls back its `Activate`.
+
+### Screenshots and screen recording
+
+**Print** takes a screenshot of an area (Settings › Shell › Screenshots can make it the screen or
+the window instead): uQ's area picker dims the screen, the window under the pointer lights up with
+its size, and you drag out an area, click a window, or press **Enter** for the whole screen
+(**Esc** cancels). **Ctrl + Print** takes the screen and **Super + Print** the focused window.
+Each screenshot is saved to `~/Pictures/Screenshots`, copied, and shown in a small preview in the
+corner (Copy, Mark up and Open in uqview, Discard). Nothing opens a window.
+
+**Shift + Print** records the screen: the same picker, with **Sound** to add what the computer
+plays. While it records, the Status island shows a red dot, the time and a stop square; click it,
+or press Shift + Print again, to stop. The video goes to `~/Videos/Screencasts` and the preview
+shows its first frame: Copy puts the file on the clipboard (to paste into a chat or a folder),
+Open plays it in reelo. `uq-record` uses `gpu-screen-recorder` (the GPU encodes, the CPU when it
+can't), or `wf-recorder` where that isn't installed. From a terminal: `uq-record` (start or
+stop), `uq-record stop`, `uq-record status`.
 
 ### Clipboard history (uqlip)
 

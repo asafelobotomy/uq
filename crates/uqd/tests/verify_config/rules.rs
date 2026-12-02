@@ -60,12 +60,16 @@ pub(crate) fn hostile_rules_run_as_one_call_each() {
         String::from_utf8_lossy(&out.stderr)
     );
     let count = |name: &str| text.lines().filter(|l| *l == name).count();
-    assert_eq!(count("hl.window_rule"), hostile.window.len(), "{text}");
-    // base.lua has layer rules of its own (the shell's popups animate themselves).
-    let base_layer_rules = std::fs::read_to_string(repo().join("config/hypr/base.lua"))
-        .unwrap()
-        .matches("hl.layer_rule(")
-        .count();
+    // base.lua has rules of its own (the shell's popups animate themselves; password prompts
+    // stay out of screen shares).
+    let base = std::fs::read_to_string(repo().join("config/hypr/base.lua")).unwrap();
+    let base_layer_rules = base.matches("hl.layer_rule(").count();
+    let base_window_rules = base.matches("hl.window_rule(").count();
+    assert_eq!(
+        count("hl.window_rule"),
+        hostile.window.len() + base_window_rules,
+        "{text}"
+    );
     assert_eq!(
         count("hl.layer_rule"),
         hostile.layer.len() + base_layer_rules,
@@ -112,7 +116,8 @@ pub(crate) fn app_rules_run_as_one_call_each() {
         String::from_utf8_lossy(&out.stderr)
     );
     let count = |name: &str| text.lines().filter(|l| *l == name).count();
-    assert_eq!(count("hl.window_rule"), rules().window.len() + 3, "{text}");
+    // Three from the rendered config, one from base.lua (password prompts).
+    assert_eq!(count("hl.window_rule"), rules().window.len() + 4, "{text}");
     assert!(!text.contains("hl.exec_cmd:x"), "{text}");
 }
 

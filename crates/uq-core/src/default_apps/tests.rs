@@ -96,6 +96,26 @@ fn fills_only_kinds_never_chosen_and_only_once() {
 }
 
 #[test]
+fn pdfs_go_to_uqview_only_when_it_opens_them() {
+    // uQview before 0.2.0: pictures only, so PDFs are left alone (and tried again later).
+    let old = vec![h(UQVIEW, &["image/png"])];
+    let f = fill_native("", &[], &old, &[]);
+    assert!(f.set.iter().all(|(k, _)| *k != "pdf"));
+    assert!(!f.done.iter().any(|d| d == "pdf"));
+    // 0.2.0 lists application/pdf: PDFs open in it unless an app was chosen.
+    let new = vec![h(UQVIEW, &["image/png", "application/pdf"])];
+    let f = fill_native("", &[], &new, &[]);
+    let text = f.text.unwrap();
+    assert_eq!(
+        default_for(&text, "application/pdf").as_deref(),
+        Some(UQVIEW)
+    );
+    let chosen = "[Default Applications]\napplication/pdf=okularApplication_pdf.desktop;\n";
+    let f = fill_native(chosen, &[], &new, &[]);
+    assert!(f.set.iter().all(|(k, _)| *k != "pdf"));
+}
+
+#[test]
 fn names_for_types_and_links() {
     assert_eq!(
         comment_for_test(

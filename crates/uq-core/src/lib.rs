@@ -1,12 +1,14 @@
 //! uQ core library: theme model, renderers, Lua emitter, state and schedule.
 pub mod atomic;
 pub mod autostart;
+pub mod backlight;
 pub mod client;
 pub mod compat;
 pub mod contrast;
 pub mod default_apps;
 pub mod desktop_entry;
 pub mod diag;
+pub mod dolphin;
 pub mod env;
 pub mod flatpak;
 pub mod fuzzy;
@@ -15,6 +17,7 @@ pub mod history;
 pub mod integration;
 pub mod kdeglobals;
 pub mod keybinds;
+pub mod kwalletrc;
 pub mod launcher_providers;
 pub mod lua;
 pub mod mimeapps;

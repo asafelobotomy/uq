@@ -202,10 +202,14 @@ impl Action {
                     "uqctl layout set current {}",
                     pick(&LAYOUTS, layout.as_deref(), "dwindle")
                 )),
-                "media" => exec(&format!(
-                    "playerctl {}",
-                    pick(&MEDIA, media.as_deref(), "play-pause")
-                )),
+                // The shell's media keys (osd/MediaRoutes.qml), from the closed list.
+                "media" => format!(
+                    "hl.dsp.global({})",
+                    lua_string(&format!(
+                        "uq:media-{}",
+                        pick(&MEDIA, media.as_deref(), "play-pause")
+                    ))
+                ),
                 "profile-next" => exec("uqctl profile next"),
                 _ => exec("uqctl settings"),
             },
