@@ -22,6 +22,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --modes) modes=${2:?}; shift ;;
         --targets) targets=${2:?}; shift ;;
+        --portal) ELECTRON_DND_PORTAL=1 ;;
         *) echo "unknown option $1" >&2; exit 2 ;;
     esac
     shift
@@ -70,6 +71,14 @@ for _ in $(seq 1 15); do # Hyprland's first-run notice
     sleep 0.2
 done
 live_start_input 1280 720
+# --portal (or ELECTRON_DND_PORTAL=1): run the Documents portal, as a real session has. Chromium
+# hands files over through it, and Qt reads files from it when a drag offers it.
+if [ -n "${ELECTRON_DND_PORTAL:-}" ]; then
+    [ -x /usr/lib/xdg-document-portal ] && [ -e /dev/fuse ] || skip "no xdg-document-portal or /dev/fuse"
+    env XDG_RUNTIME_DIR="$rt" DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" /usr/lib/xdg-document-portal -r >"$tmp/portal.log" 2>&1 &
+    pids+=($!); sleep 2
+    echo "documents portal: $(ls -d "$rt/doc" 2>/dev/null || echo not mounted) $(tail -n 2 "$tmp/portal.log" | tr '\n' ' ')"
+fi
 
 src=$tmp/src/drag-me.txt dest=$tmp/dest
 mkdir -p "$tmp/src" "$dest"; echo "dragged" >"$src"
@@ -182,8 +191,8 @@ abort_case() { # MODE TARGET HOW(escape|nowhere)
 }
 
 printf '| Electron on | Target | Drag | Result |\n|---|---|---|---|\n' | tee "$tmp/report.md"
-for m in $modes; do
-    for t in $targets; do
+for m in ${modes//,/ }; do
+    for t in ${targets//,/ }; do
         start_pair "$m" "$t"
         srcs=${ELECTRON_DND_SOURCES:-file file file uri uri uri dl}
         for s in ${srcs//,/ }; do drag_case "$m" "$t" "$s"; done

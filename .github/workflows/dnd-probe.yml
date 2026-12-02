@@ -27,13 +27,13 @@ jobs:
           echo "SMOKE_CARD=$card" >> "$GITHUB_ENV"
       - name: Electron drag-out on Hyprland
         run: |
-          docker run --rm --device "$SMOKE_CARD" -e SMOKE_CARD -e UID_="$(id -u)" -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash -c '
+          docker run --rm --device "$SMOKE_CARD" --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined -e SMOKE_CARD -e UID_="$(id -u)" -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash -c '
             set -e
-            pacman -Syu --noconfirm --needed hyprland xorg-xwayland electron dolphin python-gobject gtk4 python-pyqt6 qt6-wayland jq socat gcc pkgconf wayland wayland-protocols libxkbcommon dbus seatd ttf-dejavu grim >/dev/null
+            pacman -Syu --noconfirm --needed hyprland xorg-xwayland electron dolphin python-gobject gtk4 python-pyqt6 qt6-wayland xdg-desktop-portal fuse3 jq socat gcc pkgconf wayland wayland-protocols libxkbcommon dbus seatd ttf-dejavu grim >/dev/null
             pacman -Q hyprland electron dolphin gtk4 | tr "\n" " "; echo
             dbus-uuidgen --ensure=/etc/machine-id; useradd -m -u "$UID_" tester; chmod 666 "$SMOKE_CARD"
             SEATD_VTBOUND=0 seatd -u tester -l error &
-            su tester -c "cd /src && export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd UQ_CAPTURE_DIR=/src/captures ELECTRON_DND_KEEP=1 ELECTRON_DND_WLDEBUG=1 ELECTRON_DND_SOURCES=file,uri && timeout 900 scripts/electron-dnd-live.sh --modes wayland --targets qt"'
+            su tester -c "cd /src && export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd UQ_CAPTURE_DIR=/src/captures ELECTRON_DND_KEEP=1 ELECTRON_DND_WLDEBUG=1 ELECTRON_DND_SOURCES=file,uri && timeout 900 scripts/electron-dnd-live.sh --modes wayland --targets qt,dolphin,gtk --portal"'
       - name: Report
         if: always()
         run: '[ -f captures/electron-dnd.md ] && cat captures/electron-dnd.md >> "$GITHUB_STEP_SUMMARY" || true'
