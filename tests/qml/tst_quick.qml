@@ -61,9 +61,9 @@ TestCase {
     }
 
     function test_brightness_args() {
-        compare(Q.brightnessArgs(1), ["brightnessctl", "-m", "-e4", "-n2", "set", "5%+"]);
-        compare(Q.brightnessArgs(-1), ["brightnessctl", "-m", "-e4", "-n2", "set", "5%-"]);
-        compare(Q.BRIGHTNESS_READ, ["brightnessctl", "-m", "-e4"]);
+        compare(Q.brightnessArgs(1), ["uqctl", "brightness", "up"]);
+        compare(Q.brightnessArgs(-1), ["uqctl", "brightness", "down"]);
+        compare(Q.BRIGHTNESS_READ, ["uqctl", "brightness"]);
     }
 
     function test_wifi_rows_and_connectable() {
@@ -170,5 +170,22 @@ TestCase {
         compare(Q.osdSettledId({ready: true}, false), null);
         // With prev null during the settle, a level change never shows.
         compare(Q.osdShouldShow(0, 10000, Q.osdSettledId({id: 7, ready: true}, true), 7), false);
+    }
+
+    function test_media_key_player() {
+        compare(Q.mediaKeyPlayer([]), null);
+        compare(Q.mediaKeyPlayer(null), null);
+        var a = {id: "a", isPlaying: false}, b = {id: "b", isPlaying: true};
+        compare(Q.mediaKeyPlayer([a, b]).id, "b");
+        compare(Q.mediaKeyPlayer([a]).id, "a");
+    }
+
+    function test_media_key_method() {
+        var p = {canGoNext: true, canGoPrevious: false, canTogglePlaying: true};
+        compare(Q.mediaKeyMethod(p, "next"), "next");
+        compare(Q.mediaKeyMethod(p, "previous"), "");
+        compare(Q.mediaKeyMethod(p, "play-pause"), "togglePlaying");
+        compare(Q.mediaKeyMethod(p, "louder"), "");
+        compare(Q.mediaKeyMethod(null, "next"), "");
     }
 }

@@ -51,9 +51,17 @@ async fn run(desktop: SharedDesktop, runner: SharedRunner) {
             .ok()
             .filter(|v| !v.is_empty())
             .unwrap_or_else(|| "Hyprland".into());
-        crate::native_defaults::Where::new(&d.paths.startup, state_dir, &desktops)
+        (
+            crate::native_defaults::Where::new(&d.paths.startup, state_dir, &desktops),
+            crate::one_keyring::Where::new(&d.paths.startup.config_home, state_dir),
+        )
     };
-    let _ = tokio::task::spawn_blocking(move || crate::native_defaults::run(&defaults)).await;
+    let _ = tokio::task::spawn_blocking(move || {
+        crate::native_defaults::run(&defaults.0);
+        // One keyring: KDE apps keep passwords in GNOME Keyring too (once per person).
+        crate::one_keyring::run(&defaults.1);
+    })
+    .await;
     let (plan, env, events) = {
         let d = desktop.lock().await;
         lock(&runner).set_when(d.state.autostart.when.clone());
