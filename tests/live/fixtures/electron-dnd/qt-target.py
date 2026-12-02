@@ -20,6 +20,10 @@ class Target(QLabel):
         e.acceptProposedAction()
 
     def dropEvent(self, e):
+        md = e.mimeData()
+        for f in md.formats():
+            d = bytes(md.data(f))
+            print(f"QTDROP data {f} len={len(d)} {d[:100]!r}", flush=True)
         urls = [u.toLocalFile() or u.toString() for u in e.mimeData().urls()]
         print("QTDROP files " + " ".join(urls) if urls else "QTDROP text " + e.mimeData().text(), flush=True)
         e.acceptProposedAction()

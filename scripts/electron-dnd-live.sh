@@ -184,7 +184,7 @@ for m in $modes; do
         abort_case "$m" "$t" escape
         abort_case "$m" "$t" nowhere
         echo "--- electron log ($m $t)"; grep '^DND' "$tmp/electron.log" | tr '\n' ' '; echo
-        grep -E 'GTKDROP formats' "$tmp/target.log" | sort | uniq -c
+        grep -E 'GTKDROP formats|QTDROP (enter|data)' "$tmp/target.log" | cut -c1-260 | sort | uniq -c
         grep -iE 'drag|dnd|offer|portal|mime' "$tmp/target.log" | grep -v GTKDROP | sort | uniq -c | tail -n 15
         stop_pair
     done
