@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # packaging/uq-screenshot with stub grim, slurp, wl-copy, notify-send, hyprctl and qs
 # (UQ_SHOT_* overrides, test-only):
+#   - region with the shell running: the shell's area picker opens (`areapick open shot`) and the
+#     script leaves the rest to it: no slurp, no capture here. The picker then runs `area X,Y WxH`
+#     (grim -g that area) or `screen OUTPUT` (grim -o that output). Bad arguments: usage, exit 2
 #   - region: slurp picks the area first, grim captures just that (no full-screen capture, no
 #     editor window); Esc in slurp captures nothing and is not an error; a slurp that fails for
 #     another reason is reported
@@ -41,10 +44,13 @@ cat >/dev/null
 sleep 5 &
 SH
 printf '#!/bin/bash\necho "notify $*" >> "%s"\n' "$calls" > "$tmp/bin/notify-send"
+# PICKER=1: a shell with the area picker; otherwise the picker call fails (no shell, or an older
+# one) and region falls back to slurp.
 cat > "$tmp/bin/qs" <<SH
 #!/bin/bash
 echo "qs \$*" >> "$calls"
 [ "\${NOSHELL:-}" = 1 ] && exit 1
+case "\$*" in *areapick*) [ "\${PICKER:-}" = 1 ] || exit 1 ;; esac
 echo ok
 SH
 cat > "$tmp/bin/hyprctl" <<'SH'
@@ -58,16 +64,47 @@ chmod +x "$tmp/bin/"*
 
 run() { # mode [env...]
     local mode=$1; shift
+    runa "$mode" "" "$@"
+}
+runa() { # mode argument [env...] (an empty argument is left out)
+    local mode=$1 arg=$2; shift 2
+    local args=("$mode"); [ -n "$arg" ] && args+=("$arg")
     : > "$calls"; rm -f "$tmp/out/"*
     env "$@" UQ_SHOT_DIR="$tmp/out" UQ_SHOT_GRIM="$tmp/bin/grim" \
         UQ_SHOT_SLURP="$tmp/bin/slurp" UQ_SHOT_COPY="$tmp/bin/wl-copy" UQ_SHOT_NOTIFY="$tmp/bin/notify-send" \
         UQ_SHOT_HYPRCTL="$tmp/bin/hyprctl" UQ_SHOT_QS="$tmp/bin/qs" UQ_SHOT_SHELL=/shell \
         UQ_SHOT_STATE="$tmp/state.toml" XDG_RUNTIME_DIR="$tmp" \
-        "$script" "$mode" 2>"$tmp/stderr" >/dev/null
+        "$script" "${args[@]}" 2>"$tmp/stderr" >/dev/null
 }
 saved() { compgen -G "$tmp/out/Screenshot_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_[0-9][0-9][0-9][0-9][0-9][0-9].png" >/dev/null; }
 
-# --- region -------------------------------------------------------------------------------------
+# --- region in the shell's picker -----------------------------------------------------------------
+run region PICKER=1; rc=$?
+[ "$rc" = 0 ] || bad "picker region exited $rc: $(cat "$tmp/stderr")"
+grep -q '^qs ipc -p /shell call areapick open shot$' "$calls" || bad "picker region: the picker wasn't opened: $(cat "$calls")"
+grep -q '^slurp\|^grim' "$calls" && bad "picker region: captured or ran slurp itself: $(cat "$calls")"
+saved && bad "picker region: saved something before a pick"
+run print PICKER=1; rc=$?
+grep -q 'areapick open shot' "$calls" || bad "print (region) didn't open the picker"
+
+# What the picker runs once an area, a window or a screen is picked.
+runa area "10,-20 30x40"; rc=$?
+[ "$rc" = 0 ] || bad "area exited $rc: $(cat "$tmp/stderr")"
+grep -q '^grim -g 10,-20 30x40 ' "$calls" || bad "area: $(cat "$calls")"
+grep -q '^slurp\|areapick' "$calls" && bad "area: opened a picker"
+grep -q '^qs ipc -p /shell call screenshot present .*\.png copied$' "$calls" || bad "area: no preview"
+saved || bad "area: nothing saved"
+runa screen HDMI-A-1; rc=$?
+grep -q '^grim -o HDMI-A-1 ' "$calls" || bad "screen OUTPUT: $(cat "$calls")"
+for a in "" "10,20" "1,2 0x5" "1,2 3x4; rm" "a,b 1x1"; do
+    runa area "$a"; rc=$?
+    [ "$rc" = 2 ] || bad "area '$a' exited $rc"
+    grep -q '^grim' "$calls" && bad "area '$a' captured"
+done
+runa screen "../x"; rc=$?
+[ "$rc" = 2 ] || bad "screen with a bad output exited $rc"
+
+# --- region without the picker (no shell, or an older one): slurp --------------------------------
 run region; rc=$?
 [ "$rc" = 0 ] || bad "region exited $rc: $(cat "$tmp/stderr")"
 grep -q '^slurp' "$calls" || bad "region: no slurp: $(cat "$calls")"
@@ -112,7 +149,7 @@ if command -v flock >/dev/null; then
     ( exec 9>"$tmp/uq-screenshot.lock"; flock -n 9 || exit 1
       run region; echo "rc=$?" > "$tmp/busy_rc" )
     [ "$(cat "$tmp/busy_rc")" = rc=0 ] || bad "a busy run failed"
-    [ ! -s "$calls" ] || bad "a busy run still captured: $(cat "$calls")"
+    grep -q '^grim\|^slurp' "$calls" && bad "a busy run still captured: $(cat "$calls")"
     # The wl-copy of the last capture is still running (it sleeps 5 s): that must not count as a
     # capture in progress.
     run window; rc=$?
