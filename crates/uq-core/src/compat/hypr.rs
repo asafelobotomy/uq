@@ -73,7 +73,8 @@ impl SwitchKey {
             }
             SwitchKey::ElectronWayland => {
                 "Apps built on Electron, such as many chat apps and code editors, run natively \
-                 for sharp text. Applies to apps started after the change."
+                 for sharp text and so files can be dragged out of them. Recent Electron apps \
+                 always do; this changes older ones. Applies to apps started after the change."
             }
             SwitchKey::ChromiumWayland => {
                 "Chromium, Chrome, Brave, Vivaldi and Edge run natively for sharp text and \

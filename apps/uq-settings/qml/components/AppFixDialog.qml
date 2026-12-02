@@ -284,7 +284,7 @@ Kirigami.Dialog {
             onModelChanged: Qt.callLater(dialog.syncCombos)
         }
         UqLabel {
-            text: "Most blurry apps are sharp with Wayland."
+            text: "Most blurry apps are sharp with Wayland. On X11, files can't be dragged out of the app into most other apps, such as Dolphin."
             wrapMode: Text.Wrap
             opacity: 0.7
             Layout.fillWidth: true

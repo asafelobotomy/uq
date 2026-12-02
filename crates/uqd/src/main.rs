@@ -103,6 +103,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         tokio::spawn(uqd::crashes::run(notifier, Paths::from_env()));
     }
+    // Dragging files out of browsers and Electron apps needs the Documents portal (portal.rs).
+    if !dev {
+        tokio::spawn(uqd::portal::check(conn.clone()));
+    }
     // Screens may have changed while uqd was stopped: match once, then follow the events.
     shared.lock().await.outputs_changed(false).await;
     if let Some(path) = HyprSocket::from_env().event_path() {

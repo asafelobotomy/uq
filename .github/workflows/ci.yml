@@ -352,3 +352,43 @@ jobs:
           name: settings-live
           path: target/uq-live
           if-no-files-found: ignore
+
+  electron-dnd:
+    # Dragging files out of an Electron app on Hyprland (scripts/electron-dnd-live.sh), on vkms
+    # like the smoke job. Privileged so the Documents portal can mount its FUSE folder, which
+    # Electron-to-Qt file drags go through; AQ_DRM_DEVICES keeps Hyprland on the vkms card.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Load vkms
+        run: |
+          sudo modprobe vkms 2>/dev/null || {
+            sudo apt-get update -q && sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vkms
+          }
+          card=""
+          for c in /sys/class/drm/card*; do
+            case "${c##*/}" in *-*) continue ;; esac
+            [ "$(basename "$(readlink -f "$c/device")")" = vkms ] && card=/dev/dri/${c##*/}
+          done
+          [ -n "$card" ] || { echo "::error::vkms loaded but no vkms card found"; exit 1; }
+          echo "SMOKE_CARD=$card" >> "$GITHUB_ENV"
+      - name: Electron drag-out on Hyprland
+        run: |
+          docker run --rm --privileged -e SMOKE_CARD -e UID_="$(id -u)" -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash -c '
+            set -e
+            pacman -Syu --noconfirm --needed hyprland xorg-xwayland electron dolphin python-gobject gtk4 python-pyqt6 qt6-wayland xdg-desktop-portal fuse3 jq gcc pkgconf wayland wayland-protocols libxkbcommon dbus seatd ttf-dejavu >/dev/null
+            pacman -Q hyprland electron dolphin qt6-base gtk4 xdg-desktop-portal | tr "\n" " "; echo
+            dbus-uuidgen --ensure=/etc/machine-id
+            useradd -m -u "$UID_" tester
+            chmod 666 "$SMOKE_CARD" /dev/fuse; chmod u+s /usr/bin/fusermount3
+            SEATD_VTBOUND=0 seatd -u tester -l error &
+            rc=0
+            su tester -c "cd /src && export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd AQ_DRM_DEVICES=$SMOKE_CARD UQ_CAPTURE_DIR=/src/captures && timeout 900 scripts/electron-dnd-live.sh --portal" || rc=$?
+            # 77 (skipped) is a failure here: this job exists to run it.
+            exit "$rc"'
+      - name: Report
+        if: always()
+        run: '[ -f captures/electron-dnd.md ] && { echo "### Dragging files out of Electron"; echo; cat captures/electron-dnd.md; } >> "$GITHUB_STEP_SUMMARY" || true'
