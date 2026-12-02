@@ -19,6 +19,7 @@ import "file:$root/shell/core"
 ShellRoot {
     LauncherRoutes { id: routes }
     OsdRoutes { id: osd }
+    MediaRoutes { id: media }
     FloatingWindow {
         implicitWidth: 1600; implicitHeight: 200
         Column {
@@ -53,7 +54,7 @@ ShellRoot {
                 }
             }
         }
-        Component.onCompleted: console.log("LOADED", routes.routed, osd.routed)
+        Component.onCompleted: console.log("LOADED", routes.routed, osd.routed, media.routed)
     }
     // With no bridge answer yet, roles are null: a bar for every screen, no main display.
     QtObject {
@@ -65,7 +66,7 @@ ShellRoot {
 }
 QML
 out=$(env -u HYPRLAND_INSTANCE_SIGNATURE -u WAYLAND_DISPLAY QT_QPA_PLATFORM=offscreen timeout 30 qs -p "$tmp/shell.qml" --no-duplicate 2>&1)
-echo "$out" | grep -q 'LOADED true true' || { echo "FAIL: islands or launcher routes did not load"; echo "$out"; exit 1; }
+echo "$out" | grep -q 'LOADED true true true' || { echo "FAIL: islands or launcher routes did not load"; echo "$out"; exit 1; }
 for s in icon small medium large; do
     echo "$out" | grep -q "SIZE $s true" || { echo "FAIL: an island isn't as wide as its size ($s)"; echo "$out" | grep SIZE; exit 1; }
 done

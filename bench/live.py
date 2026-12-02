@@ -245,7 +245,7 @@ class Env:
 
 
 def spawn_summary(path, since, who):
-    """Which commands were started while idle, for the notes (the count alone says only that)."""
+    """Which commands were started (while idle, or since 0: at startup), for the notes (the count alone says only that)."""
     seen = {}
     for line in open(path, errors="replace"):
         m = re.search(r"execve\(\"([^\"]+)\", \[(.*?)\]", line)
@@ -371,6 +371,7 @@ def main():
             else:
                 t_up = time.time()
                 put("shell_startup_spawns", count_execve(slog), "count")
+                spawn_summary(slog, 0, "shell startup")
                 time.sleep(settle)
                 quiet_start(window)
                 t_idle = time.time()

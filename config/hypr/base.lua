@@ -552,11 +552,11 @@ hl.bind("XF86AudioMute",         hl.dsp.global("uq:mute"),        { locked = tru
 hl.bind("XF86AudioMicMute",      hl.dsp.global("uq:mic-mute"),    { locked = true })
 hl.bind("XF86MonBrightnessUp",   hl.dsp.global("uq:bright-up"),   { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.global("uq:bright-down"), { locked = true, repeating = true })
--- Media keys
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+-- Media keys go through the shell too (Mpris, the playing player); see shell/osd/MediaRoutes.qml.
+hl.bind("XF86AudioNext",  hl.dsp.global("uq:media-next"),       { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.global("uq:media-play-pause"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.global("uq:media-play-pause"), { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.global("uq:media-previous"),   { locked = true })
 
 -- Screen zoom (Settings › Accessibility sets the zoom the session starts with).
 hl.bind(mainMod .. " + CTRL + equal", function() uq.zoom(0.5) end,  { repeating = true })

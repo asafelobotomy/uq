@@ -67,6 +67,8 @@ ShellRoot {
 
     // The volume, mic and brightness keys, their OSD source, and the fallback OSD window.
     OsdRoutes {}
+    // The media keys (next, play/pause, previous) to the playing player.
+    MediaRoutes {}
     OsdWatch {}
     Osd {}
 

@@ -1,6 +1,7 @@
 //! uqctl: command-line client for uqd (`org.uq.Desktop1`).
 
 mod bridge;
+mod brightness_cmd;
 mod clip_cmd;
 mod diag_cmd;
 mod greeter_cmd;
@@ -144,6 +145,10 @@ async fn main() -> ExitCode {
             no_redact,
         } => return diag_cmd::report(crash, stdout, no_redact),
         _ => {}
+    }
+    if let Cmd::Brightness { change } = cli.cmd {
+        // sysfs and logind only: no uqd.
+        return brightness_cmd::main(change).await;
     }
     if let Cmd::Clip { cmd } = cli.cmd {
         // uqlip's own socket, not the desktop bus.

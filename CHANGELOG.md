@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.58] - 2026-12-02
+
 ### Fixed
 
 - **Dolphin's "Open with › Other application…" lists your apps.** Outside Plasma, KDE apps showed an empty "Choose application" window, because only Plasma's session names the menu file they read the list from (KDE bugs 486184 and 486209, a common report on Hyprland). uQ's session now sets `XDG_MENU_PREFIX` to the menu that is installed (Plasma's, else Arch's) and rebuilds KDE's app cache at login. A prefix you set yourself, or your own `applications.menu`, is kept.
@@ -15,6 +17,24 @@ All notable changes to uQ are listed here. The format follows
 ### Security
 
 - **Password prompts and the clipboard history stay out of screen shares.** uQ's password prompt (polkit), the keyring's unlock prompt, GnuPG's pinentry and the clipboard history show as a black box in a shared screen, a recording or a screenshot, so a call or a stream never shows a password field or what you copied.
+
+## [0.3.57] - 2026-12-02
+
+### Changed
+
+- One keyring: GNOME Keyring, which the login screen unlocks, now also keeps KDE apps' passwords
+  (Dolphin's network folders, Kate). Once per person, uQ points KDE Wallet at it
+  (`~/.config/kwalletrc`: `[KSecretD] Enabled=false`, `[Migration] MigrateTo3rdParty=true`), and
+  what a `kdewallet` already holds is copied over the first time a KDE app opens it (KDE Wallet
+  asks for that wallet's password once). The login screen no longer opens a KDE wallet, and
+  `kwallet-pam` is no longer an optional dependency. Someone who set `[KSecretD] Enabled` themselves
+  keeps their choice.
+- The media keys go through the shell (`uq:media-next`, `uq:media-play-pause`,
+  `uq:media-previous`) and act on the playing player through Mpris, as Now playing does. playerctl is
+  no longer used. A shortcut set to a media action in Settings › Shortcuts follows.
+- Brightness is uQ's own: `uqctl brightness [up|down|N%]` reads `/sys/class/backlight` and sets it
+  through logind (no root, no udev rule), on the same scale as before. brightnessctl is no longer a
+  dependency; pacman lists it as an orphan after the update if nothing else needs it.
 
 ## [0.3.56] - 2026-12-02
 

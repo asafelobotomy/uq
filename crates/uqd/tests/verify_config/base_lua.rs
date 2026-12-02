@@ -58,7 +58,9 @@ fn base_lua_osd_binds_are_locked() {
     }
     for line in base.lines() {
         assert!(
-            !(line.contains("wpctl") || line.contains("brightnessctl")),
+            !(line.contains("wpctl")
+                || line.contains("brightnessctl")
+                || line.contains("playerctl")),
             "exec bind left in base.lua: {line}"
         );
     }
