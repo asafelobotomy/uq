@@ -29,7 +29,7 @@ jobs:
         run: |
           docker run --rm --device "$SMOKE_CARD" -e SMOKE_CARD -e UID_="$(id -u)" -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash -c '
             set -e
-            pacman -Syu --noconfirm --needed hyprland xorg-xwayland electron dolphin python-gobject gtk4 jq socat gcc pkgconf wayland wayland-protocols libxkbcommon dbus seatd ttf-dejavu grim >/dev/null
+            pacman -Syu --noconfirm --needed hyprland xorg-xwayland electron dolphin python-gobject gtk4 python-pyqt6 qt6-wayland jq socat gcc pkgconf wayland wayland-protocols libxkbcommon dbus seatd ttf-dejavu grim >/dev/null
             pacman -Q hyprland electron dolphin gtk4 | tr "\n" " "; echo
             dbus-uuidgen --ensure=/etc/machine-id; useradd -m -u "$UID_" tester; chmod 666 "$SMOKE_CARD"
             SEATD_VTBOUND=0 seatd -u tester -l error &

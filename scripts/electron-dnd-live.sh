@@ -17,7 +17,7 @@ set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=scripts/lib-live.sh
 . "$root/scripts/lib-live.sh"
-modes="wayland x11" targets="dolphin gtk"
+modes="wayland x11" targets="dolphin qt gtk"
 while [ $# -gt 0 ]; do
     case "$1" in
         --modes) modes=${2:?}; shift ;;
@@ -110,6 +110,8 @@ start_pair() { # MODE TARGET
     case "$2" in
         dolphin) "${genv[@]}" QT_QPA_PLATFORM=wayland QT_LOGGING_RULES="kf.kio.*=true;qt.qpa.wayland*=true;kf.coreaddons*=true" dolphin --new-window "$dest" >"$tmp/target.log" 2>&1 &
                  ttitle='Dolphin|dest' ;;
+        qt) "${genv[@]}" QT_QPA_PLATFORM=wayland python3 "$fix/qt-target.py" >"$tmp/target.log" 2>&1 &
+            ttitle='^dnd-qt$' ;;
         gtk) "${genv[@]}" GDK_BACKEND=wayland GSK_RENDERER=cairo python3 "$fix/gtk-target.py" >"$tmp/target.log" 2>&1 &
              ttitle='^dnd-gtk$' ;;
     esac
@@ -121,9 +123,9 @@ start_pair() { # MODE TARGET
 stop_pair() { kill "$epid" "$tpid" 2>/dev/null; wait "$epid" "$tpid" 2>/dev/null; sleep 1; }
 
 drag_case() { # MODE TARGET SOURCE(file 25 25|uri 75 25|dl 25 75)
-    local m=$1 t=$2 s=$3 sx sy tx ty before got
+    local m=$1 t=$2 s=$3 sx sy tx ty before got entered=-
     case "$s" in file) set -- 25 25 ;; uri) set -- 75 25 ;; dl) set -- 25 75 ;; esac
-    rm -f "$dest"/*; before=$(grep -c GTKDROP "$tmp/target.log")
+    rm -f "$dest"/*; before=$(grep -cE 'GTKDROP|QTDROP' "$tmp/target.log")
     read -r sx sy <<<"$(point '^dnd-src$' "$1" "$2")"
     read -r tx ty <<<"$(point "$ttitle" 50 60)"
     send "move $sx $sy" "sleep 200" "button 272 down" "sleep 150"
@@ -136,14 +138,14 @@ drag_case() { # MODE TARGET SOURCE(file 25 25|uri 75 25|dl 25 75)
     send "sleep 1500"; drain
     case "$t" in
         dolphin) got=$(ls "$dest" | tr '\n' ' ') ;;
-        gtk) got=$(grep GTKDROP "$tmp/target.log" | tail -n +"$((before + 1))" | grep -v -e ready -e formats | head -n1 | cut -c9-) ;;
+        *) got=$(grep -E 'GTKDROP|QTDROP' "$tmp/target.log" | tail -n +"$((before + 1))" | grep -E ' (files|text) ' | head -n1 | cut -c8-)
+           entered=$(grep -E 'GTKDROP|QTDROP' "$tmp/target.log" | tail -n +"$((before + 1))" | grep -cE ' (formats|enter) ') ;;
     esac
     local res=dropped
     [ -n "$got" ] || res=nothing
-    row "$m" "$t" "$s" "$res ${got:+($got)}"
+    row "$m" "$t" "$s" "$res ${got:+($got)} entered=$entered"
     expect "$m-$t-$s" "$res"
-    # Unstick anything a failed drop left behind before the next case.
-    send "key Escape" "sleep 300"; drain
+    send "move 640 700" "sleep 500"; drain
 }
 
 abort_case() { # MODE TARGET HOW(escape|nowhere)
@@ -177,7 +179,7 @@ printf '| Electron on | Target | Drag | Result |\n|---|---|---|---|\n' | tee "$t
 for m in $modes; do
     for t in $targets; do
         start_pair "$m" "$t"
-        for s in file uri dl; do drag_case "$m" "$t" "$s"; done
+        for s in ${ELECTRON_DND_SOURCES:-file file file uri uri uri dl}; do drag_case "$m" "$t" "$s"; done
         abort_case "$m" "$t" escape
         abort_case "$m" "$t" nowhere
         echo "--- electron log ($m $t)"; grep '^DND' "$tmp/electron.log" | tr '\n' ' '; echo
@@ -186,6 +188,7 @@ for m in $modes; do
         stop_pair
     done
 done
-echo "--- Hyprland's drag lines"; grep -iE 'drag|dnd|offer' "$tmp/hypr.log" | tail -n 40
+echo "--- Hyprland's drag lines"
+grep -ihE 'drag|dnd|offer|data.?source|selection' "$tmp/hypr.log" "$rt"/hypr/*/hyprland.log 2>/dev/null | cut -c1-220 | sort | uniq -c | sort -rn | head -n 40
 [ -n "${UQ_CAPTURE_DIR:-}" ] && { mkdir -p "$UQ_CAPTURE_DIR"; cp "$tmp/report.md" "$UQ_CAPTURE_DIR/electron-dnd.md"; }
 exit "$bad"
