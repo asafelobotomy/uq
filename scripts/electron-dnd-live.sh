@@ -104,14 +104,14 @@ expect() { # CASE RESULT: fail when ELECTRON_DND_EXPECT names CASE=other-result
 start_pair() { # MODE TARGET
     local flags=(--no-sandbox --disable-gpu)
     [ "$1" = x11 ] && flags+=(--ozone-platform=x11) || flags+=(--ozone-platform=wayland)
-    "${genv[@]}" DND_FILE="$src" electron "${flags[@]}" "$fix/main.js" >"$tmp/electron.log" 2>&1 &
+    "${genv[@]}" DND_FILE="$src" ${ELECTRON_DND_WLDEBUG:+WAYLAND_DEBUG=client} electron "${flags[@]}" "$fix/main.js" >"$tmp/electron.log" 2>&1 &
     epid=$!; pids+=("$epid")
     wait_win '^dnd-src$' || fail "the Electron window never opened ($1)"
     sleep 1.5
     case "$2" in
         dolphin) "${genv[@]}" QT_QPA_PLATFORM=wayland QT_LOGGING_RULES="kf.kio.*=true;qt.qpa.wayland*=true;kf.coreaddons*=true" dolphin --new-window "$dest" >"$tmp/target.log" 2>&1 &
                  ttitle='Dolphin|dest' ;;
-        qt) "${genv[@]}" QT_QPA_PLATFORM=wayland python3 "$fix/qt-target.py" >"$tmp/target.log" 2>&1 &
+        qt) "${genv[@]}" QT_QPA_PLATFORM=wayland ${ELECTRON_DND_WLDEBUG:+WAYLAND_DEBUG=client} python3 "$fix/qt-target.py" >"$tmp/target.log" 2>&1 &
             ttitle='^dnd-qt$' ;;
         gtk) "${genv[@]}" GDK_BACKEND=wayland GSK_RENDERER=cairo python3 "$fix/gtk-target.py" >"$tmp/target.log" 2>&1 &
              ttitle='^dnd-gtk$' ;;
@@ -121,7 +121,12 @@ start_pair() { # MODE TARGET
     sleep 2.5
     echo "windows: $(clients | jq -c '[.[] | {title, xwayland, at, size}]')"
 }
-stop_pair() { kill "$epid" "$tpid" 2>/dev/null; wait "$epid" "$tpid" 2>/dev/null; sleep 1; }
+stop_pair() { # keeps the logs in $UQ_CAPTURE_DIR when ELECTRON_DND_KEEP is set
+    kill "$epid" "$tpid" 2>/dev/null; wait "$epid" "$tpid" 2>/dev/null; sleep 1
+    [ -n "${ELECTRON_DND_KEEP:-}" ] && [ -n "${UQ_CAPTURE_DIR:-}" ] || return 0
+    mkdir -p "$UQ_CAPTURE_DIR"; cp "$tmp/electron.log" "$UQ_CAPTURE_DIR/dnd-$m-$t-electron.log"
+    cp "$tmp/target.log" "$UQ_CAPTURE_DIR/dnd-$m-$t-target.log"
+}
 
 drag_case() { # MODE TARGET SOURCE(file 25 25|uri 75 25|dl 25 75)
     local m=$1 t=$2 s=$3 sx sy tx ty before got entered=-
@@ -180,7 +185,8 @@ printf '| Electron on | Target | Drag | Result |\n|---|---|---|---|\n' | tee "$t
 for m in $modes; do
     for t in $targets; do
         start_pair "$m" "$t"
-        for s in ${ELECTRON_DND_SOURCES:-file file file uri uri uri dl}; do drag_case "$m" "$t" "$s"; done
+        srcs=${ELECTRON_DND_SOURCES:-file file file uri uri uri dl}
+        for s in ${srcs//,/ }; do drag_case "$m" "$t" "$s"; done
         abort_case "$m" "$t" escape
         abort_case "$m" "$t" nowhere
         echo "--- electron log ($m $t)"; grep '^DND' "$tmp/electron.log" | tr '\n' ' '; echo
@@ -191,5 +197,6 @@ for m in $modes; do
 done
 echo "--- Hyprland's drag lines"
 grep -ihE 'drag|dnd|offer|data.?source|selection' "$tmp/hypr.log" "$rt"/hypr/*/hyprland.log 2>/dev/null | cut -c1-220 | sort | uniq -c | sort -rn | head -n 40
-[ -n "${UQ_CAPTURE_DIR:-}" ] && { mkdir -p "$UQ_CAPTURE_DIR"; cp "$tmp/report.md" "$UQ_CAPTURE_DIR/electron-dnd.md"; }
+[ -n "${UQ_CAPTURE_DIR:-}" ] && { mkdir -p "$UQ_CAPTURE_DIR"; cp "$tmp/report.md" "$UQ_CAPTURE_DIR/electron-dnd.md"
+    [ -n "${ELECTRON_DND_KEEP:-}" ] && cp "$rt"/hypr/*/hyprland.log "$UQ_CAPTURE_DIR/dnd-hyprland.log"; }
 exit "$bad"

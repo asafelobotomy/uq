@@ -33,7 +33,13 @@ jobs:
             pacman -Q hyprland electron dolphin gtk4 | tr "\n" " "; echo
             dbus-uuidgen --ensure=/etc/machine-id; useradd -m -u "$UID_" tester; chmod 666 "$SMOKE_CARD"
             SEATD_VTBOUND=0 seatd -u tester -l error &
-            su tester -c "cd /src && export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd UQ_CAPTURE_DIR=/src/captures && timeout 900 scripts/electron-dnd-live.sh --modes wayland --targets qt"'
+            su tester -c "cd /src && export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd UQ_CAPTURE_DIR=/src/captures ELECTRON_DND_KEEP=1 ELECTRON_DND_WLDEBUG=1 ELECTRON_DND_SOURCES=file,uri && timeout 900 scripts/electron-dnd-live.sh --modes wayland --targets qt"'
       - name: Report
         if: always()
         run: '[ -f captures/electron-dnd.md ] && cat captures/electron-dnd.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dnd-captures
+          path: captures/
+          if-no-files-found: ignore
