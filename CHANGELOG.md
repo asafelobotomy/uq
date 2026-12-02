@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.55] - 2026-12-02
+
+### Added
+
+- **Set as wallpaper, from Dolphin.** Right-click a picture in Dolphin and pick *Set as wallpaper*: the same change Settings makes, so `uqctl undo` takes it back. When it can't be done (uQ isn't running), a notification says why. kyko, oysterAV and crumbs add their own entries (*Open in kyko*, *Scan with oysterAV*, *Uninstall with crumbs…*); `docs/integrating.md` lists them and how an app adds one.
+
+### Fixed
+
+- **Plasma's "Set as Wallpaper" submenu is hidden in Dolphin on uQ.** It came with plasma-integration and only works with plasmashell running. uqd turns it off in `~/.config/kservicemenurc` while nothing there names it; Dolphin's Configure › Context Menu turns it back on.
+
 ## [0.3.54] - 2026-12-01
 
 ### Added

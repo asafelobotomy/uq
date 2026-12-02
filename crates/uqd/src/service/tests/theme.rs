@@ -187,6 +187,31 @@ async fn kde_terminal_is_named_while_hyprland_runs_and_never_replaced() {
 }
 
 #[tokio::test]
+async fn dolphin_shows_uqs_set_as_wallpaper_not_plasmas() {
+    let mut r = rig();
+    r.desktop.startup().await;
+    let conf = uq_core::servicemenus::conf_path(r.desktop.paths());
+    assert_eq!(
+        fs::read_to_string(&conf).unwrap(),
+        "[Show]\nwallpaperfileitemaction=false\n"
+    );
+    // Turned back on in Dolphin: kept.
+    fs::write(&conf, "[Show]\nwallpaperfileitemaction=true\n").unwrap();
+    r.desktop
+        .set_theme("gruvbox", Variant::Dark, Origin::Settings)
+        .await
+        .unwrap();
+    assert_eq!(
+        fs::read_to_string(&conf).unwrap(),
+        "[Show]\nwallpaperfileitemaction=true\n"
+    );
+    // Not in another desktop.
+    let mut off = rig_with(false, |_| {});
+    off.desktop.startup().await;
+    assert!(!uq_core::servicemenus::conf_path(off.desktop.paths()).exists());
+}
+
+#[tokio::test]
 async fn the_terminal_chosen_in_settings_reaches_kde_and_gtk_apps() {
     let mut r = rig();
     r.desktop.startup().await;

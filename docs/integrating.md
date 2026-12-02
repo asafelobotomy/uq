@@ -338,6 +338,39 @@ Checklist:
 - [ ] The program treats the desktop id as data and looks the app up itself.
 - [ ] `uqctl integrations check uq/` is clean.
 
+## Dolphin's right-click menu
+
+Dolphin is uQ's file manager, and its right-click menu takes KDE service menus: a package installs
+`/usr/share/kio/servicemenus/<app>-<action>.desktop` and Dolphin shows it at once, with no
+registration and no executable bit (that is only needed in `~/.local/share/kio/servicemenus`).
+uQ's apps ship one each, beside their other files:
+
+| Entry | On | Runs | File |
+|---|---|---|---|
+| Set as wallpaper | pictures uQ's wallpaper draws (png, jpeg, webp, jxl, avif) | `uqctl wallpaper set` (a notification when it fails) | uQ `packaging/kio/uq-set-wallpaper.desktop` |
+| Scan with oysterAV | files and folders | `oysterav PATH...`: the Scan tab scans exactly those | oysterAV `packaging/oysterav/oysterav-scan.desktop` |
+| Uninstall with crumbs… | AppImages, launchers in an `applications` folder | `crumbs uninstall --file PATH` in a terminal | crumbs `packaging/kio/crumbs-uninstall.desktop` |
+| Open in kyko | folders | `kyko --working-directory DIR` | kyko `packaging/kyko-open-here.desktop` |
+
+```ini
+[Desktop Entry]
+Type=Service
+MimeType=image/png;image/jpeg;      # all/all for any file or folder, inode/directory for folders
+X-KDE-Protocols=file                # local files only: the program gets a path, never a URL
+X-KDE-MaxNumberOfUrls=1             # when the program takes one path
+Terminal=true                       # an interactive program: KDE's terminal (kdeglobals), which uQ sets to the one chosen in Settings
+Actions=do-it
+
+[Desktop Action do-it]
+Name=Do it
+Icon=my-app
+Exec=my-app --flag %f               # %f one path, %F several
+```
+
+uqd hides Plasma's own "Set as Wallpaper" submenu in a uQ session (`[Show]
+wallpaperfileitemaction=false` in `~/.config/kservicemenurc`, only while the key is missing):
+it needs plasmashell. Dolphin's Configure › Context Menu turns it back on.
+
 ## Window rules
 
 An app can offer window rules, such as "open the emulators full screen on the game workspace".
