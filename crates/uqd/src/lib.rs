@@ -16,6 +16,7 @@ pub mod night;
 pub mod notify;
 mod outputs;
 pub mod pick;
+pub mod portal;
 pub mod power;
 mod profiles;
 mod reset;

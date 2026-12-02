@@ -7,6 +7,15 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **"Run on" in Fix this app reaches Electron apps again.** Electron 38 dropped the `ELECTRON_OZONE_PLATFORM_HINT` variable uQ set, so choosing Wayland or X11 for an Electron app (Discord, VS Code, Obsidian, Slack…) did nothing. uQ now also adds Electron's `--ozone-platform=` flag (and the size flag), as it does for Chromium browsers. The hint under Run on says that on X11 files can't be dragged out of the app into most other apps.
+- **uQ warns when files dragged out of browsers and Electron apps would drop as nothing.** They hand the file over through the Documents portal, and Dolphin and other Qt apps read it from there without falling back. uqd asks the portal for its folder at login (which also starts it) and logs START-005 for Settings › Problems when it doesn't answer.
+
+### Added
+
+- **A live check for dragging files out of Electron apps** (`scripts/electron-dnd-live.sh`, CI job `electron-dnd`): a stand-in Electron app drags files into Dolphin, a Qt and a GTK app on headless Hyprland, then checks input after an aborted drag. On Hyprland 0.57 an Electron app under XWayland can't drag into any Wayland app (Hyprland only bridges drags the other way), so uQ keeps Electron on Wayland.
+
 ## [0.3.56] - 2026-12-02
 
 ### Added

@@ -1,23 +1,33 @@
 #!/usr/bin/env bash
 # Dragging files out of an Electron app on a real (headless) Hyprland: a stand-in Electron app
 # (tests/live/fixtures/electron-dnd) drags a file three ways (webContents.startDrag, an HTML drag
-# with text/uri-list, DownloadURL) into Dolphin and into a GTK 4 drop target, once with Electron on
-# Wayland and once on X11 (XWayland). Then it aborts a drag (Escape, and a release over nothing) and
+# with text/uri-list, DownloadURL) into Dolphin, a Qt 6 and a GTK 4 drop target, with Electron on
+# Wayland and on X11 (XWayland). Then it aborts a drag (Escape, and a release over nothing) and
 # checks that clicks still reach both windows afterwards. The pointer and keyboard are virtual
 # (tests/live/tools/uqinput).
 #
-#   scripts/electron-dnd-live.sh [--modes "wayland x11"] [--targets "dolphin gtk"]
+#   scripts/electron-dnd-live.sh [--modes wayland,x11] [--targets dolphin,qt,gtk] [--portal]
 #
+# What it showed (Hyprland 0.57.2, Electron 44, Qt 6, KF6):
+# - On Wayland, every file drag reaches Dolphin, Qt and GTK apps, but only while the Documents
+#   portal runs: Chromium hands files to Qt through it, and Qt doesn't fall back to the plain path
+#   when it gets nothing. uqd checks the portal at login (START-005).
+# - Under XWayland nothing reaches a Wayland app: Hyprland only bridges drags from Wayland to X11.
+#   So forcing Electron onto X11 breaks dragging files out.
+# - An aborted drag leaves input working.
+#
+# --portal runs the Documents portal (needs /dev/fuse and a setuid fusermount3) and then expects
+# the Wayland drops above to land (ELECTRON_DND_EXPECT, CASE=dropped|nothing words, overrides).
 # Prints one line per case and writes them to $UQ_CAPTURE_DIR/electron-dnd.md. Needs Hyprland,
-# Xwayland, electron, dolphin, python-gobject + gtk4, jq, socat, gcc, wayland, libxkbcommon and a
-# DRM card (see scripts/smoke-in-container.sh). Exit 0 when it ran and every case in
-# ELECTRON_DND_EXPECT held, 77 when this environment can't run it, 1 otherwise. Without
-# ELECTRON_DND_EXPECT it only reports (exit 0).
+# Xwayland, electron, dolphin, python-gobject + gtk4, python-pyqt6, jq, gcc, wayland,
+# libxkbcommon and a DRM card. Exit 0 when it ran and the expectations held, 77 when this
+# environment can't run it, 1 otherwise. ELECTRON_DND_SOURCES (default "file uri dl"),
+# ELECTRON_DND_KEEP (keep the logs) and ELECTRON_DND_WLDEBUG (Wayland traces) help digging.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=scripts/lib-live.sh
 . "$root/scripts/lib-live.sh"
-modes="wayland x11" targets="dolphin qt gtk"
+modes="wayland,x11" targets="dolphin,qt,gtk"
 while [ $# -gt 0 ]; do
     case "$1" in
         --modes) modes=${2:?}; shift ;;
@@ -77,7 +87,8 @@ if [ -n "${ELECTRON_DND_PORTAL:-}" ]; then
     [ -x /usr/lib/xdg-document-portal ] && [ -e /dev/fuse ] || skip "no xdg-document-portal or /dev/fuse"
     env XDG_RUNTIME_DIR="$rt" DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" /usr/lib/xdg-document-portal -r >"$tmp/portal.log" 2>&1 &
     pids+=($!); sleep 2
-    echo "documents portal: $(ls -d "$rt/doc" 2>/dev/null || echo not mounted) $(tail -n 2 "$tmp/portal.log" | tr '\n' ' ')"
+    grep -q " $rt/doc " /proc/self/mountinfo || skip "the Documents portal didn't mount: $(tail -n 2 "$tmp/portal.log")"
+    : "${ELECTRON_DND_EXPECT:=wayland-dolphin-file=dropped wayland-dolphin-uri=dropped wayland-qt-file=dropped wayland-qt-uri=dropped wayland-gtk-file=dropped}"
 fi
 
 src=$tmp/src/drag-me.txt dest=$tmp/dest
@@ -194,7 +205,7 @@ printf '| Electron on | Target | Drag | Result |\n|---|---|---|---|\n' | tee "$t
 for m in ${modes//,/ }; do
     for t in ${targets//,/ }; do
         start_pair "$m" "$t"
-        srcs=${ELECTRON_DND_SOURCES:-file file file uri uri uri dl}
+        srcs=${ELECTRON_DND_SOURCES:-file uri dl}
         for s in ${srcs//,/ }; do drag_case "$m" "$t" "$s"; done
         abort_case "$m" "$t" escape
         abort_case "$m" "$t" nowhere

@@ -208,6 +208,13 @@ title = "A startup file couldn't be written"
 means = "uQ couldn't write a file it keeps for startup (environment, app flags, launcher files, the startup record)."
 fix = "The message names the file. Check the folder is writable."
 
+[[code]]
+id = "START-005"
+severity = "warn"
+title = "Files dragged out of browsers won't drop"
+means = "The Documents portal didn't answer at login. Browsers and Electron apps hand dragged files over through it, so files dragged out of them drop as nothing in Dolphin and other KDE apps."
+fix = "Run `systemctl --user status xdg-document-portal`. It needs the fuse3 package and /dev/fuse; reinstall xdg-desktop-portal if it is missing, then log out and back in."
+
 # ---- INTEG: other apps' integrations -------------------------------------------------------------
 [[code]]
 id = "INTEG-001"

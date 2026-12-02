@@ -1,8 +1,10 @@
 //! How a fix reaches an app: the launch command uQ's launch path and the autostart runner run,
 //! the launcher-file override for other launchers, and the session-wide switch variables.
-//! Pure: nothing here reads the disk or runs a process.
+//! Pure apart from one look at the disk: whether the program is an Electron app
+//! ([`super::electron`]), which takes the browsers' flags. Nothing here runs a process.
 
 use super::browsers::{PLATFORM_FLAG, SCALE_FLAG, browser_for};
+use super::electron::is_electron;
 use super::hypr::{PLATFORM_ENV, SCALE_ENV, STEAM_ID, SWITCH_ENV, SwitchKey, Value, switch_var};
 use super::{AppFix, Compat, Platform};
 use crate::desktop_entry::{
@@ -96,11 +98,12 @@ fn fix_env(fix: &AppFix, id: &str) -> Vec<(String, String)> {
     out
 }
 
-/// The arguments a fix adds after the program's own: a browser's platform and size flags, then
-/// the fix's extra options.
-fn extra_args(fix: &AppFix, id: &str) -> Vec<String> {
+/// The arguments a fix adds after the program's own: a browser's or an Electron app's platform
+/// and size flags, then the fix's extra options. `electron` says whether the program is an
+/// Electron app ([`super::electron::is_electron`]).
+fn extra_args(fix: &AppFix, id: &str, electron: bool) -> Vec<String> {
     let mut out = Vec::new();
-    if browser_for(id).is_some() {
+    if electron || browser_for(id).is_some() {
         if fix.platform != Platform::Auto {
             out.push(format!("{PLATFORM_FLAG}{}", fix.platform.as_str()));
         }
@@ -123,6 +126,26 @@ fn assignments(env: &[(String, String)]) -> impl Iterator<Item = String> + '_ {
 /// there is no `env` wrapper, but the flags and options are still added (F25). Without a fix
 /// the command is unchanged.
 pub fn argv(fix: Option<&AppFix>, id: &str, exec: Vec<String>) -> Result<Vec<String>, CompatError> {
+    let electron = fix.is_some()
+        && exec
+            .first()
+            .is_some_and(|p| needs_flags(fix) && is_electron(p));
+    argv_with(fix, id, exec, electron)
+}
+
+/// Whether a fix would add anything to an Electron app's command line (so the disk is only
+/// looked at when it matters).
+fn needs_flags(fix: Option<&AppFix>) -> bool {
+    fix.is_some_and(|f| f.platform != Platform::Auto || f.scale.is_some())
+}
+
+/// [`argv`] with the Electron check already made.
+pub fn argv_with(
+    fix: Option<&AppFix>,
+    id: &str,
+    exec: Vec<String>,
+    electron: bool,
+) -> Result<Vec<String>, CompatError> {
     let Some(fix) = fix else {
         return Ok(exec);
     };
@@ -130,7 +153,7 @@ pub fn argv(fix: Option<&AppFix>, id: &str, exec: Vec<String>) -> Result<Vec<Str
         return Err(CompatError::BadExec(NO_COMMAND.into()));
     }
     let env = fix_env(fix, id);
-    let extra = extra_args(fix, id);
+    let extra = extra_args(fix, id, electron);
     if env.is_empty() {
         return Ok(exec.into_iter().chain(extra).collect());
     }
@@ -185,7 +208,15 @@ pub fn override_text(
     id: &str,
 ) -> Result<Option<String>, CompatError> {
     let env = fix_env(fix, id);
-    let extra = extra_args(fix, id);
+    let electron = needs_flags(Some(fix))
+        && get_key(source, "Desktop Entry", "Exec")
+            .and_then(|raw| exec_tokens(&raw).ok())
+            .and_then(|l| match l.tokens.into_iter().next() {
+                Some(Token::Arg(p)) => Some(is_electron(&p)),
+                _ => None,
+            })
+            .unwrap_or(false);
+    let extra = extra_args(fix, id, electron);
     if env.is_empty() && extra.is_empty() {
         return Ok(None);
     }

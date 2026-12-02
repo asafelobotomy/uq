@@ -6,6 +6,7 @@ use crate::settings::{LiveOutput, SettingError};
 use crate::state::State;
 use serde_json::json;
 
+mod electron;
 mod launch;
 
 fn s(v: &[&str]) -> Vec<String> {
