@@ -42,6 +42,7 @@ optdepends=(
   'xzram: the Memory and swap page in Settings'
   'scale_tail: the Tailscale page and quick-settings tile'
   'reelo: the default media player, themed like uQ, with the Media player page'
+  'uqportal: uQ-themed file picker and Open with dialog for Firefox, Brave, Electron and Flatpak apps'
   'greetd: the uQ login screen (run0 uqctl greeter enable)'
   'networkmanager-openvpn: OpenVPN connections on the Network settings page'
   'sound-theme-freedesktop: the test sound on the Sound settings page'

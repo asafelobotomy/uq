@@ -1,11 +1,12 @@
 //! Apps and scaling (spec §6): five global switches and per-app fixes.
 //!
 //! The domain model (`Compat`), its strict write-time validation, its lenient load-time repair
-//! and the History summary. The names it renders are in [`hypr`] and [`browsers`]; the launch
+//! and the History summary. The names it renders are in [`hypr`] and [`browsers`] (and [`electron`] tells Electron apps apart); the launch
 //! command and the launcher-file override are built in [`launch`]. Every refusal is a plain
 //! sentence.
 
 pub mod browsers;
+pub mod electron;
 pub mod hypr;
 pub mod launch;
 mod summary;

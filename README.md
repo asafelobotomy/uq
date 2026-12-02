@@ -441,6 +441,12 @@ Five switches, each applying to apps started after the change:
 - **Run Electron apps on Wayland**, **Run Chromium-based browsers on Wayland**, **Qt apps prefer
   Wayland** (Wayland when an app can, X11 when it can't) and **Steam UI scale**.
 
+Keep Electron apps and browsers on Wayland if you drag files out of them. On Hyprland an X11
+(XWayland) app can't drag into Wayland apps such as Dolphin, and Electron 38 and newer run on
+Wayland by default anyway. Their file drags go through the Documents portal
+(`xdg-document-portal`), which uqd checks at login (problem code START-005). A per-app **Run on**
+reaches Electron apps through their `--ozone-platform=` flag, like the browsers'.
+
 **Blurry right now** lists the open older X11 apps, the ones that get stretched on a scaled
 screen, each with a **Fix this app** button. A fix sets an app's **Run on** (Automatic, Wayland
 or X11), its **Size** (100 % to 300 % in steps of 25 %), extra variables and launch options. It

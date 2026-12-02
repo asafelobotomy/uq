@@ -62,7 +62,7 @@ if menu_prefix == "" and not have_file("/etc/xdg/menus/applications.menu")
         end
     end
 end
-local session_env = "WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME DISPLAY XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME XDG_SESSION_TYPE XDG_SESSION_ID"
+local session_env = "WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME DISPLAY XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME XDG_SESSION_TYPE XDG_SESSION_ID GTK_USE_PORTAL"
 if menu_prefix ~= "" then
     session_env = session_env .. " XDG_MENU_PREFIX"
 end
@@ -97,6 +97,9 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- also themes plain Qt apps. Without it, plain Qt apps fall back to qt6ct (`uqctl setup`).
 local kde_theme = have_file("/usr/lib/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so")
 hl.env("QT_QPA_PLATFORMTHEME", kde_theme and "kde" or "qt6ct")
+-- With uqportal (uQ's file picker and Open with dialog) installed, GTK apps outside Flatpak
+-- (Firefox, Thunderbird, GIMP) ask the portal for their file dialogs too, so they get uQ's.
+if have_file("/usr/bin/uqportal") then hl.env("GTK_USE_PORTAL", "1") end
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -383,6 +386,15 @@ hl.layer_rule({
     enabled = true,
     match   = { namespace = "^(uq-bar-popup|uq-desktop-menu|uq-clip|uq-osd|uq-notif|uq-notif-centre|uq-polkit|uq-areapick|kyko)$" },
     no_anim = true,
+})
+-- uqportal's file picker and Open with dialog float in the middle of the screen, like the app
+-- dialogs they stand in for (an app's Wayland window handle doesn't always reach the portal).
+hl.window_rule({
+    name    = "uq-base:uqportal-dialogs",
+    enabled = true,
+    match   = { class = "^(io\\.github\\.asafelobotomy\\.uqportal)$" },
+    float   = true,
+    center  = true,
 })
 
 -- Password prompts and the clipboard history stay out of screen sharing, recordings and

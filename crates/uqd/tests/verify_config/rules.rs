@@ -80,6 +80,15 @@ pub(crate) fn hostile_rules_run_as_one_call_each() {
     assert!(!text.contains("hl.exec_cmd:\"x"), "{text}");
 }
 
+/// How many `call`s base.lua makes itself (its own window and layer rules, such as uqportal's
+/// floating dialogs and the shell's popups).
+fn base_rules(call: &str) -> usize {
+    std::fs::read_to_string(repo().join("config/hypr/base.lua"))
+        .unwrap()
+        .matches(call)
+        .count()
+}
+
 /// The app rules are one `hl.window_rule` call each, and the title never runs as code.
 #[test]
 pub(crate) fn app_rules_run_as_one_call_each() {
@@ -116,8 +125,12 @@ pub(crate) fn app_rules_run_as_one_call_each() {
         String::from_utf8_lossy(&out.stderr)
     );
     let count = |name: &str| text.lines().filter(|l| *l == name).count();
-    // Three from the rendered config, one from base.lua (password prompts).
-    assert_eq!(count("hl.window_rule"), rules().window.len() + 4, "{text}");
+    // Three from the rendered config, the rest from base.lua (password prompts, uqportal).
+    assert_eq!(
+        count("hl.window_rule"),
+        rules().window.len() + 3 + base_rules("hl.window_rule("),
+        "{text}"
+    );
     assert!(!text.contains("hl.exec_cmd:x"), "{text}");
 }
 
