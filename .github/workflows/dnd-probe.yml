@@ -2,6 +2,8 @@ name: dnd-probe
 on:
   push:
     branches: ['claude/project-thread-5id7d7']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
