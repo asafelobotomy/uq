@@ -27,8 +27,8 @@ fn the_terminal_runs_in_its_own_app_scope() {
 
 #[test]
 fn table_has_60_rows_58_bound() {
-    assert_eq!(defaults().len(), 76);
-    assert_eq!(defaults().iter().filter(|d| d.combo.is_some()).count(), 74);
+    assert_eq!(defaults().len(), 77);
+    assert_eq!(defaults().iter().filter(|d| d.combo.is_some()).count(), 75);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn default_combos_parse_and_never_conflict() {
         let c = parse(d.combo.unwrap()).unwrap_or_else(|e| panic!("{}: {e}", d.id));
         assert!(seen.insert(c), "{} repeats a combo", d.id);
     }
-    assert_eq!(seen.len(), 74);
+    assert_eq!(seen.len(), 75);
 }
 
 #[test]

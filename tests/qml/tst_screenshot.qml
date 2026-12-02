@@ -39,4 +39,21 @@ TestCase {
         compare(S.viewerCommand("/a/-b.png", false), ["uqview", "--", "/a/-b.png"]);
         compare(S.viewerCommand("/a/b c.png", true), ["uqview", "--markup", "/a/b c.png"]);
     }
+
+    function test_video() {
+        compare(S.showVideo("/v/Recording_1.mp4", "/run/user/1/uq-record-1.png"),
+                { path: "/v/Recording_1.mp4", copied: false, video: true, thumb: "/run/user/1/uq-record-1.png" });
+        compare(S.showVideo("/v/r.webm", "").thumb, "");
+        compare(S.showVideo("/v/r.mkv", "../x.png").thumb, "");
+        compare(S.showVideo("/v/r.png", ""), null);
+        compare(S.showVideo("v/r.mp4", ""), null);
+        compare(S.showVideo("/v/../r.mp4", ""), null);
+        compare(S.status({ video: true, copied: false }, false, false), "Recording saved");
+        compare(S.status({ video: true, copied: true }, false, false), "Recording copied");
+        compare(S.playerCommand("/v/-r.mp4"), ["reelo", "--", "/v/-r.mp4"]);
+        var c = S.copyCommand({ video: true, path: "/v/a b.mp4" });
+        compare(c[c.length - 1], "file:///v/a%20b.mp4");
+        verify(c[2].indexOf("text/uri-list") > 0);
+        compare(S.copyCommand({ path: "/p/a.png" }).slice(3), ["sh", "/p/a.png"]);
+    }
 }

@@ -51,7 +51,7 @@ async fn desktop_proxy_matches_the_interface() {
     assert_eq!(proxy.list_windows().await.unwrap(), "[]");
     let binds: serde_json::Value =
         serde_json::from_str(&proxy.list_binds().await.unwrap()).unwrap();
-    assert_eq!(binds["binds"].as_array().unwrap().len(), 76);
+    assert_eq!(binds["binds"].as_array().unwrap().len(), 77);
     assert!(
         serde_json::from_str::<serde_json::Value>(&proxy.explain("keybinds").await.unwrap())
             .unwrap()

@@ -11,6 +11,17 @@ All notable changes to uQ are listed here. The format follows
 
 - **PDFs open in uQview.** uQview 0.2.0 reads PDFs, so Settings › Default apps offers it (marked as a uQ app) for PDF documents, and at login uQ gives it PDFs when you have never chosen an app for them, as it does for pictures, videos and music.
 
+## [0.3.56] - 2026-12-02
+
+### Added
+
+- **Screen recording.** Shift+Print opens the area picker: drag out an area, click a window, or press Enter (or Screen) for the whole screen; Sound adds what the computer plays. While it records, the Status island on the bar shows a red dot, the time so far and a stop square: click it, or press Shift+Print again, to stop. The video is saved to `~/Videos/Screencasts` and shown in the same preview card as screenshots, with a still of its first frame: Copy puts the file on the clipboard, Open plays it in reelo. The new `uq-record` records with `gpu-screen-recorder` (hardware encoding, with a CPU fallback), or `wf-recorder` where that isn't installed.
+- **The shell draws the area picker for screenshots too.** Print (an area) now opens uQ's own picker in place of slurp: windows light up under the pointer with their size, so a click takes just that window, and the selection shows its size as you drag. slurp is only used when the shell isn't running.
+
+### Changed
+
+- **Ctrl+Print takes a screenshot of the screen** (it was Shift+Print, which now records). A Shift+Print you set yourself in Keyboard shortcuts stays yours.
+
 ## [0.3.55] - 2026-12-02
 
 ### Added
