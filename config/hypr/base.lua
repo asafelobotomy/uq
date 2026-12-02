@@ -41,8 +41,35 @@ hl.monitor({
 -- `uq-dev session` (a nested dev desktop, docs/developing.md) sets UQ_DEV_SESSION and runs a
 -- checkout's own uqd and shell: there both hooks do nothing, or they would repoint the installed
 -- uqd and shell at the nested session and stop them, bar and all, when it closes.
+local function have_file(path)
+    local f = io.open(path, "r")
+    if f then f:close() end
+    return f ~= nil
+end
+-- KDE apps (Dolphin's "Open with › Other application…", the "Choose application" window) list
+-- programs from the XDG menu file `${XDG_MENU_PREFIX}applications.menu`. Only Plasma's own
+-- session sets that prefix, so on any other desktop the file isn't found and the list is empty
+-- (KDE bugs 486184 and 486209). Name the menu that is installed: Plasma's comes with
+-- plasma-integration, Arch's with archlinux-xdg-menu. A prefix or menu the user set up is kept.
+local menu_prefix = os.getenv("XDG_MENU_PREFIX") or ""
+if menu_prefix == "" and not have_file("/etc/xdg/menus/applications.menu")
+    and not have_file((os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")) .. "/menus/applications.menu") then
+    for _, prefix in ipairs({ "plasma-", "arch-" }) do
+        if have_file("/etc/xdg/menus/" .. prefix .. "applications.menu") then
+            menu_prefix = prefix
+            hl.env("XDG_MENU_PREFIX", prefix)
+            break
+        end
+    end
+end
 local session_env = "WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME DISPLAY XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME XDG_SESSION_TYPE XDG_SESSION_ID"
+if menu_prefix ~= "" then
+    session_env = session_env .. " XDG_MENU_PREFIX"
+end
 hl.on("hyprland.start", function()
+    -- KDE's app cache (ksycoca) is rebuilt once the menu is named, so a cache from a session
+    -- without it doesn't keep the list empty.
+    hl.exec_cmd("command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 --noincremental >/dev/null 2>&1")
     hl.exec_cmd("test -n \"$UQ_DEV_SESSION\" || { dbus-update-activation-environment --systemd " .. session_env .. "; systemctl --user restart uqd.service; systemctl --user restart uq-shell.service; systemctl --user -q is-enabled scdr-session.service && systemctl --user restart scdr-session.service; }")
 end)
 -- The shell and uqlip are stopped here and waited for (os.execute blocks; exec_cmd doesn't):
@@ -68,11 +95,6 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Qt apps get uQ's colours, icons, fonts and widget style from ~/.config/kdeglobals through
 -- plasma-integration's `kde` platform theme (Dolphin and every other KDE app need it), which
 -- also themes plain Qt apps. Without it, plain Qt apps fall back to qt6ct (`uqctl setup`).
-local function have_file(path)
-    local f = io.open(path, "r")
-    if f then f:close() end
-    return f ~= nil
-end
 local kde_theme = have_file("/usr/lib/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so")
 hl.env("QT_QPA_PLATFORMTHEME", kde_theme and "kde" or "qt6ct")
 
@@ -361,6 +383,22 @@ hl.layer_rule({
     enabled = true,
     match   = { namespace = "^(uq-bar-popup|uq-desktop-menu|uq-clip|uq-osd|uq-notif|uq-notif-centre|uq-polkit|uq-areapick|kyko)$" },
     no_anim = true,
+})
+
+-- Password prompts and the clipboard history stay out of screen sharing, recordings and
+-- screenshots: a call or a stream shows a black box where they are. uQ's own prompt (polkit) and
+-- clipboard popup are layers; the keyring's unlock prompt and GnuPG's pinentry are windows.
+hl.layer_rule({
+    name            = "uq-base:private-layers",
+    enabled         = true,
+    match           = { namespace = "^(uq-polkit|uq-clip)$" },
+    no_screen_share = true,
+})
+hl.window_rule({
+    name            = "uq-base:private-prompts",
+    enabled         = true,
+    match           = { class = "^(gcr-prompter|org\\.gnome\\.Gcr\\.Prompter|pinentry.*|org\\.gnupg\\.pinentry.*|org\\.kde\\.polkit-kde-authentication-agent-1|hyprpolkitagent|org\\.kde\\.kwalletd6?|org\\.kde\\.ksecretd)$" },
+    no_screen_share = true,
 })
 
 ---------------

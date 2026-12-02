@@ -39,6 +39,7 @@ pkgbase = uq
 	depends = inter-font
 	depends = ttf-jetbrains-mono
 	depends = xdg-desktop-portal-gtk
+	depends = xdg-desktop-portal-hyprland
 	depends = libnotify
 	depends = hyprsunset
 	depends = libxkbcommon

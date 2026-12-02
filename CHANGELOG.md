@@ -7,6 +7,15 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Dolphin's "Open with › Other application…" lists your apps.** Outside Plasma, KDE apps showed an empty "Choose application" window, because only Plasma's session names the menu file they read the list from (KDE bugs 486184 and 486209, a common report on Hyprland). uQ's session now sets `XDG_MENU_PREFIX` to the menu that is installed (Plasma's, else Arch's) and rebuilds KDE's app cache at login. A prefix you set yourself, or your own `applications.menu`, is kept.
+- **Screen sharing works on an install without Bindle.** `xdg-desktop-portal-hyprland` (the part that lets browsers, Discord and OBS share a screen or window on Hyprland) is now a dependency; it was only an optional package of Hyprland, so a plain `uq` install from the AUR had no working screen share.
+
+### Security
+
+- **Password prompts and the clipboard history stay out of screen shares.** uQ's password prompt (polkit), the keyring's unlock prompt, GnuPG's pinentry and the clipboard history show as a black box in a shared screen, a recording or a screenshot, so a call or a stream never shows a password field or what you copied.
+
 ## [0.3.56] - 2026-12-02
 
 ### Added
