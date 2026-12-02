@@ -29,6 +29,7 @@ Pages added since the first five above (all on `uq_api` 3, each checked by the s
 | Game library | `romforge` | [romforge](https://github.com/asafelobotomy/romforge) | A read-only view of the library with simple options; the rest stays in the app | `romforge` / `romforge-bin` |
 | Emoji and macros | `emobie` | [emobie](https://github.com/asafelobotomy/emobie) | Settings, macros and deleted macros | `emobie` |
 | Picture viewer | `uqview` | [uqview](https://github.com/asafelobotomy/uqview) | Makes uQview the app for pictures, and its viewing and mark-up options | `uqview` |
+| Task manager | `uqtasks` | [uqtasks](https://github.com/asafelobotomy/uqtasks) | The view it opens in, system processes, asking before End task, how often it samples, the CPU scale and graphics use per process | `uqtasks` |
 | Text editor | `uqword` | [uqword](https://github.com/asafelobotomy/uqword) | Makes uQword the app for text, code and Markdown, its wrapping, indent, saving and session options, and the notes folder | `uqword` |
 | Bindle | `bindle` | [bindle](https://github.com/asafelobotomy/bindle) | The setup Bindle last applied, bindleUP (check and update with progress), what's new, and what Bindle changed with undo | `bindle` |
 

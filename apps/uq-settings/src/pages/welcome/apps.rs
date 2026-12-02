@@ -25,7 +25,7 @@ pub struct App {
     pub bins: &'static [&'static str],
 }
 
-pub const APPS: [App; 18] = [
+pub const APPS: [App; 19] = [
     App {
         id: "noti-fi",
         name: "noti-fi",
@@ -129,6 +129,14 @@ pub const APPS: [App; 18] = [
         package: "uqword",
         integrations: &["uqword"],
         bins: &["uqword"],
+    },
+    App {
+        id: "uqtasks",
+        name: "uQ Tasks",
+        description: "Shows what is running by app, ends what hangs, and graphs every device.",
+        package: "uqtasks",
+        integrations: &["uqtasks"],
+        bins: &["uqtasks"],
     },
     App {
         id: "reelo",

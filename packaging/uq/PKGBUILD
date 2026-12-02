@@ -55,6 +55,7 @@ optdepends=(
   'wl-clipboard: copy screenshots to the clipboard (Copy in the preview)'
   'uqview: Mark up and Open in the screenshot preview; the image and PDF viewer'
   'uqword: the text editor and notes, themed like uQ, with the Text editor page'
+  'uqtasks: the task manager the system monitor opens, with the Task manager page'
 )
 # Keep !lto: rustc links with lld, and makepkg's LTO flags make the cxx-qt C++ objects unreadable to it.
 options=(!lto)
