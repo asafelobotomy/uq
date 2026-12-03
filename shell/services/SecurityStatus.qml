@@ -11,6 +11,11 @@ import "../logic/security.js" as Sec
 // bar: every 30 s, every 3 s while a scan runs, every 15 s while setup is pending. While oyst-cli
 // isn't installed it looks again every 5 minutes.
 //
+// Tamper protection: oysterAV's root-owned policy file says whether protection was turned on. When
+// oyst-cli is gone while that file still says on, `alarm` is "missing"; when oysterAV is there
+// and protection isn't on, it is "off" (security.js alarm). Each is logged once (SEC-001, SEC-002,
+// for Settings, Problems) and sends one critical notification.
+//
 // Notifications (`notify-send`): one when the state gets worse than the last one sent, and one
 // when first-time setup is needed. If the notification server isn't up yet (it takes its name a
 // few seconds after the shell starts) it tries again, every 10 s, up to 6 times.
@@ -31,6 +36,14 @@ Singleton {
     // shell.bar.options.security.notify: off, the island only shows the state.
     readonly property bool notify: (BarLayout.options.security || ({})).notify !== false
 
+    // oyst-cli couldn't be started at the last look.
+    property bool missing: false
+    // "on", "off" or "" from oysterAV's policy file (UQ_OYST_POLICY names another file, for tests).
+    property string policy: ""
+    readonly property string alarm: setupNeeded ? "" : Sec.alarm(missing, policy, summary)
+    // The alarm a notification has gone out for.
+    property string alarmNotified: ""
+
     readonly property bool setupNeeded: Sec.setupNeeded(summary)
     readonly property string state: summary ? String(summary.state) : ""
     readonly property var reasons: summary && Array.isArray(summary.reasons)
@@ -45,6 +58,24 @@ Singleton {
             setupNotified = false;
     }
     onWantedChanged: if (wanted) refresh()
+    onAlarmChanged: {
+        if (alarm === "missing")
+            console.warn("uq[SEC-001] oysterAV is missing while its protection is on");
+        else if (alarm === "off")
+            console.warn("uq[SEC-002] oysterAV's tamper protection is off");
+        else
+            alarmNotified = "";
+        maybeNotify();
+    }
+
+    property FileView policyFile: FileView {
+        path: Quickshell.env("UQ_OYST_POLICY") || "/etc/oysterav/policy.toml"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.policy = Sec.policyState(text())
+        onLoadFailed: root.policy = ""
+    }
 
     function rank(s) {
         return s === "threat" ? 2 : (s === "warning" ? 1 : 0);
@@ -54,6 +85,17 @@ Singleton {
     // cleaned to plain words so they can't look like options.
     function maybeNotify() {
         if (!notify)
+            return;
+        if (alarm !== "" && alarmNotified !== alarm) {
+            if (notifier.running)
+                return;
+            notifier.command = ["notify-send", "--app-name=oysterAV", "--icon=security-low",
+                "--urgency", "critical", "Security: " + Sec.alarmWord(alarm), Sec.alarmBody(alarm)];
+            notifier.target = "alarm:" + alarm;
+            notifier.running = true;
+            return;
+        }
+        if (missing)
             return;
         if (setupNeeded) {
             if (setupNotified || notifier.running)
@@ -87,10 +129,14 @@ Singleton {
         onExited: function (code) {
             if (code === 0) {
                 root.retries = 0;
-                if (target === "setup")
+                if (target.indexOf("alarm:") === 0) {
+                    root.alarmNotified = target.slice(6);
+                    root.maybeNotify();
+                } else if (target === "setup") {
                     root.setupNotified = true;
-                else
+                } else {
                     root.notified = target;
+                }
             } else if (root.retries < 6) {
                 root.retries += 1;
                 root.retry.restart();
@@ -113,6 +159,7 @@ Singleton {
                     if (Sec.readable(d)) {
                         root.summary = d;
                         root.failed = false;
+                        root.missing = false;
                         root.maybeNotify();
                         return;
                     }
@@ -132,6 +179,7 @@ Singleton {
                 return;
             if (!didStart) {
                 root.failed = true;
+                root.missing = true;
                 root.missingAt = Date.now();
             }
             didStart = false;
@@ -144,6 +192,7 @@ Singleton {
         if (missingAt > 0 && Date.now() - missingAt < missingMs)
             return;
         missingAt = 0;
+        policyFile.reload();
         poll.running = true;
     }
     // Ask again soon (a scan started from the popup shows up in the summary a moment later).

@@ -125,7 +125,15 @@ jobs:
           [ "v$ver" = "$TAG" ] || { echo "::error::the PKGBUILD is $PACKAGE $ver, not $TAG"; exit 1; }
       - name: Build the package
         run: |
-          su builder -c 'cd ~/src && makepkg --syncdeps --noconfirm --nocheck'
+          # Dependencies from Arch's repositories only: makepkg --syncdeps stops at an AUR one
+          # (uq-hyprland-pin). Those are runtime dependencies, not needed to build.
+          deps=$(su builder -c 'cd ~/src && makepkg --printsrcinfo' | sed -n 's/^\t\(depends\|makedepends\) = //p' | sort -u)
+          repo=()
+          for d in $deps; do
+            if p=$(pacman -Sddp --print-format %n -- "$d" 2>/dev/null); then repo+=("$p"); else echo "not in Arch's repositories, left out: $d"; fi
+          done
+          pacman -S --needed --noconfirm --asdeps "${repo[@]}"
+          su builder -c 'cd ~/src && makepkg --nodeps --noconfirm --nocheck'
           mkdir -p built
           cp /home/builder/src/*.pkg.tar.zst built/
           ls -l built

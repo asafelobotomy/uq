@@ -7,6 +7,8 @@
 # A stub `oyst-cli` answers `status summary` the way oysterAV does, with a scan that advances 4%
 # a second once `oyst-cli scan` has been run from the island's popup. Checks: the island reads
 # "Scanning NN%" while it runs and "Protected" after, and the popup opens with the bar showing.
+# Then tamper protection: with it off the island reads "Protection is off", and with oyst-cli gone
+# while the policy file still says on it stays on the bar and reads "oysterAV missing".
 # With UQ_CAPTURE_DIR set (CI does) it keeps screenshots and a GIF. Exit 0 when it ran and the
 # checks held; 77 when this environment can't run it; 1 when a check failed.
 set -u
@@ -33,6 +35,7 @@ mkdir -p "$tmp/bin" "$tmp/oyst" "$tmp/data/icons/hicolor/48x48/apps"
 cp "$root/tests/live/fixtures/oysterav.png" "$tmp/data/icons/hicolor/48x48/apps/oysterav.png"
 echo -1 >"$tmp/oyst/pct"
 echo ok >"$tmp/oyst/state"
+echo '[]' >"$tmp/oyst/checks"
 cat >"$tmp/bin/oyst-cli" <<SH
 #!/bin/sh
 d="$tmp/oyst"
@@ -45,7 +48,7 @@ case "\$1 \$2" in
         s='"scanning":false,"scan_progress":null'
     fi
     st=\$(cat "\$d/state")
-    echo '{"schema":1,"state":"'\$st'","reasons":[],'\$s',"last_scan_age_hours":2,"last_scan_profile":"quick","last_scan_state":"done","open_findings":0,"signature_age_hours":3,"signatures_stale":false,"quarantine_count":0,"checks":[],"setup_completed":true}'
+    echo '{"schema":1,"state":"'\$st'","reasons":[],'\$s',"last_scan_age_hours":2,"last_scan_profile":"quick","last_scan_state":"done","open_findings":0,"signature_age_hours":3,"signatures_stale":false,"quarantine_count":0,"checks":'"\$(cat "\$d/checks")"',"setup_completed":true}'
     ;;
 "scan --profile")
     ( i=0; while [ \$i -le 100 ]; do echo \$i >"\$d/pct"; i=\$((i + 4)); sleep 1; done; echo -1 >"\$d/pct" ) >/dev/null 2>&1 &
@@ -109,7 +112,7 @@ sleep 0.5
 
 shell_env=(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" HYPRLAND_INSTANCE_SIGNATURE="$sig"
     DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" PATH="$tmp/bin:$(dirname "$uqctl"):$PATH"
-    XDG_STATE_HOME="$tmp/state" XDG_DATA_DIRS="$tmp/data:/usr/local/share:/usr/share" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
+    XDG_STATE_HOME="$tmp/state" UQ_OYST_POLICY="$tmp/oyst/policy.toml" XDG_DATA_DIRS="$tmp/data:/usr/local/share:/usr/share" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
 "${shell_env[@]}" qs -p "$tmp/harness/shell.qml" --no-duplicate >"$tmp/qs.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 1 50); do hc layers -j | grep -q uq-bar && break; sleep 0.2; done
@@ -167,6 +170,29 @@ sleep 1; still 5-warning
 echo threat >"$tmp/oyst/state"
 wait_word 'Threat found' 40 || check "the island never said Threat found, reads: $(word)"
 sleep 1; still 6-threat
+
+# Tamper protection off: red, with the fix as the popup's first row.
+echo ok >"$tmp/oyst/state"
+echo '[{"id":"protection","state":"warning","detail":"Protection is off"}]' >"$tmp/oyst/checks"
+wait_word 'Protection is off' 40 || check "the island never said Protection is off, reads: $(word)"
+sleep 1; still 7-protection-off
+click $cx $cy
+still 8-protection-off-popup
+send "key Escape" "sleep 500"; drain
+# On again: the policy file says so and the check is fine.
+printf 'protection = "on"\nchanged_by = "tester"\n' >"$tmp/oyst/policy.toml"
+echo '[{"id":"protection","state":"ok","detail":"Protection is on and guarded"}]' >"$tmp/oyst/checks"
+wait_word 'Protected' 40 || check "the island never went back to Protected, reads: $(word)"
+# oysterAV's program goes while protection is on: the island stays and says so.
+rm -f "$tmp/bin/oyst-cli"
+wait_word 'oysterAV missing' 45 || check "the island never said oysterAV missing, reads: $(word)"
+grep 'WORD' "$tmp/qs.log" | tail -n1 | grep -q 'WORD true' || check "the island hid while oysterAV is missing"
+sleep 1; still 9-missing
+click $cx $cy
+still 10-missing-popup
+send "key Escape" "sleep 500"; drain
+grep -q 'uq\[SEC-001\]' "$tmp/qs.log" || check "SEC-001 was not logged"
+grep -q 'uq\[SEC-002\]' "$tmp/qs.log" || check "SEC-002 was not logged"
 
 grep -qE 'TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|Cannot read property|is not a function|[A-Za-z]+\.qml:[0-9]+:[0-9]*:? ' "$tmp/qs.log" &&
     { grep -E 'TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|Cannot read property|is not a function|[A-Za-z]+\.qml:[0-9]+:[0-9]*:? ' "$tmp/qs.log" | head -n 10; check "QML errors"; }
