@@ -43,6 +43,7 @@ pkgbase = uq
 	depends = hyprsunset
 	depends = libxkbcommon
 	depends = xkeyboard-config
+	depends = kio-admin
 	optdepends = plasma5-integration: Qt 5 apps follow the uQ theme (with kvantum-qt5)
 	optdepends = kvantum-qt5: the uQ widget style for Qt 5 apps
 	optdepends = kyko: default terminal (SUPER+Return)
