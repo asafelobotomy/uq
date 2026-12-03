@@ -8,7 +8,9 @@
 //! - the full path in the location bar and the title bar;
 //! - file details in a tooltip on hover, and a full-width status bar with the zoom slider;
 //! - archives (zip, tar) open as folders;
-//! - folder sizes are the size of their contents, not a count of items;
+//! - folder sizes are the size of everything inside, counted 20 levels deep (Dolphin's most),
+//!   not a count of items;
+//! - dates are the exact date and time, not "Yesterday" or "5 minutes ago";
 //! - "Copy To" and "Move To" in the right-click menu;
 //! - the Details view, with Name, Size, Modified and Type columns, and hidden files sorted last.
 //!   This goes in Dolphin's global view properties, only while they hold nothing but what Dolphin
@@ -29,6 +31,8 @@ pub const DOLPHINRC: &[(&str, &str, &str)] = &[
     ("[General]", "ShowZoomSlider", "true"),
     ("[General]", "BrowseThroughArchives", "true"),
     ("[ContentDisplay]", "DirectorySizeMode", "ContentSize"),
+    ("[ContentDisplay]", "RecursiveDirectorySizeLimit", "20"),
+    ("[ContentDisplay]", "UseShortRelativeDates", "false"),
     ("[ContextMenu]", "ShowCopyMoveMenu", "true"),
 ];
 

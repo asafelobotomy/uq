@@ -10,6 +10,7 @@ pub mod desktop_entry;
 pub mod diag;
 pub mod dolphin;
 pub mod dolphin_defaults;
+pub mod dolphin_places;
 pub mod env;
 pub mod flatpak;
 pub mod fuzzy;

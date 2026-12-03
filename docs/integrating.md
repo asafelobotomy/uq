@@ -387,9 +387,14 @@ setting is missing, so a choice made in Dolphin is kept:
   `~/.local/state/uq/dolphin-defaults`, so a later change in Dolphin, even back to Dolphin's own
   default, is kept: the full path in the location and title bars, tooltips on hover, a
   full-width status bar with the zoom slider and free space, archives browsed as folders,
-  folder sizes as the size of their contents, "Copy To" and "Move To" in the menu, and the
+  folder sizes as the size of everything inside (20 levels deep, Dolphin's most), exact dates
+  and times, "Copy To" and "Move To" in the menu, and the
   Details view (Name, Size, Modified, Type) with hidden files sorted last. The view goes in
   Dolphin's global view properties only while they choose nothing yet.
+- The Places panel gets more quick links, once (`uq_core::dolphin_places`, marker
+  `~/.local/state/uq/dolphin-places`): Videos and `~/Projects` when those folders exist, Root
+  (`/`), and Recent Files and Recent Locations. A place already there, even hidden, is left
+  alone, and one the user removes stays removed.
 - uQ depends on `kio-admin`, so Dolphin's "Open as Administrator" (on folders and files you
   can't change) and "Act as Administrator" work out of the box, through uQ's polkit agent.
 

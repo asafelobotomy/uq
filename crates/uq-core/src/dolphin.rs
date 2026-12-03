@@ -10,7 +10,8 @@
 //!   `kdeglobals` to the user;
 //! - its Places panel gets "Screenshots" under Pictures, where uq-screenshot saves, once: a place
 //!   the user removes stays removed;
-//! - its settings start from the most informative ones, once (`crate::dolphin_defaults`).
+//! - its settings start from the most informative ones, once (`crate::dolphin_defaults`), and
+//!   its Places panel gets more quick links, once (`crate::dolphin_places`).
 
 use crate::atomic::atomic_write;
 use crate::paths::Paths;
@@ -113,23 +114,30 @@ pub fn with_terminal_panel(existing: &str, konsole: bool) -> Option<String> {
     }
 }
 
-/// The Pictures folder `~/.config/user-dirs.dirs` names, else `~/Pictures`.
-pub fn pictures_dir(config_home: &Path, home: &Path) -> PathBuf {
+/// The folder `~/.config/user-dirs.dirs` names for `key` (such as `PICTURES`), else
+/// `~/<fallback>`.
+pub fn user_dir(config_home: &Path, home: &Path, key: &str, fallback: &str) -> PathBuf {
     let dirs = std::fs::read_to_string(config_home.join("user-dirs.dirs")).unwrap_or_default();
+    let prefix = format!("XDG_{key}_DIR=");
     dirs.lines()
-        .filter_map(|l| l.trim().strip_prefix("XDG_PICTURES_DIR="))
+        .filter_map(|l| l.trim().strip_prefix(prefix.as_str()))
         .map(|v| v.trim().trim_matches('"'))
         .map(|v| match v.strip_prefix("$HOME") {
             Some(rest) => home.join(rest.trim_start_matches('/')),
             None => PathBuf::from(v),
         })
         .find(|p| p.is_absolute())
-        .unwrap_or_else(|| home.join("Pictures"))
+        .unwrap_or_else(|| home.join(fallback))
+}
+
+/// The Pictures folder `~/.config/user-dirs.dirs` names, else `~/Pictures`.
+pub fn pictures_dir(config_home: &Path, home: &Path) -> PathBuf {
+    user_dir(config_home, home, "PICTURES", "Pictures")
 }
 
 /// `file://` URL of `path` as KDE writes it in `user-places.xbel` (spaces and other unsafe
 /// characters percent-encoded).
-fn file_url(path: &Path) -> String {
+pub(crate) fn file_url(path: &Path) -> String {
     let mut out = String::from("file://");
     for b in path.to_string_lossy().bytes() {
         match b {
@@ -146,29 +154,13 @@ fn file_url(path: &Path) -> String {
 /// `pictures` (else before the first non-file place, else at the end), or `None` when the file
 /// already has one for it or isn't a places file.
 pub fn with_screenshots_place(existing: &str, pictures: &Path, folder: &Path) -> Option<String> {
-    let href = file_url(folder);
-    if existing.contains(&format!("href=\"{href}\"")) || !existing.contains("</xbel>") {
-        return None;
-    }
-    let place = format!(
-        " <bookmark href=\"{href}\">\n  <title>Screenshots</title>\n  <info>\n   <metadata owner=\"http://freedesktop.org\">\n    <bookmark:icon name=\"camera-photo\"/>\n   </metadata>\n  </info>\n </bookmark>\n"
-    );
-    let after_pictures = existing
-        .find(&format!("<bookmark href=\"{}\">", file_url(pictures)))
-        .and_then(|i| {
-            existing[i..]
-                .find("</bookmark>\n")
-                .map(|j| i + j + "</bookmark>\n".len())
-        });
-    let at = after_pictures
-        .or_else(|| {
-            existing
-                .match_indices(" <bookmark href=\"")
-                .find(|(i, _)| !existing[i + 17..].starts_with("file://"))
-                .map(|(i, _)| i)
-        })
-        .unwrap_or_else(|| existing.rfind("</xbel>").expect("checked above"));
-    Some(format!("{}{place}{}", &existing[..at], &existing[at..]))
+    crate::dolphin_places::with_place(
+        existing,
+        &file_url(folder),
+        "Screenshots",
+        "camera-photo",
+        &[file_url(pictures)],
+    )
 }
 
 pub(crate) fn read_or_empty(path: &Path) -> io::Result<String> {
@@ -228,7 +220,8 @@ pub fn apply(p: &Paths, kdeglobals: bool) -> io::Result<bool> {
     let place = add_screenshots_place(p)?;
     let defaults =
         crate::dolphin_defaults::apply_once(p, crate::dolphin_defaults::dolphin_installed())?;
-    Ok(menu || panel || place || defaults)
+    let places = crate::dolphin_places::add_once(p)?;
+    Ok(menu || panel || place || defaults || places)
 }
 
 #[cfg(test)]
