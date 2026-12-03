@@ -2,7 +2,7 @@
 //! [`Settings::apply`] (`night.*`, `a11y.*`, `pointer.*`).
 
 use super::{SettingError, Settings, as_bool, as_ranged_f64, invalid};
-use chrono::NaiveTime;
+use jiff::civil::Time;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -37,7 +37,7 @@ impl NightLight {
     pub const TEMPERATURE: std::ops::RangeInclusive<u16> = 1000..=6000;
 
     /// `from` and `to` as times; `None` when either can't be read.
-    pub fn hours(&self) -> Option<(NaiveTime, NaiveTime)> {
+    pub fn hours(&self) -> Option<(Time, Time)> {
         Some((parse_hhmm(&self.from)?, parse_hhmm(&self.to)?))
     }
 }
@@ -55,9 +55,9 @@ impl Default for NightLight {
 }
 
 /// Exactly `HH:MM`, 00:00 to 23:59.
-pub fn parse_hhmm(s: &str) -> Option<NaiveTime> {
+pub fn parse_hhmm(s: &str) -> Option<Time> {
     (s.len() == 5)
-        .then(|| NaiveTime::parse_from_str(s, "%H:%M").ok())
+        .then(|| Time::strptime("%H:%M", s).ok())
         .flatten()
 }
 

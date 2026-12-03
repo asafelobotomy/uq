@@ -1,6 +1,7 @@
 //! The on-disk journal: one JSON line per change in `history-YYYY-MM-DD.jsonl` (local date).
 
-use chrono::{Duration, Local, NaiveDate, TimeZone};
+use jiff::ToSpan;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs::{self, OpenOptions};
@@ -53,22 +54,20 @@ pub struct Journal {
     dir: PathBuf,
 }
 
-fn local_date(secs: i64) -> NaiveDate {
-    Local
-        .timestamp_opt(secs, 0)
-        .earliest()
-        .unwrap_or_else(Local::now)
-        .date_naive()
+fn local_date(secs: i64) -> Date {
+    crate::clock::local(secs)
+        .unwrap_or_else(crate::clock::local_now)
+        .date()
 }
 
-fn file_name(date: NaiveDate) -> String {
-    format!("history-{}.jsonl", date.format("%Y-%m-%d"))
+fn file_name(date: Date) -> String {
+    format!("history-{}.jsonl", date.strftime("%Y-%m-%d"))
 }
 
-fn file_date(path: &Path) -> Option<NaiveDate> {
+fn file_date(path: &Path) -> Option<Date> {
     let name = path.file_name()?.to_str()?;
     let d = name.strip_prefix("history-")?.strip_suffix(".jsonl")?;
-    NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()
+    Date::strptime("%Y-%m-%d", d).ok()
 }
 
 fn parse_lines(path: &Path) -> Vec<Entry> {
@@ -87,7 +86,7 @@ impl Journal {
     }
 
     /// Journal files, oldest first.
-    fn files(&self) -> Vec<(NaiveDate, PathBuf)> {
+    fn files(&self) -> Vec<(Date, PathBuf)> {
         let mut v: Vec<_> = fs::read_dir(&self.dir)
             .into_iter()
             .flatten()
@@ -139,7 +138,7 @@ impl Journal {
     /// Delete whole files older than [`MAX_AGE_DAYS`], then drop the oldest entries until at
     /// most [`MAX_ENTRIES`] remain. Best effort: failures are logged.
     pub fn prune(&self, now: i64) {
-        let cutoff = local_date(now) - Duration::days(MAX_AGE_DAYS);
+        let cutoff = local_date(now).saturating_sub(MAX_AGE_DAYS.days());
         let mut kept = Vec::new();
         for (d, p) in self.files() {
             if d < cutoff {

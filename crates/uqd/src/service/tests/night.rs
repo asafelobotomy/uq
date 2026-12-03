@@ -29,13 +29,11 @@ fn night_rig() -> (Rig, Arc<FakeNight>) {
     (r, fake)
 }
 
-fn at(h: u32, m: u32) -> chrono::DateTime<chrono::Local> {
-    chrono::Local::now()
-        .date_naive()
-        .and_hms_opt(h, m, 0)
-        .unwrap()
-        .and_local_timezone(chrono::Local)
-        .earliest()
+fn at(h: i8, m: i8) -> jiff::ZonedDateTime {
+    jiff::ZonedDateTime::now()
+        .date()
+        .at(h, m, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::system())
         .unwrap()
 }
 
@@ -63,7 +61,7 @@ async fn custom_hours_warm_the_screen_and_put_it_back() {
     assert!(!r.desktop.tick_night_at(at(12, 0)).await, "daytime");
     assert_eq!(
         r.desktop.next_night_event(at(12, 0)),
-        Some(at(20, 0).with_timezone(&chrono::Utc))
+        Some(at(20, 0).timestamp())
     );
     assert!(r.desktop.tick_night_at(at(20, 0)).await);
     assert!(!r.desktop.tick_night_at(at(21, 0)).await, "told once");

@@ -100,7 +100,7 @@ impl NetClient {
 
     /// Current conditions for a location; coordinates are rounded to 2 dp before sending.
     pub async fn weather(&self, loc: &Location) -> Result<Weather, NetError> {
-        self.weather_at(loc, chrono::Utc::now().timestamp()).await
+        self.weather_at(loc, uq_core::clock::now_secs()).await
     }
 
     pub(crate) async fn weather_at(&self, loc: &Location, now: i64) -> Result<Weather, NetError> {

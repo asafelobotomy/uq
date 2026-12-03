@@ -6,18 +6,16 @@ use super::*;
 async fn schedule_holds_the_variant_a_profile_sets() {
     let mut r = rig().await;
     add(&mut r, NIGHT).await;
-    let day = chrono::Local::now().date_naive();
-    let tomorrow = day.succ_opt().unwrap();
-    let at = |d: chrono::NaiveDate, h, m| {
-        d.and_hms_opt(h, m, 0)
-            .unwrap()
-            .and_local_timezone(chrono::Local)
-            .earliest()
+    let day = jiff::ZonedDateTime::now().date();
+    let tomorrow = day.tomorrow().unwrap();
+    let at = |d: jiff::civil::Date, h, m| {
+        d.at(h, m, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::system())
             .unwrap()
     };
     let sched = Schedule::Fixed {
-        light_at: chrono::NaiveTime::from_hms_opt(7, 0, 0).unwrap(),
-        dark_at: chrono::NaiveTime::from_hms_opt(19, 0, 0).unwrap(),
+        light_at: jiff::civil::time(7, 0, 0, 0),
+        dark_at: jiff::civil::time(19, 0, 0, 0),
     };
     r.desktop
         .set_schedule_at(sched.clone(), at(day, 20, 0), Origin::Settings)

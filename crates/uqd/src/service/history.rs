@@ -121,7 +121,12 @@ impl Desktop {
     /// Save the current state as a manual restore point; returns its id.
     pub fn save_restore_point(&self, name: &str) -> Result<String, DesktopError> {
         self.restore
-            .save(&self.state, name, PointKind::Manual, Utc::now().timestamp())
+            .save(
+                &self.state,
+                name,
+                PointKind::Manual,
+                uq_core::clock::now_secs(),
+            )
             .map(|p| p.id)
             .map_err(io_err("saving restore point"))
     }
@@ -172,7 +177,7 @@ impl Desktop {
             &self.state,
             before,
             PointKind::Auto(reason),
-            Utc::now().timestamp(),
+            uq_core::clock::now_secs(),
         ) {
             tracing::warn!("[STATE-005] saving before-restore point: {e}");
         }
@@ -209,7 +214,7 @@ impl Desktop {
             &self.state,
             version,
             PointKind::Auto(AutoReason::NewVersion),
-            Utc::now().timestamp(),
+            uq_core::clock::now_secs(),
         ) {
             tracing::warn!("[STATE-005] saving new-version restore point: {e}");
         }

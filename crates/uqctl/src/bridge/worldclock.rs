@@ -5,8 +5,8 @@
 
 use super::feeds::placed;
 use super::protocol::Outbound;
-use chrono::{DateTime, Offset, TimeZone, Utc};
-use chrono_tz::{OffsetName, Tz};
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use serde_json::{Value, json};
 use std::time::Duration;
 use tokio::sync::{mpsc, watch};
@@ -22,29 +22,24 @@ pub fn label(zone: &str) -> String {
 }
 
 /// A zone by its IANA name, in any letter case (`europe/paris` is `Europe/Paris`).
-fn find_zone(z: &str) -> Option<Tz> {
-    z.parse().ok().or_else(|| {
-        chrono_tz::TZ_VARIANTS
-            .iter()
-            .copied()
-            .find(|tz| tz.name().eq_ignore_ascii_case(z))
-    })
+fn find_zone(z: &str) -> Option<TimeZone> {
+    jiff::tz::db().get(z).ok()
 }
 
 /// The payload for `zones` at `now`; unknown zone names are left out. `zone` is the name as
 /// the user saved it; `label` comes from the zone's proper name.
-pub fn payload(zones: &[String], now: DateTime<Utc>) -> Value {
+pub fn payload(zones: &[String], now: Timestamp) -> Value {
     json!(
         zones
             .iter()
             .filter_map(|z| {
                 let tz = find_zone(z)?;
-                let off = tz.offset_from_utc_datetime(&now.naive_utc());
+                let info = tz.to_offset_info(now);
                 Some(json!({
                     "zone": z,
-                    "label": label(tz.name()),
-                    "offset_s": off.fix().local_minus_utc(),
-                    "abbrev": off.abbreviation(),
+                    "label": label(tz.iana_name().unwrap_or(z)),
+                    "offset_s": info.offset().seconds(),
+                    "abbrev": info.abbreviation(),
                 }))
             })
             .collect::<Vec<_>>()
@@ -52,9 +47,9 @@ pub fn payload(zones: &[String], now: DateTime<Utc>) -> Value {
 }
 
 /// Time until the next multiple of `STEP` seconds of the wall clock.
-fn until_next_step(now: DateTime<Utc>) -> Duration {
-    let into = now.timestamp().rem_euclid(STEP);
-    let ms = (STEP - into) * 1000 - i64::from(now.timestamp_subsec_millis());
+fn until_next_step(now: Timestamp) -> Duration {
+    let into = now.as_second().rem_euclid(STEP);
+    let ms = (STEP - into) * 1000 - i64::from(now.subsec_millisecond());
     Duration::from_millis(ms.clamp(1, STEP * 1000) as u64)
 }
 
@@ -90,20 +85,20 @@ pub async fn run(
             let had = current.is_some();
             current = want;
             let data = match &current {
-                Some(z) => payload(z, Utc::now()),
+                Some(z) => payload(z, Timestamp::now()),
                 None => Value::Null,
             };
             if (current.is_some() || had) && !emit(data).await {
                 return;
             }
         }
-        let wait = until_next_step(Utc::now());
+        let wait = until_next_step(Timestamp::now());
         tokio::select! {
             _ = stop.cancelled() => return,
             r = rx.changed() => if r.is_err() { return },
             _ = tokio::time::sleep(wait), if current.is_some() => {
                 if let Some(z) = &current
-                    && !emit(payload(z, Utc::now())).await
+                    && !emit(payload(z, Timestamp::now())).await
                 {
                     return;
                 }
@@ -117,8 +112,8 @@ mod tests {
     use super::*;
     use uq_core::settings::BarItem;
 
-    fn at(s: &str) -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339(s).unwrap().with_timezone(&Utc)
+    fn at(s: &str) -> Timestamp {
+        s.parse().unwrap()
     }
 
     #[test]

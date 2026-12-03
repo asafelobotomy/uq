@@ -3,9 +3,8 @@
 
 use super::*;
 
-pub(crate) fn parse_time(s: &str) -> Result<chrono::NaiveTime, String> {
-    chrono::NaiveTime::parse_from_str(s, "%H:%M")
-        .map_err(|e| format!("{s:?} is not a HH:MM time ({e})"))
+pub(crate) fn parse_time(s: &str) -> Result<jiff::civil::Time, String> {
+    jiff::civil::Time::strptime("%H:%M", s).map_err(|e| format!("{s:?} is not a HH:MM time ({e})"))
 }
 
 /// The JSON form `SetSchedule` takes.

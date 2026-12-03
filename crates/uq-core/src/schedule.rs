@@ -1,9 +1,11 @@
 //! Dark/light schedule: off, fixed local times, or sunrise/sunset at a location.
 
+use crate::sun;
 use crate::theme::Variant;
-use chrono::{DateTime, Datelike, Duration, LocalResult, NaiveDate, NaiveTime, TimeZone};
+use jiff::civil::{Date, Time};
+use jiff::tz::{AmbiguousOffset, TimeZone};
+use jiff::{ToSpan, ZonedDateTime};
 use serde::{Deserialize, Serialize};
-use sunrise::{Coordinates, SolarDay, SolarEvent};
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "lowercase")]
@@ -11,10 +13,7 @@ pub enum Schedule {
     #[default]
     Off,
     /// Light from `light_at` until `dark_at` (local time); the window may wrap midnight.
-    Fixed {
-        light_at: NaiveTime,
-        dark_at: NaiveTime,
-    },
+    Fixed { light_at: Time, dark_at: Time },
     /// Light from sunrise to sunset at this location.
     Sun { lat: f64, lon: f64 },
 }
@@ -27,50 +26,47 @@ impl Schedule {
                 Err("light and dark times must differ".into())
             }
             Schedule::Fixed { .. } => Ok(()),
-            Schedule::Sun { lat, lon } => Coordinates::new(*lat, *lon)
-                .map(|_| ())
-                .ok_or_else(|| format!("invalid coordinates {lat}, {lon}")),
+            Schedule::Sun { lat, lon } if sun::valid(*lat, *lon) => Ok(()),
+            Schedule::Sun { lat, lon } => Err(format!("invalid coordinates {lat}, {lon}")),
         }
     }
 }
 
 /// Resolve a local wall-clock time. A time inside a DST gap moves to the first instant that
 /// exists; an ambiguous time (DST fold) takes the earlier instant.
-fn resolve<Tz: TimeZone>(tz: &Tz, date: NaiveDate, t: NaiveTime) -> Option<DateTime<Tz>> {
-    let mut ndt = date.and_time(t);
+fn resolve(tz: &TimeZone, date: Date, t: Time) -> Option<ZonedDateTime> {
+    let mut dt = date.to_datetime(t);
     for _ in 0..=180 {
-        match tz.from_local_datetime(&ndt) {
-            LocalResult::Single(d) => return Some(d),
-            LocalResult::Ambiguous(earlier, _) => return Some(earlier),
-            LocalResult::None => ndt += Duration::minutes(1),
+        let amb = tz.to_ambiguous_zoned_datetime(dt);
+        match amb.offset() {
+            AmbiguousOffset::Gap { .. } => dt = dt.checked_add(1.minute()).ok()?,
+            _ => return amb.earlier().ok(),
         }
     }
     None
 }
 
 /// Transitions from the day before `now` to two days after, sorted by time.
-fn events<Tz: TimeZone>(s: &Schedule, now: &DateTime<Tz>) -> Vec<(DateTime<Tz>, Variant)> {
-    let tz = now.timezone();
-    let today = now.date_naive();
+fn events(s: &Schedule, now: &ZonedDateTime) -> Vec<(ZonedDateTime, Variant)> {
+    let tz = now.time_zone();
+    let today = now.date();
     let mut out = Vec::new();
     for offset in -1..=2 {
-        let date = today + Duration::days(offset);
+        let Ok(date) = today.checked_add(offset.days()) else {
+            continue;
+        };
         match s {
             Schedule::Off => {}
             Schedule::Fixed { light_at, dark_at } => {
-                out.extend(resolve(&tz, date, *light_at).map(|d| (d, Variant::Light)));
-                out.extend(resolve(&tz, date, *dark_at).map(|d| (d, Variant::Dark)));
+                out.extend(resolve(tz, date, *light_at).map(|d| (d, Variant::Light)));
+                out.extend(resolve(tz, date, *dark_at).map(|d| (d, Variant::Dark)));
             }
             Schedule::Sun { lat, lon } => {
-                let Some(coords) = Coordinates::new(*lat, *lon) else {
-                    continue;
-                };
-                let day = SolarDay::new(coords, date);
-                for (event, v) in [
-                    (SolarEvent::Sunrise, Variant::Light),
-                    (SolarEvent::Sunset, Variant::Dark),
-                ] {
-                    out.extend(day.event_time(event).map(|d| (d.with_timezone(&tz), v)));
+                for (morning, v) in [(true, Variant::Light), (false, Variant::Dark)] {
+                    out.extend(
+                        sun::event(*lat, *lon, date, morning)
+                            .map(|t| (t.to_zoned_datetime(tz.clone()), v)),
+                    );
                 }
             }
         }
@@ -80,7 +76,7 @@ fn events<Tz: TimeZone>(s: &Schedule, now: &DateTime<Tz>) -> Vec<(DateTime<Tz>, 
 }
 
 /// Polar day or night: no sunrise/sunset nearby, so the season decides.
-fn polar_variant(lat: f64, month: u32) -> Variant {
+fn polar_variant(lat: f64, month: i8) -> Variant {
     let northern_summer = (4..=9).contains(&month);
     if (lat >= 0.0) == northern_summer {
         Variant::Light
@@ -90,7 +86,7 @@ fn polar_variant(lat: f64, month: u32) -> Variant {
 }
 
 /// The variant the schedule wants at `now`; `None` when the schedule is off.
-pub fn variant_at<Tz: TimeZone>(s: &Schedule, now: &DateTime<Tz>) -> Option<Variant> {
+pub fn variant_at(s: &Schedule, now: &ZonedDateTime) -> Option<Variant> {
     if *s == Schedule::Off {
         return None;
     }
@@ -107,16 +103,13 @@ pub fn variant_at<Tz: TimeZone>(s: &Schedule, now: &DateTime<Tz>) -> Option<Vari
 }
 
 /// The most recent scheduled transition at or before `now` (within the last day or so).
-pub fn last_event<Tz: TimeZone>(
-    s: &Schedule,
-    now: &DateTime<Tz>,
-) -> Option<(DateTime<Tz>, Variant)> {
+pub fn last_event(s: &Schedule, now: &ZonedDateTime) -> Option<(ZonedDateTime, Variant)> {
     events(s, now).into_iter().rev().find(|(at, _)| at <= now)
 }
 
 /// The next scheduled transition strictly after `now` (what `last_event` will return once that
 /// time has come); `None` when the schedule is off or has none in the next two days.
-pub fn next_event<Tz: TimeZone>(s: &Schedule, now: &DateTime<Tz>) -> Option<DateTime<Tz>> {
+pub fn next_event(s: &Schedule, now: &ZonedDateTime) -> Option<ZonedDateTime> {
     events(s, now)
         .into_iter()
         .find(|(at, _)| at > now)
@@ -124,10 +117,7 @@ pub fn next_event<Tz: TimeZone>(s: &Schedule, now: &DateTime<Tz>) -> Option<Date
 }
 
 /// The next time the schedule changes variant, and the variant it changes to.
-pub fn next_transition<Tz: TimeZone>(
-    s: &Schedule,
-    now: &DateTime<Tz>,
-) -> Option<(DateTime<Tz>, Variant)> {
+pub fn next_transition(s: &Schedule, now: &ZonedDateTime) -> Option<(ZonedDateTime, Variant)> {
     let current = variant_at(s, now)?;
     events(s, now)
         .into_iter()
@@ -137,11 +127,26 @@ pub fn next_transition<Tz: TimeZone>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{NaiveTime, TimeZone, Utc};
-    use chrono_tz::Europe::London;
+    use jiff::civil::{date, time};
 
-    fn hm(h: u32, m: u32) -> NaiveTime {
-        NaiveTime::from_hms_opt(h, m, 0).unwrap()
+    fn hm(h: i8, m: i8) -> Time {
+        time(h, m, 0, 0)
+    }
+
+    /// A wall-clock time in London.
+    fn london(y: i16, mo: i8, d: i8, h: i8, mi: i8) -> ZonedDateTime {
+        date(y, mo, d)
+            .at(h, mi, 0, 0)
+            .in_tz("Europe/London")
+            .unwrap()
+    }
+
+    /// A time in UTC.
+    fn utc(y: i16, mo: i8, d: i8, h: i8, mi: i8) -> ZonedDateTime {
+        date(y, mo, d)
+            .at(h, mi, 0, 0)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap()
     }
 
     fn fixed() -> Schedule {
@@ -153,39 +158,36 @@ mod tests {
 
     #[test]
     fn off_has_no_variant_or_transition() {
-        let now = Utc.with_ymd_and_hms(2027, 1, 1, 12, 0, 0).unwrap();
+        let now = utc(2027, 1, 1, 12, 0);
         assert_eq!(variant_at(&Schedule::Off, &now), None);
         assert_eq!(next_transition(&Schedule::Off, &now), None);
     }
 
     #[test]
     fn next_event_is_the_next_boundary() {
-        let now = London.with_ymd_and_hms(2027, 1, 10, 20, 0, 0).unwrap();
+        let now = london(2027, 1, 10, 20, 0);
         let at = next_event(&fixed(), &now).unwrap();
-        assert_eq!(at, London.with_ymd_and_hms(2027, 1, 11, 7, 0, 0).unwrap());
+        assert_eq!(at, london(2027, 1, 11, 7, 0));
         // Once it has come, it is the last event.
-        assert_eq!(last_event(&fixed(), &at).map(|e| e.0), Some(at));
+        assert_eq!(last_event(&fixed(), &at).map(|e| e.0), Some(at.clone()));
         // Exactly on a boundary: the one after.
-        assert_eq!(
-            next_event(&fixed(), &at),
-            Some(London.with_ymd_and_hms(2027, 1, 11, 19, 0, 0).unwrap())
-        );
+        assert_eq!(next_event(&fixed(), &at), Some(london(2027, 1, 11, 19, 0)));
         assert_eq!(next_event(&Schedule::Off, &now), None);
     }
 
     #[test]
     fn fixed_before_light_is_dark() {
-        let now = London.with_ymd_and_hms(2027, 1, 10, 6, 59, 0).unwrap();
+        let now = london(2027, 1, 10, 6, 59);
         assert_eq!(variant_at(&fixed(), &now), Some(Variant::Dark));
-        let noon = London.with_ymd_and_hms(2027, 1, 10, 12, 0, 0).unwrap();
+        let noon = london(2027, 1, 10, 12, 0);
         assert_eq!(variant_at(&fixed(), &noon), Some(Variant::Light));
     }
 
     #[test]
     fn fixed_next_transition_wraps_midnight() {
-        let now = London.with_ymd_and_hms(2027, 1, 10, 20, 0, 0).unwrap();
+        let now = london(2027, 1, 10, 20, 0);
         let (at, v) = next_transition(&fixed(), &now).unwrap();
-        assert_eq!(at, London.with_ymd_and_hms(2027, 1, 11, 7, 0, 0).unwrap());
+        assert_eq!(at, london(2027, 1, 11, 7, 0));
         assert_eq!(v, Variant::Light);
     }
 
@@ -196,9 +198,9 @@ mod tests {
             light_at: hm(22, 0),
             dark_at: hm(6, 0),
         };
-        let late = London.with_ymd_and_hms(2027, 1, 10, 23, 0, 0).unwrap();
+        let late = london(2027, 1, 10, 23, 0);
         assert_eq!(variant_at(&s, &late), Some(Variant::Light));
-        let noon = London.with_ymd_and_hms(2027, 1, 10, 12, 0, 0).unwrap();
+        let noon = london(2027, 1, 10, 12, 0);
         assert_eq!(variant_at(&s, &noon), Some(Variant::Dark));
     }
 
@@ -209,13 +211,10 @@ mod tests {
             light_at: hm(1, 30),
             dark_at: hm(19, 0),
         };
-        let now = London.with_ymd_and_hms(2027, 3, 28, 0, 30, 0).unwrap();
+        let now = london(2027, 3, 28, 0, 30);
         let (at, v) = next_transition(&s, &now).unwrap();
         assert_eq!(v, Variant::Light);
-        assert_eq!(
-            at.with_timezone(&Utc),
-            Utc.with_ymd_and_hms(2027, 3, 28, 1, 0, 0).unwrap()
-        );
+        assert_eq!(at.timestamp(), utc(2027, 3, 28, 1, 0).timestamp());
     }
 
     #[test]
@@ -224,12 +223,15 @@ mod tests {
             lat: 51.5,
             lon: -0.13,
         };
-        let noon = London.with_ymd_and_hms(2027, 6, 21, 12, 0, 0).unwrap();
+        let noon = london(2027, 6, 21, 12, 0);
         assert_eq!(variant_at(&s, &noon), Some(Variant::Light));
         let (at, v) = next_transition(&s, &noon).unwrap();
         assert_eq!(v, Variant::Dark);
-        let expected = London.with_ymd_and_hms(2027, 6, 21, 21, 21, 0).unwrap();
-        assert!((at - expected).num_minutes().abs() <= 5, "sunset at {at}");
+        let expected = london(2027, 6, 21, 21, 21);
+        assert!(
+            (at.timestamp().as_second() - expected.timestamp().as_second()).abs() <= 300,
+            "sunset at {at}"
+        );
     }
 
     #[test]
@@ -239,7 +241,7 @@ mod tests {
             lat: 78.2,
             lon: 15.6,
         };
-        let now = Utc.with_ymd_and_hms(2027, 6, 21, 0, 0, 0).unwrap();
+        let now = utc(2027, 6, 21, 0, 0);
         assert_eq!(variant_at(&s, &now), Some(Variant::Light));
         assert_eq!(next_transition(&s, &now), None);
     }

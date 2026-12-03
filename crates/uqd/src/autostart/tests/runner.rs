@@ -194,7 +194,7 @@ async fn runner_failed_entry_has_exit_and_log() {
         .chain(["evil \u{202E}txt\u{7}".to_string()])
         .collect();
     let plan = vec![entry("bad.desktop", &["bad"], 0)];
-    let before = chrono::Utc::now().timestamp();
+    let before = uq_core::clock::now_secs();
     start(&r.runner, plan.clone()).await;
     let runner = r.runner.clone();
     let p = plan.clone();
@@ -215,7 +215,7 @@ async fn runner_failed_entry_has_exit_and_log() {
         (tails[0].0.as_str(), tails[0].1.as_str()),
         (call.unit.as_str(), "uq-autostart-bad")
     );
-    assert!(tails[0].2 >= before && tails[0].2 <= chrono::Utc::now().timestamp());
+    assert!(tails[0].2 >= before && tails[0].2 <= uq_core::clock::now_secs());
 }
 
 #[tokio::test]

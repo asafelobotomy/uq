@@ -153,8 +153,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 d.files_failing(),
                 // The earlier of the dark/light schedule's and the night light's next change.
                 [
-                    d.next_schedule_event(chrono::Local::now()),
-                    d.next_night_event(chrono::Local::now()),
+                    d.next_schedule_event(jiff::ZonedDateTime::now()),
+                    d.next_night_event(jiff::ZonedDateTime::now()),
                 ]
                 .into_iter()
                 .flatten()
@@ -172,7 +172,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let (mut woke, mut schedule) = (false, false);
         tokio::select! {
             () = tokio::time::sleep_until(wake_at.into()) => {}
-            w = wait_wall(&mut wall, next_boundary.map(SystemTime::from)) => {
+            w = wait_wall(&mut wall, next_boundary.map(|t| SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(t.as_second().max(0).unsigned_abs()))) => {
                 if let Err(e) = w {
                     tracing::warn!("[WATCH-001] wall-clock timer: {e}; checking every minute");
                     wall = None;
@@ -206,12 +206,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             d.refresh_themes();
         }
         if (files || schedule)
-            && let Err(e) = d.tick_schedule_at(chrono::Local::now()).await
+            && let Err(e) = d.tick_schedule_at(jiff::ZonedDateTime::now()).await
         {
             tracing::warn!("[THEME-005] scheduled theme change failed: {e}");
         }
         if files || schedule {
-            d.tick_night_at(chrono::Local::now()).await;
+            d.tick_night_at(jiff::ZonedDateTime::now()).await;
         }
     }
     shared

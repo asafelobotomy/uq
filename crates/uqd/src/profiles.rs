@@ -5,7 +5,6 @@
 //! active file back, so the settings, the active profile and its file stay as they were.
 
 use crate::service::{Change, Desktop, DesktopError, Event, io_err};
-use chrono::Utc;
 use serde::Serialize;
 use std::io::ErrorKind;
 use uq_core::history::{AutoReason, Origin, PointKind};
@@ -172,7 +171,7 @@ impl Desktop {
             notices.push(kept_fix_notice(kept_fixes));
         }
         notices.extend(startup_notice(&p));
-        let now = Utc::now().timestamp();
+        let now = uq_core::clock::now_secs();
         let (next, mut memo) = profile::apply(&base, &p, &known, now).map_err(refused)?;
         if self.themes.get(&next.theme, next.variant).is_none() {
             return Err(DesktopError::UnknownTheme(next.theme));

@@ -99,13 +99,7 @@ pub struct Input {
 
 /// `2026-11-22 11:02:13` in local time.
 pub fn iso(secs: i64) -> String {
-    chrono::DateTime::from_timestamp(secs, 0)
-        .map(|t| {
-            t.with_timezone(&chrono::Local)
-                .format("%Y-%m-%d %H:%M:%S")
-                .to_string()
-        })
-        .unwrap_or_else(|| secs.to_string())
+    crate::clock::local_fmt(secs, "%Y-%m-%d %H:%M:%S")
 }
 
 /// Quickshell's binary log decoded by `qs log`, last `n` lines.
@@ -274,13 +268,7 @@ pub fn save_crash(c: &Crash, text: &str) -> std::io::Result<PathBuf> {
 pub fn save_now(paths: &Paths, made: i64, text: &str) -> std::io::Result<PathBuf> {
     let dir = reports_dir(paths);
     std::fs::create_dir_all(&dir)?;
-    let stamp = chrono::DateTime::from_timestamp(made, 0)
-        .map(|t| {
-            t.with_timezone(&chrono::Local)
-                .format("%Y%m%d-%H%M%S")
-                .to_string()
-        })
-        .unwrap_or_else(|| made.to_string());
+    let stamp = crate::clock::local_fmt(made, "%Y%m%d-%H%M%S");
     let p = dir.join(format!("uq-report-{stamp}.md"));
     crate::atomic::atomic_write(&p, text)?;
     Ok(p)

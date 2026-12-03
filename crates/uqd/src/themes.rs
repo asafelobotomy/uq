@@ -6,7 +6,6 @@
 //! after its own import and delete, and `refresh_themes` compares a metadata-only fingerprint.
 
 use crate::service::{Change, Desktop, DesktopError, Event};
-use chrono::Utc;
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 use uq_core::atomic::atomic_replace_dir;
@@ -187,7 +186,7 @@ impl Desktop {
             &self.state,
             &format!("Before adding the {} theme", theme.name),
             PointKind::Auto(AutoReason::BeforeImport),
-            Utc::now().timestamp(),
+            uq_core::clock::now_secs(),
         ) {
             tracing::warn!("[STATE-005] saving before-import point: {e}");
         }
