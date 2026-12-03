@@ -382,6 +382,16 @@ setting is missing, so a choice made in Dolphin is kept:
 - The Places panel gets "Screenshots" (`<Pictures>/Screenshots`, where uq-screenshot saves) under
   Pictures, once Dolphin has made its places file and the folder exists. It is added once: a
   place the user removes stays removed.
+- Dolphin's settings start from the most informative ones (`uq_core::dolphin_defaults`), set
+  once when uqd first sees Dolphin installed and recorded in
+  `~/.local/state/uq/dolphin-defaults`, so a later change in Dolphin, even back to Dolphin's own
+  default, is kept: the full path in the location and title bars, tooltips on hover, a
+  full-width status bar with the zoom slider and free space, archives browsed as folders,
+  folder sizes as the size of their contents, "Copy To" and "Move To" in the menu, and the
+  Details view (Name, Size, Modified, Type) with hidden files sorted last. The view goes in
+  Dolphin's global view properties only while they choose nothing yet.
+- uQ depends on `kio-admin`, so Dolphin's "Open as Administrator" (on folders and files you
+  can't change) and "Act as Administrator" work out of the box, through uQ's polkit agent.
 
 ## Window rules
 

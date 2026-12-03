@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Dolphin starts from its most informative settings, set once (a later change in Dolphin is
+  kept): the full path in the location and title bars, tooltips on hover, a full-width status
+  bar with the zoom slider and free space, archives browsed as folders, folder sizes as the
+  size of their contents, "Copy To" and "Move To" in the right-click menu, and the Details view
+  with Size, Modified and Type columns.
+- uQ depends on `kio-admin`: Dolphin's "Open as Administrator" and "Act as Administrator" are
+  there by default.
+
 ## [0.3.59] - 2026-12-02
 
 ### Fixed

@@ -9,7 +9,8 @@
 //!   Konsole is installed. It is skipped while app theming is switched off, which leaves
 //!   `kdeglobals` to the user;
 //! - its Places panel gets "Screenshots" under Pictures, where uq-screenshot saves, once: a place
-//!   the user removes stays removed.
+//!   the user removes stays removed;
+//! - its settings start from the most informative ones, once (`crate::dolphin_defaults`).
 
 use crate::atomic::atomic_write;
 use crate::paths::Paths;
@@ -20,7 +21,7 @@ const RESTRICTIONS: &str = "[KDE Action Restrictions]";
 const TERMINAL_PANEL: &str = "action/show_terminal_panel";
 
 /// The value of `key` in `group` (a `[header]` line), if the text sets it.
-fn value_of(text: &str, group: &str, key: &str) -> Option<String> {
+pub(crate) fn value_of(text: &str, group: &str, key: &str) -> Option<String> {
     let mut inside = false;
     for line in text.lines() {
         let t = line.trim();
@@ -37,7 +38,7 @@ fn value_of(text: &str, group: &str, key: &str) -> Option<String> {
 }
 
 /// `text` with `key=value` added to `group` (made when missing).
-fn with_entry(text: &str, group: &str, key: &str, value: &str) -> String {
+pub(crate) fn with_entry(text: &str, group: &str, key: &str, value: &str) -> String {
     let entry = format!("{key}={value}");
     let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
     match lines.iter().position(|l| l.trim() == group) {
@@ -170,7 +171,7 @@ pub fn with_screenshots_place(existing: &str, pictures: &Path, folder: &Path) ->
     Some(format!("{}{place}{}", &existing[..at], &existing[at..]))
 }
 
-fn read_or_empty(path: &Path) -> io::Result<String> {
+pub(crate) fn read_or_empty(path: &Path) -> io::Result<String> {
     match std::fs::read_to_string(path) {
         Ok(s) => Ok(s),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(String::new()),
@@ -225,7 +226,9 @@ pub fn apply(p: &Paths, kdeglobals: bool) -> io::Result<bool> {
     let menu = crate::servicemenus::hide_plasma_only(p)?;
     let panel = kdeglobals && sync_terminal_panel(p, konsole_installed())?;
     let place = add_screenshots_place(p)?;
-    Ok(menu || panel || place)
+    let defaults =
+        crate::dolphin_defaults::apply_once(p, crate::dolphin_defaults::dolphin_installed())?;
+    Ok(menu || panel || place || defaults)
 }
 
 #[cfg(test)]
