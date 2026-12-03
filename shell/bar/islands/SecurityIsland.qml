@@ -18,8 +18,10 @@ import "../../logic/security.js" as Sec
 // notifications (setup needed; the state got worse) are services/SecurityStatus.qml, shared by
 // every screen's bar, so a second screen sends no second notification. While a scan runs oysterAV's icon takes the accent colour and
 // pulses (steady under Reduce motion), the word reads "Scanning 42%" and the popup shows a progress
-// bar. Hidden while oysterAV isn't installed or can't answer. Everything the
-// summary says is plain text and cut to length.
+// bar. Hidden while oysterAV isn't installed or can't answer, with one exception: when oysterAV's
+// program is gone while its protection was on, the island stays, red, and reads "oysterAV is
+// missing". With oysterAV there and tamper protection off it is red and reads "Protection is off",
+// and the popup's first row turns it on. Everything the summary says is plain text and cut to length.
 Island {
     id: root
 
@@ -31,16 +33,18 @@ Island {
     readonly property var reasons: SecurityStatus.reasons
     readonly property var scan: SecurityStatus.scan
     readonly property bool scanning: SecurityStatus.scanning
+    readonly property string alarm: SecurityStatus.alarm
     readonly property string word: setupNeeded ? "Set up"
+        : alarm !== "" ? Sec.alarmWord(alarm)
         : scanning ? Sec.scanWord(scan)
         : state === "ok" ? "Protected"
         : (state === "threat" ? "Threat found" : (state === "warning" ? "Needs attention" : "Security"))
-    readonly property color tint: setupNeeded ? Theme.error
+    readonly property color tint: setupNeeded || alarm !== "" ? Theme.error
         : scanning ? Theme.accent
         : state === "ok" ? Theme.success
         : (state === "threat" ? Theme.error : (state === "warning" ? Theme.warning : Theme.textMuted))
 
-    shown: summary !== null && !failed
+    shown: (summary !== null && !failed) || alarm === "missing"
     Accessible.role: Accessible.Button
     Accessible.name: setupNeeded ? "Security: first-time setup needed. Open setup"
         : "Security: " + word + ". Show details"
@@ -149,7 +153,35 @@ Island {
                 }
             }
             UqText {
-                visible: root.reasons.length === 0
+                visible: root.alarm !== ""
+                text: root.alarm === "missing"
+                    ? "oysterAV was protecting this computer and its program is gone. If you didn't remove it, treat this as a warning sign and put it back."
+                    : "The scanners and their settings aren't guarded. Turning protection on asks for an administrator's password."
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+            }
+            MenuRow {
+                Layout.fillWidth: true
+                visible: root.alarm !== ""
+                text: root.alarm === "missing" ? "How to put it back\u2026" : "Turn protection on"
+                onActivated: {
+                    popup.hide();
+                    if (root.alarm === "missing") {
+                        Quickshell.execDetached(["uq-settings", "--page", "problems"]);
+                    } else {
+                        Quickshell.execDetached(["oyst-cli", "protection", "on"]);
+                        SecurityStatus.refreshSoon();
+                    }
+                }
+                Component.onCompleted: {
+                    textItem.horizontalAlignment = Text.AlignHCenter;
+                    if (visible)
+                        forceActiveFocus();
+                }
+            }
+            UqText {
+                visible: root.reasons.length === 0 && root.alarm === ""
                 text: "Everything oysterAV checks is fine."
                 color: Theme.textMuted
                 Layout.fillWidth: true
@@ -157,7 +189,7 @@ Island {
                 wrapMode: Text.Wrap
             }
             Repeater {
-                model: root.reasons
+                model: root.alarm === "missing" ? [] : root.reasons
                 delegate: UqText {
                     required property string modelData
                     text: modelData
@@ -170,7 +202,7 @@ Island {
             // The running scan: a flat bar with how far it has got and which scanner is at work.
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: root.scanning
+                visible: root.scanning && root.alarm !== "missing"
                 spacing: Theme.gapIn
                 Rectangle {
                     Layout.fillWidth: true
@@ -196,10 +228,10 @@ Island {
                 }
             }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border; visible: root.alarm !== "missing" }
 
             Repeater {
-                model: Sec.facts(root.summary)
+                model: root.alarm === "missing" ? [] : Sec.facts(root.summary)
                 delegate: RowLayout {
                     required property var modelData
                     Layout.alignment: Qt.AlignHCenter
@@ -218,7 +250,7 @@ Island {
                 }
             }
             Repeater {
-                model: Sec.checks(root.summary)
+                model: root.alarm === "missing" ? [] : Sec.checks(root.summary)
                 delegate: RowLayout {
                     required property var modelData
                     Layout.alignment: Qt.AlignHCenter
@@ -241,6 +273,7 @@ Island {
 
             MenuRow {
                 Layout.fillWidth: true
+                visible: root.alarm !== "missing"
                 text: root.summary && root.summary.scanning === true ? "Scan running\u2026" : "Run a quick scan"
                 enabled: !(root.summary && root.summary.scanning === true)
                 onActivated: {
@@ -250,11 +283,13 @@ Island {
                 }
                 Component.onCompleted: {
                     textItem.horizontalAlignment = Text.AlignHCenter;
-                    forceActiveFocus();
+                    if (root.alarm === "")
+                        forceActiveFocus();
                 }
             }
             MenuRow {
                 Layout.fillWidth: true
+                visible: root.alarm !== "missing"
                 text: "Open oysterAV\u2026"
                 onActivated: {
                     popup.hide();

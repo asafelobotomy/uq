@@ -78,4 +78,27 @@ TestCase {
         compare(S.progress({ scanning: true, scan_progress: { percent: -3 } }).known, false);
         compare(S.progress({ scanning: true, scan_progress: { pack: "<b>x</b>" } }).pack, "bxb");
     }
+
+    function test_policy_state() {
+        compare(S.policyState('# note\nprotection = "on"\nchanged_by = "al"\n'), "on");
+        compare(S.policyState('protection = "off"\n'), "off");
+        compare(S.policyState(''), "");
+        compare(S.policyState('off_reason = "protection = on"\n'), "");
+    }
+
+    function test_alarm_missing_only_when_protection_was_on() {
+        compare(S.alarm(true, "on", null), "missing");
+        compare(S.alarm(true, "off", null), "", "turned off first, then removed: no alarm");
+        compare(S.alarm(true, "", null), "", "never protected");
+    }
+
+    function test_alarm_off_only_when_oysterav_can_guard() {
+        var guarded = { state: "warning", checks: [{ id: "protection", state: "warning", detail: "x" }] };
+        compare(S.alarm(false, "off", guarded), "off");
+        compare(S.alarm(false, "", guarded), "off");
+        compare(S.alarm(false, "on", guarded), "", "on with a problem is an ordinary warning");
+        compare(S.alarm(false, "", { state: "ok", checks: [] }), "", "an older oysterAV has no guard");
+        compare(S.alarmWord("missing"), "oysterAV is missing");
+        compare(S.alarmWord("off"), "Protection is off");
+    }
 }

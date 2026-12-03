@@ -482,3 +482,18 @@ severity = "warn"
 title = "The night light couldn't be changed"
 means = "uQ asked hyprsunset to warm the screen or to put its colours back, and it didn't answer. uQ tries again at the next change."
 fix = "Check that hyprsunset is installed (`pacman -Q hyprsunset`) and that nothing else is changing the screen's colours (gammastep, wlsunset). `uqctl log --area NIGHT` shows the reason."
+
+# ---- SEC: the Security island's watch on oysterAV ------------------------------------------------
+[[code]]
+id = "SEC-001"
+severity = "error"
+title = "oysterAV is missing"
+means = "oysterAV's tamper protection was on, and its program is no longer installed. Nobody turned protection off first, which is what a person removing it on purpose would do."
+fix = "If you didn't remove it, treat this as a warning sign. Put it back with `bindleup` (or install the `oysterav` package), then run a full scan. If you removed it on purpose, take the Security island off the bar in Settings › Bar."
+
+[[code]]
+id = "SEC-002"
+severity = "warn"
+title = "Tamper protection is off"
+means = "oysterAV is installed but its tamper protection isn't on, so its scanners, settings and quarantine aren't guarded against being switched off or changed."
+fix = "Turn it on from the Security island, in Settings › Security › Protection, or with `oyst-cli protection on`. It asks for an administrator's password."

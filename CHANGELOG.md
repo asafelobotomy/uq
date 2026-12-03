@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **The Security island says when protection is gone.** With oysterAV 0.10.0's tamper protection, the island no longer just hides when something is wrong. If oysterAV's program disappears while its protection was on, the island stays on the bar, turns red and reads *oysterAV is missing*. If oysterAV is installed and tamper protection is off, it reads *Protection is off*, and the first row of its popup turns it on (it asks for an administrator's password). Each sends one critical notification and shows up in Settings › Problems (`SEC-001`, `SEC-002`). Removing oysterAV after turning protection off yourself hides the island as before.
+
 ## [0.3.59] - 2026-12-02
 
 ### Fixed

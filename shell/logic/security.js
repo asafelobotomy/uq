@@ -92,7 +92,7 @@ function facts(s) {
     return rows;
 }
 
-var CHECK_NAMES = { firewall: "Firewall", boot_guard: "Boot images" };
+var CHECK_NAMES = { firewall: "Firewall", boot_guard: "Boot images", protection: "Tamper protection" };
 
 // The system checks: [{label, value, state}]; unknown ones (not installed) say so quietly.
 function checks(s) {
@@ -106,4 +106,35 @@ function checks(s) {
             state: st === "ok" ? "ok" : (st === "warning" ? "warning" : "muted")
         };
     });
+}
+
+// What oysterAV's root-owned policy file (/etc/oysterav/policy.toml) says: "on", "off", or "" when
+// there is none (protection was never turned on, or this oysterAV has no tamper protection).
+function policyState(text) {
+    var m = /^protection\s*=\s*"(on|off)"\s*$/m.exec(String(text || "").slice(0, 4096));
+    return m ? m[1] : "";
+}
+
+// The two things the island never hides: "missing" (oysterAV's program is gone while its policy
+// still says protection is on, so nobody turned it off first) and "off" (oysterAV is installed,
+// can guard itself, and protection isn't on). "" otherwise.
+function alarm(missing, policy, summary) {
+    if (missing)
+        return policy === "on" ? "missing" : "";
+    var list = summary && Array.isArray(summary.checks) ? summary.checks.slice(0, 8) : [];
+    for (var i = 0; i < list.length; i++) {
+        if (list[i] && String(list[i].id) === "protection")
+            return policy === "on" ? "" : "off";
+    }
+    return "";
+}
+
+// The island's word and the notification for an alarm.
+function alarmWord(a) {
+    return a === "missing" ? "oysterAV is missing" : (a === "off" ? "Protection is off" : "");
+}
+function alarmBody(a) {
+    return a === "missing"
+        ? "oysterAV was protecting this computer and its program is gone. If you didn't remove it, treat this as a warning. Click the Security island for what to do."
+        : "oysterAV's tamper protection is off, so its scanners and settings aren't guarded. Click the Security island to turn it on.";
 }
