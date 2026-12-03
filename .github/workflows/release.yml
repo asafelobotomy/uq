@@ -197,10 +197,9 @@ jobs:
             "release/dist/uq-$VERSION.tar.gz" "release/dist/uq-$VERSION.tar.gz.sha256" \
             release/dist/*.pkg.tar.zst
 
-  # uq-bin: the same package prebuilt, for the AUR (docs/aur-bin.md). Stable releases only.
+  # uq-bin: the same package prebuilt, for the AUR (docs/aur-bin.md); skipped for release candidates.
   bin:
     needs: [build, release]
-    if: needs.build.outputs.prerelease == 'false'
     permissions:
       contents: write
     uses: ./.github/workflows/aur-bin.yml

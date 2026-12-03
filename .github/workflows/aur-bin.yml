@@ -59,6 +59,8 @@ permissions: {}
 jobs:
   bin:
     name: Prebuilt package
+    # Stable releases only: release candidates are not on the AUR.
+    if: ${{ !contains(inputs.tag, '-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     container: archlinux:base-devel
