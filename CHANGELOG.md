@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.60] - 2026-12-03
+
 ### Changed
 
 - Dolphin starts from its most informative settings, set once (a later change in Dolphin is
