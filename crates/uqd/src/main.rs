@@ -61,6 +61,11 @@ async fn desktop_event(rx: &mut Option<broadcast::Receiver<Event>>) {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    uq_core::daemon_args::answer_and_exit(
+        "uqd",
+        env!("CARGO_PKG_VERSION"),
+        "uQ's desktop service (org.uq.Desktop1 on the session bus)",
+    );
     uq_core::diag::log::init("uqd", "info");
 
     let dev = std::env::var_os("UQ_DEV_SESSION").is_some();

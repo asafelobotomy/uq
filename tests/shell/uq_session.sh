@@ -101,5 +101,13 @@ rm -rf "$home/.config" "$home/.local"
 env -i HOME="$home" PATH="$tmp/min" CALLS="$tmp/calls" "$tmp/min/bash" "$script"
 grep -q '^Hyprland ' "$tmp/calls" || { echo "FAIL: no fallback to Hyprland: $(cat "$tmp/calls")"; fail=1; }
 
+# 8. --help says what it is and starts nothing; another argument still starts the session.
+: > "$tmp/calls"
+out=$(env -i HOME="$home" PATH="$tmp/min" CALLS="$tmp/calls" "$tmp/min/bash" "$script" --help)
+case "$out" in "uq-session: starts the uQ desktop"*) ;; *) echo "FAIL: --help said: $out"; fail=1 ;; esac
+[ -s "$tmp/calls" ] && { echo "FAIL: --help started something: $(cat "$tmp/calls")"; fail=1; }
+env -i HOME="$home" PATH="$tmp/min" CALLS="$tmp/calls" "$tmp/min/bash" "$script" --from-a-login-manager
+grep -q '^Hyprland ' "$tmp/calls" || { echo "FAIL: an unknown argument kept the session from starting"; fail=1; }
+
 [ "$fail" = 0 ] && echo "uq_session ok"
 exit "$fail"

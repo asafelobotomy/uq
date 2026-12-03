@@ -44,6 +44,13 @@ pub fn xdg_data_dirs() -> Vec<PathBuf> {
     dirs
 }
 
+/// The key an app's launches are counted under: its desktop id without `.desktop`, which is how
+/// the launcher looks a count up. `uqctl launch name.desktop` (Settings pages' "Open" buttons)
+/// and the shell's own launches (`name`) then add to the same count.
+pub(crate) fn count_key(id: &str) -> &str {
+    id.strip_suffix(".desktop").unwrap_or(id)
+}
+
 impl Desktop {
     pub fn get_launch_counts(&self) -> BTreeMap<String, u32> {
         self.state.launch_counts.clone()
@@ -63,6 +70,7 @@ impl Desktop {
         if !self.state.settings.privacy.record_launches || !valid_pinned_id(id) {
             return;
         }
+        let id = count_key(id);
         let counts = &mut self.state.launch_counts;
         if !counts.contains_key(id) && counts.len() >= MAX_LAUNCH_IDS {
             return;
@@ -124,11 +132,19 @@ impl Desktop {
             .send(Event::LaunchCountsChanged(BTreeMap::new()));
     }
 
-    /// Drop counts for apps that are no longer installed. Run at startup.
+    /// Drop counts for apps that are no longer installed, and fold counts an earlier uQ kept
+    /// under `<id>.desktop` into `<id>` ([`count_key`]). Run at startup.
     pub fn prune_launch_counts(&mut self, installed: &dyn Fn(&str) -> bool) {
-        let before = self.state.launch_counts.len();
-        self.state.launch_counts.retain(|id, _| installed(id));
-        if self.state.launch_counts.len() != before {
+        let before = self.state.launch_counts.clone();
+        let mut merged: BTreeMap<String, u32> = BTreeMap::new();
+        for (id, n) in &before {
+            if installed(id) {
+                let total = merged.entry(count_key(id).to_string()).or_insert(0);
+                *total = total.saturating_add(*n).min(MAX_LAUNCH_COUNT);
+            }
+        }
+        self.state.launch_counts = merged;
+        if self.state.launch_counts != before {
             self.save_launch_counts(Instant::now());
             let _ = self
                 .events

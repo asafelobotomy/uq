@@ -7,6 +7,19 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.63] - 2026-12-03
+
+### Fixed
+
+- **No more "Failed to resolve user 'greeter'" after installs.** On a system without greetd (it is optional), uQ's folder for the login screen named a user that didn't exist, so pacman's last step printed that line and "error: command failed to execute correctly" after every install or update. uQ now declares the `greeter` user itself, with the same line greetd uses.
+- **Apps opened from a Settings page count toward the launcher's ranking.** "Open" buttons on app pages (and `uqctl launch name.desktop`) counted launches under `name.desktop`, which the launcher never looked up. Each app now has one count, and counts kept apart by earlier versions are added together at the next login.
+- **`uqd --help` and `uqlip --help` no longer start a second copy.** uqd, uqlip and the settings helper answer `--version` and `--help` and leave; `uq-session --help` says what it is instead of starting Hyprland.
+
+### Changed
+
+- The family check (`compat/compat.py aur`) also looks at the prebuilt `-bin` packages on the AUR: one at the same version as its source package has to refuse the same partner versions. It found romforge-bin without them.
+- `docs/companion-pages.md` lists all nineteen app pages (uQbit, the file picker and kyko were missing).
+
 ## [0.3.62] - 2026-12-03
 
 ### Changed

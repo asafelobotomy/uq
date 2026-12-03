@@ -67,6 +67,9 @@ cmd=${cmd//\/etc\/uq\/greetd.toml/$tmp\/greetd.toml}
 
 has "$p/tmpfiles/uq-greeter.conf" 'd /var/lib/uq-greeter 0755 root root -'
 has "$p/tmpfiles/uq-greeter.conf" 'd /var/cache/uq-greeter 0700 greeter greeter -'
+# The folder's owner exists without greetd too: the same line greetd's own sysusers file has.
+has "$p/sysusers/uq-greeter.conf" 'u greeter - "greetd greeter user" - /bin/bash'
+grep -qF 'packaging/sysusers/uq-greeter.conf "$pkgdir/usr/lib/sysusers.d/uq-greeter.conf"' "$p/uq/PKGBUILD" || bad "PKGBUILD does not install sysusers.d/uq-greeter.conf"
 
 # The greeter user's manager starts no PipeWire, WirePlumber or portals, and nobody else's is touched.
 has "$p/greeter/not-for-greeter.conf" 'ConditionUser=!greeter'

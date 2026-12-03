@@ -77,7 +77,22 @@ fn serve(stream: UnixStream, daemon: Arc<Mutex<Daemon>>) {
     }
 }
 
+/// `uqlip --version` and `uqlip --help` print and leave; uqlip takes no other arguments
+/// (`uqctl clip` talks to it). Without this, `uqlip --help` started a second uqlip.
+fn answer_args() {
+    let version = env!("CARGO_PKG_VERSION");
+    match std::env::args().nth(1).as_deref() {
+        Some("-V" | "--version") => println!("uqlip {version}"),
+        Some("-h" | "--help") => println!(
+            "uqlip {version}: uQ's clipboard history\n\nusage: uqlip\n\nIt takes no arguments: systemd starts it with the session, and `uqctl clip` talks to it."
+        ),
+        _ => return,
+    }
+    std::process::exit(0);
+}
+
 fn main() {
+    answer_args();
     // wayland-backend logs every connection error it returns to us, and we log those ourselves
     // with what they mean (a compositor exiting at logout is not an error). Keep it quiet unless
     // RUST_LOG asks for it by name.

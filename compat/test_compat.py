@@ -99,6 +99,20 @@ class Aur(unittest.TestCase):
         self.assertEqual(errs, ["hauler 0.2.6-1 conflicts with oysterav<0.6.0, and the AUR has oysterav 0.5.0-1"])
         self.assertEqual(have["uq"], "0.3.41-1")
 
+    def test_a_bin_refuses_what_its_package_refuses(self):
+        info = {
+            "hauler": {"Version": "0.2.6-1", "Conflicts": ["oysterav<0.5.0", "uq<0.3.41"]},
+            "hauler-bin": {"Version": "0.2.6-1", "Conflicts": ["hauler", "oysterav<0.5.0", "uq<0.3.41"]},
+            "romforge": {"Version": "0.22.3-1", "Conflicts": ["romforge-bin", "oysterav<0.5.0", "uq<0.3.41"]},
+            "romforge-bin": {"Version": "0.22.3-1", "Conflicts": ["romforge"]},
+            "kyko": {"Version": "1.4.0-1", "Conflicts": ["uq<0.3.41"]},
+            "kyko-bin": {"Version": "1.3.6-1", "Conflicts": ["kyko"]},
+            "paru-bin": {"Version": "2-1"},
+        }
+        errs, notes = compat.bin_problems(info)
+        self.assertEqual(errs, ["romforge-bin 0.22.3-1 lacks romforge's conflicts: oysterav<0.5.0 uq<0.3.41"])
+        self.assertEqual(notes, ["kyko-bin 1.3.6-1 is not at kyko's 1.4.0-1"])
+
 
 if __name__ == "__main__":
     unittest.main()

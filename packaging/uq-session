@@ -10,6 +10,16 @@
 # Runs as the logged-in user, never as root.
 set -u
 
+# `uq-session --help` in a terminal says what this is instead of starting a compositor. Any
+# other argument is ignored: a login manager that adds one must still get a desktop.
+case "${1:-}" in
+-h | --help)
+    echo "uq-session: starts the uQ desktop (Hyprland with uQ's config). The login screen runs it;"
+    echo "it takes no arguments."
+    exit 0
+    ;;
+esac
+
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
 state_home=${XDG_STATE_HOME:-$HOME/.local/state}
 main_lua="$config_home/hypr/hyprland.lua"

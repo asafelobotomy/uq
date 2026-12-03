@@ -4,7 +4,7 @@
 //! what the Super+Return shortcut runs.
 
 use crate::bridge::defaultapps::terminal_id;
-use crate::bridge::desktop_entry::{Dirs, normalise_id};
+use crate::bridge::desktop_entry::Dirs;
 use crate::bridge::launch::{FIX_WAIT, dispatch, fix_in, plan, random_suffix};
 use crate::bridge::run::RunState;
 use serde_json::{Value, json};
@@ -73,9 +73,8 @@ async fn launch(target: &Target) -> Result<(), String> {
     )?;
     dispatch(&HyprSocket::from_env(), &plan).await?;
     if let (Some(proxy), Some(rec)) = (&proxy, &plan.record) {
-        // Counted under the full id, as the shell's launches are; best effort.
-        let rec = normalise_id(rec);
-        let body = (rec,);
+        // Best effort. uqd counts `name` and `name.desktop` as one app.
+        let body = (rec.as_str(),);
         let record = proxy.inner().call::<_, _, ()>("RecordLaunch", &body);
         let _ = tokio::time::timeout(RECORD_WAIT, record).await;
     }

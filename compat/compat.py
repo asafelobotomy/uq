@@ -8,8 +8,8 @@
   compat.py releases DIR          the latest releases checked out in DIR: each one's needs are met
                                   by its providers' latest releases
   compat.py aur [DIR]             the AUR's versions: every package's conflicts can be met
-                                  there; with DIR (latest releases), which are behind
-                                  (needs the network)
+                                  there, and each prebuilt <name>-bin refuses what <name> does;
+                                  with DIR (latest releases), which are behind (needs the network)
 
 Python 3.11+, nothing else. Exit 1 on a problem, each named on stderr.
 """
@@ -240,6 +240,26 @@ def aur_problems(m: dict, info: dict[str, dict]) -> tuple[list[str], dict[str, s
     return out, from_aur
 
 
+def bin_problems(info: dict[str, dict]) -> tuple[list[str], list[str]]:
+    """The prebuilt `<name>-bin` packages on the AUR against the package each stands for: a -bin
+    at the same version must refuse the same partner versions (its Conflicts hold every one of
+    the source package's). Returns the problems, and notes on a -bin at another version (normal
+    for a while after a release)."""
+    errs, notes = [], []
+    for name, b in sorted(info.items()):
+        src = info.get(name.removesuffix("-bin"))
+        if not name.endswith("-bin") or src is None:
+            continue
+        if b["Version"] != src["Version"]:
+            notes.append(f"{name} {b['Version']} is not at {name.removesuffix('-bin')}'s {src['Version']}")
+            continue
+        own = {name, name.removesuffix("-bin")}
+        missing = sorted(set(src.get("Conflicts") or []) - set(b.get("Conflicts") or []) - own)
+        if missing:
+            errs.append(f"{name} {b['Version']} lacks {name.removesuffix('-bin')}'s conflicts: {' '.join(missing)}")
+    return errs, notes
+
+
 def main(argv: list[str]) -> int:
     m = load()
     errs = problems(m)
@@ -268,9 +288,15 @@ def main(argv: list[str]) -> int:
         print("compat: latest releases " + ", ".join(f"{n} {v}" for n, v in sorted(rel.items())))
     elif cmd == "aur":
         names = sorted({a for p in m["package"].values() for a in p["aur"]})
-        errs, have = aur_problems(m, aur_info(names))
+        info = aur_info(sorted(set(names) | {f"{n}-bin" for n in names if not n.endswith("-bin")}))
+        errs, have = aur_problems(m, info)
+        bin_errs, notes = bin_problems(info)
+        errs += bin_errs
+        have = {n: x["Version"] for n, x in sorted(info.items())}
         on_aur = {n: have[p["aur"][0]].split("-")[0] for n, p in m["package"].items() if p["aur"][0] in have}
         print("compat: on the AUR " + ", ".join(f"{n} {v}" for n, v in sorted(have.items())))
+        for note in notes:
+            print(f"compat: behind: {note}")
         if len(argv) > 2:
             # Behind is normal for a while after a release (the AUR is pushed by hand): said, not failed.
             root = pathlib.Path(argv[2])

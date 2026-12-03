@@ -11,6 +11,11 @@ use uq_settings_helper::{Config, Helper, NAME, Polkit, serve};
 
 #[tokio::main]
 async fn main() -> ExitCode {
+    uq_core::daemon_args::answer_and_exit(
+        "uq-settings-helper",
+        env!("CARGO_PKG_VERSION"),
+        "does uQ Settings' system changes as root (org.uq.SettingsHelper1 on the system bus)",
+    );
     uq_core::diag::log::init("uq-settings-helper", "info");
     match run().await {
         Ok(()) => ExitCode::SUCCESS,
