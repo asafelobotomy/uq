@@ -29,6 +29,8 @@ Singleton {
     property var tsDetails: null
     // uQbit's torrent kill switch (`uqbit status --json`'s vpn), or null without uQbit.
     property var torrentVpn: null
+    // oysterAV's leak checks for the VPN (Net.parseLeaks), or null without oysterAV or a VPN.
+    property var vpnLeaks: null
     readonly property bool vpnActive: Net.vpnActive(vpnConn, exitNode)
     readonly property string vpnLabel: vpnConn ? String(vpnConn) : (exitNode ? String(exitNode) : "")
 
@@ -64,6 +66,8 @@ Singleton {
     function refreshDetails() {
         if (!root.uqbit.running)
             root.uqbit.running = true;
+        if (!root.leaks.running)
+            root.leaks.running = true;
         if (!vpnConn) {
             nmDetails = null;
             return;
@@ -252,6 +256,24 @@ Singleton {
         onRunningChanged: {
             if (!running && !didStart)
                 root.torrentVpn = null;
+            if (!running)
+                didStart = false;
+        }
+        property bool didStart: false
+        onStarted: didStart = true
+    }
+
+    // oysterAV checks whether IPv6, DNS or a rogue router's routes get around the VPN. Only run as
+    // the dropdown opens or the VPN changes; a missing oyst-cli is no line.
+    property Process leaks: Process {
+        id: leaks
+        command: ["oyst-cli", "status", "leaks", "--json"]
+        stdout: StdioCollector {
+            onStreamFinished: root.vpnLeaks = Net.parseLeaks(text)
+        }
+        onRunningChanged: {
+            if (!running && !didStart)
+                root.vpnLeaks = null;
             if (!running)
                 didStart = false;
         }
