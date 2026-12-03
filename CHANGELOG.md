@@ -7,6 +7,15 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.61] - 2026-12-03
+
+### Changed
+
+- **Dates and times go through jiff.** chrono and chrono-tz are no longer maintained, so the light/dark schedule, the night light, the world clock, news dates, history and reports use jiff, and sunrise and sunset are worked out by uQ itself (the same NOAA equation the `sunrise` crate used). Saved schedules and state read as before. cargo-deny now runs with no ignored advisories.
+- **One HTTP stack with the apps.** The weather, news and stock fetches use reqwest 0.13 with rustls on ring, as hauler does.
+- **Smaller, faster binaries.** Release builds use thin LTO and one codegen unit, and are stripped.
+- **qt6ct is optional.** plasma-integration (a dependency) themes Qt apps; qt6ct is only the fallback where it is missing. The Qt 5 optional dependencies (plasma5-integration, kvantum-qt5) are gone: AV-Morning-Star, the last Qt 5 app, moved to Qt 6.
+
 ## [0.3.60] - 2026-12-03
 
 ### Changed
@@ -20,10 +29,6 @@ All notable changes to uQ are listed here. The format follows
   exist), Root, Recent Files and Recent Locations.
 - uQ depends on `kio-admin`: Dolphin's "Open as Administrator" and "Act as Administrator" are
   there by default.
-- **Dates and times go through jiff.** chrono and chrono-tz are no longer maintained, so the light/dark schedule, the night light, the world clock, news dates, history and reports use jiff, and sunrise and sunset are worked out by uQ itself (the same NOAA equation the `sunrise` crate used). Saved schedules and state read as before. cargo-deny now runs with no ignored advisories.
-- **One HTTP stack with the apps.** The weather, news and stock fetches use reqwest 0.13 with rustls on ring, as hauler does.
-- **Smaller, faster binaries.** Release builds use thin LTO and one codegen unit, and are stripped.
-- **qt6ct is optional.** plasma-integration (a dependency) themes Qt apps; qt6ct is only the fallback where it is missing. The Qt 5 optional dependencies (plasma5-integration, kvantum-qt5) are gone: AV-Morning-Star, the last Qt 5 app, moved to Qt 6.
 
 ## [0.3.59] - 2026-12-02
 
