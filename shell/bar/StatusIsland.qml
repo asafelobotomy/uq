@@ -125,7 +125,7 @@ Island {
         return Quickshell.iconPath(want, true) !== "" ? want : "bluetooth";
     }
     readonly property var vpnRows: Net.vpnRows(vpnLabel, VpnStatus.vpnConn ? VpnStatus.nmDetails : null,
-        VpnStatus.tsDetails, ip, Bridge.sharing, VpnStatus.torrentVpn)
+        VpnStatus.tsDetails, ip, Bridge.sharing, VpnStatus.torrentVpn, VpnStatus.vpnLeaks)
     readonly property bool ipLookupOn: !(Settings.values.privacy && Settings.values.privacy.public_ip_lookup === false)
 
     // --- audio ---
