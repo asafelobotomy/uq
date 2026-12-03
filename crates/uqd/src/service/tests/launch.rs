@@ -9,18 +9,18 @@ async fn record_launch_throttled() {
     r.desktop.record_launch_at("a.desktop", t0);
     r.desktop
         .record_launch_at("a.desktop", t0 + Duration::from_secs(1));
-    assert_eq!(counts(&r).get("a.desktop"), Some(&2));
+    assert_eq!(counts(&r).get("a"), Some(&2));
     assert_eq!(r.desktop.launch_saves(), 1);
     assert_eq!(
         State::load(&r.desktop.paths().state_file)
             .launch_counts
-            .get("a.desktop"),
+            .get("a"),
         Some(&1),
         "second launch not yet on disk"
     );
     let evs = drain(&mut r.events);
     assert_eq!(evs.len(), 2);
-    assert!(matches!(&evs[1], Event::LaunchCountsChanged(c) if c.get("a.desktop") == Some(&2)));
+    assert!(matches!(&evs[1], Event::LaunchCountsChanged(c) if c.get("a") == Some(&2)));
     // Too early: the flush does nothing. After 30 s it writes the dirty count.
     assert_eq!(
         r.desktop.launch_flush_due(t0 + Duration::from_secs(10)),
@@ -36,7 +36,7 @@ async fn record_launch_throttled() {
     assert_eq!(
         State::load(&r.desktop.paths().state_file)
             .launch_counts
-            .get("a.desktop"),
+            .get("a"),
         Some(&2)
     );
     r.desktop
@@ -69,12 +69,9 @@ async fn record_launch_opt_out() {
 #[tokio::test]
 async fn launch_count_capped() {
     let mut r = rig();
-    r.desktop
-        .state
-        .launch_counts
-        .insert("a.desktop".into(), 10_000);
+    r.desktop.state.launch_counts.insert("a".into(), 10_000);
     r.desktop.record_launch("a.desktop");
-    assert_eq!(counts(&r).get("a.desktop"), Some(&10_000));
+    assert_eq!(counts(&r).get("a"), Some(&10_000));
 }
 
 #[tokio::test]
@@ -108,14 +105,39 @@ async fn prune_drops_uninstalled() {
     let mut r = rig();
     r.desktop.record_launch("keep.desktop");
     r.desktop.record_launch("gone.desktop");
-    r.desktop.prune_launch_counts(&|id| id == "keep.desktop");
-    assert_eq!(counts(&r).keys().collect::<Vec<_>>(), vec!["keep.desktop"]);
+    r.desktop.prune_launch_counts(&|id| id == "keep");
+    assert_eq!(counts(&r).keys().collect::<Vec<_>>(), vec!["keep"]);
     assert_eq!(
         State::load(&r.desktop.paths().state_file)
             .launch_counts
             .keys()
             .collect::<Vec<_>>(),
-        vec!["keep.desktop"]
+        vec!["keep"]
+    );
+}
+
+#[tokio::test]
+async fn one_count_per_app_with_or_without_the_suffix() {
+    let mut r = rig();
+    // The shell sends `foo`; `uqctl launch foo.desktop` (a Settings page's Open button) the file name.
+    r.desktop.record_launch("foo");
+    r.desktop.record_launch("foo.desktop");
+    assert_eq!(counts(&r), BTreeMap::from([("foo".to_string(), 2)]));
+    // Counts an earlier uQ kept apart are added up at startup.
+    r.desktop.state.launch_counts = BTreeMap::from([
+        ("foo".to_string(), 3),
+        ("foo.desktop".to_string(), 4),
+        ("bar.desktop".to_string(), 1),
+        ("gone.desktop".to_string(), 9),
+    ]);
+    r.desktop.prune_launch_counts(&|id| !id.starts_with("gone"));
+    assert_eq!(
+        counts(&r),
+        BTreeMap::from([("bar".to_string(), 1), ("foo".to_string(), 7)])
+    );
+    assert_eq!(
+        State::load(&r.desktop.paths().state_file).launch_counts,
+        counts(&r)
     );
 }
 

@@ -75,13 +75,13 @@ async fn dbus_round_trip() {
     let mut launches = proxy.receive_signal("LaunchCountsChanged").await.unwrap();
     let () = proxy.call("RecordLaunch", &("a.desktop",)).await.unwrap();
     let counts: HashMap<String, u32> = proxy.call("GetLaunchCounts", &()).await.unwrap();
-    assert_eq!(counts.get("a.desktop"), Some(&1));
+    assert_eq!(counts.get("a"), Some(&1));
     let msg = tokio::time::timeout(std::time::Duration::from_secs(5), launches.next())
         .await
         .unwrap()
         .unwrap();
     let body: HashMap<String, u32> = msg.body().deserialize().unwrap();
-    assert_eq!(body.get("a.desktop"), Some(&1));
+    assert_eq!(body.get("a"), Some(&1));
     let () = proxy.call("ClearLaunchCounts", &()).await.unwrap();
     let counts: HashMap<String, u32> = proxy.call("GetLaunchCounts", &()).await.unwrap();
     assert!(counts.is_empty());

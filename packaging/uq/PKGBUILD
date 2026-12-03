@@ -4,7 +4,7 @@
 # pkgver is the Cargo.toml version with '-rc.N' written 'rcN' (pacman forbids '-');
 # scripts/bump-version.sh keeps them in step.
 pkgname=uq
-pkgver=0.3.62
+pkgver=0.3.63
 pkgrel=1
 _tag=${pkgver/rc/-rc.}
 # The uq-hyprland-pin this release's config/hypr/base.lua is tested with: equal to
@@ -143,6 +143,8 @@ package() {
   install -Dm644 packaging/greeter/greeter.toml "$pkgdir/etc/uq/greeter.toml"
   install -Dm644 packaging/greeter/greetd-uq.conf "$pkgdir/usr/lib/systemd/system/greetd.service.d/uq.conf"
   install -Dm644 packaging/tmpfiles/uq-greeter.conf "$pkgdir/usr/lib/tmpfiles.d/uq-greeter.conf"
+  # The user that folder belongs to, for a system without greetd (which makes the same user).
+  install -Dm644 packaging/sysusers/uq-greeter.conf "$pkgdir/usr/lib/sysusers.d/uq-greeter.conf"
   # The greeter user gets no PipeWire, WirePlumber or portals (it plays no sound and opens no files).
   for u in pipewire.socket pipewire.service pipewire-pulse.socket pipewire-pulse.service \
       wireplumber.service xdg-desktop-portal.service xdg-desktop-portal-gtk.service \

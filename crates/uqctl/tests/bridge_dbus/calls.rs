@@ -89,13 +89,10 @@ async fn bridge_settings_round_trip() {
         b.call(4, "RecordLaunch", json!(["a.desktop"])).await,
         json!({"v":1,"id":4,"ok":null})
     );
-    assert_eq!(
-        b.event("LaunchCountsChanged").await,
-        json!({"a.desktop": 1})
-    );
+    assert_eq!(b.event("LaunchCountsChanged").await, json!({"a": 1}));
     assert_eq!(
         b.call(5, "GetLaunchCounts", json!([])).await["ok"],
-        json!({"a.desktop": 1})
+        json!({"a": 1})
     );
 }
 

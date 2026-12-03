@@ -191,5 +191,5 @@ async fn uqctl_launch_applies_fix_and_records() {
         .get_launch_counts()
         .await
         .unwrap();
-    assert_eq!(counts.get("code.desktop"), Some(&1), "{counts:?}");
+    assert_eq!(counts.get("code"), Some(&1), "{counts:?}");
 }

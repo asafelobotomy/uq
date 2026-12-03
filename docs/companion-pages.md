@@ -1,6 +1,6 @@
 # Pages from other apps
 
-Thirteen apps ship a page for uQ Settings from their own repository. A page appears under **Apps**
+Nineteen apps ship a page for uQ Settings from their own repository. A page appears under **Apps**
 in Settings when the app's package is installed, within a few seconds and with no restart, and
 goes when the package is removed. Without uQ the page files do nothing.
 
@@ -18,7 +18,7 @@ the [Settings design](superpowers/specs/2026-11-10-uq-settings-enhancements-desi
 | Tailscale | `scale-tail` | [scale_tail](https://github.com/asafelobotomy/scale_tail) | Connects and disconnects, picks an exit node, accepts routes, allows local network access, lists devices, shows the sign-in link and signs out | `scale_tail` | `tailscaled` | None. A one-time `sudo tailscale set --operator=$USER` lets a normal user change settings | merged |
 | Media player | `reelo` | [reelo](https://github.com/asafelobotomy/reelo) | Makes reelo the default player for video and music, and sets resume, play-next-in-folder, keep-the-screen-on, hardware decoding, subtitles, preferred languages and the library folder its start screen lists | `reelo` | Nothing: it runs `reelo` when asked | None | merged |
 
-Pages added since the first five above (all on `uq_api` 3, each checked by the same workflow):
+Pages added since the first six above (on `uq_api` 2 or 3, each checked by the same workflow):
 
 | Page | Id | Repo | What it covers | Package |
 |---|---|---|---|---|
@@ -31,6 +31,9 @@ Pages added since the first five above (all on `uq_api` 3, each checked by the s
 | Picture viewer | `uqview` | [uqview](https://github.com/asafelobotomy/uqview) | Makes uQview the app for pictures, and its viewing and mark-up options | `uqview` |
 | Task manager | `uqtasks` | [uqtasks](https://github.com/asafelobotomy/uqtasks) | The view it opens in, system processes, asking before End task, how often it samples, the CPU scale and graphics use per process | `uqtasks` |
 | Text editor | `uqword` | [uqword](https://github.com/asafelobotomy/uqword) | Makes uQword the app for text, code and Markdown, its wrapping, indent, saving and session options, and the notes folder | `uqword` |
+| Torrents | `uqbit` | [uqbit](https://github.com/asafelobotomy/uqbit) | Makes uQbit the app for torrents and magnet links, the engine and seeding after closing, the tray, the download folder, and privacy (VPN lock, encryption, blocklist, scanning) | `uqbit` |
+| File picker | `uqportal` | [uqportal](https://github.com/asafelobotomy/uqportal) | Turns uQ's file picker on for every app that asks the portal, and its view, sorting, previews and starting folder | `uqportal` |
+| kyko | `kyko` | [kyko](https://github.com/asafelobotomy/kyko) | The drop-down terminal: where it comes from, its size and shape, dimming, and hiding when it loses focus | `kyko` |
 | Bindle | `bindle` | [bindle](https://github.com/asafelobotomy/bindle) | The setup Bindle last applied, bindleUP (check and update with progress), what's new, and what Bindle changed with undo | `bindle` |
 
 The first six packages are optional dependencies of `uq` (`optdepends`); the others come with Bindle. Where a page is changed, the app's

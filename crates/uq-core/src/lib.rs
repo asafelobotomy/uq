@@ -6,6 +6,7 @@ pub mod client;
 pub mod clock;
 pub mod compat;
 pub mod contrast;
+pub mod daemon_args;
 pub mod default_apps;
 pub mod desktop_entry;
 pub mod diag;
