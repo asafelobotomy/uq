@@ -98,7 +98,7 @@ TestCase {
         compare(S.alarm(false, "", guarded), "off");
         compare(S.alarm(false, "on", guarded), "", "on with a problem is an ordinary warning");
         compare(S.alarm(false, "", { state: "ok", checks: [] }), "", "an older oysterAV has no guard");
-        compare(S.alarmWord("missing"), "oysterAV is missing");
+        compare(S.alarmWord("missing"), "oysterAV missing");
         compare(S.alarmWord("off"), "Protection is off");
     }
 }

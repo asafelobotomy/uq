@@ -7,9 +7,24 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.61] - 2026-12-03
+
 ### Added
 
-- **The Security island says when protection is gone.** With oysterAV 0.10.0's tamper protection, the island no longer just hides when something is wrong. If oysterAV's program disappears while its protection was on, the island stays on the bar, turns red and reads *oysterAV is missing*. If oysterAV is installed and tamper protection is off, it reads *Protection is off*, and the first row of its popup turns it on (it asks for an administrator's password). Each sends one critical notification and shows up in Settings › Problems (`SEC-001`, `SEC-002`). Removing oysterAV after turning protection off yourself hides the island as before.
+- **The Security island says when protection is gone.** With oysterAV 0.10.0's tamper protection, the island no longer just hides when something is wrong. If oysterAV's program disappears while its protection was on, the island stays on the bar, turns red and reads *oysterAV missing*. If oysterAV is installed and tamper protection is off, it reads *Protection is off*, and the first row of its popup turns it on (it asks for an administrator's password). Each sends one critical notification and shows up in Settings › Problems (`SEC-001`, `SEC-002`). Removing oysterAV after turning protection off yourself hides the island as before.
+## [0.3.60] - 2026-12-03
+
+### Changed
+
+- Dolphin starts from its most informative settings, set once (a later change in Dolphin is
+  kept): the full path in the location and title bars, tooltips on hover, a full-width status
+  bar with the zoom slider and free space, archives browsed as folders, folder sizes as the
+  size of everything inside, exact dates and times, "Copy To" and "Move To" in the right-click
+  menu, and the Details view with Size, Modified and Type columns.
+- Dolphin's Places panel gets more quick links, once: Videos and Projects (when the folders
+  exist), Root, Recent Files and Recent Locations.
+- uQ depends on `kio-admin`: Dolphin's "Open as Administrator" and "Act as Administrator" are
+  there by default.
 
 ## [0.3.59] - 2026-12-02
 

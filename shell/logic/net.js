@@ -228,12 +228,29 @@ function parseUqbit(text) {
         up: v.up === true, bound: v.bound === true };
 }
 
+// oysterAV's VPN leak checks (`oyst-cli status leaks --json`): null without oysterAV or while no
+// VPN carries the traffic, else {leaks: number, names: ["IPv6", ...]} (the checks that warn).
+function parseLeaks(text) {
+    var o;
+    try { o = JSON.parse(text); } catch (e) { return null; }
+    if (!o || typeof o !== "object" || o.vpn !== true || !Array.isArray(o.checks))
+        return null;
+    var names = [];
+    for (var i = 0; i < o.checks.length && i < 16; ++i) {
+        var c = o.checks[i];
+        if (c && c.state === "warn" && typeof c.title === "string")
+            names.push(c.title.slice(0, 40));
+    }
+    return { leaks: names.length, names: names };
+}
+
 // The VPN dropdown's rows: [{label, value}] from VpnStatus's name, nmcli details, Tailscale
 // details and the bridge's PublicIp (null while the lookup is off, failed or not done). With
 // `torrent` is parseUqbit()'s result (a "Torrents" row while uQbit requires the VPN). With
 // `sharing` the server, public address and place are left out, as the bar leaves out the country.
+// `leaks` is parseLeaks()'s result (a "Leaks" row while oysterAV checks a VPN).
 // Values are untrusted and only reach UqText.
-function vpnRows(name, nm, ts, ip, sharing, torrent) {
+function vpnRows(name, nm, ts, ip, sharing, torrent, leaks) {
     var rows = [];
     function add(label, value) {
         if (value !== undefined && value !== null && String(value) !== "")
@@ -257,6 +274,8 @@ function vpnRows(name, nm, ts, ip, sharing, torrent) {
         else
             add("Torrents", "stopped, the VPN is down");
     }
+    if (leaks)
+        add("Leaks", leaks.leaks === 0 ? "none found" : "found: " + leaks.names.join(", "));
     if (!sharing) {
         var place = [];
         if (ip && ip.city)

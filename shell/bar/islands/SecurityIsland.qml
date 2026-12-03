@@ -19,8 +19,7 @@ import "../../logic/security.js" as Sec
 // every screen's bar, so a second screen sends no second notification. While a scan runs oysterAV's icon takes the accent colour and
 // pulses (steady under Reduce motion), the word reads "Scanning 42%" and the popup shows a progress
 // bar. Hidden while oysterAV isn't installed or can't answer, with one exception: when oysterAV's
-// program is gone while its protection was on, the island stays, red, and reads "oysterAV is
-// missing". With oysterAV there and tamper protection off it is red and reads "Protection is off",
+// program is gone while its protection was on, the island stays, red, and reads "oysterAV missing". With oysterAV there and tamper protection off it is red and reads "Protection is off",
 // and the popup's first row turns it on. Everything the summary says is plain text and cut to length.
 Island {
     id: root
@@ -269,7 +268,7 @@ Island {
                 }
             }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border; visible: root.alarm !== "missing" }
 
             MenuRow {
                 Layout.fillWidth: true
@@ -299,6 +298,8 @@ Island {
             }
             MenuRow {
                 Layout.fillWidth: true
+                // oysterAV's page goes with oysterAV.
+                visible: root.alarm !== "missing"
                 text: "Open Security settings\u2026"
                 Component.onCompleted: textItem.horizontalAlignment = Text.AlignHCenter
                 onActivated: {

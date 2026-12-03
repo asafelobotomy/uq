@@ -131,7 +131,7 @@ function alarm(missing, policy, summary) {
 
 // The island's word and the notification for an alarm.
 function alarmWord(a) {
-    return a === "missing" ? "oysterAV is missing" : (a === "off" ? "Protection is off" : "");
+    return a === "missing" ? "oysterAV missing" : (a === "off" ? "Protection is off" : "");
 }
 function alarmBody(a) {
     return a === "missing"

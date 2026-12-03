@@ -199,6 +199,18 @@ TestCase {
         compare(Net.vpnRows("x", nm, null, null, false, t).filter(function (r) { return r.label === "Torrents"; }).length, 0);
     }
 
+    function test_oysterav_leaks() {
+        compare(Net.parseLeaks("nope"), null);
+        compare(Net.parseLeaks('{"ok":true,"vpn":false,"leaks":0,"checks":[]}'), null);
+        var none = Net.parseLeaks('{"vpn":true,"checks":[{"title":"VPN","state":"ok"},{"title":"DNS","state":"ok"}]}');
+        compare(none.leaks, 0);
+        var nm = { kind: "WireGuard", device: "wg0" };
+        compare(Net.vpnRows("x", nm, null, null, false, null, none).pop(), { label: "Leaks", value: "none found" });
+        var some = Net.parseLeaks('{"vpn":true,"checks":[{"title":"IPv6","state":"warn"},{"title":"DNS","state":"warn"},{"title":"VPN","state":"ok"}]}');
+        compare(Net.vpnRows("x", nm, null, null, false, null, some).pop().value, "found: IPv6, DNS");
+        compare(Net.vpnRows("x", nm, null, null, false, null, null).filter(function (r) { return r.label === "Leaks"; }).length, 0);
+    }
+
 
     function test_nmcli_vpns() {
         var text = "Home Wi-Fi:802-11-wireless:yes\nWork\\: VPN:vpn:no\nwg0:wireguard:yes\n"

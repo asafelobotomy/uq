@@ -8,7 +8,7 @@
 # a second once `oyst-cli scan` has been run from the island's popup. Checks: the island reads
 # "Scanning NN%" while it runs and "Protected" after, and the popup opens with the bar showing.
 # Then tamper protection: with it off the island reads "Protection is off", and with oyst-cli gone
-# while the policy file still says on it stays on the bar and reads "oysterAV is missing".
+# while the policy file still says on it stays on the bar and reads "oysterAV missing".
 # With UQ_CAPTURE_DIR set (CI does) it keeps screenshots and a GIF. Exit 0 when it ran and the
 # checks held; 77 when this environment can't run it; 1 when a check failed.
 set -u
@@ -185,7 +185,7 @@ echo '[{"id":"protection","state":"ok","detail":"Protection is on and guarded"}]
 wait_word 'Protected' 40 || check "the island never went back to Protected, reads: $(word)"
 # oysterAV's program goes while protection is on: the island stays and says so.
 rm -f "$tmp/bin/oyst-cli"
-wait_word 'oysterAV is missing' 45 || check "the island never said oysterAV is missing, reads: $(word)"
+wait_word 'oysterAV missing' 45 || check "the island never said oysterAV missing, reads: $(word)"
 grep 'WORD' "$tmp/qs.log" | tail -n1 | grep -q 'WORD true' || check "the island hid while oysterAV is missing"
 sleep 1; still 9-missing
 click $cx $cy
