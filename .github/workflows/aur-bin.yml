@@ -1,0 +1,154 @@
+name: AUR -bin
+
+# Prebuilt "-bin" AUR packages for uQ's apps, kept once here, so installing or updating an app
+# with bindleUP downloads it instead of compiling it. For one release of one source package
+# this builds that package with makepkg in Arch, attaches the built .pkg.tar.zst files to the
+# release, and writes <package>-bin's PKGBUILD from them with packaging/aur-bin/mkbin.sh (same
+# files, dependencies and uq-compat conflicts; provides and conflicts on the source package).
+# It then builds that -bin from the attached files to check it holds the same files, and
+# uploads its PKGBUILD and .SRCINFO as the `aur-bin` artifact to push to the AUR by hand like
+# the source package (docs/aur-bin.md).
+#
+# An app calls it from a workflow of its own (its release, and workflow_dispatch to rebuild):
+#
+#   jobs:
+#     bin:
+#       permissions:
+#         contents: write
+#       uses: asafelobotomy/uq/.github/workflows/aur-bin.yml@<uQ commit>
+#       with:
+#         package: noti-fi
+#         tag: v0.25.0
+#         uq-ref: <the same uQ commit>
+#         artifact: aur   # the release's own AUR files; leave out to take the AUR's PKGBUILD
+#
+# `uq-ref` is its own input because a called workflow can't see which ref it was called at.
+# The app's own workflow_dispatch (no artifact) rebuilds a release that is already on the AUR.
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: The source package's AUR name (its pkgbase).
+        type: string
+        required: true
+      tag:
+        description: The release to build and attach to (vX.Y.Z).
+        type: string
+        required: true
+      uq-ref:
+        description: The uQ commit this workflow is called at (for packaging/aur-bin/mkbin.sh).
+        type: string
+        default: ''
+      artifact:
+        description: An artifact of this run holding the source PKGBUILD (in a folder named after the package, or alone); empty to clone it from the AUR.
+        type: string
+        default: ''
+  # uQ's own -bin by hand: Actions > AUR -bin > Run workflow (package uq, a released tag).
+  workflow_dispatch:
+    inputs:
+      package:
+        description: The source package's AUR name.
+        default: uq
+      tag:
+        description: The release to build and attach to (vX.Y.Z).
+        required: true
+
+permissions: {}
+
+jobs:
+  bin:
+    name: Prebuilt package
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container: archlinux:base-devel
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE: ${{ inputs.package }}
+      TAG: ${{ inputs.tag }}
+      ARTIFACT: ${{ inputs.artifact }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check the inputs
+        run: |
+          [[ "$PACKAGE" =~ ^[a-z0-9][a-z0-9@._+-]*$ ]] || { echo "::error::bad package '$PACKAGE'"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must be a stable vX.Y.Z (got '$TAG')"; exit 1; }
+      - name: Install tools
+        run: |
+          pacman -Syu --noconfirm --needed git github-cli
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/builder
+          # No -debug packages: nothing installs them.
+          sed -i -E 's/^(OPTIONS=\(.*[ (])debug\b/\1!debug/' /etc/makepkg.conf
+          echo "MAKEFLAGS=-j$(nproc)" >>/etc/makepkg.conf
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: asafelobotomy/uq
+          ref: ${{ inputs.uq-ref || github.sha }}
+          path: uq
+          persist-credentials: false
+          sparse-checkout: packaging/aur-bin
+      - name: Fetch the release's AUR files
+        if: inputs.artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: given
+      - name: Find the source PKGBUILD
+        run: |
+          if [ -n "$ARTIFACT" ]; then
+            if [ -f "given/$PACKAGE/PKGBUILD" ]; then src="given/$PACKAGE"
+            elif [ -f given/PKGBUILD ]; then src=given
+            else echo "::error::no $PACKAGE/PKGBUILD in the $ARTIFACT artifact"; find given; exit 1
+            fi
+          else
+            git clone --depth 1 "https://aur.archlinux.org/$PACKAGE.git" aur-src
+            src=aur-src
+          fi
+          mkdir -p /home/builder/src
+          cp -r "$src/." /home/builder/src/
+          rm -rf /home/builder/src/.git
+          chown -R builder:builder /home/builder
+          ver=$(sed -n 's/^pkgver=//p' /home/builder/src/PKGBUILD)
+          [ "v$ver" = "$TAG" ] || { echo "::error::the PKGBUILD is $PACKAGE $ver, not $TAG"; exit 1; }
+      - name: Build the package
+        run: |
+          su builder -c 'cd ~/src && makepkg --syncdeps --noconfirm --nocheck'
+          mkdir -p built
+          cp /home/builder/src/*.pkg.tar.zst built/
+          ls -l built
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" built/*.pkg.tar.zst --clobber --repo "$REPO"
+      - name: Write the -bin PKGBUILD
+        run: |
+          out="/home/builder/bin/$PACKAGE-bin"
+          su builder -c "bash '$GITHUB_WORKSPACE/uq/packaging/aur-bin/mkbin.sh' '$out' \
+            'https://github.com/$REPO/releases/download/$TAG' $GITHUB_WORKSPACE/built/*.pkg.tar.zst"
+          su builder -c "cd '$out' && makepkg --printsrcinfo >.SRCINFO"
+          cat "$out/PKGBUILD"
+      - name: Build the -bin from the release and compare
+        run: |
+          out="/home/builder/bin/$PACKAGE-bin"
+          su builder -c "cd '$out' && makepkg --nodeps --noconfirm"
+          list() { bsdtar -tvf "$1" | awk '$NF !~ /^\.[A-Z]/ {print $1, $3, $4, $5, $NF}' | sort; }
+          for f in built/*.pkg.tar.zst; do
+            name=$(bsdtar -xOf "$f" .PKGINFO | sed -n 's/^pkgname = //p')
+            bin=$(ls "$out/$name-bin-"*.pkg.tar.zst)
+            diff <(list "$f") <(list "$bin") || { echo "::error::$name-bin's files differ from $name's"; exit 1; }
+            echo "$name-bin: same files as $name"
+          done
+          mkdir -p aur-bin
+          cp -r "$out" aur-bin/
+          rm -f aur-bin/*/*.pkg.tar.zst
+          rm -rf aur-bin/*/src aur-bin/*/pkg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aur-bin
+          path: aur-bin/
+          include-hidden-files: true
