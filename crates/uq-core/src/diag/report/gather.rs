@@ -133,7 +133,7 @@ pub(crate) fn changes(paths: &Paths, n: usize) -> Vec<String> {
 /// Read everything for a report on `crash` (or on now, without one). `redact` cleans every
 /// text that came from the computer.
 pub fn gather(crash: Option<&Crash>, reg: &Registry, paths: &Paths, redact: &Redactor) -> Input {
-    let made = chrono::Utc::now().timestamp();
+    let made = crate::clock::now_secs();
     // The window: a quarter of an hour up to the crash (and a minute after, for the restart),
     // or the last half hour.
     let (since, until) = match crash {

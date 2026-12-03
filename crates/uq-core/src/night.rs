@@ -4,7 +4,7 @@
 use crate::schedule::{self, Schedule};
 use crate::settings::{Location, NightLight, NightSchedule};
 use crate::theme::Variant;
-use chrono::{DateTime, TimeZone};
+use jiff::ZonedDateTime;
 
 /// What decides the hours: `None` when the clock doesn't (off, or on all day).
 fn hours(n: &NightLight, place: Option<&Location>) -> Option<Schedule> {
@@ -31,10 +31,10 @@ fn hours(n: &NightLight, place: Option<&Location>) -> Option<Schedule> {
 }
 
 /// The colour temperature the screen should have at `now`: `None` is no change to the colours.
-pub fn temperature_at<Tz: TimeZone>(
+pub fn temperature_at(
     n: &NightLight,
     place: Option<&Location>,
-    now: &DateTime<Tz>,
+    now: &ZonedDateTime,
 ) -> Option<u16> {
     if !n.enabled {
         return None;
@@ -47,19 +47,18 @@ pub fn temperature_at<Tz: TimeZone>(
 }
 
 /// The next time [`temperature_at`] may change; `None` when only a settings change can.
-pub fn next_change<Tz: TimeZone>(
+pub fn next_change(
     n: &NightLight,
     place: Option<&Location>,
-    now: &DateTime<Tz>,
-) -> Option<DateTime<Tz>> {
+    now: &ZonedDateTime,
+) -> Option<ZonedDateTime> {
     schedule::next_event(&hours(n, place)?, now)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
-    use chrono_tz::Europe::London;
+    use jiff::civil::date;
 
     fn on(schedule: NightSchedule) -> NightLight {
         NightLight {
@@ -69,8 +68,11 @@ mod tests {
         }
     }
 
-    fn at(h: u32, m: u32) -> DateTime<chrono_tz::Tz> {
-        London.with_ymd_and_hms(2027, 1, 10, h, m, 0).unwrap()
+    fn at(h: i8, m: i8) -> ZonedDateTime {
+        date(2027, 1, 10)
+            .at(h, m, 0, 0)
+            .in_tz("Europe/London")
+            .unwrap()
     }
 
     #[test]

@@ -14,8 +14,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 regex.workspace = true
 regex-syntax.workspace = true
 minijinja.workspace = true
-chrono = { version = "0.4", features = ["serde"] }
-sunrise = "3.0.0"
+jiff.workspace = true
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy", "service"] }
 tempfile = { workspace = true, optional = true }
 # Integrations (`integration`): the command runner, D-Bus calls with deadlines and the watcher.
@@ -30,7 +29,6 @@ futures-util = "0.3.34"
 test-bus = ["dep:tempfile"]
 
 [dev-dependencies]
-chrono-tz = "0.10.4"
 tempfile.workspace = true
 tokio.workspace = true
 

@@ -219,12 +219,13 @@ pub fn parse_date(s: &str) -> Option<i64> {
     if s.is_empty() {
         return None;
     }
-    if let Ok(d) = chrono::DateTime::parse_from_rfc3339(s)
-        .or_else(|_| chrono::DateTime::parse_from_rfc3339(&s.replacen(' ', "T", 1)))
+    if let Ok(d) = s
+        .parse::<jiff::Timestamp>()
+        .or_else(|_| s.replacen(' ', "T", 1).parse::<jiff::Timestamp>())
     {
-        return Some(d.timestamp());
+        return Some(d.as_second());
     }
-    // RFC 2822 without the weekday (feeds often get it wrong, and chrono checks it), with a
+    // RFC 2822 without the weekday (feeds often get it wrong, and jiff checks it), with a
     // `UTC` zone name read as `+0000`.
     let s = match s.split_once(',') {
         Some((day, rest)) if day.len() <= 9 && day.chars().all(|c| c.is_ascii_alphabetic()) => {
@@ -233,9 +234,9 @@ pub fn parse_date(s: &str) -> Option<i64> {
         _ => s,
     };
     let fixed = s.strip_suffix(" UTC").map(|b| format!("{b} +0000"));
-    chrono::DateTime::parse_from_rfc2822(fixed.as_deref().unwrap_or(s))
+    jiff::fmt::rfc2822::parse(fixed.as_deref().unwrap_or(s))
         .ok()
-        .map(|d| d.timestamp())
+        .map(|d| d.timestamp().as_second())
 }
 
 /// Markup and entities out, whitespace collapsed, at most `max` characters.

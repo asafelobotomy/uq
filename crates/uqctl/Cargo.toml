@@ -15,8 +15,8 @@ serde.workspace = true
 serde_json.workspace = true
 regex.workspace = true
 thiserror.workspace = true
-chrono = "0.4"
-chrono-tz = "0.10.4"
+jiff.workspace = true
+rustls.workspace = true
 quick-xml = "0.42"
 clap = { version = "4", features = ["derive"] }
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy", "service"] }

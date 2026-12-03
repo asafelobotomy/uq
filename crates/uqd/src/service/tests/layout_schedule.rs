@@ -26,17 +26,15 @@ async fn named_workspace_layout_uses_name_selector() {
 #[tokio::test]
 async fn manual_override_holds_until_next_boundary() {
     let mut r = rig();
-    let day = chrono::Local::now().date_naive();
-    let at = |d: chrono::NaiveDate, h, m| {
-        d.and_hms_opt(h, m, 0)
-            .unwrap()
-            .and_local_timezone(chrono::Local)
-            .earliest()
+    let day = jiff::ZonedDateTime::now().date();
+    let at = |d: jiff::civil::Date, h, m| {
+        d.at(h, m, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::system())
             .unwrap()
     };
     let s = Schedule::Fixed {
-        light_at: chrono::NaiveTime::from_hms_opt(7, 0, 0).unwrap(),
-        dark_at: chrono::NaiveTime::from_hms_opt(19, 0, 0).unwrap(),
+        light_at: jiff::civil::time(7, 0, 0, 0),
+        dark_at: jiff::civil::time(19, 0, 0, 0),
     };
     r.desktop
         .set_schedule_at(s, at(day, 20, 0), Origin::Settings)
@@ -52,7 +50,7 @@ async fn manual_override_holds_until_next_boundary() {
         "override reverted"
     );
     assert_eq!(r.desktop.get_theme().1, Variant::Light);
-    let tomorrow = day.succ_opt().unwrap();
+    let tomorrow = day.tomorrow().unwrap();
     r.desktop
         .tick_schedule_at(at(tomorrow, 7, 1))
         .await
@@ -171,14 +169,13 @@ async fn set_schedule_applies_current_variant() {
         .set_theme("graphite", Variant::Dark, Origin::Settings)
         .await
         .unwrap();
-    let noon = chrono::Local::now()
-        .date_naive()
-        .and_hms_opt(12, 0, 0)
+    let noon = jiff::ZonedDateTime::now().date().at(12, 0, 0, 0);
+    let now = noon
+        .to_zoned_datetime(jiff::tz::TimeZone::system())
         .unwrap();
-    let now = noon.and_local_timezone(chrono::Local).earliest().unwrap();
     let s = Schedule::Fixed {
-        light_at: chrono::NaiveTime::from_hms_opt(7, 0, 0).unwrap(),
-        dark_at: chrono::NaiveTime::from_hms_opt(19, 0, 0).unwrap(),
+        light_at: jiff::civil::time(7, 0, 0, 0),
+        dark_at: jiff::civil::time(19, 0, 0, 0),
     };
     r.desktop
         .set_schedule_at(s.clone(), now, Origin::Settings)
@@ -195,17 +192,15 @@ async fn set_schedule_applies_current_variant() {
 async fn schedule_tick_switches_variant_when_due() {
     let mut r = rig();
     let at = |h| {
-        chrono::Local::now()
-            .date_naive()
-            .and_hms_opt(h, 0, 0)
-            .unwrap()
-            .and_local_timezone(chrono::Local)
-            .earliest()
+        jiff::ZonedDateTime::now()
+            .date()
+            .at(h, 0, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::system())
             .unwrap()
     };
     let s = Schedule::Fixed {
-        light_at: chrono::NaiveTime::from_hms_opt(7, 0, 0).unwrap(),
-        dark_at: chrono::NaiveTime::from_hms_opt(19, 0, 0).unwrap(),
+        light_at: jiff::civil::time(7, 0, 0, 0),
+        dark_at: jiff::civil::time(19, 0, 0, 0),
     };
     r.desktop
         .set_schedule_at(s, at(12), Origin::Settings)
@@ -220,7 +215,7 @@ async fn schedule_tick_switches_variant_when_due() {
     assert!(drain(&mut r.events).is_empty());
     // The wake-up is the 19:00 boundary, and at that time the switch is due.
     let next = r.desktop.next_schedule_event(at(13)).unwrap();
-    assert_eq!(next, at(19).with_timezone(&Utc));
+    assert_eq!(next, at(19).timestamp());
     assert!(
         r.desktop.tick_schedule_at(at(20)).await.unwrap(),
         "dark due at 20:00"
@@ -231,10 +226,13 @@ async fn schedule_tick_switches_variant_when_due() {
 #[tokio::test]
 async fn schedule_tick_off_does_nothing() {
     let mut r = rig();
-    assert_eq!(r.desktop.next_schedule_event(chrono::Utc::now()), None);
+    assert_eq!(
+        r.desktop.next_schedule_event(jiff::ZonedDateTime::now()),
+        None
+    );
     assert!(
         !r.desktop
-            .tick_schedule_at(chrono::Utc::now())
+            .tick_schedule_at(jiff::ZonedDateTime::now())
             .await
             .unwrap()
     );
@@ -243,7 +241,7 @@ async fn schedule_tick_off_does_nothing() {
 #[tokio::test]
 async fn invalid_schedule_rejected() {
     let mut r = rig();
-    let t = chrono::NaiveTime::from_hms_opt(7, 0, 0).unwrap();
+    let t = jiff::civil::time(7, 0, 0, 0);
     let err = r
         .desktop
         .set_schedule(
@@ -261,17 +259,15 @@ async fn invalid_schedule_rejected() {
 #[tokio::test]
 async fn schedule_tick_is_not_journalled() {
     let mut r = rig();
-    let day = chrono::Local::now().date_naive();
-    let at = |d: chrono::NaiveDate, h| {
-        d.and_hms_opt(h, 0, 0)
-            .unwrap()
-            .and_local_timezone(chrono::Local)
-            .earliest()
+    let day = jiff::ZonedDateTime::now().date();
+    let at = |d: jiff::civil::Date, h| {
+        d.at(h, 0, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::system())
             .unwrap()
     };
     let s = Schedule::Fixed {
-        light_at: chrono::NaiveTime::from_hms_opt(7, 0, 0).unwrap(),
-        dark_at: chrono::NaiveTime::from_hms_opt(19, 0, 0).unwrap(),
+        light_at: jiff::civil::time(7, 0, 0, 0),
+        dark_at: jiff::civil::time(19, 0, 0, 0),
     };
     // At 20:00 the schedule wants dark, the default, so setting it journals one entry.
     r.desktop
@@ -281,7 +277,7 @@ async fn schedule_tick_is_not_journalled() {
     let entries = journal_of(&r);
     assert_eq!(entries.len(), 1, "{entries:?}");
     let points = r.desktop.restore.list().len();
-    let next_morning = at(day.succ_opt().unwrap(), 8);
+    let next_morning = at(day.tomorrow().unwrap(), 8);
     assert!(r.desktop.tick_schedule_at(next_morning).await.unwrap());
     assert_eq!(journal_of(&r), entries);
     // The tick leaves the undo target alone.

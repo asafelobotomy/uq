@@ -6,7 +6,7 @@ exclude = ["templates/provider"]
 
 [workspace.package]
 edition = "2024"
-version = "0.3.61"
+version = "0.3.62"
 license = "MIT"
 repository = "https://github.com/asafelobotomy/uq"
 
@@ -22,5 +22,15 @@ regex-syntax = "0.8"
 minijinja = { version = "3", features = ["json", "serde"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "process", "time", "sync", "fs", "signal"] }
 async-trait = "0.1"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+# rustls with ring (installed by uqctl before the first client): no aws-lc C build.
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# The one date and time library (chrono and chrono-tz are unmaintained).
+jiff = { version = "1", features = ["serde"] }
 uq-core = { path = "crates/uq-core" }
+
+# Smaller, faster binaries (the same profile across uQ and its apps).
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

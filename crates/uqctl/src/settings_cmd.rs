@@ -254,11 +254,7 @@ pub enum RestoreCmd {
 
 /// Unix seconds as local `YYYY-MM-DD HH:MM:SS`.
 fn local_time(secs: i64) -> String {
-    use chrono::TimeZone;
-    chrono::Local.timestamp_opt(secs, 0).earliest().map_or_else(
-        || secs.to_string(),
-        |t| t.format("%Y-%m-%d %H:%M:%S").to_string(),
-    )
+    uq_core::clock::local_fmt(secs, "%Y-%m-%d %H:%M:%S")
 }
 
 fn parse_list(json: &str, what: &str) -> Result<Vec<Value>, String> {

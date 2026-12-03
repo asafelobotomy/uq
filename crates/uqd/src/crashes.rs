@@ -91,7 +91,7 @@ pub async fn pass(dirs: &Dirs, reg: &Registry, paths: &Paths, notifier: &dyn Not
             Err(e) => tracing::error!("[CRASH-005] {} ({}): {e}", c.title(), c.id),
         }
     }
-    let now = chrono::Utc::now().timestamp();
+    let now = uq_core::clock::now_secs();
     let (named, more) = to_announce(&new, now);
     if named.iter().any(|c| matches!(c.kind, Kind::Shell)) {
         // The notification server is the shell: give it a moment to come back.

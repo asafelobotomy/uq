@@ -36,6 +36,8 @@ pub const MANUAL_GAP: Duration = Duration::from_secs(30);
 
 /// The one client config every bridge fetch uses: fixed UA, 5 s timeout, no cookie store.
 pub fn client(redirect: reqwest::redirect::Policy) -> reqwest::Client {
+    // rustls's crypto is ring (no aws-lc C build); installing it again is a no-op.
+    let _ = rustls::crypto::ring::default_provider().install_default();
     reqwest::Client::builder()
         .user_agent(USER_AGENT)
         .timeout(TIMEOUT)
@@ -108,7 +110,7 @@ pub async fn get_capped(
 }
 
 pub fn unix_now() -> i64 {
-    chrono::Utc::now().timestamp()
+    uq_core::clock::now_secs()
 }
 
 /// `$XDG_CACHE_HOME/uq/feeds` (absolute values only), else `~/.cache/uq/feeds`.

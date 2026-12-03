@@ -3,7 +3,7 @@
 use crate::compositor::{Compositor, CompositorError};
 use crate::power::{NoPowerProfiles, POWER_TIMEOUT, PowerError, PowerProfiles};
 use crate::system::SystemSettings;
-use chrono::{DateTime, Local, TimeZone, Utc};
+use jiff::{Timestamp, ZonedDateTime};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

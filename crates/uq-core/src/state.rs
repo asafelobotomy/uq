@@ -47,7 +47,7 @@ pub struct State {
     pub integration_rules: IntegrationRules,
     /// The scheduled transition uqd last applied; a manual change holds until a newer one.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub schedule_mark: Option<chrono::DateTime<chrono::Utc>>,
+    pub schedule_mark: Option<jiff::Timestamp>,
     /// Whether Welcome is still due (spec §5.1). Bookkeeping, not a setting: never journalled.
     #[serde(deserialize_with = "crate::welcome::lenient")]
     pub welcome: Welcome,

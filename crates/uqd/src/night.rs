@@ -8,7 +8,7 @@
 
 use crate::service::Desktop;
 use async_trait::async_trait;
-use chrono::{DateTime, TimeZone, Utc};
+use jiff::{Timestamp, ZonedDateTime};
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
@@ -135,7 +135,7 @@ impl Desktop {
 
     /// Bring the screen's warmth in line with `[night]` at `now`. Returns whether the driver was
     /// told anything. A failure is logged and tried again at the next tick.
-    pub async fn tick_night_at<Tz: TimeZone>(&mut self, now: DateTime<Tz>) -> bool {
+    pub async fn tick_night_at(&mut self, now: ZonedDateTime) -> bool {
         let s = &self.state.settings;
         let want = uq_core::night::temperature_at(&s.night, s.weather_location.as_ref(), &now);
         // Before the first tick nothing is known to be warm, so "off" needs no call: a session
@@ -160,10 +160,10 @@ impl Desktop {
     }
 
     /// When [`Self::tick_night_at`] next has something to do by the clock alone.
-    pub fn next_night_event<Tz: TimeZone>(&self, now: DateTime<Tz>) -> Option<DateTime<Utc>> {
+    pub fn next_night_event(&self, now: ZonedDateTime) -> Option<Timestamp> {
         let s = &self.state.settings;
         uq_core::night::next_change(&s.night, s.weather_location.as_ref(), &now)
-            .map(|at| at.with_timezone(&Utc))
+            .map(|at| at.timestamp())
     }
 }
 

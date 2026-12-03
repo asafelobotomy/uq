@@ -85,18 +85,12 @@ impl Desktop {
         if changes.is_empty() {
             return Ok(());
         }
-        let now = Utc::now().timestamp();
-        let today = Local
-            .timestamp_opt(now, 0)
-            .earliest()
-            .map(|t| t.date_naive());
-        let have_today = self.restore.last_auto(AutoReason::Daily).is_some_and(|p| {
-            Local
-                .timestamp_opt(p.time, 0)
-                .earliest()
-                .map(|t| t.date_naive())
-                == today
-        });
+        let now = uq_core::clock::now_secs();
+        let today = uq_core::clock::local(now).map(|t| t.date());
+        let have_today = self
+            .restore
+            .last_auto(AutoReason::Daily)
+            .is_some_and(|p| uq_core::clock::local(p.time).map(|t| t.date()) == today);
         if !have_today
             && let Err(e) = self.restore.save(
                 &old,

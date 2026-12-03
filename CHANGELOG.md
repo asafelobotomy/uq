@@ -7,11 +7,21 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.62] - 2026-12-03
+
+### Changed
+
+- **Dates and times go through jiff.** chrono and chrono-tz are no longer maintained, so the light/dark schedule, the night light, the world clock, news dates, history and reports use jiff, and sunrise and sunset are worked out by uQ itself (the same NOAA equation the `sunrise` crate used). Saved schedules and state read as before. cargo-deny now runs with no ignored advisories.
+- **One HTTP stack with the apps.** The weather, news and stock fetches use reqwest 0.13 with rustls on ring, as hauler does.
+- **Smaller, faster binaries.** Release builds use thin LTO and one codegen unit, and are stripped.
+- **qt6ct is optional.** plasma-integration (a dependency) themes Qt apps; qt6ct is only the fallback where it is missing. The Qt 5 optional dependencies (plasma5-integration, kvantum-qt5) are gone: AV-Morning-Star, the last Qt 5 app, moved to Qt 6.
+
 ## [0.3.61] - 2026-12-03
 
 ### Added
 
 - **The Security island says when protection is gone.** With oysterAV 0.10.0's tamper protection, the island no longer just hides when something is wrong. If oysterAV's program disappears while its protection was on, the island stays on the bar, turns red and reads *oysterAV missing*. If oysterAV is installed and tamper protection is off, it reads *Protection is off*, and the first row of its popup turns it on (it asks for an administrator's password). Each sends one critical notification and shows up in Settings › Problems (`SEC-001`, `SEC-002`). Removing oysterAV after turning protection off yourself hides the island as before.
+
 ## [0.3.60] - 2026-12-03
 
 ### Changed

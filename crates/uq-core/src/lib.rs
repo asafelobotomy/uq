@@ -3,6 +3,7 @@ pub mod atomic;
 pub mod autostart;
 pub mod backlight;
 pub mod client;
+pub mod clock;
 pub mod compat;
 pub mod contrast;
 pub mod default_apps;
@@ -36,6 +37,7 @@ pub mod settings;
 pub mod startup_explain;
 pub mod state;
 pub mod stub;
+pub mod sun;
 pub mod terminal_pref;
 #[cfg(feature = "test-bus")]
 pub mod test_bus;
