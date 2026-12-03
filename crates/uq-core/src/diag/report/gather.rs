@@ -5,6 +5,7 @@ use super::*;
 /// The packages whose versions matter for uQ.
 pub(crate) const PACKAGES: &[&str] = &[
     "uq",
+    "uq-bin",
     "uq-hyprland-pin",
     "hyprland",
     "quickshell",
@@ -13,8 +14,11 @@ pub(crate) const PACKAGES: &[&str] = &[
     "mesa",
     "nvidia-utils",
     "bindle",
+    "bindle-bin",
     "noti-fi",
+    "noti-fi-bin",
     "kyko",
+    "kyko-bin",
 ];
 
 pub(crate) fn os_name(root: &Path) -> String {

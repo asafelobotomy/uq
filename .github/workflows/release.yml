@@ -196,3 +196,15 @@ jobs:
             --title "uQ $VERSION" --notes-file release/notes.md "${flags[@]}" \
             "release/dist/uq-$VERSION.tar.gz" "release/dist/uq-$VERSION.tar.gz.sha256" \
             release/dist/*.pkg.tar.zst
+
+  # uq-bin: the same package prebuilt, for the AUR (docs/aur-bin.md); skipped for release candidates.
+  bin:
+    needs: [build, release]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/aur-bin.yml
+    with:
+      package: uq
+      tag: ${{ github.ref_name }}
+      uq-ref: ${{ github.sha }}
+      artifact: aur
