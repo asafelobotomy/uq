@@ -44,6 +44,10 @@ on:
         description: An artifact of this run holding the source PKGBUILD (in a folder named after the package, or alone); empty to clone it from the AUR.
         type: string
         default: ''
+      packages:
+        description: Arch packages the build needs beyond the PKGBUILD's own (scdr's sched_ext BTF comes from linux-headers).
+        type: string
+        default: ''
   # uQ's own -bin by hand: Actions > AUR -bin > Run workflow (package uq, a released tag).
   workflow_dispatch:
     inputs:
@@ -74,6 +78,7 @@ jobs:
       TAG: ${{ inputs.tag }}
       ARTIFACT: ${{ inputs.artifact }}
       REPO: ${{ github.repository }}
+      PACKAGES: ${{ inputs.packages }}
     steps:
       - name: Check the inputs
         run: |
@@ -81,7 +86,8 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must be a stable vX.Y.Z (got '$TAG')"; exit 1; }
       - name: Install tools
         run: |
-          pacman -Syu --noconfirm --needed git github-cli
+          # shellcheck disable=SC2086 # a list of package names
+          pacman -Syu --noconfirm --needed git github-cli $PACKAGES
           useradd -m builder
           echo 'builder ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/builder
           # No -debug packages: nothing installs them.
