@@ -8,6 +8,7 @@
 // each done and flushed (a round trip to the compositor) before the next is read:
 //   move X Y          the pointer to X,Y (layout pixels)
 //   button N down|up  a pointer button (272 left, 273 right)
+//   wheel N           N notches of the scroll wheel, down the page (up when N is negative)
 //   mod super down|up the Super key, with the modifier state (shift, ctrl and alt likewise)
 //   key NAME          press and release a key by its xkb keysym name (Return, Escape, Down, 1, …)
 //   type TEXT         type the rest of the line (US layout, shift where a character needs it)
@@ -119,6 +120,16 @@ int main(int argc, char **argv) {
             zwlr_virtual_pointer_v1_button(ptr, now_ms(), (uint32_t)x,
                 !strcmp(b, "down") ? WL_POINTER_BUTTON_STATE_PRESSED : WL_POINTER_BUTTON_STATE_RELEASED);
             zwlr_virtual_pointer_v1_frame(ptr);
+        } else if (sscanf(line, "wheel %d", &x) == 1) {
+            // One notch a frame, as a mouse sends them: 15 units and one discrete step (120 in Qt).
+            for (int i = 0, n = x < 0 ? -x : x, dir = x < 0 ? -1 : 1; i < n; i++) {
+                zwlr_virtual_pointer_v1_axis_source(ptr, WL_POINTER_AXIS_SOURCE_WHEEL);
+                zwlr_virtual_pointer_v1_axis_discrete(ptr, now_ms(), WL_POINTER_AXIS_VERTICAL_SCROLL,
+                    wl_fixed_from_int(15 * dir), dir);
+                zwlr_virtual_pointer_v1_frame(ptr);
+                wl_display_roundtrip(dpy);
+                usleep(20000);
+            }
         } else if (sscanf(line, "mod %31s %31s", a, b) == 2) {
             int found = 0, down = !strcmp(b, "down");
             for (size_t i = 0; i < sizeof mods / sizeof *mods; i++) {

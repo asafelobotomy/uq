@@ -14,6 +14,7 @@ kits=(
     "uq-loc native/uq-loc check-loc.sh check-loc.sh"
     "uq-fs native/uq-fs uq_fs.rs uq_fs.rs"
     "uq-page native/uq-page uq-page.js uq-page.js"
+    "uq-wheel native/uq-wheel uqwheel.h uqwheel.h uqwheel_quick.cpp uqwheel_widgets.cpp uq_wheel.py"
     "uq-pagetest templates/settings-page-tests FakeContext.qml FakeContext.qml tst_components.qml toml-lite.mjs load-logic.mjs stub/org/uq/settings/ErrorCard.qml stub/org/uq/settings/HelpTip.qml stub/org/uq/settings/SettingRow.qml stub/org/uq/settings/SettingsCard.qml stub/org/uq/settings/SettingsPage.qml stub/org/uq/settings/SettingsTab.qml stub/org/uq/settings/SwitchRow.qml stub/org/uq/settings/UqAppIcon.qml stub/org/uq/settings/UqComboBox.qml stub/org/uq/settings/UqLabel.qml stub/org/uq/settings/ValueSlider.qml stub/org/uq/settings/qmldir"
 )
 all=""
