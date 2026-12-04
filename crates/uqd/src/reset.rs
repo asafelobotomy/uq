@@ -5,6 +5,7 @@
 
 use crate::service::{Desktop, DesktopError};
 use uq_core::history::AutoReason;
+use uq_core::history::restore::companions::{self, Companions};
 use uq_core::state::State;
 
 /// The largest backup `ImportSettings` reads (a real one is a few KiB).
@@ -18,6 +19,7 @@ impl Desktop {
     pub async fn reset_all(&mut self) -> Result<Vec<String>, DesktopError> {
         self.replace_all(
             State::default(),
+            Some(Companions::new()),
             "Before resetting all settings",
             AutoReason::BeforeReset,
         )
@@ -25,7 +27,8 @@ impl Desktop {
     }
 
     /// The current settings as a backup: `state.toml`'s text without launch counts,
-    /// Welcome's bookkeeping or the schedule's last flip, after a header line.
+    /// Welcome's bookkeeping or the schedule's last flip, after a header line, then the
+    /// controller's and clipboard's settings files.
     pub fn export_settings(&self) -> Result<String, DesktopError> {
         let mut s = self.state.clone();
         s.launch_counts.clear();
@@ -34,9 +37,11 @@ impl Desktop {
         let body = s
             .to_toml()
             .map_err(|e| DesktopError::Io(format!("writing the backup: {e}")))?;
+        let files = companions::read(&companions::dir(&self.paths().startup.config_home));
         Ok(format!(
-            "{BACKUP_HEADER} (uQ {}). Bring it back in Settings › Restore, or `uqctl backup restore FILE`.\n{body}",
-            env!("CARGO_PKG_VERSION")
+            "{BACKUP_HEADER} (uQ {}). Bring it back in Settings › Restore, or `uqctl backup restore FILE`.\n{}",
+            env!("CARGO_PKG_VERSION"),
+            companions::add_to_backup(&body, &files)
         ))
     }
 
@@ -58,6 +63,7 @@ impl Desktop {
         })?;
         self.replace_all(
             next,
+            companions::from_backup(text),
             "Before restoring a settings backup",
             AutoReason::BeforeBackup,
         )
@@ -120,5 +126,53 @@ mod tests {
         assert!(!d.state.settings.shell.clock_24h);
         let p = &d.restore.list()[0];
         assert_eq!(p.kind, PointKind::Auto(AutoReason::BeforeBackup));
+    }
+
+    /// The controller's and clipboard's settings live in their own files: a reset removes
+    /// them, and a restore point and a backup each bring them back.
+    #[tokio::test]
+    async fn the_controller_and_clipboard_files_go_and_come_back_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = desktop(dir.path()).await;
+        let uq = companions::dir(&d.paths().startup.config_home);
+        std::fs::create_dir_all(&uq).unwrap();
+        let pad = uq.join("uqpad.toml");
+        let clip = uq.join("uqlip.toml");
+        std::fs::write(&pad, "pointer_speed = 2.0\n").unwrap();
+        std::fs::write(&clip, "max_items = 7\n").unwrap();
+        let backup = d.export_settings().unwrap();
+
+        d.reset_all().await.unwrap();
+        assert!(!pad.exists() && !clip.exists());
+
+        // The point the reset saved holds both files.
+        let before_reset = d.restore.list()[0].id.clone();
+        d.restore(&before_reset).await.unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&pad).unwrap(),
+            "pointer_speed = 2.0\n"
+        );
+        assert_eq!(std::fs::read_to_string(&clip).unwrap(), "max_items = 7\n");
+
+        // A backup holds them as well, and brings back exactly what it held.
+        std::fs::write(&clip, "max_items = 9\n").unwrap();
+        std::fs::remove_file(&pad).unwrap();
+        d.import_settings(&backup).await.unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&pad).unwrap(),
+            "pointer_speed = 2.0\n"
+        );
+        assert_eq!(std::fs::read_to_string(&clip).unwrap(), "max_items = 7\n");
+
+        // A backup or a point from before uQ kept the files leaves them as they are.
+        let old = backup.split("[settings_files]").next().unwrap().to_string();
+        std::fs::write(&clip, "max_items = 9\n").unwrap();
+        d.import_settings(&old).await.unwrap();
+        assert_eq!(std::fs::read_to_string(&clip).unwrap(), "max_items = 9\n");
+        let id = d.restore.list()[0].id.clone();
+        std::fs::remove_file(d.paths().restore_dir.join(format!("{id}.files.json"))).unwrap();
+        std::fs::write(&clip, "max_items = 11\n").unwrap();
+        d.restore(&id).await.unwrap();
+        assert_eq!(std::fs::read_to_string(&clip).unwrap(), "max_items = 11\n");
     }
 }

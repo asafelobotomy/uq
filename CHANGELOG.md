@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.69] - 2026-12-04
+
+Reset, backups and restore points cover the controller and the clipboard.
+
+### Fixed
+
+- **"Reset all settings" left two pages as they were.** The controller's settings (Settings › Controller, `uqctl pad config`) and the clipboard's (Settings › Clipboard, `uqctl clip config`) live in their own files, `~/.config/uq/uqpad.toml` and `uqlip.toml`, and a reset didn't touch them, a settings backup didn't hold them and a restore point didn't bring them back. Now a reset puts both back to how uQ comes, a backup file holds them, and every restore point keeps a copy, so the point a reset saves first brings them back too. The two services pick the change up at once. A backup or a restore point saved by an older uQ has no copy, and bringing one back leaves these two as they are. Clipboard history itself is not a setting and stays.
+
+### Tests
+
+- A check changes every switch and number of every settings section through a real uqd, then proves that a reset returns all of them to the defaults and that a backup file and a restore point each bring all of them back. A setting added later is covered without changing the check.
+
 ## [0.3.68] - 2026-12-04
 
 Every menu marks a choice the same way.

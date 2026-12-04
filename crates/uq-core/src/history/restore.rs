@@ -8,6 +8,8 @@ use std::hash::{BuildHasher, Hasher};
 use std::io;
 use std::path::{Path, PathBuf};
 
+pub mod companions;
+
 /// Automatic points kept; older ones are pruned. Manual points are never pruned.
 pub const MAX_AUTO: usize = 20;
 const MAX_NAME_CHARS: usize = 100;
@@ -65,11 +67,16 @@ fn random_suffix() -> u32 {
 
 pub struct RestoreStore {
     dir: PathBuf,
+    /// `~/.config/uq`, when each point also keeps the settings files there.
+    companions: Option<PathBuf>,
 }
 
 impl RestoreStore {
     pub fn open(dir: impl Into<PathBuf>) -> RestoreStore {
-        RestoreStore { dir: dir.into() }
+        RestoreStore {
+            dir: dir.into(),
+            companions: None,
+        }
     }
 
     fn state_path(&self, id: &str) -> PathBuf {
@@ -113,6 +120,7 @@ impl RestoreStore {
             kind,
         };
         state.save(&self.state_path(&point.id))?;
+        self.save_companions(&point.id);
         let meta = serde_json::to_string(&point).map_err(io::Error::other)?;
         atomic_write(&self.meta_path(&point.id), &meta)?;
         Ok(point)
@@ -191,6 +199,7 @@ impl RestoreStore {
         };
         // Metadata first: a point without it is no longer listed.
         remove(&self.meta_path(id))?;
+        remove(&self.companions_path(id))?;
         remove(&self.state_path(id))
     }
 
