@@ -132,7 +132,7 @@ pub(crate) static LOGIN_SCREEN_SETTINGS: [SearchEntry; 7] = [
     ),
 ];
 
-pub(crate) static DATETIME_SETTINGS: [SearchEntry; 5] = [
+pub(crate) static DATETIME_SETTINGS: [SearchEntry; 6] = [
     entry(
         "timezone",
         "Time zone",

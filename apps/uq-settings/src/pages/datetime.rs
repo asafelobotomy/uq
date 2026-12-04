@@ -6,10 +6,10 @@
 
 use std::sync::Mutex as StdMutex;
 
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use tokio::sync::Mutex;
 use uq_core::client::DesktopProxy;
-use uq_core::settings::{ClockStyle, DateFormat};
+use uq_core::settings::{BarLayout, ClockStyle, DateFormat};
 
 use super::proxies::{TimedateProxy, fresh};
 use super::runner::{PageLogic, parse_json, patch_section};
@@ -51,15 +51,6 @@ struct BarClock {
     clock_24h: Option<bool>,
     date_format: Option<String>,
     style: Option<String>,
-}
-
-/// The object at `key` in `map`, made (or made an object) when it isn't one.
-fn child<'a>(map: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
-    let slot = map.entry(key).or_insert_with(|| json!({}));
-    if !slot.is_object() {
-        *slot = json!({});
-    }
-    slot.as_object_mut().expect("just made an object")
 }
 
 pub struct DateTimeState {
@@ -206,13 +197,20 @@ impl PageLogic for DateTimeState {
                 .await
             }
             Op::SetClockStyle { style } => {
-                if !ClockStyle::NAMES.contains(&style.as_str()) {
-                    return Err(failure("That isn't a clock style."));
-                }
+                let style: ClockStyle = serde_json::from_value(json!(style))
+                    .map_err(|_| failure("That isn't a clock style."))?;
                 let proxy = self.uqd().await?;
+                // The bar as uqd has it now, with only the clock's style changed.
                 patch_section(&proxy, "shell", |o| {
-                    let clock = child(child(child(o, "bar"), "options"), "clock");
-                    clock.insert("style".into(), json!(style));
+                    let mut bar = match o.get("bar") {
+                        Some(v) => BarLayout::from_value(v)
+                            .map_err(|e| zbus::Error::Failure(e.to_string()))?,
+                        None => BarLayout::default(),
+                    };
+                    bar.options.clock.style = style;
+                    let v = serde_json::to_value(&bar)
+                        .map_err(|e| zbus::Error::Failure(e.to_string()))?;
+                    o.insert("bar".into(), v);
                     Ok(())
                 })
                 .await

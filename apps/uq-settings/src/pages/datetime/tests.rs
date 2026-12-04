@@ -174,13 +174,18 @@ async fn clock_style_round_trips_and_checks() {
         assert_eq!(out.state["clock_style"], name);
     }
     let saved = uqd.as_ref().unwrap().state.lock().unwrap().settings.clone();
+    let bar = saved.shell.bar.expect("a bar");
     assert_eq!(
-        saved.shell.bar.options.clock.style,
+        bar.options.clock.style,
         uq_core::settings::ClockStyle::Binary
     );
-    assert!(
-        !saved.shell.bar.options.clock.seconds,
-        "the other options stay"
+    assert_eq!(
+        (bar.start, bar.center, bar.end),
+        {
+            let b = uq_core::settings::BarLayout::default();
+            (b.start, b.center, b.end)
+        },
+        "the islands stay where they were"
     );
     let out = run(
         &page,
