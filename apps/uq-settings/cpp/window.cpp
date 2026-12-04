@@ -1,5 +1,6 @@
 #include "uq-settings/cpp/window.h"
 #include "uq-settings/src/window.cxx.h"
+#include "uqwheel.h"
 
 #include <KColorScheme>
 #include <KSharedConfig>
@@ -129,6 +130,8 @@ int uqs_run(rust::Str version, rust::Str url, const UqsLook &look)
     QApplication app(argc, argv);
     describeApplication(version);
     uqs_apply_look(look);
+    // On every page, built in or an app's: the wheel scrolls the page and never changes a control.
+    uqwheel::guardQuick();
     QQmlApplicationEngine engine;
     chooseStyle(engine);
     engine.load(QUrl(toQString(url)));

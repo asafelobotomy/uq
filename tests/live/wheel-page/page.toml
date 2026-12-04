@@ -1,0 +1,6 @@
+# The page scripts/wheel-live.sh turns the wheel over: one of every control that would take it.
+uq_api = 2
+id = "wheeltest"
+name = "Wheel test"
+icon = "input-mouse"
+qml = "Page.qml"

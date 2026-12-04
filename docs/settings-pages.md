@@ -143,6 +143,8 @@ then skips it with "needs a newer uQ" instead of showing a broken page.
 | `HelpTip` | a "?" whose tooltip explains a setting | `tip` (hidden when empty) |
 | `UqAppIcon` | an app's icon from the icon theme, or a tile with its first letter when the theme has none. Only a plain icon name (`firefox`, `org.gimp.GIMP`) is looked up: a path or URL from your command's output shows the letter | `name`, `label` (the letter and the accessible name), `size` (px), `found` (read-only) |
 
+The mouse wheel only scrolls a page: Settings never lets it change a combo box, slider, spin box or tab bar the pointer is over (`native/uq-wheel`), so a page needs no `wheelEnabled: false` of its own.
+
 ```qml
 import QtQuick
 import org.uq.settings

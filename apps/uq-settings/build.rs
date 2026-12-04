@@ -195,7 +195,11 @@ fn main() {
         "src/services_model.rs",
         "src/printers_model.rs",
     ])
-    .cpp_file("cpp/window.cpp");
+    .cpp_file("cpp/window.cpp")
+    // The wheel only scrolls: never changes a combo box, slider, spin box or tab (native/uq-wheel).
+    .cpp_file("../../native/uq-wheel/uqwheel_quick.cpp");
+    println!("cargo:rerun-if-changed=../../native/uq-wheel/uqwheel_quick.cpp");
+    println!("cargo:rerun-if-changed=../../native/uq-wheel/uqwheel.h");
     // KColorScheme and KSharedConfig (cpp/window.cpp): Kirigami's colours come from a KDE colour
     // scheme. Both ship with kcolorscheme and kconfig, which qqc2-desktop-style already needs.
     let kf6 = std::env::var("UQ_KF6_INCLUDE").unwrap_or_else(|_| "/usr/include/KF6".into());
@@ -208,6 +212,7 @@ fn main() {
             for dir in ["KColorScheme", "KConfig", "KConfigCore"] {
                 cc.include(format!("{kf6}/{dir}"));
             }
+            cc.include("../../native/uq-wheel");
             cc.flag_if_supported("-Wno-sfinae-incomplete");
         })
     };

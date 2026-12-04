@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.65] - 2026-12-04
+
+### Fixed
+
+- **The mouse wheel only scrolls in Settings.** Scrolling a page with the pointer passing over a drop-down box, slider, number box or row of tabs changed that setting: the wheel went to the control instead of the page. On every page, an app's included, the wheel now scrolls the page and never changes a control. An open drop-down list still scrolls with the wheel.
+
+### Added
+
+- `native/uq-wheel` 1.0.0: the same guard as a kit for the apps' own windows (Qt Quick, Qt Widgets in C++ and in Python). `scripts/wheel-live.sh` turns a real wheel over each kind of control in a headless session; CI runs it.
+
 ## [0.3.64] - 2026-12-04
 
 ### Fixed
