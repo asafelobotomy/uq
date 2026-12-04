@@ -186,25 +186,22 @@ ColumnLayout {
             onClicked: whenMenu.popup(whenButton, 0, whenButton.height)
             QQC2.Menu {
                 id: whenMenu
-                QQC2.MenuItem {
+                UqMenuItem {
                     objectName: "whenNone"
                     text: "Start right away"
-                    checkable: true
-                    checked: !row.app.when
+                    current: !row.app.when
                     onTriggered: row.whenChosen("")
                 }
-                QQC2.MenuItem {
+                UqMenuItem {
                     objectName: "whenNetwork"
                     text: "Wait for the network (up to a minute)"
-                    checkable: true
-                    checked: row.app.when === "network"
+                    current: row.app.when === "network"
                     onTriggered: row.whenChosen("network")
                 }
-                QQC2.MenuItem {
+                UqMenuItem {
                     objectName: "whenPower"
                     text: "Start only on mains power"
-                    checkable: true
-                    checked: row.app.when === "power"
+                    current: row.app.when === "power"
                     onTriggered: row.whenChosen("power")
                 }
             }

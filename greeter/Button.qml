@@ -2,7 +2,7 @@ import QtQuick
 import "core"
 
 // A plain-text button for the greeter (Tab, Enter, Space and clicks), styled like the shell's.
-Rectangle {
+UqPick {
     id: button
 
     property string label: ""
@@ -11,11 +11,9 @@ Rectangle {
 
     implicitWidth: caption.implicitWidth + Theme.gapOut * 2
     implicitHeight: 32
-    radius: Theme.radiusControl
-    color: emphasis ? Theme.accent : (mouse.containsMouse || activeFocus ? Theme.overlay : Theme.surfaceAlt)
-    Behavior on color { ColorAnimation { duration: Motion.fast } }
-    border.color: emphasis ? Theme.text : Theme.accent
-    border.width: activeFocus ? 1 : 0
+    hovered: mouse.containsMouse
+    selected: emphasis
+    rest: Theme.surfaceAlt
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: label

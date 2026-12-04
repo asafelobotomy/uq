@@ -58,6 +58,12 @@ QQC2.ComboBox {
         required property var modelData
         width: ListView.view ? ListView.view.width : implicitWidth
         highlighted: combo.highlightedIndex === index
+        // The choice in effect is solid; the row under the pointer or the keyboard is seen through.
+        readonly property bool current: combo.currentIndex === index
+        background: UqPick {
+            selected: row.current
+            hovered: row.highlighted || row.hovered
+        }
         Accessible.name: String(row.modelData.text)
         contentItem: RowLayout {
             spacing: Kirigami.Units.smallSpacing
@@ -73,7 +79,7 @@ QQC2.ComboBox {
                 text: String(row.modelData.text)
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter
-                highlighted: row.highlighted || row.down
+                highlighted: row.current
                 Layout.fillWidth: true
                 Layout.leftMargin: combo.iconOf(row.modelData) !== "" ? 0 : Kirigami.Units.largeSpacing
                 Layout.rightMargin: Kirigami.Units.largeSpacing

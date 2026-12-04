@@ -206,18 +206,14 @@ PanelWindow {
                 currentIndex: root.current
                 highlightFollowsCurrentItem: true
                 boundsBehavior: Flickable.StopAtBounds
-                delegate: Rectangle {
+                delegate: UqPick {
                     id: row
                     required property var modelData
                     required property int index
                     readonly property bool lit: row.index === root.current || rowMouse.containsMouse
                     width: ListView.view.width
                     height: modelData.kind === "image" ? root.imageHeight : root.rowHeight
-                    radius: Theme.radiusControl
-                    color: row.index === root.current ? Theme.surfaceAlt : "transparent"
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
-                    border.color: row.index === root.current ? Theme.accent : "transparent"
-                    border.width: row.index === root.current ? 1 : 0
+                    selected: row.index === root.current
                     Accessible.role: Accessible.ListItem
                     Accessible.name: C.label(modelData, 200)
 
@@ -247,16 +243,17 @@ PanelWindow {
                             elide: Text.ElideRight
                             maximumLineCount: 1
                             text: C.label(row.modelData, 200)
+                            color: row.ink
                         }
                         UqText {
                             visible: row.index < 9
                             text: String(row.index + 1)
-                            color: Theme.textMuted
+                            color: row.inkMuted
                             Accessible.ignored: true
                         }
                         UqText {
                             text: C.age(row.modelData.created, root.now)
-                            color: Theme.textMuted
+                            color: row.inkMuted
                         }
                     }
                     MouseArea {

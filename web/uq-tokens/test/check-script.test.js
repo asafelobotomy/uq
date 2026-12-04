@@ -11,7 +11,7 @@ const module = fileURLToPath(new URL("../uq-tokens.js", import.meta.url));
 const run = (...args) => spawnSync("bash", [script, ...args], { encoding: "utf8" });
 
 test("matches the pinned version of the real module", () => {
-    const r = run("1.0.0", module);
+    const r = run("1.1.0", module);
     assert.equal(r.status, 0, r.stderr);
 });
 

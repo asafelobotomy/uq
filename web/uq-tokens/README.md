@@ -4,7 +4,7 @@ Makes a web app (Tauri, Electron, or a plain page) follow the uQ theme. `uq-toke
 uQ's `tokens.json` into CSS custom properties on `<html>`; `uq-tokens.css` holds the fallbacks
 your app uses when uQ isn't there. No dependencies, no build step.
 
-Version: **1.0.0** (the first line of `uq-tokens.js` says `// uq-tokens 1.0.0`).
+Version: **1.1.0** (the first line of `uq-tokens.js` says `// uq-tokens 1.1.0`).
 
 ## Vendoring
 
@@ -19,10 +19,16 @@ your-app/scripts/check-uq-tokens.sh        (from web/uq-tokens/check-uq-tokens.s
 Edit the values in `uq-tokens.css` to your app's own theme (keep the property names). Don't edit
 `uq-tokens.js`; to update, copy the new release over it and bump the pinned version.
 
+`uq-tokens.css` also derives a choice's colours from those, the same look as every menu in uQ's
+shell: `--uq-select-fill`, `--uq-select-text` and `--uq-select-frame` for the selected or current
+option (a solid fill with a frame), and `--uq-hover-fill` and `--uq-hover-frame` for an option
+under the pointer or the keyboard (the same fill and frame seen through). Use them in place of
+your own hover and selection colours; the comment at the end of the file shows how.
+
 Pin the version in CI so drift is visible:
 
 ```sh
-scripts/check-uq-tokens.sh 1.0.0 src/vendor/uq-tokens/uq-tokens.js
+scripts/check-uq-tokens.sh 1.1.0 src/vendor/uq-tokens/uq-tokens.js
 ```
 
 It exits 0 when the header matches, 1 on a mismatch, a missing header or a missing file, and 2

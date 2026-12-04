@@ -112,7 +112,7 @@ Scope {
         }
     }
 
-    component PickButton: Rectangle {
+    component PickButton: UqPick {
         id: b
         property string label: ""
         property bool on: false
@@ -120,11 +120,8 @@ Scope {
 
         implicitHeight: 28
         implicitWidth: bText.implicitWidth + Theme.gapIn * 5
-        radius: Theme.radiusControl
-        color: on ? Theme.accent : (bMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
-        border.color: on ? Theme.accent : Theme.border
-        border.width: 1
+        selected: on
+        hovered: bMouse.containsMouse
         Accessible.role: Accessible.Button
         Accessible.name: b.label
         Accessible.checked: b.on
@@ -134,7 +131,7 @@ Scope {
             id: bText
             anchors.centerIn: parent
             text: b.label
-            color: b.on ? Theme.accentText : Theme.text
+            color: b.ink
         }
         MouseArea {
             id: bMouse

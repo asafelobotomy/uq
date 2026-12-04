@@ -33,6 +33,22 @@ QtObject {
     readonly property int radiusControl: Math.max(0, radius - 2)
     readonly property int radiusInner: Math.max(0, radius - 4)
 
+    // A choice in a menu, list, tab row or picker (UqPick paints it; uq-consts' [select] holds the
+    // numbers): the selected or current one is a solid fill with a frame, one under the pointer or
+    // the keyboard the same fill and frame seen through.
+    function mix(a, b, t) {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
+    function seeThrough(c, opacity) {
+        return Qt.rgba(c.r, c.g, c.b, opacity);
+    }
+    readonly property color selectFill: accent
+    readonly property color selectText: accentText
+    readonly property color selectFrame: mix(accent, text, 0.4)
+    readonly property color hoverFill: seeThrough(selectFill, 0.22)
+    readonly property color hoverFrame: seeThrough(selectFrame, 0.55)
+    readonly property int selectFrameWidth: 1
+
     // Test-only: replaces $XDG_STATE_HOME (default ~/.local/state).
     property string statePathOverride: ""
     // function(path) -> string | null; injected by ThemeIo (or a test).

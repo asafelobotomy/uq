@@ -13,5 +13,5 @@ add_test(NAME tst_uqconsts COMMAND tst_uqconsts)
 find_program(QMLTESTRUNNER qmltestrunner PATHS /usr/lib/qt6/bin)
 if(QMLTESTRUNNER)
     add_test(NAME tst_uqthemebase COMMAND ${QMLTESTRUNNER} -import ${CMAKE_CURRENT_SOURCE_DIR}/qml
-             -input ${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_uqthemebase.qml)
+             -input ${CMAKE_CURRENT_SOURCE_DIR}/qml)
 endif()

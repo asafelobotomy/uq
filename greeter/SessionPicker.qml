@@ -3,7 +3,7 @@ import "core"
 
 // The session to start: click, Enter, Space or the arrow keys step through the list (from
 // /usr/share/wayland-sessions, uQ first). Names are plain text.
-Rectangle {
+UqPick {
     id: picker
 
     // [{id, name, command}] from greeter.js sessionList.
@@ -21,11 +21,8 @@ Rectangle {
 
     implicitWidth: Math.max(160, label.implicitWidth + Theme.gapOut * 2)
     implicitHeight: 32
-    radius: Theme.radiusControl
-    color: mouse.containsMouse || activeFocus ? Theme.overlay : Theme.surfaceAlt
-    Behavior on color { ColorAnimation { duration: Motion.fast } }
-    border.color: Theme.accent
-    border.width: activeFocus ? 1 : 0
+    hovered: mouse.containsMouse
+    rest: Theme.surfaceAlt
     activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
     Accessible.name: "Session " + label.text

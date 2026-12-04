@@ -79,19 +79,17 @@ ColumnLayout {
 
         Repeater {
             model: U.profileOptions(PowerProfiles.hasPerformanceProfile)
-            delegate: Rectangle {
+            delegate: UqPick {
                 id: seg
                 required property int modelData
                 readonly property bool current: PowerProfiles.profile === modelData
                 readonly property string label: Q.profileLabel(modelData)
                 Layout.fillWidth: true
                 implicitHeight: 28
-                radius: Theme.radiusControl
-                color: current ? Theme.accent : (segMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
+                selected: current
+                hovered: segMouse.containsMouse
+                rest: Theme.surfaceAlt
                 activeFocusOnTab: true
-                border.color: Theme.accent
-                border.width: activeFocus && !current ? 1 : 0
                 Accessible.role: Accessible.RadioButton
                 Accessible.checkable: true
                 Accessible.checked: current
@@ -112,7 +110,7 @@ ColumnLayout {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     text: seg.label
-                    color: seg.current ? Theme.accentText : Theme.text
+                    color: seg.ink
                 }
                 MouseArea {
                     id: segMouse

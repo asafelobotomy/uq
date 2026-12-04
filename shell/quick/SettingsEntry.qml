@@ -8,7 +8,7 @@ import "../logic/quickui.js" as U
 // (quickui.js tabSettings). It runs `uqctl settings [page]` (which raises uq-settings, or starts
 // it) with a fixed argv (quickui.js settingsArgv), then closes the panel. A group's own link
 // (a Wi-Fi network that needs its password, pairing a Bluetooth device) goes through openPage().
-Rectangle {
+UqPick {
     id: root
 
     // The Settings page this opens ("" for the page Settings last showed) and what it says.
@@ -25,12 +25,9 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: 32
-    radius: Theme.radiusControl
-    color: mouse.containsMouse ? Theme.overlay : Theme.surfaceAlt
-    Behavior on color { ColorAnimation { duration: Motion.fast } }
+    hovered: mouse.containsMouse
+    rest: Theme.surfaceAlt
     activeFocusOnTab: true
-    border.color: Theme.accent
-    border.width: activeFocus ? 1 : 0
     Accessible.role: Accessible.Button
     Accessible.name: root.label
     Accessible.onPressAction: root.open()

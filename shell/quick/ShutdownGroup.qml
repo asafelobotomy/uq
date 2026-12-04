@@ -156,7 +156,7 @@ ColumnLayout {
     }
 
     // A button sized to its label: accent when `current`, focus ring, Space / Return.
-    component Chip: Rectangle {
+    component Chip: UqPick {
         id: chip
         property string label: ""
         property string name: label
@@ -167,13 +167,10 @@ ColumnLayout {
 
         implicitWidth: chipLabel.implicitWidth + Theme.gapIn * 4
         implicitHeight: 28
-        radius: Theme.radiusControl
-        color: current ? Theme.accent
-            : (chipMouse.containsMouse || raised ? Theme.overlay : Theme.surfaceAlt)
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        selected: current
+        hovered: chipMouse.containsMouse || raised
+        rest: Theme.surfaceAlt
         activeFocusOnTab: true
-        border.color: Theme.accent
-        border.width: activeFocus && !current ? 1 : 0
         Accessible.role: Accessible.Button
         Accessible.name: name
         Accessible.onPressAction: chip.chosen()
@@ -184,7 +181,7 @@ ColumnLayout {
             id: chipLabel
             anchors.centerIn: parent
             text: chip.label
-            color: chip.current ? Theme.accentText : Theme.text
+            color: chip.ink
         }
         MouseArea {
             id: chipMouse

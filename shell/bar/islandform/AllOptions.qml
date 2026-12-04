@@ -56,7 +56,7 @@ ColumnLayout {
             delegate: MenuRow {
                 required property string modelData
                 text: L.SIZE_NAMES[modelData]
-                detail: box.allSized(modelData) ? "✓" : ""
+                chosen: box.allSized(modelData)
                 Accessible.checkable: true
                 Accessible.checked: box.allSized(modelData)
                 onActivated: BarLayout.setSizeAll(modelData)
@@ -95,14 +95,14 @@ ColumnLayout {
         Layout.fillWidth: true
         MenuRow {
             text: "Theme font"
-            detail: box.allText("theme") ? "✓" : ""
+            chosen: box.allText("theme")
             Accessible.checkable: true
             Accessible.checked: box.allText("theme")
             onActivated: BarLayout.setAllText({ font: null })
         }
         MenuRow {
             text: "Monospace"
-            detail: box.allText("mono") ? "✓" : ""
+            chosen: box.allText("mono")
             Accessible.checkable: true
             Accessible.checked: box.allText("mono")
             onActivated: BarLayout.setAllText({ font: L.MONO })
@@ -110,7 +110,7 @@ ColumnLayout {
         MenuRow {
             text: "Bold"
             textItem.baseBold: true
-            detail: box.allText("bold") ? "✓" : ""
+            chosen: box.allText("bold")
             Accessible.checkable: true
             Accessible.checked: box.allText("bold")
             onActivated: BarLayout.setAllText({ bold: !box.allText("bold") })
@@ -118,14 +118,14 @@ ColumnLayout {
         MenuRow {
             text: "Italic"
             textItem.font.italic: true
-            detail: box.allText("italic") ? "✓" : ""
+            chosen: box.allText("italic")
             Accessible.checkable: true
             Accessible.checked: box.allText("italic")
             onActivated: BarLayout.setAllText({ italic: !box.allText("italic") })
         }
         MenuRow {
             text: "All capitals"
-            detail: box.allText("caps") ? "✓" : ""
+            chosen: box.allText("caps")
             Accessible.checkable: true
             Accessible.checked: box.allText("caps")
             onActivated: BarLayout.setAllText({ caps: !box.allText("caps") })
@@ -144,7 +144,7 @@ ColumnLayout {
             delegate: MenuRow {
                 required property int modelData
                 text: modelData + "%"
-                detail: BarLayout.allText.size === modelData ? "✓" : ""
+                chosen: BarLayout.allText.size === modelData
                 onActivated: BarLayout.setAllText({ size: modelData })
             }
         }

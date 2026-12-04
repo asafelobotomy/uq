@@ -18,7 +18,7 @@ RowLayout {
     Repeater {
         model: [{ h24: false, format: "h:mm AP", name: "12-hour clock" },
                 { h24: true, format: "HH:mm", name: "24-hour clock" }]
-        delegate: Rectangle {
+        delegate: UqPick {
             id: seg
             required property var modelData
             readonly property bool current: choice.h24 === modelData.h24
@@ -26,12 +26,10 @@ RowLayout {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             implicitHeight: segText.implicitHeight + Theme.gapIn * 2
-            radius: Theme.radiusControl
-            color: current ? Theme.accent : (segMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            selected: current
+            hovered: segMouse.containsMouse
+            rest: Theme.surfaceAlt
             activeFocusOnTab: true
-            border.color: Theme.accent
-            border.width: activeFocus && !current ? Theme.borderWidth : 0
             Accessible.role: Accessible.RadioButton
             Accessible.checkable: true
             Accessible.checked: current
@@ -47,7 +45,7 @@ RowLayout {
                 id: segText
                 anchors.centerIn: parent
                 text: Qt.formatDateTime(choice.date, seg.modelData.format)
-                color: seg.current ? Theme.accentText : Theme.text
+                color: seg.ink
                 baseBold: seg.current
             }
             MouseArea {

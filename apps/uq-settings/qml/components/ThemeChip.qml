@@ -190,19 +190,19 @@ Item {
         QQC2.Menu {
             id: menu
             y: more.height
-            QQC2.MenuItem {
+            UqMenuItem {
                 objectName: "editItem"
                 text: "Edit…"
                 icon.name: "document-edit"
                 onTriggered: chip.edit(chip.themeId)
             }
-            QQC2.MenuItem {
+            UqMenuItem {
                 objectName: "exportItem"
                 text: "Export…"
                 icon.name: "document-export"
                 onTriggered: chip.exportTheme(chip.themeId)
             }
-            QQC2.MenuItem {
+            UqMenuItem {
                 objectName: "deleteItem"
                 text: "Delete…"
                 icon.name: "edit-delete"

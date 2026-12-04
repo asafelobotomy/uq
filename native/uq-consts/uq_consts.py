@@ -1,4 +1,4 @@
-"""uq-consts 1.0.0
+"""uq-consts 1.1.0
 
 The values uQ, Bindle and uQ's native apps share. Generated from uQ's
 native/uq-consts/consts.toml by gen.py: vendor this file unchanged. Standard library only.
@@ -7,7 +7,7 @@ native/uq-consts/consts.toml by gen.py: vendor this file unchanged. Standard lib
 import os
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 STATE_UQ_DIR = "uq"  # relative to state_home()
 STATE_THEME_DIR = "uq/theme"  # relative to state_home()
@@ -89,6 +89,11 @@ SHAPE_FALLBACK_RADIUS = 10
 SHAPE_CONTROL_INSET = 2
 SHAPE_INNER_INSET = 4
 SHAPE_GAP = 8
+
+SELECT_FRAME_MIX = 0.4
+SELECT_HOVER_FILL = 0.22
+SELECT_HOVER_FRAME = 0.55
+SELECT_FRAME_WIDTH = 1
 
 TYPE_FALLBACK_SIZE = 11
 TYPE_SMALL_OFFSET = 1

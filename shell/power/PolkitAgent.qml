@@ -131,19 +131,15 @@ PanelWindow {
 
                 Repeater {
                     model: root.identities.length > 1 ? root.identities : []
-                    delegate: Rectangle {
+                    delegate: UqPick {
                         id: idBtn
                         required property var modelData
-                        readonly property bool selected: root.flow !== null
+                        selected: root.flow !== null
                             && root.flow.selectedIdentity === modelData
                         width: idText.implicitWidth + Theme.gapOut * 2
                         height: 26
-                        radius: Theme.radiusControl
-                        color: selected ? Theme.accent
-                            : (idMouse.containsMouse || activeFocus ? Theme.overlay : Theme.surfaceAlt)
-                        Behavior on color { ColorAnimation { duration: Motion.fast } }
-                        border.color: Theme.accent
-                        border.width: activeFocus ? 1 : 0
+                        hovered: idMouse.containsMouse
+                        rest: Theme.surfaceAlt
                         activeFocusOnTab: true
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: idText.text
@@ -165,7 +161,7 @@ PanelWindow {
                             id: idText
                             anchors.centerIn: parent
                             text: root.identityName(idBtn.modelData)
-                            color: idBtn.selected ? Theme.accentText : Theme.text
+                            color: idBtn.ink
                         }
                         MouseArea {
                             id: idMouse
@@ -207,15 +203,12 @@ PanelWindow {
                 Layout.alignment: Qt.AlignRight
                 spacing: Theme.gapIn * 2
 
-                Rectangle {
+                UqPick {
                     id: cancelButton
                     Layout.preferredWidth: cancelText.implicitWidth + Theme.gapOut * 2
                     Layout.preferredHeight: 32
-                    radius: Theme.radiusControl
-                    color: cancelMouse.containsMouse || activeFocus ? Theme.overlay : Theme.surfaceAlt
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
-                    border.color: Theme.accent
-                    border.width: activeFocus ? 1 : 0
+                    hovered: cancelMouse.containsMouse
+                    rest: Theme.surfaceAlt
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.name: "Cancel"

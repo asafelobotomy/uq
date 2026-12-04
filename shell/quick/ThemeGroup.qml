@@ -126,18 +126,16 @@ ColumnLayout {
 
         Repeater {
             model: root.themes
-            delegate: Rectangle {
+            delegate: UqPick {
                 id: chip
                 required property var modelData
                 readonly property bool current: modelData.id === root.themeName
                 implicitWidth: Math.min(chipLabel.implicitWidth + Theme.gapIn * 4, 160)
                 implicitHeight: 28
-                radius: Theme.radiusControl
-                color: current ? Theme.accent : (chipMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
+                selected: current
+                hovered: chipMouse.containsMouse
+                rest: Theme.surfaceAlt
                 activeFocusOnTab: true
-                border.color: Theme.accent
-                border.width: activeFocus && !current ? 1 : 0
                 Accessible.role: Accessible.RadioButton
                 Accessible.checkable: true
                 Accessible.checked: current
@@ -159,7 +157,7 @@ ColumnLayout {
                     verticalAlignment: Text.AlignVCenter
                     maximumLineCount: 1
                     text: chip.modelData.name
-                    color: chip.current ? Theme.accentText : Theme.text
+                    color: chip.ink
                 }
                 MouseArea {
                     id: chipMouse
@@ -219,7 +217,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Repeater {
                 model: Q.LAYOUTS
-                delegate: Rectangle {
+                delegate: UqPick {
                     id: seg
                     required property string modelData
                     readonly property bool current: root.layout === modelData
@@ -228,12 +226,10 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     implicitHeight: 28
-                    radius: Theme.radiusControl
-                    color: current ? Theme.accent : (segMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    selected: current
+                    hovered: segMouse.containsMouse
+                    rest: Theme.surfaceAlt
                     activeFocusOnTab: true
-                    border.color: Theme.accent
-                    border.width: activeFocus && !current ? 1 : 0
                     Accessible.role: Accessible.RadioButton
                     Accessible.checkable: true
                     Accessible.checked: current
@@ -252,7 +248,7 @@ ColumnLayout {
                         }
                         UqText {
                             text: seg.label
-                            color: seg.current ? Theme.accentText : Theme.text
+                            color: seg.ink
                         }
                     }
                     MouseArea {

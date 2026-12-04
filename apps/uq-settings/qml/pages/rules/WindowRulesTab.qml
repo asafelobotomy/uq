@@ -40,7 +40,7 @@ SettingsTab {
                     id: newMenu
                     y: newButton.height
 
-                    QQC2.MenuItem {
+                    UqMenuItem {
                         text: "Blank rule"
                         icon.name: "document-new"
                         onTriggered: editor.startNew("window")
@@ -51,13 +51,16 @@ SettingsTab {
                         delegate: QQC2.MenuItem {
                             id: templateItem
                             required property var modelData
+                            background: UqPick {
+                                hovered: templateItem.highlighted || templateItem.hovered
+                                focused: templateItem.visualFocus
+                            }
                             // Template names are shown as plain text (F28).
                             contentItem: UqLabel {
                                 text: String(templateItem.modelData.name)
                                 leftPadding: Kirigami.Units.largeSpacing
                                 rightPadding: Kirigami.Units.largeSpacing
                                 verticalAlignment: Text.AlignVCenter
-                                highlighted: templateItem.highlighted || templateItem.down
                             }
                             Accessible.name: String(modelData.name)
                             onTriggered: page.startTemplate(templateItem.modelData)

@@ -38,13 +38,13 @@ RowLayout {
     }
 
     // Not even one pill fits: the lead window's icon (and the count, when there's room).
-    Rectangle {
+    UqPick {
         id: compact
         visible: root.fit.mode === "compact"
         Layout.fillWidth: true
         Layout.fillHeight: true
         radius: Theme.radius - 2
-        color: compactMouse.containsMouse ? Theme.surfaceAlt : "transparent"
+        hovered: compactMouse.containsMouse
         Accessible.role: Accessible.Button
         Accessible.name: root.ordered.length + " windows open; list them"
         Row {
@@ -109,13 +109,13 @@ RowLayout {
         onPressed: root.offset = root.start + 1
     }
     // "+N": every window, in a list.
-    Rectangle {
+    UqPick {
         id: moreChip
         visible: root.fit.mode === "scroll"
         Layout.preferredWidth: root.metrics.chip
         Layout.fillHeight: true
         radius: Theme.radius - 2
-        color: moreMouse.containsMouse ? Theme.surfaceAlt : "transparent"
+        hovered: moreMouse.containsMouse
         Accessible.role: Accessible.Button
         Accessible.name: (root.ordered.length - root.fit.shown) + " more windows"
             + (root.alertHidden ? ", one wants attention" : "") + "; list them all"

@@ -5,13 +5,14 @@ for each language, and apps vendor those files unchanged. uQ compiles the same R
 (`uq_core::uq_consts`), and `crates/uq-core/tests/native_consts.rs` holds the shell's `Motion.qml`
 and `Theme.qml`, the Graphite theme and uqd's paths to it, so uQ can't drift from what it hands out.
 
-Version: **1.0.0** (the first line of each output says `uq-consts 1.0.0`).
+Version: **1.1.0** (the first line of each output says `uq-consts 1.1.0`).
 
 | File | For | Needs |
 |---|---|---|
 | `uq_consts.rs` | Rust apps (editions 2021 and 2024) | nothing |
 | `uqconsts.h` | Qt 6 C++ apps (header-only) | Qt Core, for the path functions |
 | `UqThemeBase.qml` | a QML app's `Theme` singleton | QtQuick |
+| `UqPick.qml` | the one look for a choice in a menu, list, tab row or picker | QtQuick, and a `Theme` made from `UqThemeBase.qml` in the same QML module |
 | `uq_consts.py` | Python apps | the standard library |
 | `uq-consts.js` | web front ends (Tauri, Electron), an ES module | nothing |
 | `uq-consts.sh` | shell scripts and PKGBUILDs (`. uq-consts.sh`) | POSIX sh |
@@ -27,6 +28,7 @@ Version: **1.0.0** (the first line of each output says `uq-consts 1.0.0`).
 | `api` | the newest `uq_api` a manifest may declare, and a page's default |
 | `motion` | fast 100, base 140, slow 220 ms, pop scale 0.96, OutCubic in, InCubic out |
 | `shape` | fallback radius 10; controls use radius − 2, chips radius − 4; gap 8 |
+| `select` | a choice's look: the frame is the accent mixed 0.4 of the way to the text colour; under the pointer or the keyboard the fill shows at 0.22 and the frame at 0.55; the frame is 1 px |
 | `type` | fallback size 11 pt; small = body − 1 (at least 8); heading = body × 1.5 |
 | `palette.dark`, `palette.light` | uQ's Graphite theme, the palette to fall back to off uQ |
 
@@ -57,7 +59,8 @@ QDBusInterface uq(uqconsts::dbus::desktopName, uqconsts::dbus::desktopPath, uqco
 `UqThemeBase.qml` is a whole `Theme` singleton: uQ's colours (with Graphite fallbacks), `radius`,
 `radiusControl`, `radiusInner`, `gapIn`, `gapOut`, `borderWidth`, `gap`, `fontUi`, `fontMono`,
 `bodySize`, `smallSize`, `headingSize`, `motionFast`, `motionBase`, `motionSlow`, `easing`,
-`easingExit`, `popScale` and `reduceMotion`. Copy it next to your `Theme.qml`, add it to the same
+`easingExit`, `popScale`, `reduceMotion`, and a choice's colours (`selectFill`, `selectText`,
+`selectFrame`, `hoverFill`, `hoverFrame`, `selectFrameWidth`). Copy it next to your `Theme.qml`, add it to the same
 QML module, and feed it uq-theme's tokens:
 
 ```qml
@@ -72,6 +75,27 @@ UqThemeBase {
 ```
 
 On uQ it follows the theme and Reduce motion live; off uQ it is Graphite dark with the app font.
+
+## QML: a choice in a menu, list or picker
+
+Every menu, list, tab row and picker in uQ marks a choice the same way, and `UqPick.qml` is that
+look. The selected or current choice is a solid fill with a frame. A row under the pointer or the
+keyboard is the same fill and frame seen through, with the frame at full strength for the keyboard.
+Use it as the row itself or as a control's `background:`, in place of your own hover and selection
+colours:
+
+```qml
+UqPick {
+    selected: row.current            // the choice in effect
+    hovered: mouse.containsMouse     // the pointer is on it
+    // focused: defaults to activeFocus; bind it when this is a background
+    // rest: Theme.surfaceAlt        // a chip or button that has a fill at rest
+    UqLabel { text: row.name; color: parent.ink }   // ink and inkMuted: text colours for this row
+}
+```
+
+Copy it next to `UqThemeBase.qml` and add it to the same QML module as your `Theme`. The fill fades
+over `Theme.motionFast` (nothing under Reduce motion); the keyboard's share snaps.
 
 ## Python, JS and shell
 

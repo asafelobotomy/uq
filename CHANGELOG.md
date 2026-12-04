@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+Every menu marks a choice the same way.
+
+### Changed
+
+- **One look for a choice, everywhere.** The selected or current option is a solid fill in the accent colour with a frame. An item under the pointer is the same fill and frame seen through, and so is the item the keyboard is on, with the frame at full strength. This holds for the uQ Island Menu and every island's popup and settings, tray menus, the desktop's right-click menu, the app menu (categories and apps), look=see>do_ results, the clipboard list, the Control Center (tabs, theme and profile chips, power modes, Wi-Fi networks, Bluetooth and sound devices), the notification centre, the power menu, the password prompt, the login screen, and in Settings the sidebar, search results, every drop-down list, pop-up menus and the default-app pickers. Before, a selection was grey with an accent frame in one menu, plain grey in the next and solid accent in a third, and hover was one of three greys.
+- A row that is the choice in effect shows as solid, not only with a ✓: an island's text style, size and clock style, the place on the bar, the sort order, Light or Dark in the desktop menu, a ticked or chosen row of a tray menu, the connected Wi-Fi network and Bluetooth devices, and the sound device in use.
+- The fade between the two is the shell's quick one, and there is none under Reduce motion.
+
+### For apps
+
+- uq-consts 1.1.0: a `select` group (the frame's mix, the see-through strengths, the frame's width), the same colours in `UqThemeBase.qml` (`selectFill`, `selectText`, `selectFrame`, `hoverFill`, `hoverFrame`), and `UqPick.qml`, the component that paints a choice. The shell's own `UqPick` is held to it by a test.
+
 ## [0.3.67] - 2026-12-04
 
 An audit of the uQ Island Menu, the Bar islands dialog and the edit panel at the bottom of the screen.

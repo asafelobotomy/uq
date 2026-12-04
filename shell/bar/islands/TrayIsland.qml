@@ -46,15 +46,14 @@ Island {
             }
         }
         // The rest, in a list.
-        Rectangle {
+        UqPick {
             id: moreButton
             objectName: "trayMore"
             visible: root.fit.more > 0
             Layout.preferredWidth: root.cell
             Layout.preferredHeight: root.cell
             radius: Theme.radius
-            color: moreMouse.containsMouse || morePopup.open ? Theme.surfaceAlt : "transparent"
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            hovered: moreMouse.containsMouse || morePopup.open
             Accessible.role: Accessible.Button
             Accessible.name: root.fit.more + " more tray icons"
             Accessible.onPressAction: root.showMore()

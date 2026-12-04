@@ -34,14 +34,13 @@ ColumnLayout {
             color: Theme.textMuted
             font.pixelSize: Theme.fontSize - 1
         }
-        Rectangle {
+        UqPick {
             id: editButton
             objectName: "lookseedoEditPins"
             implicitWidth: editLabel.implicitWidth + Theme.gapOut
             implicitHeight: 22
             radius: height / 2
-            color: editMouse.containsMouse ? Theme.surfaceAlt : "transparent"
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            hovered: editMouse.containsMouse
             Accessible.role: Accessible.Button
             Accessible.name: root.editPins ? "Done editing pinned apps" : "Edit pinned apps"
             UqText {
@@ -67,16 +66,15 @@ ColumnLayout {
         spacing: Math.max(Theme.gapIn, (width - 5 * side) / 4)
         Repeater {
             model: root.squares
-            delegate: Rectangle {
+            delegate: UqPick {
                 id: sq
                 required property var modelData
                 readonly property bool filled: modelData.entry !== null
                 objectName: "lookseedoSquare" + modelData.slot
                 width: squareRow.side
                 height: squareRow.side
-                radius: Theme.radiusControl
-                color: sqMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
+                hovered: sqMouse.containsMouse
+                rest: Theme.surfaceAlt
                 border.color: root.editPins ? Theme.accent : Theme.border
                 border.width: Theme.borderWidth - 1
                 Accessible.role: Accessible.Button

@@ -116,6 +116,10 @@ QQC2.ScrollView {
                 width: parent.width
                 highlighted: row.ListView.isCurrentItem
                 focusPolicy: Qt.NoFocus
+                background: UqPick {
+                    selected: item.highlighted
+                    hovered: item.hovered
+                }
                 Accessible.role: Accessible.ListItem
                 Accessible.name: name
                 Accessible.selected: pageId === sidebar.current
@@ -141,7 +145,7 @@ QQC2.ScrollView {
                         visible: !sidebar.compact
                         text: item.name
                         elide: Text.ElideRight
-                        highlighted: item.highlighted || item.down
+                        highlighted: item.highlighted
                         Layout.fillWidth: true
                         Accessible.ignored: true
                     }

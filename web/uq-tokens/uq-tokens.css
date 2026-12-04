@@ -1,4 +1,4 @@
-/* uq-tokens 1.0.0: fallback custom properties.
+/* uq-tokens 1.1.0: fallback custom properties.
  * Neutral defaults used when uQ's tokens are missing or broken (a plain browser, another
  * desktop, a bad file). uq-tokens.js sets the same properties inline on <html>, which wins over
  * these. Edit the values to your app's own theme; keep the property names. */
@@ -23,6 +23,17 @@
     --uq-font-size: 14px;
     --uq-font-ui: system-ui;
     --uq-font-mono: ui-monospace;
+
+    /* A choice in a menu, list, tab row or picker, the same as uQ's shell (uq-consts' [select]).
+     * The selected or current one is a solid fill with a frame; one under the pointer or the
+     * keyboard is the same fill and frame seen through. Derived from the colours above, so they
+     * follow uQ's theme with them. */
+    --uq-select-fill: var(--uq-accent);
+    --uq-select-text: var(--uq-accent-text);
+    --uq-select-frame: color-mix(in srgb, var(--uq-accent) 60%, var(--uq-text));
+    --uq-hover-fill: color-mix(in srgb, var(--uq-select-fill) 22%, transparent);
+    --uq-hover-frame: color-mix(in srgb, var(--uq-select-frame) 55%, transparent);
+    --uq-select-frame-width: 1px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,6 +52,13 @@
         --uq-error: #f28b82;
     }
 }
+
+/* A choice, e.g.:
+ *   .row { border: var(--uq-select-frame-width) solid transparent; }
+ *   .row:hover, .row:focus-visible { background: var(--uq-hover-fill); border-color: var(--uq-hover-frame); }
+ *   .row:focus-visible { border-color: var(--uq-accent); }
+ *   .row[aria-selected="true"] { background: var(--uq-select-fill); color: var(--uq-select-text);
+ *                                border-color: var(--uq-select-frame); } */
 
 /* Use them with a fallback stack, e.g.:
  *   body { background: var(--uq-bg); color: var(--uq-text);

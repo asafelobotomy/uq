@@ -12,7 +12,7 @@ import "../../logic/minimise.js" as Min
 import "../../logic/work.js" as Work
 import "../../logic/dock.js" as Dock
 
-Rectangle {
+UqPick {
     id: arrow
     // Passed in from WorkIsland.qml.
     property var root
@@ -25,7 +25,8 @@ Rectangle {
     Layout.fillHeight: true
     radius: Theme.radius - 2
     opacity: can ? 1 : 0.35
-    color: arrowMouse.containsMouse && can ? Theme.surfaceAlt : "transparent"
+    hovered: arrowMouse.containsMouse
+    usable: can
     Accessible.role: Accessible.Button
     Accessible.name: label
     UqText {

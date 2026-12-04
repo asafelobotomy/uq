@@ -200,17 +200,13 @@ PanelWindow {
 
                 Repeater {
                     model: root.actions
-                    delegate: Rectangle {
+                    delegate: UqPick {
                         id: btn
                         required property var modelData
                         required property int index
                         Layout.preferredWidth: 88
                         Layout.preferredHeight: 80
-                        radius: Theme.radiusControl
-                        color: btnMouse.containsMouse || activeFocus ? Theme.surfaceAlt : "transparent"
-                        Behavior on color { ColorAnimation { duration: Motion.fast } }
-                        border.color: Theme.accent
-                        border.width: activeFocus ? 1 : 0
+                        hovered: btnMouse.containsMouse
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.name
@@ -292,15 +288,12 @@ PanelWindow {
                         }
                     }
 
-                    Rectangle {
+                    UqPick {
                         id: cancelButton
                         Layout.preferredWidth: cancelText.implicitWidth + Theme.gapOut * 2
                         Layout.preferredHeight: 32
-                        radius: Theme.radiusControl
-                        color: cancelMouse.containsMouse || activeFocus ? Theme.overlay : Theme.surfaceAlt
-                        Behavior on color { ColorAnimation { duration: Motion.fast } }
-                        border.color: Theme.accent
-                        border.width: activeFocus ? 1 : 0
+                        hovered: cancelMouse.containsMouse
+                        rest: Theme.surfaceAlt
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.name: "Cancel"

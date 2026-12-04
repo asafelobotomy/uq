@@ -47,7 +47,7 @@ Rectangle {
     Layout.preferredWidth: tabW
     Layout.fillHeight: true
     radius: Theme.radius - 2
-    color: win.focused ? Theme.surfaceAlt : (pillHover.hovered ? Theme.overlay : "transparent")
+    color: win.focused ? Theme.surfaceAlt : (pillHover.hovered ? Theme.hoverFill : "transparent")
     border.color: win.focused ? Theme.accent : "transparent"
     border.width: win.focused ? 1 : 0
     opacity: win.minimised ? 0.7 : 1

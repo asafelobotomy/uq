@@ -424,7 +424,7 @@ Island {
         }
 
         // Quick settings: opens QuickSettings under this button, on this island's screen.
-        Rectangle {
+        UqPick {
             id: quickButton
             objectName: "quickButton"
             // Read by QuickSettings: its focus grab includes this bar so a second click toggles it shut.
@@ -433,7 +433,9 @@ Island {
             Layout.preferredWidth: root.cell
             Layout.preferredHeight: root.cell
             radius: Theme.radius - 2
-            color: open ? Theme.accent : (quickMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
+            selected: open
+            hovered: quickMouse.containsMouse
+            rest: Theme.surfaceAlt
             Accessible.role: Accessible.Button
             Accessible.name: "Quick settings"
             Accessible.onPressAction: Surfaces.toggle("quicksettings", root.screen, quickButton)

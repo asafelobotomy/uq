@@ -14,12 +14,15 @@ import sys
 import tomllib
 from pathlib import Path
 
+from gen_pick import pick
+
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "consts.toml"
-OUTPUTS = ["uq_consts.rs", "uqconsts.h", "uq_consts.py", "uq-consts.js", "uq-consts.sh", "UqThemeBase.qml"]
+OUTPUTS = ["uq_consts.rs", "uqconsts.h", "uq_consts.py", "uq-consts.js", "uq-consts.sh", "UqThemeBase.qml",
+           "UqPick.qml"]
 
 # Groups of plain values (every key a constant), in output order. paths and palette are special.
-GROUPS = ["install", "dbus", "api", "motion", "shape", "type"]
+GROUPS = ["install", "dbus", "api", "motion", "shape", "select", "type"]
 COLOR_KEYS = [
     "bg", "surface", "surface_alt", "overlay", "text", "text_muted",
     "accent", "accent_text", "border", "success", "warning", "error",
@@ -295,6 +298,7 @@ def shell(c):
 def qml(c):
     v = c["version"]
     m, s, t, d = c["motion"], c["shape"], c["type"], c["palette"]["dark"]
+    sel = c["select"]
     s_radius = s["fallback_radius"]
     o = [f"// uq-consts {v}",
          "// The base of a uQ native app's QML Theme singleton. Generated from uQ's",
@@ -339,6 +343,20 @@ def qml(c):
           '    readonly property int gapOut: num("gapOut", 12)',
           '    readonly property int borderWidth: num("borderWidth", 1)',
           f"    readonly property int gap: {s['gap']}", "",
+          "    // A choice in a menu, list or picker (UqPick.qml paints it): the selected or current one is",
+          "    // a solid fill with a frame, one under the pointer or the keyboard the same seen through.",
+          "    function mix(a, b, t) {",
+          "        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);",
+          "    }",
+          "    function seeThrough(c, opacity) {",
+          "        return Qt.rgba(c.r, c.g, c.b, opacity);",
+          "    }",
+          "    readonly property color selectFill: accent",
+          "    readonly property color selectText: accentText",
+          f"    readonly property color selectFrame: mix(accent, text, {num(sel['frame_mix'])})",
+          f"    readonly property color hoverFill: seeThrough(selectFill, {num(sel['hover_fill'])})",
+          f"    readonly property color hoverFrame: seeThrough(selectFrame, {num(sel['hover_frame'])})",
+          f"    readonly property int selectFrameWidth: {sel['frame_width']}", "",
           "    readonly property string fontUi: uq && tokens.fontUi ? tokens.fontUi : Qt.application.font.family",
           '    readonly property string fontMono: uq && tokens.fontMono ? tokens.fontMono : "monospace"',
           "    readonly property real bodySize: uq && tokens.fontSize > 0 ? tokens.fontSize",
@@ -362,7 +380,8 @@ def qml(c):
 def main():
     c = load()
     files = {"uq_consts.rs": rust(c), "uqconsts.h": cpp(c), "uq_consts.py": python(c),
-             "uq-consts.js": js(c), "uq-consts.sh": shell(c), "UqThemeBase.qml": qml(c)}
+             "uq-consts.js": js(c), "uq-consts.sh": shell(c), "UqThemeBase.qml": qml(c),
+             "UqPick.qml": pick(c)}
     assert list(files) == OUTPUTS
     stale = []
     for name, body in files.items():

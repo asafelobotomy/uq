@@ -6,7 +6,7 @@ import "../../core"
 // One row of an island popup or the bar menu: a click, Enter or Space activates it; Up and
 // Down move to the previous and next row (any focusable item in the popup). `text` is plain
 // text (UqText); `detail` is shown muted on the right.
-Rectangle {
+UqPick {
     id: root
 
     property string text: ""
@@ -15,21 +15,21 @@ Rectangle {
     property string icon: ""
     property string detail: ""
     property bool danger: false
+    // The current choice of its group: a solid row, with a ✓ where it has no detail.
+    property bool chosen: false
     property alias textItem: label
     signal activated()
 
-    readonly property bool lit: mouse.containsMouse || activeFocus
     implicitWidth: (icon !== "" ? glyph.implicitWidth : label.implicitWidth) + detailText.implicitWidth + Theme.gapIn * 4
     implicitHeight: Math.max(label.implicitHeight, detailText.implicitHeight) + Theme.gapIn * 2
-    radius: Theme.radiusControl
-    color: lit ? Theme.surfaceAlt : "transparent"
-    Behavior on color { ColorAnimation { duration: Motion.fast } }
-    border.color: activeFocus ? Theme.accent : "transparent"
-    border.width: activeFocus ? Theme.borderWidth : 0
+    selected: chosen
+    hovered: mouse.containsMouse
     activeFocusOnTab: true
 
     Accessible.role: Accessible.MenuItem
     Accessible.name: detail !== "" ? text + ", " + detail : text
+    Accessible.checkable: chosen
+    Accessible.checked: chosen
     Accessible.onPressAction: activated()
 
     Keys.onReturnPressed: activated()
@@ -54,15 +54,15 @@ Rectangle {
         anchors.right: detailText.left
         anchors.rightMargin: Theme.gapIn
         text: root.text
-        color: root.danger ? Theme.error : Theme.text
+        color: root.danger && !root.selected ? Theme.error : root.ink
     }
     UqText {
         id: detailText
         anchors.verticalCenter: parent.verticalCenter
         anchors.right: parent.right
         anchors.rightMargin: Theme.gapIn
-        text: root.detail
-        color: Theme.textMuted
+        text: root.detail !== "" ? root.detail : (root.chosen ? "✓" : "")
+        color: root.inkMuted
         visible: text !== ""
     }
     MouseArea {

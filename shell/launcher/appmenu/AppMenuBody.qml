@@ -34,17 +34,15 @@ RowLayout {
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: root.categoryList
-        delegate: Rectangle {
+        delegate: UqPick {
             id: catRow
             required property var modelData
             readonly property bool current: !root.searching
                 && root.currentCategory === modelData.key
             width: cats.width
             height: 28
-            radius: Theme.radiusControl
-            color: current ? Theme.overlay
-                : (catMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            selected: current
+            hovered: catMouse.containsMouse
             Accessible.role: Accessible.Button
             Accessible.name: modelData.key
 
@@ -54,7 +52,7 @@ RowLayout {
                 anchors.rightMargin: Theme.gapIn
                 verticalAlignment: Text.AlignVCenter
                 text: catRow.modelData.key
-                color: catRow.current ? Theme.text : Theme.textMuted
+                color: catRow.current ? catRow.ink : Theme.textMuted
             }
             MouseArea {
                 id: catMouse
@@ -89,17 +87,14 @@ RowLayout {
             cellHeight: 76
             model: root.gridModel
             currentIndex: 0
-            delegate: Rectangle {
+            delegate: UqPick {
                 id: cell
                 required property var modelData
                 required property int index
-                readonly property bool selected: grid.currentIndex === index
+                selected: grid.currentIndex === index
                 width: grid.cellWidth - 2
                 height: grid.cellHeight - 2
-                radius: Theme.radiusControl
-                color: selected ? Theme.overlay
-                    : (cellMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
+                hovered: cellMouse.containsMouse
                 Accessible.role: Accessible.Button
                 Accessible.name: String(modelData.name || "")
 
@@ -128,6 +123,7 @@ RowLayout {
                         maximumLineCount: 2
                         font.pixelSize: Theme.fontSize - 1
                         text: String(cell.modelData.name || "")
+                        color: cell.ink
                     }
                 }
                 MouseArea {
