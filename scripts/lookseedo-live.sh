@@ -43,7 +43,7 @@ SH
 chmod +x "$tmp/bin/systemd-run"
 # Stubs: what a typed path opens with, noted in opened.log.
 for opener in xdg-open dolphin; do
-    printf '#!/bin/sh\necho "%s $1" >>"%s/opened.log"\n' "$opener" "$tmp" >"$tmp/bin/$opener"
+    printf '#!/bin/sh\necho "%s $*" >>"%s/opened.log"\n' "$opener" "$tmp" >"$tmp/bin/$opener"
     chmod +x "$tmp/bin/$opener"
 done
 printf '[Desktop Entry]\nType=Application\nName=Kitty\nExec=kitty\nIcon=utilities-terminal\n' >"$tmp/data/applications/kitty.desktop"
@@ -158,6 +158,14 @@ send "type ~/Documents/cv-final.odt" "key Return" "sleep 1500"; drain
 wait_layers 0 || check "Enter on a typed file did not close look=see>do_"
 grep -qx "xdg-open $tmp/home/Documents/cv-final.odt" "$tmp/opened.log" 2>/dev/null \
     || check "the typed file did not open in its default app ($(cat "$tmp/opened.log" 2>/dev/null))"
+# Shift+Enter shows the file picked in its folder instead of opening it.
+ipc open >/dev/null; wait_layers 1 || fail "look=see>do_ did not reopen for Shift+Enter"
+sleep 1
+send "type ~/Documents/cv-final.odt" "sleep 900"; drain; still 5f-path-file
+send "mod shift down" "key Return" "mod shift up" "sleep 1500"; drain
+wait_layers 0 || check "Shift+Enter on a file did not close look=see>do_"
+grep -qx "dolphin --select $tmp/home/Documents/cv-final.odt" "$tmp/opened.log" 2>/dev/null \
+    || check "Shift+Enter did not show the file in its folder ($(cat "$tmp/opened.log" 2>/dev/null))"
 echo "opened: $(tr '\n' ';' <"$tmp/opened.log" 2>/dev/null)"
 
 # --- 4. a > command drops the terminal; Enter docks it under the pill --------------------------

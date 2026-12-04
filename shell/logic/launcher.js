@@ -216,6 +216,9 @@ function activation(provider, item, alt) {
         return { kind: "window", call: "Dispatch",
                  args: ["focus_window", { address: item.id, keep_pointer: true }], close: true };
     }
+    // A file or folder: Enter opens it, Shift+Enter shows it picked in the folder it is in.
+    if (p.indexOf("files:") === 0)
+        return { kind: "activate", call: "Activate", args: [p, item.id, alt === true ? "show" : ""], close: true };
     var acts = item.actions;
     var at = alt === true && acts && acts.length > 1 ? 1 : 0;
     var action = acts && acts.length > at && typeof acts[at] === "string" ? acts[at] : "";

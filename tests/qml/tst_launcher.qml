@@ -281,6 +281,9 @@ TestCase {
         compare(a.args[1].to_ws, 1);
         a = L.activation("files:documents", { id: "/home/u/a.pdf" });
         compare(JSON.stringify(a.args), JSON.stringify(["files:documents", "/home/u/a.pdf", ""]));
+        // Shift+Enter shows it in its folder.
+        a = L.activation("files:documents", { id: "/home/u/a.pdf" }, true);
+        compare(JSON.stringify(a.args), JSON.stringify(["files:documents", "/home/u/a.pdf", "show"]));
         a = L.activation("web", { id: "https://example.com/" });
         compare(a.call, "Activate");
         verify(a.close);

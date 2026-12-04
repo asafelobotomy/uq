@@ -20,6 +20,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 pub mod paths;
 mod search;
+pub mod show;
 pub use search::*;
 
 /// At most this many files and folders are indexed.

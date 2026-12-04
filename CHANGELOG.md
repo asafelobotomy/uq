@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.70] - 2026-12-04
+
+look=see>do_ shows a file in its folder.
+
+### Added
+
+- **Shift+Enter on a file shows it in its folder.** On any file or folder row of look=see>do_ (a name search, a search inside files, a typed path), Enter still opens it and Shift+Enter now opens the file manager on the folder it is in, with it picked. The line under the results says so while such a row is chosen. It follows the default file manager: uQportal and Dolphin are started with `--select`, any other one is asked through `org.freedesktop.FileManager1`, and when none answers the folder just opens.
+
+### Tests
+
+- The live look=see>do_ check presses Shift+Enter on a typed file and reads what the file manager was asked.
+
 ## [0.3.69] - 2026-12-04
 
 Reset, backups and restore points cover the controller and the clipboard.

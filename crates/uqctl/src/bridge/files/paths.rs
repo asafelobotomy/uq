@@ -231,18 +231,23 @@ pub fn rows(t: &Typed, manager: &str) -> Vec<ProviderItem> {
 /// With no default set, Dolphin when it is installed (`xdg-open` could pick any app that says it
 /// opens folders, an editor for one). `program` is None when `xdg-open` should decide.
 pub fn manager() -> (String, Option<&'static str>) {
-    let set = mimeapps::lookup(
-        &mimeapps::user_file(),
-        &mimeapps::system_files(),
-        "inode/directory",
-    )
-    .map(|id| super::super::defaultapps::app(&Dirs::from_env(), &id))
-    .and_then(|app| Some(app.get("name")?.as_str()?.to_string()));
+    let set = manager_id()
+        .map(|id| super::super::defaultapps::app(&Dirs::from_env(), &id))
+        .and_then(|app| Some(app.get("name")?.as_str()?.to_string()));
     match set {
         Some(name) => (name, None),
         None if super::on_path("dolphin").is_some() => ("Dolphin".into(), Some("dolphin")),
         None => (String::new(), None),
     }
+}
+
+/// The desktop file id of the default app for folders, when one is set.
+pub fn manager_id() -> Option<String> {
+    mimeapps::lookup(
+        &mimeapps::user_file(),
+        &mimeapps::system_files(),
+        "inode/directory",
+    )
 }
 
 #[cfg(test)]
