@@ -99,6 +99,9 @@ PanelWindow {
     property var apps: []
     property var sections: []
     property var selection: ({ group: -1, index: -1 })
+    // The chosen row is a file or folder (Shift+Enter shows it in its folder).
+    readonly property bool fileRow: pinSlot < 0 && selection.group >= 0 && sections[selection.group] !== undefined
+        && String(sections[selection.group].provider || "").indexOf("files:") === 0
     property bool gotExternal: false
     property bool deadlinePassed: false
     readonly property bool emojiHint: L.showEmojiHint(searched, gotExternal, deadlinePassed)

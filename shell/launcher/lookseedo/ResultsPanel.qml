@@ -128,8 +128,9 @@ Rectangle {
             visible: root.termState !== "sent" && !root.dockStrip
             text: root.pinSlot >= 0 ? "Enter pins the app   Esc goes back"
                 : (root.runMode ? "Enter runs it in " + root.termName + "   Shift+Enter runs it in the background"
+                : (root.fileRow ? "Enter opens it   Shift+Enter shows it in its folder"
                 : (root.homeShown ? "Alt+1 to 5 open a pinned app   = maths   > terminal   : emoji"
-                : "= maths   > terminal   : emoji   Tab next group"))
+                : "= maths   > terminal   : emoji   Tab next group")))
             color: Theme.textMuted
             font.pixelSize: Theme.fontSize - 1
         }

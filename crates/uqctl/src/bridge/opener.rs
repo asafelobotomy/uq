@@ -11,7 +11,12 @@ use std::process::Stdio;
 /// Start `opener arg` detached; `scope`: the scope's name, or None to run it as is (tests use a
 /// fake opener). Returns once it has started.
 pub fn open(opener: &str, arg: &str, scope: Option<&str>) -> Result<(), String> {
-    let plain = [opener.to_string(), arg.to_string()];
+    open_argv(&[opener.to_string(), arg.to_string()], scope)
+}
+
+/// [`open`] for a whole command line (`argv[0]` is the program).
+pub fn open_argv(plain: &[String], scope: Option<&str>) -> Result<(), String> {
+    let opener = plain[0].as_str();
     let start = |argv: &[String]| {
         tokio::process::Command::new(&argv[0])
             .args(&argv[1..])
@@ -25,15 +30,15 @@ pub fn open(opener: &str, arg: &str, scope: Option<&str>) -> Result<(), String> 
         Some(name) => {
             let scoped = uq_core::desktop_entry::scope_argv(
                 name,
-                &plain,
+                plain,
                 uq_core::desktop_entry::random_suffix(),
             );
             match start(&scoped) {
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => start(&plain),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => start(plain),
                 r => r,
             }
         }
-        None => start(&plain),
+        None => start(plain),
     };
     let mut child = spawned.map_err(|e| format!("could not start {opener} ({})", e.kind()))?;
     // Reap it whenever it ends, so it never lingers as a zombie. It has already been reported as

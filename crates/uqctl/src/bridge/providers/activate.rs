@@ -195,6 +195,11 @@ impl Providers {
                 if !std::path::Path::new(id.as_str()).exists() {
                     return Err("it is no longer there".into());
                 }
+                // Shift+Enter: the file manager shows it picked in the folder it is in.
+                if action == "show" {
+                    files::show::in_folder(link.connection().await, id).await?;
+                    return Ok(Value::Null);
+                }
                 // A folder goes to the file manager; anything else to its default app.
                 let program = std::path::Path::new(id.as_str())
                     .is_dir()

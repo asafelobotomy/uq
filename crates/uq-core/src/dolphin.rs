@@ -137,7 +137,7 @@ pub fn pictures_dir(config_home: &Path, home: &Path) -> PathBuf {
 
 /// `file://` URL of `path` as KDE writes it in `user-places.xbel` (spaces and other unsafe
 /// characters percent-encoded).
-pub(crate) fn file_url(path: &Path) -> String {
+pub fn file_url(path: &Path) -> String {
     let mut out = String::from("file://");
     for b in path.to_string_lossy().bytes() {
         match b {
