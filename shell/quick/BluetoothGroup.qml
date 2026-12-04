@@ -42,7 +42,7 @@ ColumnLayout {
 
     Repeater {
         model: root.paired
-        delegate: Rectangle {
+        delegate: UqPick {
             id: dev
             required property var modelData
             readonly property string label: U.btLabel(modelData)
@@ -64,12 +64,9 @@ ColumnLayout {
 
             Layout.fillWidth: true
             implicitHeight: 28
-            radius: Theme.radiusControl
-            color: modelData.connected ? Theme.overlay : (devMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            selected: modelData.connected
+            hovered: devMouse.containsMouse
             activeFocusOnTab: true
-            border.color: Theme.accent
-            border.width: activeFocus ? 1 : 0
             Accessible.role: Accessible.Button
             Accessible.name: "Bluetooth device " + label
                 + (battery !== "" ? ", battery " + battery : "")
@@ -87,16 +84,17 @@ ColumnLayout {
                     Layout.fillWidth: true
                     maximumLineCount: 1
                     text: dev.label
+                    color: dev.ink
                 }
                 UqText {
                     visible: dev.battery !== ""
                     text: "🔋 " + dev.battery
-                    color: Theme.textMuted
+                    color: dev.inkMuted
                 }
                 UqText {
                     visible: dev.status !== ""
                     text: dev.status
-                    color: dev.modelData.connected ? Theme.accent : Theme.textMuted
+                    color: dev.inkMuted
                 }
             }
             MouseArea {
@@ -109,18 +107,14 @@ ColumnLayout {
     }
 
     // Pairing needs a device list and sometimes a PIN: Settings has both.
-    Rectangle {
+    UqPick {
         id: pairRow
         objectName: "btPair"
         visible: root.enabledNow
         Layout.fillWidth: true
         implicitHeight: 28
-        radius: Theme.radiusControl
-        color: pairMouse.containsMouse ? Theme.surfaceAlt : "transparent"
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        hovered: pairMouse.containsMouse
         activeFocusOnTab: true
-        border.color: Theme.accent
-        border.width: activeFocus ? 1 : 0
         Accessible.role: Accessible.Button
         Accessible.name: "Pair a new Bluetooth device in Settings"
         Accessible.onPressAction: root.setupRequested()

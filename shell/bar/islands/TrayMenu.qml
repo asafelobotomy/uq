@@ -124,23 +124,20 @@ ColumnLayout {
     Repeater {
         id: rows
         model: menu.entries
-        delegate: Rectangle {
+        delegate: UqPick {
             id: row
             required property var modelData
             readonly property bool sep: modelData.isSeparator
             readonly property bool can: !sep && modelData.enabled
             readonly property string mark: Tray.menuMark(modelData.buttonType, modelData.checkState)
             readonly property string iconSource: Net.safeIconSource(modelData.icon, "")
-            readonly property bool lit: can && (mouse.containsMouse || activeFocus)
 
             objectName: sep ? "trayMenuLine" : "trayMenuRow"
             Layout.fillWidth: true
             implicitHeight: sep ? Theme.gapIn + 1 : label.implicitHeight + Theme.gapIn * 2
-            radius: Theme.radiusControl
-            color: lit ? Theme.surfaceAlt : "transparent"
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
-            border.color: activeFocus ? Theme.accent : "transparent"
-            border.width: activeFocus ? Theme.borderWidth : 0
+            selected: can && mark !== ""
+            hovered: mouse.containsMouse
+            usable: can
             activeFocusOnTab: can
             opacity: sep || can ? 1 : 0.45
 
@@ -176,7 +173,7 @@ ColumnLayout {
                     Layout.preferredWidth: Theme.fontSize
                     horizontalAlignment: Text.AlignHCenter
                     text: row.mark
-                    color: Theme.accent
+                    color: row.selected ? row.ink : Theme.accent
                 }
                 IconImage {
                     visible: row.iconSource !== ""
@@ -190,11 +187,12 @@ ColumnLayout {
                     Layout.fillWidth: true
                     maximumLineCount: 1
                     text: Tray.menuLabel(row.modelData.text)
+                    color: row.ink
                 }
                 UqText {
                     visible: row.modelData.hasChildren
                     text: "›"
-                    color: Theme.textMuted
+                    color: row.inkMuted
                 }
             }
             MouseArea {

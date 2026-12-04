@@ -51,7 +51,7 @@ UqCard {
     Accessible.onPressAction: root.activate()
 
     // A small text button (actions, close).
-    component CardButton: Rectangle {
+    component CardButton: UqPick {
         id: b
         property string label: ""
         property string accessibleName: label
@@ -59,12 +59,9 @@ UqCard {
 
         implicitHeight: 24
         implicitWidth: Math.min(160, bText.implicitWidth + Theme.gapIn * 4)
-        radius: Theme.radiusControl
-        color: bMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        hovered: bMouse.containsMouse
+        rest: Theme.surfaceAlt
         activeFocusOnTab: true
-        border.color: Theme.accent
-        border.width: activeFocus ? 1 : 0
         Accessible.role: Accessible.Button
         Accessible.name: b.accessibleName
         Accessible.onPressAction: b.activated()

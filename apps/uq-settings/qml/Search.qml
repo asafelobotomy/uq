@@ -88,6 +88,10 @@ Kirigami.SearchField {
                 width: ListView.view.width
                 highlighted: ListView.isCurrentItem
                 focusPolicy: Qt.NoFocus
+                background: UqPick {
+                    selected: hit.highlighted
+                    hovered: hit.hovered
+                }
                 Accessible.role: Accessible.ListItem
                 Accessible.name: modelData.label + ", " + modelData.pageName
                 onClicked: field.choose(index)
@@ -97,14 +101,14 @@ Kirigami.SearchField {
                     UqLabel {
                         text: modelData.label
                         elide: Text.ElideRight
-                        highlighted: hit.highlighted || hit.down
+                        highlighted: hit.highlighted
                         Layout.fillWidth: true
                         Accessible.ignored: true
                     }
                     UqLabel {
                         text: modelData.pageName
                         opacity: 0.7
-                        highlighted: hit.highlighted || hit.down
+                        highlighted: hit.highlighted
                         Accessible.ignored: true
                     }
                 }

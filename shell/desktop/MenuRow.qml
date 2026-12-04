@@ -7,27 +7,25 @@ import "../core"
 // check mark (the current choice) or a › (it opens a submenu). `lit` is the menu's keyboard and
 // hover selection, kept by DesktopMenu; a disabled row is muted and never lit. Plain text only
 // (UqText); every colour, size and radius is a Theme token.
-Rectangle {
+UqPick {
     id: root
 
     property var entry: ({})
     property bool lit: false
-    readonly property bool usable: entry.enabled !== false
+    usable: entry.enabled !== false
     // A row that names an icon keeps its column even when the theme lacks it, so labels line up.
     readonly property bool hasIcon: !!entry.icon
     readonly property string iconPath: entry.icon ? (Quickshell.iconPath(entry.icon, true) || "") : ""
 
-    signal hovered()
+    signal pointed()
     signal activated()
 
     implicitWidth: Theme.gapIn * 3 + (hasIcon ? glyph.implicitSize + Theme.gapIn * 2 : 0)
         + label.implicitWidth + Theme.gapIn * 4 + side.implicitWidth
     implicitHeight: Math.max(label.implicitHeight, glyph.implicitSize) + Theme.gapIn * 2
-    radius: Theme.radiusControl
-    color: lit && usable ? Theme.surfaceAlt : "transparent"
-    Behavior on color { ColorAnimation { duration: Motion.fast } }
-    border.color: lit && usable ? Theme.accent : "transparent"
-    border.width: lit && usable ? Theme.borderWidth : 0
+    selected: usable && entry.checked === true
+    hovered: lit
+    focused: false
 
     Accessible.role: Accessible.MenuItem
     Accessible.name: String(entry.label || "") + (entry.detail ? ", " + entry.detail : "")
@@ -55,7 +53,7 @@ Rectangle {
         maximumLineCount: 1
         elide: Text.ElideRight
         text: String(root.entry.label || "")
-        color: root.usable ? Theme.text : Theme.textMuted
+        color: root.usable ? root.ink : Theme.textMuted
     }
     UqText {
         id: side
@@ -63,14 +61,14 @@ Rectangle {
         anchors.rightMargin: Theme.gapIn * 2
         anchors.verticalCenter: parent.verticalCenter
         text: root.entry.sub ? "›" : (root.entry.checked === true ? "✓" : String(root.entry.detail || ""))
-        color: root.entry.checked === true ? Theme.accent : Theme.textMuted
+        color: root.inkMuted
         font.bold: root.entry.checked === true
     }
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onEntered: root.hovered()
+        onEntered: root.pointed()
         onClicked: if (root.usable) root.activated()
     }
 }

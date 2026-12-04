@@ -63,7 +63,7 @@ ColumnLayout {
     }
 
     // --- shared controls ---
-    component IconButton: Rectangle {
+    component IconButton: UqPick {
         id: b
         property string glyph: ""
         property bool on: false
@@ -71,12 +71,10 @@ ColumnLayout {
 
         implicitWidth: 28
         implicitHeight: 28
-        radius: Theme.radiusControl
-        color: on ? Theme.accent : (bMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        selected: on
+        hovered: bMouse.containsMouse
+        rest: Theme.surfaceAlt
         activeFocusOnTab: true
-        border.color: Theme.accent
-        border.width: activeFocus ? 1 : 0
         Accessible.role: Accessible.Button
         Accessible.onPressAction: b.clicked()
         Keys.onSpacePressed: b.clicked()
@@ -85,7 +83,7 @@ ColumnLayout {
         UqText {
             anchors.centerIn: parent
             text: b.glyph
-            color: b.on ? Theme.accentText : Theme.text
+            color: b.ink
             font.pixelSize: Theme.fontSize + 2
         }
         MouseArea {

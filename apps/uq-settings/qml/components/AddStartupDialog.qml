@@ -84,6 +84,11 @@ Kirigami.Dialog {
                 required property var modelData
                 width: ListView.view.width
                 highlighted: dialog.chosenId === String(modelData.id)
+                background: UqPick {
+                    selected: item.highlighted
+                    hovered: item.hovered
+                    focused: item.visualFocus
+                }
                 Accessible.name: String(modelData.name)
                 contentItem: RowLayout {
                     spacing: Kirigami.Units.smallSpacing
@@ -96,7 +101,7 @@ Kirigami.Dialog {
                     UqLabel {
                         text: String(item.modelData.name)
                         elide: Text.ElideRight
-                        highlighted: item.highlighted || item.down
+                        highlighted: item.highlighted
                         Layout.fillWidth: true
                     }
                 }

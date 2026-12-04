@@ -54,6 +54,11 @@ Kirigami.Dialog {
                 readonly property bool current: picker.entry.current === choice.modelData
                 objectName: "pick_" + choice.modelData
                 enabled: picker.idle
+                background: UqPick {
+                    selected: choice.highlighted
+                    hovered: choice.hovered
+                    focused: choice.visualFocus
+                }
                 highlighted: choice.current
                 Accessible.name: String(choice.app.name || choice.modelData)
                 Layout.fillWidth: true
@@ -66,11 +71,13 @@ Kirigami.Dialog {
                     }
                     UqLabel {
                         text: String(choice.app.name || choice.modelData)
+                        highlighted: choice.current
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
                     UqLabel {
                         text: "uQ's own"
+                        highlighted: choice.current
                         visible: choice.app.native === true
                         opacity: 0.7
                     }

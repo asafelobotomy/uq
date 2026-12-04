@@ -40,14 +40,14 @@ ColumnLayout {
         Layout.fillWidth: true
         MenuRow {
             text: "Theme"
-            detail: pop.textStyle.font === null ? "✓" : ""
+            chosen: pop.textStyle.font === null
             Accessible.checkable: true
             Accessible.checked: pop.textStyle.font === null
             onActivated: pop.setText({ font: null })
         }
         MenuRow {
             text: "Monospace"
-            detail: pop.textStyle.font === L.MONO ? "✓" : ""
+            chosen: pop.textStyle.font === L.MONO
             Accessible.checkable: true
             Accessible.checked: pop.textStyle.font === L.MONO
             onActivated: pop.setText({ font: L.MONO })
@@ -56,7 +56,7 @@ ColumnLayout {
         MenuRow {
             visible: pop.textStyle.font !== null && pop.textStyle.font !== L.MONO
             text: pop.textStyle.font || ""
-            detail: "✓"
+            chosen: true
             Accessible.checkable: true
             Accessible.checked: true
         }
@@ -75,7 +75,7 @@ ColumnLayout {
         delegate: MenuRow {
             required property string modelData
             text: modelData
-            detail: pop.textStyle.font === modelData ? "✓" : ""
+            chosen: pop.textStyle.font === modelData
             // Each name in its own font.
             textItem.baseFamily: modelData
             Layout.fillWidth: true
@@ -99,7 +99,7 @@ ColumnLayout {
         MenuRow {
             text: "Bold"
             textItem.baseBold: true
-            detail: pop.textStyle.bold ? "✓" : ""
+            chosen: pop.textStyle.bold
             Accessible.checkable: true
             Accessible.checked: pop.textStyle.bold
             onActivated: pop.setText({ bold: !pop.textStyle.bold })
@@ -107,14 +107,14 @@ ColumnLayout {
         MenuRow {
             text: "Italic"
             textItem.font.italic: true
-            detail: pop.textStyle.italic ? "✓" : ""
+            chosen: pop.textStyle.italic
             Accessible.checkable: true
             Accessible.checked: pop.textStyle.italic
             onActivated: pop.setText({ italic: !pop.textStyle.italic })
         }
         MenuRow {
             text: "All capitals"
-            detail: pop.textStyle.caps ? "✓" : ""
+            chosen: pop.textStyle.caps
             Accessible.checkable: true
             Accessible.checked: pop.textStyle.caps
             onActivated: pop.setText({ caps: !pop.textStyle.caps })

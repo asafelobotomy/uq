@@ -30,7 +30,7 @@ ColumnLayout {
                 readonly property bool here: box.pop.target !== null && box.pop.target.zone === modelData.id
                 objectName: "zone-" + modelData.id
                 text: modelData.name
-                detail: here ? "✓" : ""
+                chosen: here
                 Accessible.checkable: true
                 Accessible.checked: here
                 onActivated: {

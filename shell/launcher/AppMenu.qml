@@ -391,14 +391,12 @@ PanelWindow {
                         { action: "reboot", glyph: "↻", name: "Restart" },
                         { action: "poweroff", glyph: "⏻", name: "Shut down" }
                     ]
-                    delegate: Rectangle {
+                    delegate: UqPick {
                         id: pbtn
                         required property var modelData
                         Layout.preferredWidth: 30
                         Layout.preferredHeight: 30
-                        radius: Theme.radiusControl
-                        color: pMouse.containsMouse ? Theme.surfaceAlt : "transparent"
-                        Behavior on color { ColorAnimation { duration: Motion.fast } }
+                        hovered: pMouse.containsMouse
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.name
 

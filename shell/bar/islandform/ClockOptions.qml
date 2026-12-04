@@ -38,7 +38,7 @@ ColumnLayout {
             objectName: "clockStyle-" + modelData.id
             Layout.fillWidth: true
             text: modelData.name
-            detail: box.style === modelData.id ? "✓" : ""
+            chosen: box.style === modelData.id
             Accessible.checkable: true
             Accessible.checked: box.style === modelData.id
             onActivated: box.save({ style: modelData.id })
@@ -76,7 +76,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             text: modelData.name
-            detail: (box.pop.opts.date || "short") === modelData.id ? "✓" : ""
+            chosen: (box.pop.opts.date || "short") === modelData.id
             onActivated: box.save({ date: modelData.id })
         }
     }

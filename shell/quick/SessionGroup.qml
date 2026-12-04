@@ -53,18 +53,15 @@ ColumnLayout {
 
         Repeater {
             model: root.actions
-            delegate: Rectangle {
+            delegate: UqPick {
                 id: chip
                 required property var modelData
                 objectName: "session-" + modelData.id
                 implicitWidth: chipLabel.implicitWidth + Theme.gapIn * 4
                 implicitHeight: 28
-                radius: Theme.radiusControl
-                color: chipMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
+                hovered: chipMouse.containsMouse
+                rest: Theme.surfaceAlt
                 activeFocusOnTab: true
-                border.color: Theme.accent
-                border.width: activeFocus ? 1 : 0
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.label
                 Accessible.onPressAction: root.run(chip.modelData.id)

@@ -176,7 +176,7 @@ Item {
                     required property int index
                     text: modelData === L.CUSTOM && pop.chosen === L.CUSTOM
                         ? L.sizeLabel(L.CUSTOM, pop.chosenUnits) : L.SIZE_NAMES[modelData]
-                    detail: pop.chosen === modelData ? "✓" : ""
+                    chosen: pop.chosen === modelData
                     Accessible.checkable: true
                     Accessible.checked: pop.chosen === modelData
                     onActivated: if (pop.target) BarLayout.setSize(pop.target.zone, pop.target.index, modelData)
@@ -206,7 +206,7 @@ Item {
             visible: pop.island !== L.SEPARATOR
             Layout.fillWidth: true
             text: "Fill the rest"
-            detail: L.fillOf(pop.item) ? "✓" : ""
+            chosen: L.fillOf(pop.item)
             Accessible.checkable: true
             Accessible.checked: L.fillOf(pop.item)
             onActivated: if (pop.target) BarLayout.setFill(pop.target.zone, pop.target.index, !L.fillOf(pop.item))
@@ -262,7 +262,7 @@ Item {
                     readonly property bool on: (typeof pop.opts.warn_gb === "number" ? pop.opts.warn_gb : 5) === modelData.gb
                     Layout.fillWidth: true
                     text: modelData.name
-                    detail: on ? "✓" : ""
+                    chosen: on
                     Accessible.checkable: true
                     Accessible.checked: on
                     onActivated: BarLayout.setOptions("crumbs", { warn_gb: modelData.gb })
@@ -310,7 +310,7 @@ Item {
                     required property string modelData
                     Layout.fillWidth: true
                     text: Work.CLOSE_NAMES[modelData]
-                    detail: closeBox.mode === modelData ? "✓" : ""
+                    chosen: closeBox.mode === modelData
                     Accessible.checkable: true
                     Accessible.checked: closeBox.mode === modelData
                     onActivated: BarLayout.setOptions("work", Object.assign({}, pop.opts, { close: modelData }))

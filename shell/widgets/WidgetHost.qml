@@ -115,15 +115,13 @@ Item {
         }
 
         // "…": the widgets that don't fit.
-        Rectangle {
+        UqPick {
             id: more
             objectName: "more"
             visible: host.moreShown
             width: host.cell
             height: host.cell
-            radius: Theme.radiusControl
-            color: moreMouse.containsMouse ? Theme.overlay : "transparent"
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            hovered: moreMouse.containsMouse
             Accessible.role: Accessible.Button
             Accessible.name: "More widgets"
             Accessible.onPressAction: host.overflowClicked(more)

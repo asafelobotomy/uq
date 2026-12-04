@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import "../../apps/uq-settings/qml/components"
 
 TestCase {
@@ -69,19 +70,32 @@ TestCase {
         l.popup.close();
     }
 
-    // A highlighted row's text switches to the highlighted text colour.
-    function test_highlighted_row_uses_highlighted_text() {
+    // The choice in effect is solid (UqPick) with the highlighted text colour; a row under the
+    // pointer or the keyboard is seen through and keeps the plain text colour.
+    function test_the_current_row_is_solid_and_a_highlighted_one_seen_through() {
         const c = createTemporaryObject(comp, tc);
+        c.currentIndex = 0;
         c.popup.open();
         tryVerify(() => c.popup.opened);
-        const row = c.popup.contentItem.itemAtIndex
-            ? c.popup.contentItem.itemAtIndex(0) : c.popup.itemAt(0);
-        row.highlighted = false;
-        verify(!row.contentItem.highlighted);
-        const plain = String(row.contentItem.color); // a copy, not a live reference
-        row.highlighted = true;
-        verify(row.contentItem.highlighted);
-        verify(String(row.contentItem.color) !== plain, "the text colour changes");
+        const at = i => c.popup.contentItem.itemAtIndex
+            ? c.popup.contentItem.itemAtIndex(i) : c.popup.itemAt(i);
+        const current = at(0), other = at(1);
+        verify(current.current);
+        verify(current.background.selected);
+        verify(current.contentItem.highlighted);
+        tryVerify(() => current.background.color.a === 1);
+        verify(Qt.colorEqual(current.background.color, Kirigami.Theme.highlightColor));
+        compare(current.background.border.width, 1);
+        other.highlighted = false;
+        verify(!other.background.selected);
+        compare(other.background.border.width, 0);
+        const plain = String(other.contentItem.color); // a copy, not a live reference
+        other.highlighted = true;
+        verify(other.background.hovered);
+        verify(!other.contentItem.highlighted);
+        compare(String(other.contentItem.color), plain, "the text colour stays the surface's");
+        tryVerify(() => other.background.color.a > 0 && other.background.color.a < 0.5);
+        compare(other.background.border.width, 1);
         c.popup.close();
     }
 }

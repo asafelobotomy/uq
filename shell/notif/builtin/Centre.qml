@@ -168,7 +168,7 @@ PanelWindow {
                 }
 
                 // Do Not Disturb
-                Rectangle {
+                UqPick {
                     id: dnd
                     readonly property bool on: NotifBackend.dnd
                     function toggle() {
@@ -176,12 +176,10 @@ PanelWindow {
                     }
                     implicitHeight: 24
                     implicitWidth: dndRow.implicitWidth + Theme.gapIn * 4
-                    radius: Theme.radiusControl
-                    color: dnd.on ? Theme.accent : (dndMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    selected: dnd.on
+                    hovered: dndMouse.containsMouse
+                    rest: Theme.surfaceAlt
                     activeFocusOnTab: true
-                    border.color: Theme.accent
-                    border.width: activeFocus && !dnd.on ? 1 : 0
                     Accessible.role: Accessible.CheckBox
                     Accessible.checkable: true
                     Accessible.checked: dnd.on
@@ -197,11 +195,11 @@ PanelWindow {
                         spacing: Theme.gapIn
                         UqText {
                             text: "🔕"
-                            color: dnd.on ? Theme.accentText : Theme.text
+                            color: dnd.ink
                         }
                         UqText {
                             text: "Do Not Disturb"
-                            color: dnd.on ? Theme.accentText : Theme.text
+                            color: dnd.ink
                         }
                     }
                     MouseArea {
@@ -213,18 +211,15 @@ PanelWindow {
                 }
 
                 // Clear all
-                Rectangle {
+                UqPick {
                     id: clear
                     implicitHeight: 24
                     implicitWidth: clearText.implicitWidth + Theme.gapIn * 4
-                    radius: Theme.radiusControl
-                    color: clearMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    hovered: clearMouse.containsMouse
+                    rest: Theme.surfaceAlt
                     activeFocusOnTab: true
                     enabled: Builtin.notifications.length > 0
                     opacity: enabled ? 1 : 0.5
-                    border.color: Theme.accent
-                    border.width: activeFocus ? 1 : 0
                     Accessible.role: Accessible.Button
                     Accessible.name: "Clear all notifications"
                     Accessible.onPressAction: Builtin.clearAll()

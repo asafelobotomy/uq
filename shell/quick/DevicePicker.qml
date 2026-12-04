@@ -21,15 +21,11 @@ ColumnLayout {
     visible: nodes.length > 0
     spacing: Theme.gapIn
 
-    Rectangle {
+    UqPick {
         Layout.fillWidth: true
         implicitHeight: 28
-        radius: Theme.radiusControl
-        color: headerMouse.containsMouse ? Theme.overlay : "transparent"
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        hovered: headerMouse.containsMouse
         activeFocusOnTab: true
-        border.color: Theme.accent
-        border.width: activeFocus ? 1 : 0
         Accessible.role: Accessible.Button
         Accessible.name: (picker.expanded ? "Hide " + picker.kind + " devices, current: "
             : "Choose " + picker.kind + " device, current: ")
@@ -62,19 +58,16 @@ ColumnLayout {
     }
     Repeater {
         model: picker.expanded ? picker.nodes : []
-        delegate: Rectangle {
+        delegate: UqPick {
             id: devRow
             required property var modelData
             readonly property bool current: picker.current === modelData
             readonly property string label: U.nodeLabel(modelData)
             Layout.fillWidth: true
             implicitHeight: 26
-            radius: Theme.radiusControl
-            color: current ? Theme.overlay : (devMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            selected: current
+            hovered: devMouse.containsMouse
             activeFocusOnTab: true
-            border.color: Theme.accent
-            border.width: activeFocus ? 1 : 0
             Accessible.role: Accessible.RadioButton
             Accessible.checkable: true
             Accessible.checked: current
@@ -91,13 +84,13 @@ ColumnLayout {
                 UqText {
                     Layout.preferredWidth: 12
                     text: devRow.current ? "●" : ""
-                    color: Theme.accent
+                    color: devRow.selected ? devRow.ink : Theme.accent
                 }
                 UqText {
                     Layout.fillWidth: true
                     maximumLineCount: 1
                     text: devRow.label
-                    color: devRow.current ? Theme.text : Theme.textMuted
+                    color: devRow.current ? devRow.ink : Theme.textMuted
                 }
             }
             MouseArea {

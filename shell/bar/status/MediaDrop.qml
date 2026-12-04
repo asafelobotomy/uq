@@ -34,7 +34,7 @@ ColumnLayout {
         maximumLineCount: 1
     }
 
-    component Btn: Rectangle {
+    component Btn: UqPick {
         id: b
         property string icon: ""
         property string label: ""
@@ -43,13 +43,11 @@ ColumnLayout {
 
         Layout.fillWidth: true
         implicitHeight: 32
-        radius: Theme.radiusControl
-        color: bMouse.containsMouse && can ? Theme.overlay : Theme.surfaceAlt
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        hovered: bMouse.containsMouse
+        usable: can
+        rest: Theme.surfaceAlt
         opacity: can ? 1 : 0.4
         activeFocusOnTab: can
-        border.color: Theme.accent
-        border.width: activeFocus ? 1 : 0
         Accessible.role: Accessible.Button
         Accessible.name: label
         Accessible.onPressAction: if (can) pressed()

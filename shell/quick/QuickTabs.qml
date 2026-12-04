@@ -62,11 +62,11 @@ Rectangle {
         Repeater {
             id: repeater
             model: root.tabs
-            delegate: Rectangle {
+            delegate: UqPick {
                 id: tab
                 required property var modelData
                 readonly property string key: modelData.key
-                readonly property bool selected: root.current === key
+                selected: root.current === key
                 objectName: "tab-" + key
 
                 Layout.fillWidth: true
@@ -74,10 +74,7 @@ Rectangle {
                 Layout.preferredWidth: Theme.gapIn
                 implicitHeight: label.implicitHeight + Theme.gapIn * 2
                 radius: Math.max(0, Theme.radius - Theme.gapIn)
-                color: selected ? Theme.accent : (mouse.containsMouse ? Theme.overlay : "transparent")
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
-                border.color: selected ? Theme.accentText : Theme.accent
-                border.width: activeFocus ? Theme.borderWidth : 0
+                hovered: mouse.containsMouse
                 activeFocusOnTab: selected
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData.label
@@ -110,7 +107,7 @@ Rectangle {
                     verticalAlignment: Text.AlignVCenter
                     maximumLineCount: 1
                     text: tab.modelData.label
-                    color: tab.selected ? Theme.accentText : Theme.text
+                    color: tab.ink
                     font.bold: tab.selected
                 }
                 MouseArea {

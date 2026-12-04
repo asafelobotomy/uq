@@ -14,7 +14,7 @@ import "../../logic/minimise.js" as Min
 import "../../logic/work.js" as Work
 import "../../logic/dock.js" as Dock
 
-Rectangle {
+UqPick {
     id: tb
     // Passed in from WorkIsland.qml.
     property var root
@@ -28,7 +28,7 @@ Rectangle {
     implicitWidth: root.closeW
     implicitHeight: root.closeW
     radius: width / 2
-    color: tbMouse.containsMouse ? Theme.overlay : "transparent"
+    hovered: tbMouse.containsMouse
     Accessible.role: Accessible.Button
     Accessible.name: label
     Accessible.onPressAction: tb.pressed()

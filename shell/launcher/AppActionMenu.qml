@@ -78,14 +78,12 @@ Item {
 
             Repeater {
                 model: menu.actions
-                delegate: Rectangle {
+                delegate: UqPick {
                     id: entry
                     required property var modelData
                     width: col.width
                     height: 28
-                    radius: Theme.radiusControl
-                    color: entryMouse.containsMouse ? Theme.overlay : "transparent"
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    hovered: entryMouse.containsMouse
                     Accessible.role: Accessible.MenuItem
                     Accessible.name: String(modelData.name)
                     Accessible.onPressAction: menu.choose(entry.modelData)

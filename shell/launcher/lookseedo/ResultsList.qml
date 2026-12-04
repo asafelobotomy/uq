@@ -66,19 +66,16 @@ Flickable {
 
                 Repeater {
                     model: sec.modelData.items
-                    delegate: Rectangle {
+                    delegate: UqPick {
                         id: row
                         required property var modelData
                         required property int index
                         readonly property bool isApp: sec.modelData.provider === "apps"
-                        readonly property bool selected: root.selection.group === sec.index
+                        selected: root.selection.group === sec.index
                             && root.selection.index === index
                         width: results.width
                         height: root.rowHeight
-                        radius: Theme.radiusControl
-                        color: selected ? Theme.overlay
-                            : (rowMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-                        Behavior on color { ColorAnimation { duration: Motion.fast } }
+                        hovered: rowMouse.containsMouse
                         Accessible.role: Accessible.ListItem
                         Accessible.name: isApp ? String(modelData.name || "")
                             : String(modelData.title || "")
@@ -105,13 +102,14 @@ Flickable {
                                     Layout.fillWidth: true
                                     text: String((row.isApp ? row.modelData.name
                                                             : row.modelData.title) || "")
+                                                            color: row.ink
                                 }
                                 UqText {
                                     Layout.fillWidth: true
                                     visible: text !== ""
                                     text: String((row.isApp ? row.modelData.comment
                                                             : row.modelData.subtitle) || "")
-                                    color: Theme.textMuted
+                                    color: row.inkMuted
                                     font.pixelSize: Theme.fontSize - 1
                                 }
                             }
@@ -121,7 +119,7 @@ Flickable {
                                 visible: sec.modelData.top === true
                                 Layout.maximumWidth: root.width * 0.3
                                 text: String(sec.modelData.providerName || "")
-                                color: Theme.textMuted
+                                color: row.inkMuted
                                 font.pixelSize: Theme.fontSize - 1
                             }
                         }

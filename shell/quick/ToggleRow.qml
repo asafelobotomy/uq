@@ -4,7 +4,7 @@ import "../core"
 
 // A quick-settings row with a glyph, a label and an on/off switch; `toggled` on click, Space,
 // Return or the accessibility action. Used by the Power, Network, Bluetooth and Theme groups.
-Rectangle {
+UqPick {
     id: t
     property string label: ""
     property string glyph: ""
@@ -13,12 +13,9 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: 32
-    radius: Theme.radiusControl
-    color: tMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt
-    Behavior on color { ColorAnimation { duration: Motion.fast } }
+    hovered: tMouse.containsMouse
+    rest: Theme.surfaceAlt
     activeFocusOnTab: true
-    border.color: Theme.accent
-    border.width: activeFocus ? 1 : 0
     Accessible.role: Accessible.CheckBox
     Accessible.checkable: true
     Accessible.checked: on

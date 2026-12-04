@@ -226,16 +226,16 @@ Island {
         spacing: Theme.gapIn
 
         // App menu: opens AppMenu under this button, on this island's screen.
-        Rectangle {
+        UqPick {
             id: menuButton
             // Read by AppMenu: its focus grab includes this bar so a second click toggles it shut.
             readonly property var barWindow: root.QsWindow.window
             readonly property bool open: Surfaces.open === "appmenu" && Surfaces.anchor === menuButton
             Layout.preferredWidth: root.menuW
             Layout.preferredHeight: root.cell
-            radius: Theme.radiusControl
-            color: open ? Theme.accent : (menuMouse.containsMouse ? Theme.overlay : Theme.surfaceAlt)
-            Behavior on color { ColorAnimation { duration: Motion.fast } }
+            selected: open
+            hovered: menuMouse.containsMouse
+            rest: Theme.surfaceAlt
             Accessible.role: Accessible.Button
             Accessible.name: "App menu"
             UqText {
@@ -253,13 +253,12 @@ Island {
 
         Repeater {
             model: root.wsShown
-            delegate: Rectangle {
+            delegate: UqPick {
                 required property var modelData
                 Layout.preferredWidth: root.wsW
                 Layout.preferredHeight: root.cell
-                radius: Theme.radiusControl
-                color: modelData.focused ? Theme.accent : (wsMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
+                selected: modelData.focused
+                hovered: wsMouse.containsMouse
                 Row {
                     id: wsRow
                     anchors.centerIn: parent
@@ -298,11 +297,9 @@ Island {
                 Layout.preferredWidth: root.cell
                 Layout.preferredHeight: root.cell
 
-                Rectangle {
+                UqPick {
                     anchors.fill: parent
-                    radius: Theme.radiusControl
-                    color: dockMouse.containsMouse ? Theme.surfaceAlt : "transparent"
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    hovered: dockMouse.containsMouse
                 }
                 IconImage {
                     anchors.centerIn: parent

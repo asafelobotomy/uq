@@ -83,10 +83,13 @@ TestCase {
         var sel = tabItem(bar, "sound"), other = tabItem(bar, "network");
         compare(bar.color, Theme.surfaceAlt);
         compare(bar.radius, Theme.radius);
-        compare(sel.color, Theme.accent);
+        compare(sel.color, Theme.selectFill);
+        verify(Qt.colorEqual(sel.border.color, Theme.selectFrame));
+        compare(sel.border.width, Theme.selectFrameWidth);
         compare(sel.radius, Math.max(0, Theme.radius - Theme.gapIn));
         bar.focusCurrent();
-        compare(sel.border.width, Theme.borderWidth);
+        // The keyboard's frame is the heavier one.
+        compare(sel.border.width, 2);
         compare(other.border.width, 0);
         // The strip follows a theme change.
         var old = Theme.accent;

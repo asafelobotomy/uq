@@ -2,7 +2,7 @@
 //! hold uQ's own code to it, so the shell, uqd and the kits can't drift apart.
 
 use std::path::{Path, PathBuf};
-use uq_core::uq_consts::{api, dbus, install, motion, palette, paths, shape};
+use uq_core::uq_consts::{api, dbus, install, motion, palette, paths, select, shape};
 
 fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -71,6 +71,31 @@ fn the_shell_moves_and_rounds_as_the_apps_do() {
     assert_eq!(
         qml_number("shell/core/Theme.qml", "radius"),
         shape::FALLBACK_RADIUS as f64
+    );
+}
+
+#[test]
+fn the_shell_marks_a_choice_as_the_apps_do() {
+    let t = std::fs::read_to_string(repo().join("shell/core/Theme.qml")).unwrap();
+    for line in [
+        format!("selectFrame: mix(accent, text, {})", select::FRAME_MIX),
+        format!("hoverFill: seeThrough(selectFill, {})", select::HOVER_FILL),
+        format!(
+            "hoverFrame: seeThrough(selectFrame, {})",
+            select::HOVER_FRAME
+        ),
+        format!("selectFrameWidth: {}", select::FRAME_WIDTH),
+    ] {
+        assert!(t.contains(&line), "shell/core/Theme.qml lacks `{line}`");
+    }
+    // The shell's UqPick is the apps' with the shell's own motion token.
+    let body = |path: &str| {
+        let text = std::fs::read_to_string(repo().join(path)).unwrap();
+        text[text.find("Rectangle {").unwrap()..].to_string()
+    };
+    assert_eq!(
+        body("shell/core/UqPick.qml"),
+        body("native/uq-consts/UqPick.qml").replace("Theme.motionFast", "Motion.fast")
     );
 }
 

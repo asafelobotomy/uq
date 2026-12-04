@@ -116,19 +116,16 @@ ColumnLayout {
 
     Repeater {
         model: root.wifiShown ? root.rows : []
-        delegate: Rectangle {
+        delegate: UqPick {
             id: net
             required property var modelData
             readonly property string action: U.wifiAction(modelData)
             readonly property string status: U.wifiStatus(modelData)
             Layout.fillWidth: true
             implicitHeight: 28
-            radius: Theme.radiusControl
-            color: modelData.connected ? Theme.overlay
-                : (netMouse.containsMouse ? Theme.surfaceAlt : "transparent")
+            selected: modelData.connected
+            hovered: netMouse.containsMouse
             activeFocusOnTab: true
-            border.color: Theme.accent
-            border.width: activeFocus ? 1 : 0
             Accessible.role: Accessible.Button
             Accessible.name: "Wi-Fi network " + modelData.name + ", " + modelData.signal + "%"
                 + (modelData.secure ? ", secured" : ", open")
@@ -147,7 +144,7 @@ ColumnLayout {
                     Layout.preferredWidth: 34
                     horizontalAlignment: Text.AlignRight
                     text: net.modelData.signal + "%"
-                    color: Theme.textMuted
+                    color: net.inkMuted
                 }
                 UqText {
                     Layout.preferredWidth: 14
@@ -158,12 +155,12 @@ ColumnLayout {
                     Layout.fillWidth: true
                     maximumLineCount: 1
                     text: net.modelData.name
-                    color: net.action === "setup" ? Theme.textMuted : Theme.text
+                    color: net.action === "setup" ? net.inkMuted : net.ink
                 }
                 UqText {
                     visible: net.status !== ""
                     text: net.status
-                    color: net.modelData.connected ? Theme.accent : Theme.textMuted
+                    color: net.inkMuted
                 }
             }
             MouseArea {

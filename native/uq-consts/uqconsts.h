@@ -1,4 +1,4 @@
-// uq-consts 1.0.0
+// uq-consts 1.1.0
 //
 // The values uQ, Bindle and uQ's native apps share. Generated from uQ's
 // native/uq-consts/consts.toml by gen.py: vendor this header unchanged. Header-only; the path
@@ -10,7 +10,7 @@
 
 namespace uqconsts {
 
-inline constexpr const char *version = "1.0.0";
+inline constexpr const char *version = "1.1.0";
 
 namespace paths {
 
@@ -81,6 +81,13 @@ inline constexpr int controlInset = 2;
 inline constexpr int innerInset = 4;
 inline constexpr int gap = 8;
 } // namespace shape
+
+namespace select {
+inline constexpr double frameMix = 0.4;
+inline constexpr double hoverFill = 0.22;
+inline constexpr double hoverFrame = 0.55;
+inline constexpr int frameWidth = 1;
+} // namespace select
 
 namespace typeScale {
 inline constexpr int fallbackSize = 11;

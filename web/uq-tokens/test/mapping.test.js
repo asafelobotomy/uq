@@ -69,7 +69,7 @@ test("clearTokens removes everything", () => {
 });
 
 test("version and property list", () => {
-    assert.equal(VERSION, "1.0.0");
+    assert.equal(VERSION, "1.1.0");
     assert.ok(PROPERTIES.includes("--uq-font-ui") && PROPERTIES.includes("--uq-gap"));
     assert.ok(Object.isFrozen(PROPERTIES));
 });

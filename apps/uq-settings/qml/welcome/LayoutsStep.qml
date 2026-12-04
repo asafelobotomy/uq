@@ -63,6 +63,11 @@ QQC2.ScrollView {
                 readonly property bool current: modelData.id === step.chosen
                 objectName: "layout-" + modelData.id
                 enabled: App.uqdUp
+                background: UqPick {
+                    selected: choice.highlighted
+                    hovered: choice.hovered
+                    focused: choice.visualFocus
+                }
                 highlighted: current
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: modelData.name
@@ -77,7 +82,7 @@ QQC2.ScrollView {
                         implicitWidth: Kirigami.Units.gridUnit * 5
                         implicitHeight: Kirigami.Units.gridUnit * 3
                         color: Kirigami.Theme.alternateBackgroundColor
-                        border.color: choice.current ? Kirigami.Theme.highlightColor : Kirigami.Theme.disabledTextColor
+                        border.color: choice.current ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
                         radius: 3
                         clip: true
                         Repeater {
@@ -99,9 +104,11 @@ QQC2.ScrollView {
                         UqLabel {
                             text: choice.modelData.name + (choice.current ? " (in use)" : "")
                             font.bold: true
+                            highlighted: choice.current
                         }
                         UqLabel {
                             text: choice.modelData.text
+                            highlighted: choice.current
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }

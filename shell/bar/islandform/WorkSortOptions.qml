@@ -29,7 +29,7 @@ ColumnLayout {
             required property string modelData
             Layout.fillWidth: true
             text: Work.SORT_NAMES[modelData]
-            detail: sortBox.mode === modelData ? "✓" : ""
+            chosen: sortBox.mode === modelData
             Accessible.checkable: true
             Accessible.checked: sortBox.mode === modelData
             onActivated: BarLayout.setOptions("work", Object.assign({}, pop.opts, { sort: modelData }))
@@ -46,7 +46,7 @@ ColumnLayout {
             required property bool modelData
             Layout.fillWidth: true
             text: Work.ORDER_NAMES[sortBox.mode][modelData ? 1 : 0]
-            detail: (pop.opts.descending === true) === modelData ? "✓" : ""
+            chosen: (pop.opts.descending === true) === modelData
             onActivated: BarLayout.setOptions("work", Object.assign({}, pop.opts, { sort: sortBox.mode, descending: modelData }))
         }
     }

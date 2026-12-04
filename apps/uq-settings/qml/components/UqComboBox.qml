@@ -46,6 +46,12 @@ QQC2.ComboBox {
         // The Menu sizes its rows; other styles' popups (a ListView) need telling.
         width: ListView.view ? ListView.view.width : implicitWidth
         highlighted: combo.highlightedIndex === index
+        // The choice in effect is solid; the row under the pointer or the keyboard is seen through.
+        readonly property bool current: combo.currentIndex === index
+        background: UqPick {
+            selected: row.current
+            hovered: row.highlighted || row.hovered
+        }
         contentItem: UqLabel {
             text: row.modelData
             // About where the style's own MenuItem starts its text (as RulesPage's template rows).
@@ -53,7 +59,7 @@ QQC2.ComboBox {
             rightPadding: Kirigami.Units.largeSpacing
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
-            highlighted: row.highlighted || row.down
+            highlighted: row.current
         }
     }
 }

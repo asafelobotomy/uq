@@ -345,7 +345,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     entry: modelData
                     lit: index === box.selected
-                    onHovered: box.hovered(index)
+                    onPointed: box.hovered(index)
                     onActivated: box.activated(index)
                 }
             }

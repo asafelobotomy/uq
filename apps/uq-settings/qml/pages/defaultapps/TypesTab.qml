@@ -95,6 +95,10 @@ SettingsTab {
                 required property var modelData
                 readonly property var app: tab.apps[typeRow.modelData.current] || null
                 objectName: "type_" + typeRow.modelData.mime
+                background: UqPick {
+                    hovered: typeRow.hovered
+                    focused: typeRow.visualFocus
+                }
                 enabled: tab.idle
                 Accessible.name: String(typeRow.modelData.label || typeRow.modelData.mime)
                 Layout.fillWidth: true

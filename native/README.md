@@ -6,14 +6,14 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 
 | Kit | Version | What it is |
 |---|---|---|
-| [`uq-consts`](uq-consts/) | 1.0.0 | the shared values (paths, install folders, D-Bus names, `uq_api`, motion, shape, type, fallback palette) for Rust, C++, QML, Python, JS and shell, and `UqThemeBase.qml` |
+| [`uq-consts`](uq-consts/) | 1.1.0 | the shared values (paths, install folders, D-Bus names, `uq_api`, motion, shape, a choice's look, type, fallback palette) for Rust, C++, QML, Python, JS and shell, `UqThemeBase.qml`, and `UqPick.qml` (the one look for a choice in a menu, list or picker) |
 | [`uq-theme`](uq-theme/) | 1.1.0 | reading and following `tokens.json` (Rust, C++, Python), and following uQ's KDE colour scheme (C++) |
 | [`uq-diag`](uq-diag/) | 1.0.1 | problem codes, the log format and crash records (Rust, C++) |
 | [`uq-loc`](uq-loc/) | 1.0.0 | `check-loc.sh`: CI fails when a source file has more than 400 lines of code |
 | [`uq-fs`](uq-fs/) | 1.0.0 | the small file helpers for Rust: an all-or-nothing file write, "is this program installed", the XDG folders, percent-decoding |
 | [`uq-page`](uq-page/) | 1.0.0 | `uq-page.js`: the helpers every Settings page's `logic.js` had (`isCancelled`, `isObject`, `plural`, `clip`, `withNote`) |
 | [`uq-wheel`](uq-wheel/) | 1.0.0 | the mouse wheel only scrolls: it never changes a combo box, slider, spin box or tab it passes over (Qt Quick, Qt Widgets, Python) |
-| [`../web/uq-tokens`](../web/uq-tokens/) | 1.0.0 | `tokens.json` as CSS custom properties for web front ends |
+| [`../web/uq-tokens`](../web/uq-tokens/) | 1.1.0 | `tokens.json` as CSS custom properties for web front ends, and a choice's colours (`--uq-select-fill`, `--uq-hover-fill` and their frames) |
 | [`uq-pagetest`](../templates/settings-page-tests/) | 1.0.0 | what a Settings page is tested against: stand-ins for `org.uq.settings`, a fake `ctx`, and loaders for `logic.js` and `page.toml` in Node |
 
 ## In an app
@@ -23,8 +23,8 @@ List what you vendor in `uq/native.toml`:
 ```toml
 # uQ kits this repo vendors. CI: scripts/check-uq-native.sh
 [uq-consts]
-version = "1.0.0"
-files = ["qml/UqThemeBase.qml", "src/uq_consts.rs"]
+version = "1.1.0"
+files = ["qml/UqThemeBase.qml", "qml/UqPick.qml", "src/uq_consts.rs"]
 
 [uq-theme]
 version = "1.1.0"

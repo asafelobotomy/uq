@@ -203,14 +203,10 @@ PanelWindow {
                             model: win.order
                             delegate: MenuRow {
                                 required property var modelData
-                                readonly property bool chosen: win.page === "island" && BarLayout.selected === modelData.key
+                                chosen: win.page === "island" && BarLayout.selected === modelData.key
                                 Layout.fillWidth: true
                                 text: L.name(modelData.id)
                                 detail: chosen ? "✓" : win.zoneNames[modelData.zone]
-                                color: chosen ? Theme.surfaceAlt : (lit ? Theme.surfaceAlt : "transparent")
-                                Behavior on color { ColorAnimation { duration: Motion.fast } }
-                                Accessible.checkable: true
-                                Accessible.checked: chosen
                                 onActivated: win.choose(modelData.key)
                             }
                         }
