@@ -54,4 +54,10 @@ ColumnLayout {
             }
         }
     }
+    UqText {
+        text: "Celsius or Fahrenheit is chosen in Settings, under Region."
+        color: Theme.textMuted
+        wrapMode: Text.WordWrap
+        Layout.fillWidth: true
+    }
 }

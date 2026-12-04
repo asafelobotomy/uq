@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import "../core"
 import "../services"
+import "../logic/barparts.js" as Parts
 import "../logic/dock.js" as Dock
 import "../logic/minimise.js" as Min
 import "../logic/quick.js" as Q
@@ -32,12 +33,16 @@ Island {
     // Sizes: Icon is the app menu button; Small adds the focused workspace; Medium as many
     // workspaces as fit (the focused one always among them); Large adds each workspace's layout
     // and, in what is left, the pinned apps that aren't open.
+    // What its settings leave out (shell.bar.options.system; the app menu button always shows).
+    readonly property var opts: BarLayout.options.system || ({})
+    readonly property bool showWorkspaces: Parts.on(opts, "workspaces")
+    readonly property bool showDock: Parts.on(opts, "dock")
     readonly property real menuW: Math.min(cell, room)
     readonly property real wsW: size === "large" ? cell + Theme.fontSize : cell
     readonly property real wsRoom: room - menuW - Theme.gapIn
     readonly property var wsShown: {
         var all = sortedWorkspaces();
-        if (isIcon)
+        if (isIcon || !showWorkspaces)
             return [];
         var cap = size === "small" ? 1 : Math.max(1, Math.floor((wsRoom + Theme.gapIn) / (wsW + Theme.gapIn)));
         var focusedWs = null;
@@ -52,7 +57,7 @@ Island {
         return out;
     }
     readonly property int dockRoomCount: {
-        if (size !== "large")
+        if (size !== "large" || !showDock)
             return 0;
         var used = wsShown.length * (wsW + Theme.gapIn) + 1 + Theme.gapIn;
         return Math.max(0, Math.floor((wsRoom - used) / (cell + Theme.gapIn)));
@@ -325,8 +330,11 @@ Island {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: function (mouse) {
                         if (mouse.button === Qt.RightButton) {
-                            if (!Dock.canPin(dockItem.modelData) || !Settings.loaded)
+                            // Nothing to pin: the right click is the island's own.
+                            if (!Dock.canPin(dockItem.modelData) || !Settings.loaded) {
+                                root.menuRequested(dockItem);
                                 return;
+                            }
                             if (menu.open && menu.anchorItem === dockItem) {
                                 menu.hide();
                                 return;
@@ -349,15 +357,30 @@ Island {
     }
     Component {
         id: pinMenu
-        MenuRow {
-            width: Theme.fontSize * 10
-            text: root.menuEntry && root.menuEntry.pinned ? "Unpin" : "Pin"
-            onActivated: {
-                var entry = root.menuEntry;
-                menu.hide();
-                root.togglePin(entry);
+        Column {
+            width: Theme.fontSize * 12
+            spacing: 2
+            MenuRow {
+                width: parent.width
+                text: root.menuEntry && root.menuEntry.pinned ? "Unpin" : "Pin"
+                onActivated: {
+                    var entry = root.menuEntry;
+                    menu.hide();
+                    root.togglePin(entry);
+                }
+                Component.onCompleted: forceActiveFocus()
             }
-            Component.onCompleted: forceActiveFocus()
+            // The island's own menu, which this right click stood in for.
+            MenuRow {
+                objectName: "dockIslandMenu"
+                width: parent.width
+                text: "uQ Island Menu…"
+                onActivated: {
+                    var anchor = menu.anchorItem;
+                    menu.hide();
+                    root.menuRequested(anchor);
+                }
+            }
         }
     }
 }

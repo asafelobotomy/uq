@@ -53,6 +53,33 @@ fn crumbs_island_and_new_island_options() {
 }
 
 #[test]
+fn system_and_status_islands_choose_their_parts() {
+    let o = BarOptions::default();
+    assert!(o.system.workspaces && o.system.dock);
+    assert!(o.status.network && o.status.vpn && o.status.bluetooth);
+    assert!(o.status.sound && o.status.battery && o.status.media);
+    let b = BarLayout::from_value(&json!({
+        "options": {"system": {"dock": false}, "status": {"bluetooth": false, "media": false}}
+    }))
+    .unwrap();
+    assert!(b.options.system.workspaces && !b.options.system.dock);
+    assert!(!b.options.status.bluetooth && !b.options.status.media && b.options.status.sound);
+    for bad in [
+        json!({"options": {"system": {"menu": false}}}),
+        json!({"options": {"status": {"sound": "off"}}}),
+    ] {
+        assert!(BarLayout::from_value(&bad).is_err(), "{bad}");
+    }
+    let mut b = BarLayout::default();
+    b.apply(&BarEdit::Options {
+        island: "status".into(),
+        value: json!({"battery": false}),
+    })
+    .unwrap();
+    assert!(!b.options.status.battery && b.options.status.network);
+}
+
+#[test]
 fn from_islands_keeps_switches_and_weather() {
     let i = Islands {
         work: false,

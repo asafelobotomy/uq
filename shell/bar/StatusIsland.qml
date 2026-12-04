@@ -12,6 +12,7 @@ import Quickshell.Services.UPower
 import "../core"
 import "../services"
 import "../widgets"
+import "../logic/barparts.js" as Parts
 import "../logic/net.js" as Net
 import "../logic/tray.js" as Tray
 import "../notif"
@@ -37,7 +38,12 @@ Island {
     // Medium shows network, sound, battery (with its level) and the button; Large adds the
     // volume level, then, in what is left, widgets from other apps, media and tray icons.
     readonly property bool wideTier: size === "medium" || size === "large"
-    readonly property bool showVpn: netItem.visible && vpnActive
+    // What its settings leave out (shell.bar.options.status; quick settings always shows).
+    readonly property var opts: BarLayout.options.status || ({})
+    readonly property bool batteryShown: battery !== null && Parts.on(opts, "battery")
+    // Where the network icon and the VPN lock have room: not at Icon, and at Small only without a battery.
+    readonly property bool netTier: !isIcon && (size !== "small" || !batteryShown)
+    readonly property bool showVpn: netTier && vpnActive && Parts.on(opts, "vpn")
     // Bluetooth shows while it is on, where there is room for it.
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property bool btConnected: {
@@ -47,8 +53,8 @@ Island {
                 return true;
         return false;
     }
-    readonly property bool showBt: !!btAdapter && btAdapter.enabled
-        && (size === "large" || (size === "medium" && battery === null))
+    readonly property bool showBt: !!btAdapter && btAdapter.enabled && Parts.on(opts, "bluetooth")
+        && (size === "large" || (size === "medium" && !batteryShown))
     readonly property real fixedWidth: {
         var w = 0, n = 0;
         var parts = [recordItem, netItem, vpnButton, btItem, audioItem, batteryItem, quickButton];
@@ -63,7 +69,7 @@ Island {
         ? Math.max(0, room - fixedWidth - Theme.gapIn) : 0
     readonly property bool showWidgets: size === "large" && widgetHost.wanted && widgetHost.implicitWidth + Theme.gapIn <= spare
     readonly property real afterWidgets: spare - (showWidgets ? widgetHost.implicitWidth + Theme.gapIn : 0)
-    readonly property bool showMedia: size === "large" && player !== null && !BarLayout.placed("media")
+    readonly property bool showMedia: size === "large" && player !== null && !BarLayout.placed("media") && Parts.on(opts, "media")
         && afterWidgets >= cell + Theme.gapIn
     readonly property int trayRoom: Math.max(0, Math.floor((afterWidgets - (showMedia ? cell + Theme.gapIn : 0)) / (cell + Theme.gapIn)))
     readonly property var trayShown: {
@@ -317,7 +323,7 @@ Island {
         StatusButton {
             id: netItem
             objectName: "netButton"
-            visible: !root.isIcon && (root.size !== "small" || root.battery === null)
+            visible: root.netTier && Parts.on(root.opts, "network")
             cell: root.cell
             open: root.dropOpen(netItem)
             name: "Network: " + (!root.netDevice ? "not connected"
@@ -369,7 +375,7 @@ Island {
         StatusButton {
             id: audioItem
             objectName: "audioButton"
-            visible: root.wideTier && root.sinkAudio !== null
+            visible: root.wideTier && root.sinkAudio !== null && Parts.on(root.opts, "sound")
             cell: root.cell
             open: root.dropOpen(audioItem)
             name: "Sound: " + (root.sinkAudio ? (root.sinkAudio.muted ? "muted"
@@ -400,7 +406,7 @@ Island {
         StatusButton {
             id: batteryItem
             objectName: "batteryButton"
-            visible: !root.isIcon && root.battery !== null
+            visible: !root.isIcon && root.batteryShown
             cell: root.cell
             open: root.dropOpen(batteryItem)
             name: "Battery: " + (root.battery ? Net.batteryPct(root.battery.percentage) + "%" : "")

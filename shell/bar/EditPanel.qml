@@ -7,9 +7,11 @@ import "../logic/barlayout.js" as L
 import "islands"
 
 // Edit mode's panel, at the bottom of the screen editing started on: what can be done, how many
-// islands don't fit this screen, Add an Island, Reset and Done. It holds the keyboard while no
-// island popup is open: Left/Right choose an island, Shift+Left/Right move it, + and - change
-// its size, Enter opens its settings, S opens all the settings, Delete removes it, A adds one, Esc finishes.
+// islands don't fit this screen, Add an Island, All settings, Undo and Done. It is what says
+// that edit mode is on, and how to leave it. It holds the keyboard while no island popup is
+// open: Left/Right choose an island, Shift+Left/Right move it, + and - change its size, Enter
+// opens its settings, S opens all the settings, Delete removes it, A adds one, Ctrl+Z takes the
+// last change back, Esc finishes. (Reset the bar is in All settings, and in Settings.)
 PanelWindow {
     id: panel
 
@@ -23,7 +25,9 @@ PanelWindow {
     visible: active && !Bridge.locked && !remap
     property bool remap: false
     color: "transparent"
-    WlrLayershell.layer: WlrLayer.Top
+    // Above the Bar editor's dim, as the bar is: Done, Undo and the way back to the dialog stay
+    // lit and within reach while it is open.
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "uq-bar-edit"
     WlrLayershell.keyboardFocus: BarLayout.activePopup || BarLayout.editorOpen ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
@@ -84,6 +88,11 @@ PanelWindow {
         Keys.onPressed: function (e) {
             var shift = (e.modifiers & Qt.ShiftModifier) !== 0;
             var c = panel.current();
+            if (e.key === Qt.Key_Z && (e.modifiers & Qt.ControlModifier)) {
+                BarLayout.undo();
+                e.accepted = true;
+                return;
+            }
             switch (e.key) {
             case Qt.Key_Escape:
                 BarLayout.stopEdit();
@@ -140,12 +149,15 @@ PanelWindow {
                     baseBold: true
                 }
                 UqText {
-                    text: "Drag an island to move it, drag its edge to resize it, click it for its settings."
+                    text: BarLayout.editorOpen ? "Choose an island in the list to set it up. Close the list to move islands on the bar."
+                        : "Drag an island to move it, drag its edge to resize it, click it for its settings."
                     color: Theme.textMuted
                 }
             }
             UqText {
-                text: "← → choose   Shift+← → move   + − size   Enter settings   Delete remove   A add   S all settings   Esc done"
+                // The dialog has the keyboard while it is open: these keys are for after.
+                visible: !BarLayout.editorOpen
+                text: "← → choose   Shift+← → move   + − size   Enter settings   Delete remove   A add   S all settings   Ctrl+Z undo   Esc done"
                 color: Theme.textMuted
             }
             UqText {
@@ -163,27 +175,35 @@ PanelWindow {
                 spacing: Theme.gapIn
                 MenuRow {
                     id: addButton
+                    // The dialog has its own list to add from.
+                    visible: !BarLayout.editorOpen
                     text: "Add an Island…"
                     activeFocusOnTab: false
                     onActivated: panel.addIsland()
                 }
                 MenuRow {
-                    text: "All settings…"
-                    detail: "S"
+                    objectName: "editAllSettings"
+                    text: BarLayout.editorOpen ? "Close the list" : "All settings…"
+                    detail: BarLayout.editorOpen ? "Esc" : "S"
                     activeFocusOnTab: false
-                    onActivated: BarLayout.editorOpen = true
+                    onActivated: BarLayout.editorOpen = !BarLayout.editorOpen
                 }
                 MenuRow {
-                    text: "Reset the bar"
+                    objectName: "editUndo"
+                    text: "Undo"
+                    detail: "Ctrl+Z"
                     activeFocusOnTab: false
-                    onActivated: BarLayout.reset()
+                    enabled: BarLayout.canUndo
+                    opacity: enabled ? 1 : 0.4
+                    onActivated: BarLayout.undo()
                 }
                 Item {
                     Layout.fillWidth: true
                 }
                 MenuRow {
+                    objectName: "editDone"
                     text: "Done"
-                    detail: "Esc"
+                    detail: BarLayout.editorOpen ? "" : "Esc"
                     activeFocusOnTab: false
                     onActivated: BarLayout.stopEdit()
                 }

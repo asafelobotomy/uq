@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import "../logic/barlayout.js" as L
+import "../logic/barparts.js" as Parts
 
 // The bar's layout as uqd has it (`shell.bar`, from Settings), edit mode, and the edits the bar
 // makes: each sends the whole new layout with SetBarLayout; uqd validates it, saves it, and every
@@ -40,8 +41,10 @@ QtObject {
             return;
         editScreen = screenName || "";
         selected = "";
-        editing = true;
+        // The dialog first: the edit panel maps with edit mode and must not ask for the
+        // keyboard then, or Esc would reach it (and finish editing) instead of the dialog.
         editorOpen = true;
+        editing = true;
         if (activePopup)
             activePopup.hide();
     }
@@ -71,20 +74,48 @@ QtObject {
         return L.placed(layout, id);
     }
 
-    function save(next) {
-        if (next === null || next === undefined)
-            return false;
-        Bridge.call("SetBarLayout", [L.toSetting(next)]).then(function () {
+    // --- undo ---
+    // The layouts before each change made from the bar since the shell started (as SetBarLayout
+    // takes them, in JSON, newest last). Undo sends the last one back: an island removed, moved
+    // or resized, an option changed, or the whole bar reset.
+    property var undoStack: []
+    readonly property bool canUndo: undoStack.length > 0
+    readonly property int undoMax: 30
+
+    function _send(setting) {
+        Bridge.call("SetBarLayout", [setting]).then(function () {
             root.error = "";
         }).catch(function (e) {
             root.error = String(e);
             console.warn("uq[BAR-001] bar layout refused: " + e);
         });
+    }
+
+    // `was`: the island chosen before this change, when the change moved the choice itself.
+    function save(next, was) {
+        if (next === null || next === undefined)
+            return false;
+        var to = L.toSetting(next), from = L.toSetting(layout);
+        if (JSON.stringify(to) !== JSON.stringify(from))
+            undoStack = Parts.pushUndo(undoStack, from, undoMax, was === undefined ? selected : was);
+        _send(to);
+        return true;
+    }
+
+    // Take back the last change, with the island that was chosen then chosen again. False
+    // when there is none.
+    function undo() {
+        var prev = Parts.lastUndo(undoStack);
+        if (prev === null)
+            return false;
+        undoStack = undoStack.slice(0, undoStack.length - 1);
+        selected = editing ? prev.selected : "";
+        _send(prev.layout);
         return true;
     }
 
     function move(zone, index, dir) {
-        var next = L.move(layout, zone, index, dir);
+        var next = L.move(layout, zone, index, dir), was = selected;
         if (next !== null && selected === L.key(zone, index)) {
             var at = L.find(next, layout[zone][index].id);
             // Separators share an id: follow by position instead.
@@ -93,7 +124,7 @@ QtObject {
             if (at !== null)
                 selected = L.key(at.zone, at.index);
         }
-        return save(next);
+        return save(next, was);
     }
     function _followMove(zone, index, dir) {
         var zi = L.ZONES.indexOf(zone), to = index + dir;
@@ -105,18 +136,27 @@ QtObject {
 
     // Drop the island at zone/index on drop point `pt` (barlayout.js dropPoints).
     function drop(zone, index, pt) {
-        var next = L.dropEdit(layout, zone, index, pt);
+        var next = L.dropEdit(layout, zone, index, pt), was = selected;
         if (next !== null && pt !== null) {
             var to = pt.index - (pt.zone === zone && pt.index > index ? 1 : 0);
             selected = L.key(pt.zone, Math.min(to, next[pt.zone].length - 1));
         }
-        return save(next);
+        return save(next, was);
+    }
+
+    // Send the island at zone/index to another zone (barlayout.js moveZone).
+    function moveZone(zone, index, toZone) {
+        var next = L.moveZone(layout, zone, index, toZone), was = selected;
+        if (next !== null && selected === L.key(zone, index))
+            selected = L.key(toZone, L.zoneEntry(next, toZone) - (toZone === "end" ? 0 : 1));
+        return save(next, was);
     }
 
     function remove(zone, index) {
+        var was = selected;
         if (selected === L.key(zone, index))
             selected = "";
-        return save(L.remove(layout, zone, index));
+        return save(L.remove(layout, zone, index), was);
     }
 
     // Remove island `id` wherever it is.
@@ -170,11 +210,12 @@ QtObject {
 
     // Back to a new user's bar; the islands' options stay.
     function reset() {
+        var was = selected;
         selected = "";
         return save({
             start: [{ id: "system" }, { id: "work" }], center: [],
             end: [{ id: "clock" }, { id: "notif" }, { id: "security" }, { id: "tray" }, { id: "status" }],
             options: layout.options
-        });
+        }, was);
     }
 }

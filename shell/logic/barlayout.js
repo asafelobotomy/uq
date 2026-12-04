@@ -85,6 +85,19 @@ function move(bar, zone, index, dir) {
     return moveTo(bar, zone, index, ZONES[nz], dir < 0 ? bar[ZONES[nz]].length : 0);
 }
 
+// Where an island lands when it is sent to another zone: that zone's inner end (the right of
+// Left, the left of Right, the end of Centre). Counted after the island is taken out.
+function zoneEntry(bar, toZone) {
+    return toZone === "end" ? 0 : bar[toZone].length;
+}
+
+// Send the item at zone/index to `toZone`. Null when it is there already.
+function moveZone(bar, zone, index, toZone) {
+    if (zone === toZone || ZONES.indexOf(toZone) < 0)
+        return null;
+    return moveTo(bar, zone, index, toZone, zoneEntry(bar, toZone));
+}
+
 function canMove(bar, zone, index, dir) {
     return move(bar, zone, index, dir) !== null;
 }

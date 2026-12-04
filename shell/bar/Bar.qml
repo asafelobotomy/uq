@@ -12,7 +12,8 @@ import "../osk"
 // size at a time. Islands never overlap and are never cut off:
 // when they don't all fit, the biggest step down a size, and only when every island is at Icon
 // size are the most expendable left out (barlayout.js fit). A right click on an island (or the
-// bar) opens the island menu (BarMenu.qml): edit the islands, add one, remove this one. In edit
+// bar) opens the island menu (BarMenu.qml): this island's settings, edit the islands, add one,
+// remove this one, undo. In edit
 // mode (BarLayout.editing) islands are dragged to move, resized by their edge grip and set up
 // with a left click; their own clicks are off until editing finishes (Esc, or Done).
 PanelWindow {
@@ -177,7 +178,9 @@ PanelWindow {
         acceptedButtons: Qt.RightButton
         onClicked: function (m) {
             menuAnchor.x = m.x;
-            menu.showFor(menuAnchor, null);
+            // An island added from here lands where the bar was clicked.
+            var at = L.nearestDrop(L.dropPoints(bar.zones, bar.placedMap, bar.width), m.x);
+            menu.showFor(menuAnchor, null, at ? { zone: at.zone, index: at.index } : null);
         }
     }
     Item {
@@ -353,6 +356,7 @@ PanelWindow {
     BarMenu {
         id: menu
         barScreen: bar.modelData
+        onSettingsRequested: function (t) { bar.editIsland(L.key(t.zone, t.index)); }
     }
 
     IslandSettings {
