@@ -132,7 +132,7 @@ pub(crate) static LOGIN_SCREEN_SETTINGS: [SearchEntry; 7] = [
     ),
 ];
 
-pub(crate) static DATETIME_SETTINGS: [SearchEntry; 5] = [
+pub(crate) static DATETIME_SETTINGS: [SearchEntry; 6] = [
     entry(
         "timezone",
         "Time zone",
@@ -152,6 +152,20 @@ pub(crate) static DATETIME_SETTINGS: [SearchEntry; 5] = [
         "datetime-clock-24h",
         "24-hour clock in the bar",
         &["24 hour", "12 hour", "am pm", "clock format"],
+    ),
+    entry(
+        "datetime-clock-style",
+        "Clock style in the bar",
+        &[
+            "clock style",
+            "flip clock",
+            "analog",
+            "clock face",
+            "binary clock",
+            "blinking colon",
+            "digital",
+            "words",
+        ],
     ),
     entry(
         "datetime-date-format",

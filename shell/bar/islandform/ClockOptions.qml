@@ -1,8 +1,9 @@
-// The clock: seconds, the date, and the 12- or 24-hour clock.
+// The clock: its style, seconds, the date, and the 12- or 24-hour clock.
 import QtQuick
 import QtQuick.Layouts
 import "../../core"
 import "../../logic/shellprefs.js" as ShellPrefs
+import "../../logic/clockface.js" as Face
 import "../islands"
 
 ColumnLayout {
@@ -11,19 +12,46 @@ ColumnLayout {
     // Passed in from IslandForm.qml.
     property var pop
     readonly property bool h24: ShellPrefs.clock24(Settings.values.shell)
+    readonly property string style: Face.style(pop.opts)
+
+    // Save the clock's options with `change` laid over them.
+    function save(change) {
+        var o = { seconds: pop.opts.seconds === true, date: pop.opts.date || "short", style: box.style };
+        for (var k in change)
+            o[k] = change[k];
+        BarLayout.setOptions("clock", o);
+    }
 
     visible: pop.island === "clock"
     spacing: 2
     Layout.fillWidth: true
     Layout.topMargin: Theme.gapIn
 
+    UqText {
+        text: "Style"
+        color: Theme.textMuted
+    }
+    Repeater {
+        model: box.visible ? Face.STYLES : []
+        delegate: MenuRow {
+            required property var modelData
+            objectName: "clockStyle-" + modelData.id
+            Layout.fillWidth: true
+            text: modelData.name
+            detail: box.style === modelData.id ? "✓" : ""
+            Accessible.checkable: true
+            Accessible.checked: box.style === modelData.id
+            onActivated: box.save({ style: modelData.id })
+        }
+    }
     MenuRow {
         Layout.fillWidth: true
+        Layout.topMargin: Theme.gapIn
         text: "Show seconds"
         detail: box.pop.opts.seconds === true ? "On" : "Off"
         Accessible.checkable: true
         Accessible.checked: box.pop.opts.seconds === true
-        onActivated: BarLayout.setOptions("clock", { seconds: box.pop.opts.seconds !== true, date: box.pop.opts.date || "short" })
+        onActivated: box.save({ seconds: box.pop.opts.seconds !== true })
     }
     // The same setting as Settings > Date and time; every clock in the bar follows it.
     MenuRow {
@@ -49,7 +77,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: modelData.name
             detail: (box.pop.opts.date || "short") === modelData.id ? "✓" : ""
-            onActivated: BarLayout.setOptions("clock", { seconds: box.pop.opts.seconds === true, date: modelData.id })
+            onActivated: box.save({ date: modelData.id })
         }
     }
 }

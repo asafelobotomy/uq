@@ -7,6 +7,12 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.66] - 2026-12-04
+
+### Added
+
+- **Clock styles.** The bar's clock can draw the time six ways: **Digital** (as before), **Digital, blinking colon** (the colon fades out and in once a second), **Flip clock** (each figure on a card that flips over when it changes), **Clock face** (a small dial with hands, also at the Icon size), **In words** ("Half past two", to the nearest five minutes) and **Binary** (columns of dots for 8, 4, 2 and 1). Choose one in the clock's own settings on the bar (edit mode) or in Settings › Date and time › Clock in the bar › Style. "Show seconds" adds seconds cards, a second hand or seconds dots. With Reduce motion on, cards change without flipping and the colon stays lit. The setting is `shell.bar.options.clock.style`.
+
 ### Fixed
 
 - Prebuilt `-bin` packages keep their licence under their own name (`/usr/share/licenses/<package>-bin`) instead of the source package's. `packaging/aur-bin/mkbin.sh` writes the move; the shared workflow's file comparison allows for it.

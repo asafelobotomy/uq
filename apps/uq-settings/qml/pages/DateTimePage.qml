@@ -1,5 +1,5 @@
 // Date and time (spec §2.6): the time zone, setting the time from the network, the date and time
-// by hand, and the bar's clock and date formats. Changes to the system clock ask for an administrator
+// by hand, and the bar's clock and date formats and the clock's style. Changes to the system clock ask for an administrator
 // password; a cancelled prompt leaves them as they were. The clock format is uQ's own setting,
 // so it needs uQ's settings service; everything else works without it.
 import QtQuick
@@ -31,6 +31,13 @@ SettingsPage {
     readonly property bool clockKnown: snap.clock_24h !== null && snap.clock_24h !== undefined
     readonly property bool usDates: snap.date_format === "us"
     readonly property bool datesKnown: snap.date_format !== null && snap.date_format !== undefined
+    // The bar clock's styles (shell.bar.options.clock.style), as the clock's own settings name them.
+    readonly property var clockStyles: [
+        { id: "digital", name: "Digital" }, { id: "blink", name: "Digital, blinking colon" },
+        { id: "flip", name: "Flip clock" }, { id: "analog", name: "Clock face" },
+        { id: "words", name: "In words" }, { id: "binary", name: "Binary" }]
+    readonly property bool styleKnown: typeof snap.clock_style === "string"
+    readonly property int styleIndex: Math.max(0, clockStyles.findIndex(s => s.id === snap.clock_style))
     property date now: new Date()
     property int noticeSeen: 0
 
@@ -248,6 +255,31 @@ SettingsPage {
                     QQC2.ToolTip.visible: hovered
                     QQC2.ToolTip.text: "12-hour"
                     onClicked: if (page.clock24) dm.setClock24h(false)
+                }
+            }
+            // How the clock draws the time; the clock's own settings (edit mode on the bar)
+            // offer the same choice.
+            SettingRow {
+                objectName: "clockStyle"
+                settingId: "datetime-clock-style"
+                label: "Style"
+                help: App.uqdUp ? "A flip clock turns its cards and a blinking colon fades once a second, unless Reduce motion is on."
+                    : "Needs uQ's settings service, which isn't running."
+                highlight: App.highlight
+                enabled: !dm.busy && App.uqdUp && page.styleKnown
+                Layout.fillWidth: true
+
+                UqComboBox {
+                    id: styleCombo
+                    objectName: "clockStyleCombo"
+                    model: page.clockStyles.map(s => s.name)
+                    currentIndex: page.styleIndex
+                    Accessible.name: "Clock style"
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 13
+                    onActivated: index => {
+                        dm.setClockStyle(page.clockStyles[index].id);
+                        styleCombo.currentIndex = Qt.binding(() => page.styleIndex);
+                    }
                 }
             }
             // UK or US dates, drawn with today's date. The calendar under the clock starts its

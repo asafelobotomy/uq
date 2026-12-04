@@ -162,3 +162,42 @@ async fn date_format_round_trips_and_checks() {
     let out = run(&page, Op::Refresh).await;
     assert!(out.state["date_format"].is_null());
 }
+
+#[tokio::test]
+async fn clock_style_round_trips_and_checks() {
+    let (_rig, _td, uqd, page) = setup(true).await;
+    let out = run(&page, Op::Refresh).await;
+    assert_eq!(out.state["clock_style"], "digital", "figures until chosen");
+    for name in uq_core::settings::ClockStyle::NAMES {
+        let out = run(&page, Op::SetClockStyle { style: name.into() }).await;
+        assert_eq!(out.error, None);
+        assert_eq!(out.state["clock_style"], name);
+    }
+    let saved = uqd.as_ref().unwrap().state.lock().unwrap().settings.clone();
+    let bar = saved.shell.bar.expect("a bar");
+    assert_eq!(
+        bar.options.clock.style,
+        uq_core::settings::ClockStyle::Binary
+    );
+    assert_eq!(
+        (bar.start, bar.center, bar.end),
+        {
+            let b = uq_core::settings::BarLayout::default();
+            (b.start, b.center, b.end)
+        },
+        "the islands stay where they were"
+    );
+    let out = run(
+        &page,
+        Op::SetClockStyle {
+            style: "sundial".into(),
+        },
+    )
+    .await;
+    assert_eq!(out.error.as_deref(), Some("That isn't a clock style."));
+    assert_eq!(out.state["clock_style"], "binary");
+
+    let (_rig, _td, _uqd, page) = setup(false).await;
+    let out = run(&page, Op::Refresh).await;
+    assert!(out.state["clock_style"].is_null());
+}
