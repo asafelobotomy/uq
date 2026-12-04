@@ -1,14 +1,15 @@
 //! The Date and time page (spec §2.6): the time zone, network time and the manual date and
-//! time through timedated (its own polkit prompts), and the bar's 24-hour clock and date format,
-//! which are uQ's `shell.clock_24h` and `shell.date_format` in uqd. Without uqd those rows are
+//! time through timedated (its own polkit prompts), and the bar's 24-hour clock, date format and
+//! clock style, which are uQ's `shell.clock_24h`, `shell.date_format` and
+//! `shell.bar.options.clock.style` in uqd. Without uqd those rows are
 //! unavailable; the rest still works.
 
 use std::sync::Mutex as StdMutex;
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use tokio::sync::Mutex;
 use uq_core::client::DesktopProxy;
-use uq_core::settings::DateFormat;
+use uq_core::settings::{ClockStyle, DateFormat};
 
 use super::proxies::{TimedateProxy, fresh};
 use super::runner::{PageLogic, parse_json, patch_section};
@@ -38,6 +39,27 @@ pub enum Op {
     SetDateFormat {
         format: String,
     },
+    /// One of `ClockStyle::NAMES`.
+    SetClockStyle {
+        style: String,
+    },
+}
+
+/// What the page shows of uqd's `shell` section; all `None` when uqd can't be read.
+#[derive(Default)]
+struct BarClock {
+    clock_24h: Option<bool>,
+    date_format: Option<String>,
+    style: Option<String>,
+}
+
+/// The object at `key` in `map`, made (or made an object) when it isn't one.
+fn child<'a>(map: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
+    let slot = map.entry(key).or_insert_with(|| json!({}));
+    if !slot.is_object() {
+        *slot = json!({});
+    }
+    slot.as_object_mut().expect("just made an object")
 }
 
 pub struct DateTimeState {
@@ -94,18 +116,23 @@ impl DateTimeState {
         }
     }
 
-    /// `shell.clock_24h` and `shell.date_format`, or `None`s when uqd can't be read.
-    async fn clock(&self) -> (Option<bool>, Option<String>) {
+    /// `shell.clock_24h`, `shell.date_format` and the bar clock's style, or `None`s when uqd
+    /// can't be read.
+    async fn clock(&self) -> BarClock {
         let read = async {
             let proxy = self.uqd().await.ok()?;
             parse_json(&sysbus::within(proxy.get_section("shell")).await.ok()?).ok()
         };
         match read.await {
-            Some(section) => (
-                Some(section["clock_24h"].as_bool().unwrap_or(true)),
-                Some(section["date_format"].as_str().unwrap_or("uk").to_string()),
-            ),
-            None => (None, None),
+            Some(section) => {
+                let style = section["bar"]["options"]["clock"]["style"].as_str();
+                BarClock {
+                    clock_24h: Some(section["clock_24h"].as_bool().unwrap_or(true)),
+                    date_format: Some(section["date_format"].as_str().unwrap_or("uk").to_string()),
+                    style: Some(style.unwrap_or("digital").to_string()),
+                }
+            }
+            None => BarClock::default(),
         }
     }
 }
@@ -178,16 +205,29 @@ impl PageLogic for DateTimeState {
                 })
                 .await
             }
+            Op::SetClockStyle { style } => {
+                if !ClockStyle::NAMES.contains(&style.as_str()) {
+                    return Err(failure("That isn't a clock style."));
+                }
+                let proxy = self.uqd().await?;
+                patch_section(&proxy, "shell", |o| {
+                    let clock = child(child(child(o, "bar"), "options"), "clock");
+                    clock.insert("style".into(), json!(style));
+                    Ok(())
+                })
+                .await
+            }
         }
     }
 
     async fn snapshot(&self) -> zbus::Result<Value> {
         let (seq, text) = self.notice.lock().unwrap().clone();
-        let (clock_24h, date_format) = self.clock().await;
+        let clock = self.clock().await;
         Ok(json!({
             "timedate": self.read_timedate().await,
-            "clock_24h": clock_24h,
-            "date_format": date_format,
+            "clock_24h": clock.clock_24h,
+            "date_format": clock.date_format,
+            "clock_style": clock.style,
             "notice": {"seq": seq, "text": text},
         }))
     }

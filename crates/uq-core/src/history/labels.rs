@@ -29,6 +29,7 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("shell", "bar.end") => "Bar: right islands",
         ("shell", "bar.options.clock.seconds") => "Bar clock: seconds",
         ("shell", "bar.options.clock.date") => "Bar clock: date",
+        ("shell", "bar.options.clock.style") => "Bar clock: style",
         ("shell", "bar.options.stocks.symbols") => "Stock ticker symbols",
         ("shell", "bar.options.news.feeds") => "News feeds",
         ("shell", "bar.options.worldclock.zones") => "World clock time zones",

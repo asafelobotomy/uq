@@ -78,6 +78,7 @@ fn strict_rejects() {
         json!({"options": {"nope": {}}}),
         json!({"options": {"clock": {"seconds": "yes"}}}),
         json!({"options": {"clock": {"date": "medium"}}}),
+        json!({"options": {"clock": {"style": "sundial"}}}),
         json!({"options": {"stocks": {"symbols": ["aapl"]}}}),
         json!({"options": {"stocks": {"symbols": ["AAPL", "AAPL"]}}}),
         json!({"options": {"stocks": {"symbols": ["A B"]}}}),
@@ -103,7 +104,7 @@ fn strict_accepts() {
         "center": [{"id": "clock", "size": "wide"}],
         "end": [{"id": "stocks", "size": "compact"}],
         "options": {
-            "clock": {"seconds": true, "date": "none"},
+            "clock": {"seconds": true, "date": "none", "style": "flip"},
             "stocks": {"symbols": ["BTC-USD", "^FTSE", "VOD.L"]},
             "news": {"feeds": ["https://feeds.bbci.co.uk/news/world/rss.xml"]},
             "worldclock": {"zones": ["America/New_York", "UTC", "America/Argentina/Salta"]}
@@ -114,6 +115,12 @@ fn strict_accepts() {
     assert_eq!(b.end[0].size, Some(Size::Small), "compact is now small");
     assert!(b.has("stocks") && !b.has("news"));
     assert_eq!(b.options.clock.date, DateStyle::None);
+    assert_eq!(b.options.clock.style, ClockStyle::Flip);
+    for name in ClockStyle::NAMES {
+        let named = json!({"options": {"clock": {"style": name}}});
+        let style = BarLayout::from_value(&named).unwrap().options.clock.style;
+        assert_eq!(serde_json::to_value(style).unwrap(), json!(name));
+    }
     // Round trip; normal sizes are not written.
     let v = serde_json::to_value(&b).unwrap();
     assert!(v["start"][0].get("size").is_none());

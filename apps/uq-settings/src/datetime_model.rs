@@ -19,7 +19,7 @@ pub mod qobject {
     unsafe extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// `{timedate, clock_24h, date_format, notice}` (see `pages::datetime`).
+        /// `{timedate, clock_24h, date_format, clock_style, notice}` (see `pages::datetime`).
         #[qproperty(QString, state_json)]
         /// The message of the last refused request, "" when there is none.
         #[qproperty(QString, error)]
@@ -48,6 +48,11 @@ pub mod qobject {
         /// The bar's dates the UK way ("uk") or the US way ("us").
         #[qinvokable]
         fn set_date_format(self: Pin<&mut DateTimeModel>, format: &QString);
+
+        /// How the bar's clock draws the time ("digital", "blink", "flip", "analog", "words"
+        /// or "binary").
+        #[qinvokable]
+        fn set_clock_style(self: Pin<&mut DateTimeModel>, style: &QString);
     }
 
     impl cxx_qt::Threading for DateTimeModel {}
@@ -142,6 +147,15 @@ impl DateTimeModel {
             self,
             Op::SetDateFormat {
                 format: format.to_string(),
+            },
+        );
+    }
+
+    fn set_clock_style(self: Pin<&mut Self>, style: &QString) {
+        model_core::start(
+            self,
+            Op::SetClockStyle {
+                style: style.to_string(),
             },
         );
     }

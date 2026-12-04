@@ -11,11 +11,35 @@ pub enum DateStyle {
     Long,
 }
 
+/// How the clock island draws the time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ClockStyle {
+    /// Figures that stand still ("14:30").
+    #[default]
+    Digital,
+    /// The same figures, the colon fading out and in once a second.
+    Blink,
+    /// Each figure on a card that flips over when it changes.
+    Flip,
+    /// A small clock face with hands.
+    Analog,
+    /// The time in words, to the nearest five minutes ("Half past two").
+    Words,
+    /// Columns of dots, one per figure, lit for 8, 4, 2 and 1.
+    Binary,
+}
+
+impl ClockStyle {
+    pub const NAMES: [&str; 6] = ["digital", "blink", "flip", "analog", "words", "binary"];
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ClockOptions {
     pub seconds: bool,
     pub date: DateStyle,
+    pub style: ClockStyle,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

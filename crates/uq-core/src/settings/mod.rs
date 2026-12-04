@@ -17,7 +17,7 @@ pub mod provenance;
 mod shell;
 mod wallpaper;
 pub use appearance::{Appearance, valid_theme_name};
-pub use bar::{BarEdit, BarItem, BarLayout, BarOptions};
+pub use bar::{BarEdit, BarItem, BarLayout, BarOptions, ClockStyle};
 pub use extras::{
     A11y, ColorFilter, EXTRA_KEYS, NightLight, NightSchedule, PointerSettings, parse_hhmm,
 };

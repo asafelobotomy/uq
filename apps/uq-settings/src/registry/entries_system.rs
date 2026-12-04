@@ -154,6 +154,20 @@ pub(crate) static DATETIME_SETTINGS: [SearchEntry; 5] = [
         &["24 hour", "12 hour", "am pm", "clock format"],
     ),
     entry(
+        "datetime-clock-style",
+        "Clock style in the bar",
+        &[
+            "clock style",
+            "flip clock",
+            "analog",
+            "clock face",
+            "binary clock",
+            "blinking colon",
+            "digital",
+            "words",
+        ],
+    ),
+    entry(
         "datetime-date-format",
         "Date format in the bar",
         &[

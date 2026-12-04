@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The clock, weather, system monitor and status islands on a real (headless) Hyprland with the real
 # Bar, driven by a virtual pointer (tests/live/tools/uqinput): UK and US dates, the 12- and 24-hour
-# clock, Celsius and Fahrenheit, the calendar with today framed, and the VPN lock and its details.
+# clock, Celsius and Fahrenheit, the calendar with today framed, the clock's styles, and the VPN lock
+# and its details.
 #
 #   scripts/barinfo-live.sh
 #
@@ -80,12 +81,14 @@ ShellRoot {
     QtObject {
         id: feed
         function fill() {
-            var us = modeFile.text().trim() === "us";
+            // "uk" or "us", then the clock's style ("us flip"); digital when there is none.
+            var words = modeFile.text().trim().split(" ");
+            var us = words[0] === "us";
             var bar = {
                 start: [{ id: "clock", size: "large" }, { id: "weather", size: "large" }],
                 center: [{ id: "sysmon", size: "large" }],
                 end: [{ id: "status", size: "large" }],
-                options: { clock: { date: "long" }, sysmon: { cpu: true, mem: true, gpu: false, temp: true } }
+                options: { clock: { date: "long", style: words[1] || "digital" }, sysmon: { cpu: true, mem: true, gpu: false, temp: true } }
             };
             var shell = { bar: bar, clock_24h: !us, date_format: us ? "us" : "uk", temp_unit: us ? "f" : "c" };
             if (JSON.stringify(Settings.values.shell) !== JSON.stringify(shell)) {
@@ -124,6 +127,9 @@ ShellRoot {
             if (s) {
                 var p = s.mapToItem(null, 0, 0);
                 console.log("SLOT clock", Math.round(p.x), Math.round(p.y), Math.round(s.width), Math.round(s.height));
+                var face = shellRoot.findNamed(s, "clockTime");
+                if (face)
+                    console.log("STYLE", face.style, Math.round(face.implicitWidth), face.visible);
             }
             var st = b ? b.slotFor("end:0") : null;
             var lock = st ? shellRoot.findNamed(st, "vpnLock") : null;
@@ -197,12 +203,27 @@ sleep 1.5
 still 3-bar-us
 calendar us 4-calendar-us
 
+# --- the clock's styles: each one draws in the bar, and the calendar still opens under it --------
+n=5
+for style in blink flip analog words binary; do
+    echo "us $style" >"$tmp/mode"
+    for _ in $(seq 1 24); do grep "STYLE " "$tmp/qs.log" | tail -n1 | grep -q "STYLE $style " && break; sleep 0.25; done
+    read -r _ got width shown < <(grep "STYLE " "$tmp/qs.log" | tail -n1 | sed 's/.*STYLE /STYLE /')
+    [ "${got:-}" = "$style" ] && [ "${width:-0}" -gt 0 ] && [ "${shown:-}" = true ] ||
+        check "the $style clock didn't draw (style ${got:-none}, width ${width:-0}, shown ${shown:-no})"
+    still "$n-clock-$style"
+    n=$((n + 1))
+done
+calendar "binary clock" "$n-calendar-binary-clock"
+echo us >"$tmp/mode"
+sleep 1
+
 # --- the VPN lock and its details ---------------------------------------------------------------
 read -r _ vx vy vw vh < <(slot vpn)
 if [ -n "${vx:-}" ]; then
     click $((bx + vx + vw / 2)) $((by + vy + vh / 2))
     [ "$(popups)" -ge 1 ] || check "no VPN details under the lock"
-    still 5-vpn-details
+    still 11-vpn-details
     send "key Escape" "sleep 500"; drain
 fi
 
