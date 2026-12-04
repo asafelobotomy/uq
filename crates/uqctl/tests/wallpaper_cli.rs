@@ -12,7 +12,7 @@ async fn set_shows_in_the_section_and_undoes() {
     let root = tempfile::tempdir().unwrap();
     let _uqd = serve_uqd(&bus, root.path()).await;
     let pic = root.path().join("sea shore.png");
-    std::fs::write(&pic, b"not really a png").unwrap();
+    std::fs::write(&pic, b"\x89PNG\r\n\x1a\nrest of a png").unwrap();
     let uqctl = |args: &[&str]| {
         std::process::Command::new(env!("CARGO_BIN_EXE_uqctl"))
             .args(args)
