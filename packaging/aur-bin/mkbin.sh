@@ -2,7 +2,7 @@
 # Writes the PKGBUILD of a prebuilt "-bin" AUR package from packages makepkg built from the
 # source PKGBUILD, so installing it needs no compiler: same files, same dependencies, same
 # uq-compat conflicts (all read from each package's .PKGINFO), plus provides/conflicts on the
-# source package. Several packages (a split PKGBUILD) give one split -bin PKGBUILD.
+# source package; only the licence folder is renamed to the -bin package's name. Several packages (a split PKGBUILD) give one split -bin PKGBUILD.
 #
 #   mkbin.sh OUT_DIR RELEASE_URL PACKAGE.pkg.tar.zst...
 #
@@ -61,6 +61,9 @@ for pkg in "$@"; do
         fi
         printf '%sbsdtar -xpf "$srcdir/%s" -C "$pkgdir" --exclude .PKGINFO --exclude .BUILDINFO \\\n' "$indent" "$file"
         printf '%s    --exclude .MTREE --exclude .INSTALL --exclude .CHANGELOG\n' "$indent"
+        # The licence belongs under this package's own name (namcap: license-file-missing).
+        printf '%s[ ! -d "$pkgdir/usr/share/licenses/%s" ] || mv "$pkgdir/usr/share/licenses/%s" "$pkgdir/usr/share/licenses/%s-bin"\n' \
+            "$indent" "$name" "$name" "$name"
     )
     bodies+=("$body")
 done
@@ -81,7 +84,7 @@ done
     printf 'url=%s\n' "$(q "$home")"
     if [ $# -eq 1 ]; then
         # Single package: pkgdesc/license/... at the top, bsdtar in package().
-        sed '/^bsdtar\|^    --exclude/d' <<<"${bodies[0]}"
+        sed '/^bsdtar\|^    --exclude\|^\[ ! -d/d' <<<"${bodies[0]}"
     else
         printf 'pkgdesc=%s\n' "$(q "$desc (prebuilt)")"
         array license "$lic" ""
@@ -98,7 +101,7 @@ done
         printf '\n'
         if [ $# -eq 1 ]; then
             printf 'package() {\n'
-            grep -E '^bsdtar|^    --exclude' <<<"${bodies[0]}" | sed 's/^/    /;s/^        --/        --/'
+            grep -E '^bsdtar|^    --exclude|^\[ ! -d' <<<"${bodies[0]}" | sed 's/^/    /'
         else
             printf 'package_%s() {\n' "${names[$i]}"
             printf '%s\n' "${bodies[$i]}"
