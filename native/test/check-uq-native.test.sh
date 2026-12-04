@@ -30,7 +30,7 @@ echo "// local edit" >> src/uq_theme.rs
 no scripts/check-uq-native.sh
 cp "$uq/native/uq-theme/uq_theme.rs" src/
 
-sed -i "s/^version = \"$v_theme\"/version = \"0.0.1\"/" uq/native.toml
+sed -i "0,/^version = \"$v_theme\"/s//version = \"0.0.1\"/" uq/native.toml
 no scripts/check-uq-native.sh
 ok scripts/check-uq-native.sh --sync "$uq"
 ok grep -q "version = \"$v_theme\"" uq/native.toml
