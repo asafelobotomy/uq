@@ -120,6 +120,9 @@ jobs:
           mkdir -p /home/builder/src
           cp -r "$src/." /home/builder/src/
           rm -rf /home/builder/src/.git
+          # An app's artifact may carry the packages it built from this PKGBUILD (a split
+          # package's release does); makepkg refuses to build over them.
+          rm -f /home/builder/src/*.pkg.tar.*
           chown -R builder:builder /home/builder
           ver=$(sed -n 's/^pkgver=//p' /home/builder/src/PKGBUILD)
           [ "v$ver" = "$TAG" ] || { echo "::error::the PKGBUILD is $PACKAGE $ver, not $TAG"; exit 1; }

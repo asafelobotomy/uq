@@ -42,7 +42,30 @@ fn picture(path: &Path) -> Result<PathBuf, String> {
     if !full.is_file() {
         return Err(format!("{} isn't a picture file.", path.display()));
     }
+    let mut head = [0u8; 12];
+    let read = std::fs::File::open(&full)
+        .and_then(|mut f| std::io::Read::read(&mut f, &mut head))
+        .map_err(|e| format!("Can't open {}: {e}", path.display()))?;
+    if !is_picture(&head[..read]) {
+        return Err(format!(
+            "{} isn't a picture uQ can show (JPEG, PNG, WebP, JPEG XL or AVIF).",
+            path.display()
+        ));
+    }
     Ok(full)
+}
+
+/// Whether a file starting with `head` is one of the kinds the wallpaper can show (the shell's
+/// `readableFormats`), told by its first bytes: a name's ending says nothing about the contents.
+fn is_picture(head: &[u8]) -> bool {
+    let brand = |b: &[u8]| head.len() >= 12 && &head[4..8] == b"ftyp" && &head[8..12] == b;
+    head.starts_with(b"\x89PNG")
+        || head.starts_with(&[0xFF, 0xD8, 0xFF])
+        || (head.starts_with(b"RIFF") && head.len() >= 12 && &head[8..12] == b"WEBP")
+        || head.starts_with(&[0xFF, 0x0A])
+        || head.starts_with(b"\0\0\0\x0CJXL ")
+        || brand(b"avif")
+        || brand(b"avis")
 }
 
 /// The wallpaper section with `image` used on `output` (or every display). Other displays' entries
@@ -165,6 +188,39 @@ mod tests {
         );
         assert!(parse(&["set", "--fit", "stretch", "/a.png"]).is_err());
         assert!(parse(&["set"]).is_err());
+    }
+
+    #[test]
+    fn only_a_picture_the_wallpaper_can_show_is_taken() {
+        for head in [
+            &b"\x89PNG\r\n\x1a\n\0\0\0\r"[..],
+            &[0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10],
+            b"RIFF\x24\0\0\0WEBP",
+            &[0xFF, 0x0A, 0, 0],
+            b"\0\0\0\x0CJXL \r\n\x87\n",
+            b"\0\0\0\x1cftypavif",
+            b"\0\0\0\x1cftypavis",
+        ] {
+            assert!(is_picture(head), "{head:?}");
+        }
+        for head in [
+            &b""[..],
+            b"root:x:0:0:r",
+            b"RIFF\x24\0\0\0WAVE",
+            b"\0\0\0\x1cftypisom",
+            b"GIF89a\x01\0\x01\0\0\0",
+            b"%PDF-1.7\n%\xe2\xe3",
+        ] {
+            assert!(!is_picture(head), "{head:?}");
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let text = dir.path().join("notes.png");
+        std::fs::write(&text, "not a picture").unwrap();
+        let err = picture(&text).unwrap_err();
+        assert!(err.contains("isn't a picture uQ can show"), "{err}");
+        let png = dir.path().join("a.png");
+        std::fs::write(&png, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").unwrap();
+        assert_eq!(picture(&png).unwrap(), png.canonicalize().unwrap());
     }
 
     #[test]
