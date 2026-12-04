@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Edit mode's Bar editor dialog on a real (headless) Hyprland with the real shell, driven by a
 # virtual keyboard and pointer (tests/live/tools/uqinput): it opens with edit mode, the screen
-# under the bar is dimmed, Esc closes it with edit mode still on, S opens it again.
+# under the bar is dimmed, Esc closes it with edit mode still on, the edit panel's keys remove an
+# island and Ctrl+Z puts it back, S opens the dialog again.
 #
 #   scripts/baredit-live.sh
 #
@@ -137,6 +138,16 @@ send "key Escape" "sleep 900"; drain
 wait_layers uq-bar-editor 0 || check "Esc did not close the Bar editor"
 [ "$(layers uq-bar-edit)" = 1 ] || check "Esc on the dialog ended edit mode"
 still 7-closed
+# --- 4b. the panel's keys: Right chooses an island, Delete removes it, Ctrl+Z puts it back ----
+state="$tmp/state/uq/state.toml"
+islands() { grep -c '^\[\[shell\.bar\.' "$state" 2>/dev/null || echo 0; }
+before=$(islands)
+send "key Right" "sleep 300" "key Delete" "sleep 1500"; drain
+[ "$(islands)" -eq $((before - 1)) ] || check "Delete did not remove the chosen island ($before islands, now $(islands))"
+still 7b-removed
+send "mod ctrl down" "key z" "mod ctrl up" "sleep 1500"; drain
+[ "$(islands)" -eq "$before" ] || check "Ctrl+Z did not put the removed island back ($before islands, now $(islands))"
+still 7c-undone
 send "type s" "sleep 900"; drain
 wait_layers uq-bar-editor 1 || check "S did not open the Bar editor again"
 still 8-reopened

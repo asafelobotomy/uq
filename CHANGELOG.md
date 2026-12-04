@@ -7,6 +7,33 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.67] - 2026-12-04
+
+An audit of the uQ Island Menu, the Bar islands dialog and the edit panel at the bottom of the screen.
+
+### Added
+
+- **Settings for this island** in the uQ Island Menu (a right click on an island): edit mode comes on with that island's settings open, instead of Edit Islands and then finding it.
+- **Undo** for the bar: Ctrl+Z in edit mode, an Undo button on the edit panel and in the Bar islands dialog, and "Undo the last change" in the uQ Island Menu. It takes back the last thing changed from the bar (an island removed, moved or resized, an option, a reset), up to 30 steps since the shell started, and chooses again the island that was chosen then.
+- **Place on the bar** in every island's settings: Left, Centre or Right, beside Move left and Move right. Before, an island added from the dialog always went to the end of the right zone and could only be dragged or stepped from there.
+- **Show in the bar** for two islands that had no options: App menu, workspaces and dock (Workspaces, Pinned apps) and Status (Network, VPN lock, Bluetooth, Sound, Battery, What is playing). The settings are `shell.bar.options.system` and `shell.bar.options.status`; everything is on by default.
+- Notifications: "Always show the latest summary" in the island's own settings (the same switch as in Settings › Shell).
+- An island added from a right click on the bar's empty space lands where the bar was clicked (it went to the left end of the right zone).
+- A dock icon's right-click menu (Pin, Unpin) offers the uQ Island Menu, and a dock icon that can't be pinned opens it.
+
+### Changed
+
+- The edit panel at the bottom of the screen has Undo where Reset the bar was. Reset the bar is in the dialog (All islands) and in Settings › Shell, and Undo puts the bar back after it.
+- The Bar islands dialog lists under "Add to the bar" only the islands that aren't on the bar (it listed every island type, so each island on the bar had two rows).
+- Settings › Shell: Reset the bar sits under Bar, beside Edit the bar (it was under Windows).
+
+### Fixed
+
+- **An island's settings popup cut its right edge off.** The popup was as wide as its widest row wanted, while its rows were laid out wider: "On", "Off", the ticks of the clock's style and date, "Delete" and the font box ran past the frame.
+- An island's settings popup on a short screen (a 768-line laptop) ran off the bottom. It now scrolls, as the dialog's two columns do; each shows a thin bar when there is more, and follows the keyboard.
+- With the Bar islands dialog open, the edit panel was under the dialog's dim: it looked switched off, and a click on Done only closed the dialog. It stays lit, and while the dialog is open it shows only what works then (Close the list, Undo, Done).
+- The dialog uses the height the screen has (it stopped at a fixed height and scrolled with room to spare).
+
 ## [0.3.66] - 2026-12-04
 
 ### Added

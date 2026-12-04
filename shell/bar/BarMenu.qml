@@ -5,10 +5,12 @@ import "../core"
 import "../logic/barlayout.js" as L
 import "islands"
 
-// The uQ Island Menu, on a right click on an island (or on the bar between islands): Edit
-// Islands (edit mode, where islands are moved, resized and set up), Add an Island (next to this
-// one), and Remove (this one). Every change goes through BarLayout (SetBarLayout), so it is saved
-// and every screen's bar follows. Keyboard: Up/Down, Enter, Esc (IslandPopup).
+// The uQ Island Menu, on a right click on an island (or on the bar between islands): this
+// island's settings (edit mode, with them open), Edit Islands (edit mode, where islands are
+// moved, resized and set up), Add an Island (next to this one, or where the bar was clicked),
+// Remove (this one), and Undo once something was changed. Every change goes through BarLayout
+// (SetBarLayout), so it is saved and every screen's bar follows. Keyboard: Up/Down, Enter, Esc
+// (IslandPopup).
 IslandPopup {
     id: pop
 
@@ -16,11 +18,17 @@ IslandPopup {
     property var barScreen: null
     // The island the menu is for: {zone, index, id, size}; null on the bar's empty space.
     property var target: null
+    // Where "Add an Island" puts one when the menu is for the bar's empty space: {zone, index}
+    // (the drop point nearest the click); null adds at the end of the right zone.
+    property var addAt: null
     // "main" or "add"
     property string page: "main"
+    // The island's settings were asked for: the bar opens them (edit mode comes on).
+    signal settingsRequested(var target)
 
-    function showFor(item, t) {
+    function showFor(item, t, at) {
         target = t;
+        addAt = at === undefined ? null : at;
         page = "main";
         show(item);
         focusFirst.restart();
@@ -56,7 +64,20 @@ IslandPopup {
             Layout.fillWidth: true
 
             MenuRow {
+                id: settingsRow
+                objectName: "islandMenuSettings"
+                visible: pop.target !== null && pop.target.id !== L.SEPARATOR
+                Layout.fillWidth: true
+                text: "Settings for this island…"
+                onActivated: {
+                    var t = pop.target;
+                    pop.hide();
+                    pop.settingsRequested(t);
+                }
+            }
+            MenuRow {
                 id: editRow
+                objectName: "islandMenuEdit"
                 Layout.fillWidth: true
                 text: BarLayout.editing ? "Finish editing" : "Edit Islands"
                 detail: BarLayout.editing ? "Esc" : ""
@@ -73,11 +94,23 @@ IslandPopup {
                 onActivated: pop.page = "add"
             }
             MenuRow {
+                objectName: "islandMenuRemove"
                 visible: pop.target !== null
                 Layout.fillWidth: true
                 text: "Remove"
                 onActivated: {
                     BarLayout.remove(pop.target.zone, pop.target.index);
+                    pop.hide();
+                }
+            }
+            MenuRow {
+                objectName: "islandMenuUndo"
+                visible: BarLayout.canUndo
+                Layout.fillWidth: true
+                text: "Undo the last change"
+                detail: BarLayout.editing ? "Ctrl+Z" : ""
+                onActivated: {
+                    BarLayout.undo();
                     pop.hide();
                 }
             }
@@ -106,8 +139,10 @@ IslandPopup {
                         var t = pop.target;
                         if (t !== null)
                             BarLayout.add(modelData.id, t.zone, t.index + 1);
+                        else if (pop.addAt !== null)
+                            BarLayout.add(modelData.id, pop.addAt.zone, pop.addAt.index);
                         else
-                            BarLayout.add(modelData.id, "end", 0);
+                            BarLayout.add(modelData.id, "end");
                         pop.hide();
                     }
                     Component.onCompleted: if (index === 0) forceActiveFocus()
@@ -124,6 +159,6 @@ IslandPopup {
     Timer {
         id: focusFirst
         interval: 0
-        onTriggered: if (pop.page === "main") editRow.forceActiveFocus()
+        onTriggered: if (pop.page === "main") (settingsRow.visible ? settingsRow : editRow).forceActiveFocus()
     }
 }

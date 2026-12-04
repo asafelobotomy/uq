@@ -200,7 +200,7 @@ QQC2.ScrollView {
         }
         SettingRow {
             settingId: "islands"
-            label: "The bar's islands are edited on the bar itself: right-click an island and choose Edit Islands, or press Super+Alt+B. Drag islands to move them, drag their edge to resize them, click one for its settings, and press Esc when done."
+            label: "The bar's islands are edited on the bar itself: right-click an island and choose its settings or Edit Islands, or press Super+Alt+B. Drag islands to move them, drag their edge to resize them, click one for its settings (what it shows, its text, its place), press Ctrl+Z to take a change back, and Esc when done."
             highlight: App.highlight
             enabled: page.ready
             Layout.fillWidth: true
@@ -210,6 +210,20 @@ QQC2.ScrollView {
                 icon.name: "document-edit"
                 enabled: page.ready
                 onClicked: sm.editBar()
+            }
+        }
+        SettingRow {
+            settingId: "reset-bar"
+            label: "Put the bar back as it was when uQ was installed. Islands' own settings (symbols, feeds, time zones) are kept."
+            highlight: App.highlight
+            enabled: page.ready
+            Layout.fillWidth: true
+            QQC2.Button {
+                objectName: "resetBar"
+                text: "Reset the bar"
+                icon.name: "edit-undo"
+                enabled: page.ready && !sm.busy
+                onClicked: confirmReset.open()
             }
         }
         UqLabel {
@@ -273,20 +287,6 @@ QQC2.ScrollView {
             Layout.fillWidth: true
         }
 
-        SettingRow {
-            settingId: "reset-bar"
-            label: "Put the bar back as it was when uQ was installed. Islands' own settings (symbols, feeds, time zones) are kept."
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            QQC2.Button {
-                objectName: "resetBar"
-                text: "Reset the bar"
-                icon.name: "edit-undo"
-                enabled: page.ready && !sm.busy
-                onClicked: confirmReset.open()
-            }
-        }
         UqLabel {
             text: "Notifications"
             font.bold: true

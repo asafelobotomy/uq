@@ -13,7 +13,8 @@ import "islandform"
 // (Icon, Small, Medium, Large, or Custom: wider than Large, one Icon size at a time), whether it
 // fills the bar's empty space beside its zone ("Fill the rest"), its text (font, bold / italic /
 // all capitals, text size), what it shows (the clock's seconds, date and 12- or 24-hour time, the weather's city, the
-// stock symbols, the news feeds, the world clock's time zones), moving it, and removing it.
+// stock symbols, the news feeds, the world clock's time zones, which parts of the App menu, Status and
+// System monitor islands show), its zone (Left, Centre, Right), moving it, and removing it.
 // Changes are saved at once (BarLayout). User text (symbols, addresses, city names) only ever
 // reaches the screen through UqText.
 Item {
@@ -28,7 +29,11 @@ Item {
     property Item anchorItem: null
     // An action that removes or moves the island is done: the host may close.
     signal dismissed()
-    implicitWidth: col.implicitWidth
+    // The island went to another zone: a popup hanging under it closes, the dialog follows it.
+    signal moved()
+    // As wide as it is laid out (not as its widest row would like), so nothing in it hangs past
+    // the popup's frame.
+    implicitWidth: col.width
     implicitHeight: col.implicitHeight
     readonly property string island: target ? target.id : ""
     readonly property var item: target && BarLayout.layout[target.zone] ? BarLayout.layout[target.zone][target.index] : null
@@ -234,35 +239,9 @@ Item {
             pop: pop
         }
 
-        // --- system monitor: which readings the island shows ---
-        ColumnLayout {
-            visible: pop.island === "sysmon"
-            spacing: 2
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.gapIn
-            UqText {
-                text: "Show in the bar"
-                color: Theme.textMuted
-            }
-            Repeater {
-                model: pop.island === "sysmon" ? [{ id: "cpu", name: "Processor" }, { id: "mem", name: "Memory" },
-                    { id: "gpu", name: "Graphics card" }, { id: "temp", name: "Temperature" }] : []
-                delegate: MenuRow {
-                    required property var modelData
-                    readonly property bool on: pop.opts[modelData.id] !== false
-                    Layout.fillWidth: true
-                    text: modelData.name
-                    detail: on ? "On" : "Off"
-                    Accessible.checkable: true
-                    Accessible.checked: on
-                    onActivated: {
-                        var o = { cpu: pop.opts.cpu !== false, mem: pop.opts.mem !== false,
-                                  gpu: pop.opts.gpu !== false, temp: pop.opts.temp !== false };
-                        o[modelData.id] = !on;
-                        BarLayout.setOptions("sysmon", o);
-                    }
-                }
-            }
+        // --- app menu and dock, status, system monitor: which parts show ---
+        PartsOptions {
+            pop: pop
         }
 
         // --- storage cleanup: when it turns amber ---
@@ -357,37 +336,14 @@ Item {
             pop: pop
         }
 
-        // --- place ---
-        MenuRow {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.gapIn
-            visible: pop.target !== null && L.canMove(BarLayout.layout, pop.target.zone, pop.target.index, -1)
-            text: "Move left"
-            detail: "Shift+←"
-            onActivated: {
-                BarLayout.move(pop.target.zone, pop.target.index, -1);
-                pop.dismissed();
-            }
+        // --- notifications: the summary ---
+        NotifOptions {
+            pop: pop
         }
-        MenuRow {
-            Layout.fillWidth: true
-            visible: pop.target !== null && L.canMove(BarLayout.layout, pop.target.zone, pop.target.index, 1)
-            text: "Move right"
-            detail: "Shift+→"
-            onActivated: {
-                BarLayout.move(pop.target.zone, pop.target.index, 1);
-                pop.dismissed();
-            }
-        }
-        MenuRow {
-            Layout.fillWidth: true
-            text: "Remove from the bar"
-            detail: "Delete"
-            onActivated: {
-                if (pop.target)
-                    BarLayout.remove(pop.target.zone, pop.target.index);
-                pop.dismissed();
-            }
+
+        // --- place: zone, one step left or right, off the bar ---
+        PlaceOptions {
+            pop: pop
         }
     }
 

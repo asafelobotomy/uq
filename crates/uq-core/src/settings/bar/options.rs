@@ -178,6 +178,53 @@ impl Default for SecurityOptions {
     }
 }
 
+/// Which parts of the App menu, workspaces and dock island show (the app menu button always
+/// does).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SystemOptions {
+    /// The workspace numbers.
+    pub workspaces: bool,
+    /// The pinned apps that aren't open.
+    pub dock: bool,
+}
+
+impl Default for SystemOptions {
+    fn default() -> Self {
+        Self {
+            workspaces: true,
+            dock: true,
+        }
+    }
+}
+
+/// Which of its own icons the Status island shows (the quick settings button always does).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct StatusOptions {
+    pub network: bool,
+    /// The lock, while a VPN is up.
+    pub vpn: bool,
+    pub bluetooth: bool,
+    pub sound: bool,
+    pub battery: bool,
+    /// What is playing (left to the Now playing island while that is on the bar).
+    pub media: bool,
+}
+
+impl Default for StatusOptions {
+    fn default() -> Self {
+        Self {
+            network: true,
+            vpn: true,
+            bluetooth: true,
+            sound: true,
+            battery: true,
+            media: true,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct BarOptions {
@@ -190,10 +237,12 @@ pub struct BarOptions {
     pub sysmon: SysMonOptions,
     pub crumbs: CrumbsOptions,
     pub security: SecurityOptions,
+    pub system: SystemOptions,
+    pub status: StatusOptions,
 }
 
 impl BarOptions {
-    pub const FIELDS: [&str; 9] = [
+    pub const FIELDS: [&str; 11] = [
         "all",
         "clock",
         "stocks",
@@ -203,5 +252,7 @@ impl BarOptions {
         "sysmon",
         "crumbs",
         "security",
+        "system",
+        "status",
     ];
 }

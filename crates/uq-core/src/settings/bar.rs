@@ -428,6 +428,8 @@ pub(super) fn lenient_bar<'de, D: serde::Deserializer<'de>>(
         sysmon: lenient(part("sysmon")),
         crumbs: lenient(part("crumbs")),
         security: lenient(part("security")),
+        system: lenient(part("system")),
+        status: lenient(part("status")),
     };
     Ok(Some(
         BarLayout {
