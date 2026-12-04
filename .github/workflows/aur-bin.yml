@@ -159,7 +159,8 @@ jobs:
           for f in built/*.pkg.tar.zst; do
             name=$(bsdtar -xOf "$f" .PKGINFO | sed -n 's/^pkgname = //p')
             bin=$(ls "$out/$name-bin-"*.pkg.tar.zst)
-            diff <(list "$f") <(list "$bin") || { echo "::error::$name-bin's files differ from $name's"; exit 1; }
+            # Same files, except the licence folder, which carries the -bin package's name.
+            diff <(list "$f") <(list "$bin" | sed "s@usr/share/licenses/$name-bin@usr/share/licenses/$name@" | sort) || { echo "::error::$name-bin's files differ from $name's"; exit 1; }
             echo "$name-bin: same files as $name"
           done
           mkdir -p aur-bin

@@ -30,7 +30,8 @@ checksum), calls the app's `.github/workflows/aur-bin.yml`, which calls uQ's sha
 1. makepkg builds the source PKGBUILD in `archlinux:base-devel` (no check(), no -debug);
 2. the `.pkg.tar.zst` files are attached to the GitHub release;
 3. mkbin.sh writes `<pkgbase>-bin/PKGBUILD` with those files' checksums, and `.SRCINFO`;
-4. the -bin is built from the release's download URL and compared file by file;
+4. the -bin is built from the release's download URL and compared file by file (only the
+   licence folder differs: `/usr/share/licenses/<package>-bin`, the package's own name);
 5. the `aur-bin` artifact holds `<pkgbase>-bin/`, pushed to the AUR with the source package's
    files (the same push batch from the owner's machine).
 
