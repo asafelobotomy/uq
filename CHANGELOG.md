@@ -7,6 +7,13 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.64] - 2026-12-04
+
+### Fixed
+
+- **Removing uQ no longer leaves dead links behind.** uQ switches its boot and shutdown banner on when it is installed, but removing the package left five links to the removed units in `/etc/systemd/system/*.wants`. They are now taken away with the package. Swapping between `uq` and `uq-bin` keeps the banner on.
+- **`uqctl wallpaper set` refuses a file that isn't a picture.** It took any file (a text file, a video), which the wallpaper cannot show. It now checks the file is a JPEG, PNG, WebP, JPEG XL or AVIF picture, the kinds the wallpaper shows, and says so otherwise.
+
 ## [0.3.63] - 2026-12-03
 
 ### Fixed

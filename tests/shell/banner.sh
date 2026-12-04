@@ -47,5 +47,11 @@ for hook in post_install post_upgrade; do
     run_hook "$hook" "$t/present"
     [ ! -s "$t/systemctl.log" ] || bad "$hook enabled the banner although it was switched off"
 done
+# Removing the package takes the links away again, whether or not the banner was switched off.
+for marker in "$t/absent" "$t/present"; do
+    run_hook pre_remove "$marker"
+    grep -q 'disable --quiet uq-banner-boot.service uq-banner-shutdown.service' "$t/systemctl.log" 2>/dev/null ||
+        bad "pre_remove doesn't disable the banner units"
+done
 [ "$fail" = 0 ] && echo "banner: ok"
 exit "$fail"
