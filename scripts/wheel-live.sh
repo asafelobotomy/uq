@@ -39,8 +39,11 @@ cat >"$tmp/sway.conf" <<CONF
 output HEADLESS-1 resolution ${W}x${H}
 default_border none
 CONF
+# A copy of sway: the packaged binary carries a file capability (cap_sys_nice), and a container
+# that doesn't grant it (CI) refuses to start it at all. The copy has none and runs anywhere.
+cp "$(command -v sway)" "$tmp/sway"
 env XDG_RUNTIME_DIR="$rt" WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 \
-    sway -c "$tmp/sway.conf" >"$tmp/sway.log" 2>&1 &
+    "$tmp/sway" -c "$tmp/sway.conf" >"$tmp/sway.log" 2>&1 &
 pids+=($!)
 live_wait_wayland
 [ -n "$wl" ] || skip "sway didn't start here ($(tail -n 1 "$tmp/sway.log"))"
