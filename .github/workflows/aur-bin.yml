@@ -143,7 +143,25 @@ jobs:
       - name: Attach it to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" built/*.pkg.tar.zst --clobber --repo "$REPO"
+        run: |
+          gh release upload "$TAG" built/*.pkg.tar.zst --clobber --repo "$REPO"
+          # A release that already listed a package of the same name in its SHA256SUMS (its own
+          # build of it, now replaced by this one) gets that line corrected, so the list and
+          # the asset agree.
+          if gh release download "$TAG" --repo "$REPO" --pattern SHA256SUMS --dir sums 2>/dev/null; then
+            changed=0
+            for f in built/*.pkg.tar.zst; do
+              name=$(basename "$f") sum=$(sha256sum "$f" | cut -d' ' -f1)
+              listed=$(awk -v n="$name" '{ f = $2; sub(/^\*/, "", f) } f == n { print $1 }' sums/SHA256SUMS)
+              if [ -n "$listed" ] && [ "$listed" != "$sum" ]; then
+                awk -v n="$name" -v s="$sum" '{ f = $2; sub(/^\*/, "", f) } f == n { $0 = s "  " n } { print }' \
+                  sums/SHA256SUMS >sums/new && mv sums/new sums/SHA256SUMS
+                changed=1
+                echo "SHA256SUMS: corrected $name"
+              fi
+            done
+            if [ "$changed" = 1 ]; then gh release upload "$TAG" sums/SHA256SUMS --clobber --repo "$REPO"; fi
+          fi
       - name: Write the -bin PKGBUILD
         run: |
           out="/home/builder/bin/$PACKAGE-bin"

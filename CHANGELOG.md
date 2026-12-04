@@ -10,6 +10,7 @@ All notable changes to uQ are listed here. The format follows
 ### Fixed
 
 - Prebuilt `-bin` packages keep their licence under their own name (`/usr/share/licenses/<package>-bin`) instead of the source package's. `packaging/aur-bin/mkbin.sh` writes the move; the shared workflow's file comparison allows for it.
+- A release whose own `SHA256SUMS` lists a package that the shared -bin workflow then replaces with its build gets that line corrected, so the list and the asset agree.
 
 ## [0.3.65] - 2026-12-04
 
