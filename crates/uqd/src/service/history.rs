@@ -152,8 +152,11 @@ impl Desktop {
             }
             _ => DesktopError::Io(format!("reading restore point: {e}")),
         })?;
+        // A point saved before uQ kept the controller's and clipboard's settings leaves them be.
+        let files = self.restore.load_companions(id);
         self.replace_all(
             next,
+            files,
             "Before restoring a restore point",
             AutoReason::BeforeRestore,
         )
@@ -163,10 +166,13 @@ impl Desktop {
     /// Make `next` every setting, as one write: restore, reset and a backup from a file.
     /// Refused, changing nothing, when its theme isn't installed. A point of the current
     /// settings (`before`, `reason`) is saved first; launch counts and Welcome's bookkeeping
-    /// stay as they are. Returns plain notices (the power mode of a profile it ended).
+    /// stay as they are. `files` are the controller's and clipboard's settings to go with
+    /// them (`None` leaves those as they are). Returns plain notices (the power mode of a
+    /// profile it ended).
     pub(crate) async fn replace_all(
         &mut self,
         mut next: State,
+        files: Option<Companions>,
         before: &str,
         reason: AutoReason,
     ) -> Result<Vec<String>, DesktopError> {
@@ -185,12 +191,28 @@ impl Desktop {
         // Whether Welcome ran is not part of a restore point's settings.
         next.welcome = self.state.welcome;
         self.commit(next, Change::Theme, Origin::Restore).await?;
+        let mut notices = Vec::new();
+        if let Some(files) = files {
+            let startup = &self.paths().startup;
+            match companions::write(&companions::dir(&startup.config_home), &files) {
+                Ok(()) => {
+                    if let Some(run) = &startup.runtime_dir {
+                        companions::reload(run);
+                    }
+                }
+                Err(e) => {
+                    tracing::warn!("[STATE-005] controller and clipboard settings: {e}");
+                    notices.push(format!(
+                        "The controller and clipboard settings couldn't be changed ({e})."
+                    ));
+                }
+            }
+        }
         self.sync_x11_primary_now().await;
         self.announce_all();
         // The restored settings aren't the profile's any more, and neither is its power mode,
         // which a restore point doesn't hold: put it back as "Back to normal" does (K2: a
         // failure is a notice, never an error).
-        let mut notices = Vec::new();
         if let Some(a) = self.active.take() {
             if let Some(pm) = &a.power {
                 self.power_back(pm, &mut Vec::new(), &mut notices).await;

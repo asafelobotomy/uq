@@ -3,7 +3,7 @@
 mod diff;
 mod journal;
 mod labels;
-mod restore;
+pub mod restore;
 
 pub use diff::{DomainChange, Labels, diff, revert_changed, summarize};
 pub(crate) use diff::{get_path, put_path, segment_leaves, summarize_leaves};

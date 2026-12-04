@@ -19,7 +19,7 @@ pub enum BackupCmd {
 
 /// What `uqctl reset` says before it asks.
 pub const RESET_WARNING: &str = "Every uQ setting goes back to how uQ comes: theme, bar, shortcuts, \
-gestures, window rules, startup apps and the rest. Your files, apps and wallpapers stay, and so does \
+gestures, window rules, startup apps, the controller, the clipboard and the rest. Your files, apps and wallpapers stay, and so does \
 your own user.lua. A restore point of your current settings is saved first: `uqctl restore list` \
 shows it, marked auto:before_reset.";
 

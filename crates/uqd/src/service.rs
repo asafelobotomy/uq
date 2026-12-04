@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::broadcast;
 use uq_core::atomic::{atomic_replace_dir, atomic_write};
+use uq_core::history::restore::companions::{self, Companions};
 use uq_core::history::{
     AutoReason, Entry, Journal, MAX_ENTRIES, Origin, PointKind, RestorePoint, RestoreStore, diff,
     revert_changed,
@@ -198,7 +199,8 @@ impl Desktop {
         let state = State::load(&paths.state_file);
         let (events, _) = broadcast::channel(64);
         let journal = Journal::open(&paths.history_dir);
-        let restore = RestoreStore::open(&paths.restore_dir);
+        let restore = RestoreStore::open(&paths.restore_dir)
+            .with_companions(companions::dir(&paths.startup.config_home));
         let profiles = ProfileStore::open(paths.profiles_dir.clone());
         let active = load_active(&paths.profile_active);
         let mut desktop = Desktop {
