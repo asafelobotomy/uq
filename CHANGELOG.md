@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.68] - 2026-12-04
+
 Every menu marks a choice the same way.
 
 ### Changed

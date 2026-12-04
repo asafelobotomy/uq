@@ -80,7 +80,10 @@ fn the_shell_marks_a_choice_as_the_apps_do() {
     for line in [
         format!("selectFrame: mix(accent, text, {})", select::FRAME_MIX),
         format!("hoverFill: seeThrough(selectFill, {})", select::HOVER_FILL),
-        format!("hoverFrame: seeThrough(selectFrame, {})", select::HOVER_FRAME),
+        format!(
+            "hoverFrame: seeThrough(selectFrame, {})",
+            select::HOVER_FRAME
+        ),
         format!("selectFrameWidth: {}", select::FRAME_WIDTH),
     ] {
         assert!(t.contains(&line), "shell/core/Theme.qml lacks `{line}`");
