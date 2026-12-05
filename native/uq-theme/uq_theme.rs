@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 
 /// The version of this file; `check-uq-theme.sh` compares it with the one a repo pins.
-pub const VERSION: &str = "1.1.0";
+pub const VERSION: &str = "1.2.0";
 
 /// The colour tokens every uQ theme defines (see uq-core's `theme.rs`).
 pub const COLORS: [&str; 12] = [
@@ -56,7 +56,12 @@ pub fn tokens_path(override_var: &str) -> Option<PathBuf> {
         return Some(PathBuf::from(p));
     }
     let flatpak = std::env::var_os("FLATPAK_ID").is_some_and(|v| !v.is_empty());
-    let state = std::env::var_os(if flatpak { "HOST_XDG_STATE_HOME" } else { "XDG_STATE_HOME" })
+    let var = if flatpak {
+        "HOST_XDG_STATE_HOME"
+    } else {
+        "XDG_STATE_HOME"
+    };
+    let state = std::env::var_os(var)
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))?;

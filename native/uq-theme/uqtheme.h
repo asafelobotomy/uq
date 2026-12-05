@@ -25,7 +25,7 @@
 
 namespace uqtheme {
 
-inline constexpr const char *version = "1.1.0";
+inline constexpr const char *version = "1.2.0";
 
 /// $<overrideVar> when set (tests and screenshots point it at a fixture), else
 /// $XDG_STATE_HOME/uq/theme/tokens.json, else ~/.local/state/uq/theme/tokens.json.
