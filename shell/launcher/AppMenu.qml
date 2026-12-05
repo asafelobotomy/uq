@@ -361,12 +361,11 @@ PanelWindow {
                 root: root
             }
 
-            UqText {
+            ErrorLine {
                 objectName: "launchError"
                 Layout.fillWidth: true
                 visible: root.error !== ""
                 text: root.error
-                color: Theme.error
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight

@@ -68,11 +68,12 @@ ColumnLayout {
         }
     }
 
-    UqText {
+    ErrorLine {
         Layout.fillWidth: true
         visible: root.night.enabled || root.problem !== ""
         text: root.problem !== "" ? root.problem : N.hours(root.night, root.hasPlace)
         color: root.problem !== "" ? Theme.error : Theme.textMuted
         wrapMode: Text.WordWrap
+        copyText: root.problem
     }
 }

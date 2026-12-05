@@ -209,6 +209,7 @@ The root item gets one property, `ctx` (declare `property var ctx`). It is set b
 |---|---|
 | `ctx.Theme` (also `ctx.theme`) | the design tokens: `accent`, `text`, `textMuted`, `surface`, `overlay`, `radius`, `fontUi`, `fontSize`… |
 | `ctx.UqText`, `ctx.UqInput` | Components for the shell's plain-text label and single-line input. Use them through a `Loader` (`sourceComponent: ctx.UqText`) or `createObject` |
+| `ctx.ErrorLine`, `ctx.UqCopy` | uQ 0.3.71+. An error line (`text`, in the error colour) with a "Copy to clipboard" button that copies it (`copyText`, the line by default), and that button alone. Every error, code or id a widget shows takes one; check `ctx.ErrorLine` exists and fall back to `ctx.UqText` on an older uQ |
 | `ctx.slot` | `"bar"` or `"quick"` |
 | `ctx.view.shown` | `true` while the slot is on screen (a bar slot on a showing bar, a quick tile while quick settings is open). Pause polling and sampling while it is `false`, and refresh when it turns `true`. While no slot of a widget is shown, `ctx.dbus.props` isn't kept current; the latest values arrive (through `onProps`) when one is shown again. Signals always arrive. Older uQ has no `ctx.view`: treat a missing one as shown |
 | `ctx.dbus.call(method, args, cb)` | a listed method; `cb({value})` or `cb({error})`. No outputs is `null`, one is the value, several are a list |
@@ -239,6 +240,8 @@ bridge, and listed with the reason by `uqctl integrations list`.
 Checklist:
 
 - [ ] `id` equals the folder name; `uq_api = 1`; `slot` is the one you mean.
+- [ ] Every error, problem code or id has a "Copy to clipboard" button (`ctx.ErrorLine` or
+  `ctx.UqCopy` in a widget, `ErrorCard` on a Settings page, the uq-copy kit in the app's window).
 - [ ] All text goes through `ctx.UqText` (or `ctx.UqInput`); no `Text`, `Label` or imports of
       the shell's modules.
 - [ ] The widget fits its fixed slot (26 × 26 for `bar`, a 32 px row for `quick`).

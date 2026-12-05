@@ -1,0 +1,6 @@
+singleton Theme Theme.qml
+UqThemeBase UqThemeBase.qml
+UqPick UqPick.qml
+UqCopy UqCopy.qml
+UqCopyAction UqCopyAction.qml
+UqErrorLine UqErrorLine.qml

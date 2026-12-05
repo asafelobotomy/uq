@@ -110,12 +110,11 @@ ColumnLayout {
         }
     }
 
-    UqText {
+    ErrorLine {
         objectName: "vpnReport"
         visible: root.report !== ""
         Layout.fillWidth: true
         text: root.report
-        color: Theme.error
         wrapMode: Text.Wrap
     }
 }
