@@ -42,21 +42,62 @@ pub fn stock_backup(p: &Paths) -> std::path::PathBuf {
     p.main_lua.with_file_name("hyprland.lua.stock")
 }
 
+/// What the stub's last line raises when `base.lua` didn't load; uqd's recovery
+/// (`config_recover.rs`) reads the path in the brackets back out of Hyprland's config errors.
+pub const BASE_FAILED: &str = "uQ's base config didn't load (";
+
+/// The stub. `base.lua` is run with `dofile`, not `require`: Hyprland watches every file a
+/// `require` loaded and reloads when one changes, and a package update replaces `base.lua` by
+/// removing and rewriting it, so the reload found no file, stopped at line 1 and was left with
+/// no shortcuts (emergency mode). Nothing watches it now; a failure to load it is raised only
+/// after `generated.lua` has bound every shortcut, so it shows as a config error, not emergency.
 pub fn stub_contents(p: &Paths) -> String {
+    let base = lua_string(&p.base_lua.to_string_lossy());
+    let failed = lua_string(BASE_FAILED);
+    format!(
+        "-- uQ. base.lua runs with dofile, not require, so a uq package update doesn't reload Hyprland halfway.\n\
+         local uq_ok, uq_err = pcall(dofile, {base})\n\
+         require(\"./uq/generated.lua\")\n\
+         require(\"./uq/user.lua\")\n\
+         if not uq_ok then error({failed} .. {base} .. \"): \" .. tostring(uq_err), 0) end\n"
+    )
+}
+
+/// The stub uQ wrote before 0.3.72 (three `require`s). Replaced on sight: it is uQ's file, and
+/// it is what left Hyprland in emergency mode after every uq update.
+pub fn old_stub_contents(p: &Paths) -> String {
     format!(
         "require({})\nrequire(\"./uq/generated.lua\")\nrequire(\"./uq/user.lua\")\n",
         lua_string(&p.base_lua.to_string_lossy())
     )
 }
 
+/// Swap the old three-`require` stub for the current one; any other file is left alone.
+/// `Ok(true)` when it was swapped. uqd calls this at start, `uqctl setup` through [`install_stub`].
+pub fn upgrade_stub(p: &Paths) -> std::io::Result<bool> {
+    match std::fs::read_to_string(&p.main_lua) {
+        Ok(existing) if existing == old_stub_contents(p) => {
+            atomic_write(&p.main_lua, &stub_contents(p))?;
+            Ok(true)
+        }
+        Ok(_) => Ok(false),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
 /// Write the stub unless a different `hyprland.lua` exists. Never overwrites the user's file:
 /// an unedited copy of Hyprland's stock config (written by Hyprland on first start, by
 /// hyprland-welcome, or by an installer such as bindle) isn't theirs, so it is moved to
-/// `hyprland.lua.stock` and replaced.
+/// `hyprland.lua.stock` and replaced. The old three-`require` stub is uQ's too, and is updated.
 pub fn install_stub(p: &Paths) -> std::io::Result<StubOutcome> {
     let wanted = stub_contents(p);
     match std::fs::read_to_string(&p.main_lua) {
         Ok(existing) if existing == wanted => Ok(StubOutcome::Installed),
+        Ok(existing) if existing == old_stub_contents(p) => {
+            atomic_write(&p.main_lua, &wanted)?;
+            Ok(StubOutcome::Installed)
+        }
         Ok(existing) if is_stock_default(p, &existing) => {
             std::fs::rename(&p.main_lua, stock_backup(p))?;
             atomic_write(&p.main_lua, &wanted)?;

@@ -3,12 +3,44 @@ use std::fs;
 use std::path::Path;
 
 #[test]
-fn stub_requires_base_generated_user_in_order() {
+fn stub_loads_base_generated_user_in_order() {
     let p = Paths::under(Path::new("/r"));
     assert_eq!(
         stub_contents(&p),
-        "require(\"/r/share/hypr/base.lua\")\nrequire(\"./uq/generated.lua\")\nrequire(\"./uq/user.lua\")\n"
+        "-- uQ. base.lua runs with dofile, not require, so a uq package update doesn't reload Hyprland halfway.\n\
+         local uq_ok, uq_err = pcall(dofile, \"/r/share/hypr/base.lua\")\n\
+         require(\"./uq/generated.lua\")\n\
+         require(\"./uq/user.lua\")\n\
+         if not uq_ok then error(\"uQ's base config didn't load (\" .. \"/r/share/hypr/base.lua\" .. \"): \" .. tostring(uq_err), 0) end\n"
     );
+    // uq-session looks for this line to tell a uQ hyprland.lua from the user's own.
+    assert!(stub_contents(&p).contains("require(\"./uq/generated.lua\")\n"));
+}
+
+#[test]
+fn old_stub_is_upgraded_and_others_are_not() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = Paths::under(dir.path());
+    assert!(!upgrade_stub(&p).unwrap(), "no file: nothing to do");
+    fs::create_dir_all(&p.hypr_dir).unwrap();
+    fs::write(&p.main_lua, old_stub_contents(&p)).unwrap();
+    assert!(upgrade_stub(&p).unwrap());
+    assert_eq!(fs::read_to_string(&p.main_lua).unwrap(), stub_contents(&p));
+    assert!(!upgrade_stub(&p).unwrap(), "already current");
+    let edited = format!("{}-- mine\n", old_stub_contents(&p));
+    fs::write(&p.main_lua, &edited).unwrap();
+    assert!(!upgrade_stub(&p).unwrap());
+    assert_eq!(fs::read_to_string(&p.main_lua).unwrap(), edited);
+}
+
+#[test]
+fn setup_replaces_the_old_stub() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = Paths::under(dir.path());
+    fs::create_dir_all(&p.hypr_dir).unwrap();
+    fs::write(&p.main_lua, old_stub_contents(&p)).unwrap();
+    assert_eq!(install_stub(&p).unwrap(), StubOutcome::Installed);
+    assert_eq!(fs::read_to_string(&p.main_lua).unwrap(), stub_contents(&p));
 }
 
 #[test]

@@ -70,6 +70,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let dev = std::env::var_os("UQ_DEV_SESSION").is_some();
     let session = std::env::var("HYPRLAND_INSTANCE_SIGNATURE").ok();
+    // The old three-`require` hyprland.lua left Hyprland in emergency mode after every uq update
+    // (uq_core::stub::stub_contents); swap it for the current stub, which Hyprland reloads.
+    if !dev {
+        match uq_core::stub::upgrade_stub(&Paths::from_env()) {
+            Ok(true) => {
+                tracing::info!("updated ~/.config/hypr/hyprland.lua to the current uQ stub")
+            }
+            Ok(false) => {}
+            Err(e) => {
+                tracing::warn!("[HYPR-005] updating hyprland.lua to the current uQ stub: {e}")
+            }
+        }
+    }
     let mut desktop = Desktop::new(
         Paths::from_env(),
         Arc::new(Hyprland::from_env()),

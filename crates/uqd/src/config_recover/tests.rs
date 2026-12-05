@@ -206,3 +206,52 @@ async fn waiting_for_a_file_gives_up_and_a_second_wait_does_not_double_up() {
         "gave up"
     );
 }
+
+#[test]
+fn the_stubs_own_report_names_base_lua() {
+    // What the current stub raises when dofile can't run base.lua (uq_core::stub).
+    let errs = vec![format!(
+        "{BASE_FAILED}/usr/share/uq/hypr/base.lua): cannot open /usr/share/uq/hypr/base.lua"
+    )];
+    assert_eq!(failed_modules(&errs), vec!["/usr/share/uq/hypr/base.lua"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_same_version_is_recovered_again_after_a_clean_reload() {
+    // A downgrade, then the newer version again, or a reinstall: one version seen twice.
+    let (dir, mut d, comp) = desktop();
+    let base = dir.path().join("base.lua");
+    std::fs::write(&base, "").unwrap();
+    set_errors(&comp, missing(&base));
+    d.config_reloaded().await;
+    tokio::time::sleep(SETTLE).await;
+    assert_eq!(reloads(&comp), 1);
+    set_errors(&comp, vec![]);
+    d.config_reloaded().await;
+    set_errors(&comp, missing(&base));
+    d.config_reloaded().await;
+    tokio::time::sleep(SETTLE).await;
+    assert_eq!(
+        reloads(&comp),
+        2,
+        "a clean reload came between: recovered again"
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_long_package_transaction_does_not_use_up_the_wait() {
+    let (dir, mut d, comp) = desktop();
+    let base = dir.path().join("base.lua");
+    std::fs::write(&d.recover.busy, "").unwrap();
+    set_errors(&comp, missing(&base));
+    d.config_reloaded().await;
+    tokio::time::sleep(WATCH_FOR * 3).await;
+    assert!(
+        d.recover.watching.load(std::sync::atomic::Ordering::SeqCst),
+        "still waiting"
+    );
+    std::fs::write(&base, "").unwrap();
+    std::fs::remove_file(&d.recover.busy).unwrap();
+    tokio::time::sleep(SETTLE).await;
+    assert_eq!(reloads(&comp), 1, "pacman done, the file is back: reloaded");
+}
