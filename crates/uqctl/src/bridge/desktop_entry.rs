@@ -84,13 +84,13 @@ impl Dirs {
         .with_runtime(get("XDG_RUNTIME_DIR").map(PathBuf::from))
     }
 
-    fn all(&self) -> impl Iterator<Item = &PathBuf> {
-        self.home.iter().chain(&self.system)
+    fn all(&self) -> Vec<PathBuf> {
+        self.home.iter().chain(&self.system).cloned().collect()
     }
 
+    /// The entry file for `id` (see [`id_file_names`]).
     pub(super) fn find(&self, id: &str) -> Option<PathBuf> {
-        let file = normalise_id(id);
-        self.all().map(|d| d.join(&file)).find(|p| p.is_file())
+        find_in_dirs(&self.all(), id, |p| p.is_file().then_some(())).map(|(p, ())| p)
     }
 }
 

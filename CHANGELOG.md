@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.73] - 2026-12-05
+
+Telegram opens again.
+
+### Fixed
+
+- **Apps whose id ends in `.desktop` open again.** Telegram's id is `org.telegram.desktop` (its file is `org.telegram.desktop.desktop`). The app menu and look=see>do_ pass ids without the `.desktop` suffix, and uQ took one that already ended in `.desktop` as a file name, so it looked for a file called `org.telegram.desktop` and said "Couldn't open Telegram: no app called org.telegram.desktop". uQ now tries the id as written, then with `.desktop` added. The same fix covers app actions in the right-click menu, Startup apps and session restore.
+
 ## [0.3.72] - 2026-12-05
 
 Updating uq no longer leaves Hyprland in emergency mode.

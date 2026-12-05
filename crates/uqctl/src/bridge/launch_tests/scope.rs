@@ -60,6 +60,31 @@ fn desktop_id_plans_scope_and_records() {
     assert_eq!(p.record.as_deref(), Some("org.a.B"));
 }
 
+/// Telegram's id is `org.telegram.desktop` (file `org.telegram.desktop.desktop`): an id that
+/// already ends in `.desktop` must still find its file, and a real `x.desktop` id still works.
+#[test]
+fn id_ending_in_desktop_finds_its_file() {
+    let entry = "[Desktop Entry]\nType=Application\nExec=Telegram -- %u\nName=Telegram\n";
+    let (_t, d) = dirs_with(&[
+        ("org.telegram.desktop.desktop", entry),
+        ("t.desktop", entry),
+    ]);
+    let go = |id: &str| {
+        let args = json!({ "desktop_id": id });
+        plan(Some(&args), &d, 1, &RunState::default(), None, None)
+    };
+    let p = go("org.telegram.desktop").unwrap();
+    assert!(p.command.ends_with("-- 'Telegram' '--'"), "{}", p.command);
+    assert_eq!(p.record.as_deref(), Some("org.telegram.desktop"));
+    assert!(go("org.telegram.desktop.desktop").is_ok());
+    assert!(go("t.desktop").is_ok());
+    assert!(go("t").is_ok());
+    assert_eq!(
+        go("org.nope.desktop").unwrap_err(),
+        "no app called org.nope.desktop"
+    );
+}
+
 #[test]
 fn argv_and_run_id_and_junk() {
     let d = Dirs::new(None, vec![]);

@@ -174,6 +174,21 @@ fn desktop_ids_refuse_traversal() {
     assert!(valid_desktop_id("code"));
     assert_eq!(normalise_id("code"), "code.desktop");
     assert_eq!(normalise_id("code.desktop"), "code.desktop");
+    assert_eq!(id_file_names("code"), ["code.desktop"]);
+    assert_eq!(
+        id_file_names("org.telegram.desktop"),
+        ["org.telegram.desktop", "org.telegram.desktop.desktop"]
+    );
+}
+
+#[test]
+fn override_source_accepts_an_id_ending_in_desktop() {
+    let sys = vec![PathBuf::from("/usr/share/applications")];
+    let src = "/usr/share/applications/org.telegram.desktop.desktop";
+    assert_eq!(
+        valid_override_source(None, &sys, "org.telegram.desktop", src),
+        Some(PathBuf::from(src))
+    );
 }
 
 #[test]

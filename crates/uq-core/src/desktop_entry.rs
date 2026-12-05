@@ -196,6 +196,32 @@ pub fn normalise_id(id: &str) -> String {
     }
 }
 
+/// The file names `id` may name, in lookup order. Ids from Quickshell drop the `.desktop`
+/// suffix, so an app whose id itself ends in `.desktop` (Telegram's `org.telegram.desktop`)
+/// arrives looking normalised: its file is tried as written first, then with `.desktop` added.
+pub fn id_file_names(id: &str) -> Vec<String> {
+    if id.ends_with(".desktop") {
+        vec![id.to_string(), format!("{id}.desktop")]
+    } else {
+        vec![format!("{id}.desktop")]
+    }
+}
+
+/// The first of `id`'s file names found in `dirs` (folders in lookup order), for which `read`
+/// gives a value.
+pub fn find_in_dirs<T>(
+    dirs: &[PathBuf],
+    id: &str,
+    mut read: impl FnMut(&Path) -> Option<T>,
+) -> Option<(PathBuf, T)> {
+    id_file_names(id).iter().find_map(|f| {
+        dirs.iter().find_map(|d| {
+            let p = d.join(f);
+            read(&p).map(|t| (p, t))
+        })
+    })
+}
+
 /// A desktop id that is safe to join onto a directory: `valid_pinned_id` once normalised, with
 /// no leading `.` and no `..`.
 pub fn valid_desktop_id(id: &str) -> bool {
@@ -217,11 +243,11 @@ pub fn valid_override_source(
         return None;
     }
     let path = PathBuf::from(source);
-    let file = normalise_id(id);
+    let files = id_file_names(id);
     system
         .iter()
         .filter(|d| home != Some(d.as_path()))
-        .any(|d| d.join(&file) == path)
+        .any(|d| files.iter().any(|f| d.join(f) == path))
         .then_some(path)
 }
 
