@@ -58,6 +58,11 @@ Rectangle {
                 }
             }
         }
+        UqCopy {
+            objectName: "copy"
+            copyText: card.lines.join("\n")
+            Layout.alignment: Qt.AlignTop
+        }
         QQC2.ToolButton {
             objectName: "close"
             text: "Close"

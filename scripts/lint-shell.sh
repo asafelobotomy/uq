@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fails (exit 1, listing file:line) if any .qml/.js under shell/, lock/ or greeter/, other than shell/core/UqText.qml,
-# shell/core/UqInput.qml and shell/notif/builtin/NotifBody.qml,
+# shell/core/UqInput.qml, shell/core/UqCopy.qml (an invisible plain-text TextEdit, only its way to
+# the clipboard; nothing is ever shown in it) and shell/notif/builtin/NotifBody.qml,
 #   - instantiates Text, Label, TextEdit or TextInput (qualified, aliased, inline, or with the
 #     brace on the next line), or
 #   - calls Qt.createQmlObject.
@@ -17,7 +18,7 @@ dirs=()
 for d in shell lock greeter; do [ -d "$d" ] && dirs+=("$d"); done
 [ ${#dirs[@]} = 0 ] && exit 0
 mapfile -t files < <(find "${dirs[@]}" -type f \( -name '*.qml' -o -name '*.js' \) ! -path 'shell/core/UqText.qml' \
-    ! -path 'shell/core/UqInput.qml' ! -path 'shell/notif/builtin/NotifBody.qml' | sort)
+    ! -path 'shell/core/UqInput.qml' ! -path 'shell/core/UqCopy.qml' ! -path 'shell/notif/builtin/NotifBody.qml' | sort)
 [ ${#files[@]} = 0 ] && exit 0
 
 hits=$(qml_lint_hits "${files[@]}")

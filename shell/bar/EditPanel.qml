@@ -166,10 +166,9 @@ PanelWindow {
                     : panel.hiddenCount + " islands don't fit on this screen. Make others smaller or remove some."
                 color: Theme.warning
             }
-            UqText {
+            ErrorLine {
                 visible: BarLayout.error !== ""
                 text: BarLayout.error
-                color: Theme.error
             }
             RowLayout {
                 spacing: Theme.gapIn

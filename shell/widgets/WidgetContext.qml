@@ -6,6 +6,8 @@ import "../logic/widgets.js" as W
 //
 //   ctx.Theme (also ctx.theme)   the design tokens (the shell's Theme)
 //   ctx.UqText, ctx.UqInput      Components: the shell's plain-text label and input
+//   ctx.ErrorLine, ctx.UqCopy    Components: an error line with a "Copy to clipboard" button
+//                                (text, copyText), and that button alone (copyText); uQ 0.3.71+
 //   ctx.slot                     "bar" or "quick"
 //   ctx.view.shown               true while the slot is on screen: pause polling and sampling
 //                                while it is false (ctx.view may be missing on an older uQ)
@@ -65,6 +67,12 @@ QtObject {
     }
     readonly property Component uqInput: Component {
         UqInput {}
+    }
+    readonly property Component errorLine: Component {
+        ErrorLine {}
+    }
+    readonly property Component uqCopy: Component {
+        UqCopy {}
     }
 
     // Start a fresh load: no handlers, no props, older answers ignored.
@@ -158,13 +166,15 @@ QtObject {
         }
     }
 
-    // What the widget sees as `ctx`. A plain object, so it can carry Theme, UqText and UqInput
+    // What the widget sees as `ctx`. A plain object, so it can carry Theme, UqText, UqInput, ErrorLine and UqCopy
     // under the names the spec gives them.
     readonly property var api: ({
         Theme: Theme,
         theme: Theme,
         UqText: ctx.uqText,
         UqInput: ctx.uqInput,
+        ErrorLine: ctx.errorLine,
+        UqCopy: ctx.uqCopy,
         slot: ctx.slot,
         view: ctx.view,
         dbus: ctx.dbus,

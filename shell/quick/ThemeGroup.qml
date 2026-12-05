@@ -262,12 +262,11 @@ ColumnLayout {
         }
     }
 
-    UqText {
+    ErrorLine {
         objectName: "themeReport"
         visible: root.report !== ""
         Layout.fillWidth: true
         text: root.report
-        color: Theme.error
         wrapMode: Text.Wrap
     }
 }

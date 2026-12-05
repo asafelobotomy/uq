@@ -114,10 +114,9 @@ IslandPopup {
                     pop.hide();
                 }
             }
-            UqText {
+            ErrorLine {
                 visible: BarLayout.error !== ""
                 text: BarLayout.error
-                color: Theme.error
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }

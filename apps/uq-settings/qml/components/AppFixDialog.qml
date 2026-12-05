@@ -374,20 +374,18 @@ Kirigami.Dialog {
             Layout.leftMargin: Kirigami.Units.gridUnit * 2
         }
 
-        UqLabel {
+        ErrorLine {
             objectName: "fixProblem"
             visible: dialog.touched && dialog.problem !== ""
             text: "This fix can't be saved yet: " + dialog.problem
-            color: Kirigami.Theme.negativeTextColor
             wrapMode: Text.Wrap
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.largeSpacing
         }
-        UqLabel {
+        ErrorLine {
             objectName: "saveError"
             visible: dialog.saveError !== ""
             text: dialog.saveError
-            color: Kirigami.Theme.negativeTextColor
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }

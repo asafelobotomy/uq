@@ -86,12 +86,11 @@ SettingsTab {
                 Layout.minimumWidth: Kirigami.Units.gridUnit * 3
             }
         }
-        UqLabel {
+        ErrorLine {
             objectName: "nightError"
             visible: pm.error !== ""
             text: pm.error
             wrapMode: Text.Wrap
-            color: Kirigami.Theme.negativeTextColor
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.largeSpacing
             Layout.rightMargin: Kirigami.Units.largeSpacing

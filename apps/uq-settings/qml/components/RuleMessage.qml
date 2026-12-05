@@ -88,6 +88,11 @@ Rectangle {
                 }
             }
         }
+        UqCopy {
+            objectName: "copy"
+            copyText: card.negative ? card.shown.join("\n") : ""
+            Layout.alignment: Qt.AlignTop
+        }
         QQC2.ToolButton {
             objectName: "close"
             visible: card.closable
