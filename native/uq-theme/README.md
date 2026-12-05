@@ -4,7 +4,10 @@ Makes a native app (Qt 6 C++ or Rust) follow the uQ theme live. One copy of the 
 uQ's `tokens.json` and follows it with a file watch, instead of one per app. Web apps (Tauri,
 Electron) use [`web/uq-tokens`](../../web/uq-tokens) instead.
 
-Version: **1.1.0** (the first lines of each file say `uq-theme 1.1.0`). 1.1.0 added `motion`, the
+Version: **1.2.0** (the first lines of each file say `uq-theme 1.2.0`). 1.2.0: inside a Flatpak
+(`$FLATPAK_ID` set) the file is the host's (`$HOST_XDG_STATE_HOME`, else `~/.local/state`), not
+the app's own under `~/.var/app`; the app needs `--filesystem=~/.local/state/uq:ro` (the folder
+above `theme/`, which uqd swaps on every change). 1.1.0 added `motion`, the
 KDE colour-scheme follower (`uqkdetheme.*`) and the Python reader (`uq_theme.py`).
 
 | File | For | Needs |
@@ -106,7 +109,7 @@ them in your repo's `uq/native.toml` and run `scripts/check-uq-native.sh` in CI 
 and bumps the pin. The older per-kit script still works:
 
 ```sh
-scripts/check-uq-theme.sh 1.1.0 src/uq_theme.rs
+scripts/check-uq-theme.sh 1.2.0 src/uq_theme.rs
 ```
 
 Changing these files here: bump the version on the first line of all six, run `./gen-check.sh` and

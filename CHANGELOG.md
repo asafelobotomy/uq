@@ -10,6 +10,7 @@ All notable changes to uQ are listed here. The format follows
 ### Fixed
 
 - **Flatpak apps keep following the theme after it changes.** uQ gave Flatpak apps read-only access to `~/.local/state/uq/theme`, but uqd swaps in a new `theme/` folder on every change, so an app that was already open kept seeing the old, deleted one until it restarted. The global Flatpak override now grants the folder above it (`~/.local/state/uq`, read-only) and takes out the old entry uQ wrote. Any entry you wrote yourself is kept.
+- **App kits for Flatpak builds: uq-theme 1.2.0 and uq-consts 1.2.0.** Inside a Flatpak an app's `$XDG_STATE_HOME` is its own folder under `~/.var/app`, so a Flatpak build of a uQ app looked for the theme there and never found it. The kits now read the host's folder (`$HOST_XDG_STATE_HOME`, else `~/.local/state`) when `$FLATPAK_ID` is set. Outside Flatpak nothing changes.
 
 ## [0.3.70] - 2026-12-04
 

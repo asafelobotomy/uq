@@ -1,4 +1,4 @@
-"""uq-consts 1.1.0
+"""uq-consts 1.2.0
 
 The values uQ, Bindle and uQ's native apps share. Generated from uQ's
 native/uq-consts/consts.toml by gen.py: vendor this file unchanged. Standard library only.
@@ -7,7 +7,7 @@ native/uq-consts/consts.toml by gen.py: vendor this file unchanged. Standard lib
 import os
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 STATE_UQ_DIR = "uq"  # relative to state_home()
 STATE_THEME_DIR = "uq/theme"  # relative to state_home()
@@ -17,6 +17,9 @@ CACHE_QUICKSHELL_CRASHES_DIR = "quickshell/crashes"  # relative to cache_home()
 
 
 def _base(env, var, home_rel):
+    # Inside a Flatpak ($FLATPAK_ID set) the host's folder, where uQ writes.
+    if env.get("FLATPAK_ID"):
+        var = "HOST_" + var
     v = env.get(var, "")
     if os.path.isabs(v):
         return Path(v)

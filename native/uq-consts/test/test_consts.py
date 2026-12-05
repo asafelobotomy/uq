@@ -18,6 +18,11 @@ class Python(unittest.TestCase):
     def test_absolute_state_home_wins(self):
         self.assertEqual(uq_consts.state_home({"HOME": "/h", "XDG_STATE_HOME": "/st"}), Path("/st"))
 
+    def test_flatpak_uses_the_hosts_state_home(self):
+        env = {"HOME": "/h", "FLATPAK_ID": "x.y", "XDG_STATE_HOME": "/h/.var/app/x.y/.local/state"}
+        self.assertEqual(uq_consts.state_home(env), Path("/h/.local/state"))
+        self.assertEqual(uq_consts.state_home({**env, "HOST_XDG_STATE_HOME": "/st"}), Path("/st"))
+
     def test_relative_state_home_is_ignored(self):
         for v in ("", "rel"):
             self.assertEqual(uq_consts.state_home({"HOME": "/h", "XDG_STATE_HOME": v}), Path("/h/.local/state"))
@@ -62,6 +67,9 @@ class Shell(unittest.TestCase):
         self.assertEqual(self.run_sh("uq_tokens", {"HOME": "/h"}), "/h/.local/state/uq/theme/tokens.json")
         self.assertEqual(self.run_sh("uq_tokens", {"HOME": "/h", "XDG_STATE_HOME": "/st"}), "/st/uq/theme/tokens.json")
         self.assertEqual(self.run_sh("uq_tokens", {"HOME": "/h", "XDG_STATE_HOME": "rel"}), "/h/.local/state/uq/theme/tokens.json")
+        fp = {"HOME": "/h", "FLATPAK_ID": "x.y", "XDG_STATE_HOME": "/h/.var/app/x.y/.local/state"}
+        self.assertEqual(self.run_sh("uq_tokens", fp), "/h/.local/state/uq/theme/tokens.json")
+        self.assertEqual(self.run_sh("uq_tokens", {**fp, "HOST_XDG_STATE_HOME": "/st"}), "/st/uq/theme/tokens.json")
         self.assertEqual(self.run_sh('printf %s "$UQ_INSTALL_PAGES_DIR $UQ_PALETTE_DARK_BG"', {}),
                          f"{SRC['install']['pages_dir']} {SRC['palette']['dark']['bg']}")
 

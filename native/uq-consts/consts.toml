@@ -8,7 +8,7 @@
 # Versioning: adding a value is a minor bump, changing or removing one is a major bump. Bump
 # `version`, run gen.py and gen-check.sh, and commit the outputs with it.
 
-version = "1.1.0"
+version = "1.2.0"
 
 # Per-user paths, relative to a base directory. `state` paths sit under $XDG_STATE_HOME when it
 # is an absolute path, else ~/.local/state (a relative XDG_STATE_HOME is ignored, as the XDG spec

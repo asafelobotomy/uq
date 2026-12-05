@@ -1,4 +1,4 @@
-// uq-theme 1.1.0
+// uq-theme 1.2.0
 //
 // uQ's theme tokens ($XDG_STATE_HOME/uq/theme/tokens.json, written by uqd) for a Qt 6 app, and a
 // live follow of that file. Vendor uqtheme.h and uqtheme.cpp unchanged (see uQ's
