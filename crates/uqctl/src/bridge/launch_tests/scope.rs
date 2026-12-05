@@ -57,7 +57,7 @@ fn desktop_id_plans_scope_and_records() {
         p.command,
         "systemd-run --user --scope --collect --slice=app.slice --unit=app-uq-org_a_B-00000001 -- 'b' '--x'"
     );
-    assert_eq!(p.record.as_deref(), Some("org.a.B"));
+    assert_eq!(p.record.as_deref(), Some("org.a.B.desktop"));
 }
 
 /// Telegram's id is `org.telegram.desktop` (file `org.telegram.desktop.desktop`): an id that
@@ -75,7 +75,12 @@ fn id_ending_in_desktop_finds_its_file() {
     };
     let p = go("org.telegram.desktop").unwrap();
     assert!(p.command.ends_with("-- 'Telegram' '--'"), "{}", p.command);
-    assert_eq!(p.record.as_deref(), Some("org.telegram.desktop"));
+    assert_eq!(p.record.as_deref(), Some("org.telegram.desktop.desktop"));
+    assert!(
+        p.command.contains("--unit=app-uq-org_telegram_desktop-"),
+        "{}",
+        p.command
+    );
     assert!(go("org.telegram.desktop.desktop").is_ok());
     assert!(go("t.desktop").is_ok());
     assert!(go("t").is_ok());

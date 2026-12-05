@@ -19,14 +19,8 @@ pub fn desktop_file_installed(id: &str, data_dirs: &[PathBuf]) -> bool {
     if !valid_pinned_id(id) {
         return false;
     }
-    let file = if id.ends_with(".desktop") {
-        id.to_string()
-    } else {
-        format!("{id}.desktop")
-    };
-    data_dirs
-        .iter()
-        .any(|d| d.join("applications").join(&file).is_file())
+    let apps: Vec<PathBuf> = data_dirs.iter().map(|d| d.join("applications")).collect();
+    uq_core::desktop_entry::find_in_dirs(&apps, id, |p| p.is_file().then_some(())).is_some()
 }
 
 /// `$XDG_DATA_HOME` (default `~/.local/share`) followed by `$XDG_DATA_DIRS`

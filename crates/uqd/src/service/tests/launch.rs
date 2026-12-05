@@ -152,4 +152,7 @@ fn desktop_file_lookup() {
     assert!(desktop_file_installed("foo", &dirs));
     assert!(!desktop_file_installed("bar.desktop", &dirs));
     assert!(!desktop_file_installed("../foo", &dirs));
+    // Telegram's id ends in .desktop; its file is org.telegram.desktop.desktop.
+    fs::write(apps.join("org.telegram.desktop.desktop"), "").unwrap();
+    assert!(desktop_file_installed("org.telegram.desktop", &dirs));
 }

@@ -14,6 +14,7 @@ Telegram opens again.
 ### Fixed
 
 - **Apps whose id ends in `.desktop` open again.** Telegram's id is `org.telegram.desktop` (its file is `org.telegram.desktop.desktop`). The app menu and look=see>do_ pass ids without the `.desktop` suffix, and uQ took one that already ended in `.desktop` as a file name, so it looked for a file called `org.telegram.desktop` and said "Couldn't open Telegram: no app called org.telegram.desktop". uQ now tries the id as written, then with `.desktop` added. The same fix covers app actions in the right-click menu, Startup apps and session restore.
+- **Such apps also get their launch counts, per-app fixes and scopes right.** A launch is now recorded, matched to its Compatibility fix and named under the installed file's name, so Telegram's launches count towards its place in the menu (they were counted as `org.telegram` and pruned at login) and a fix set for it in Settings applies.
 
 ## [0.3.72] - 2026-12-05
 

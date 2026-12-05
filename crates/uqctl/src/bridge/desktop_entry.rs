@@ -92,6 +92,14 @@ impl Dirs {
     pub(super) fn find(&self, id: &str) -> Option<PathBuf> {
         find_in_dirs(&self.all(), id, |p| p.is_file().then_some(())).map(|(p, ())| p)
     }
+
+    /// The installed entry's file name for `id`: `org.telegram.desktop` gives
+    /// `org.telegram.desktop.desktop`, `code` gives `code.desktop`. Launches, fixes, scopes and
+    /// launch counts all key on this, so an id with or without `.desktop` lands on one app.
+    pub(super) fn file_id(&self, id: &str) -> Option<String> {
+        let path = self.find(id)?;
+        path.file_name()?.to_str().map(String::from)
+    }
 }
 
 pub(super) fn binary_exists(name: &str) -> bool {

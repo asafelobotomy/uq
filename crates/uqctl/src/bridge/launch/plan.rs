@@ -186,6 +186,10 @@ pub fn plan(
     }
     // The order is fixed (F2): the file (R19), TryExec, Exec, the terminal, the fix, the scope.
     let (path, entry, fix) = resolve(dirs, id, fix)?;
+    // From here on the id is the file's name (`org.telegram.desktop` is
+    // `org.telegram.desktop.desktop`), so fixes, scopes and launch counts find the right app.
+    let file_id = dirs.file_id(id).unwrap_or_else(|| normalise_id(id));
+    let id = file_id.as_str();
     if let Some(t) = &entry.try_exec
         && !binary_exists(t)
     {
@@ -202,7 +206,7 @@ pub fn plan(
         argv.splice(0..0, terminal_prefix(dirs, terminal));
     }
     // A fix that can't be applied safely is left out: the app still starts (Review Focus 5).
-    let argv = uq_core::compat::launch::argv(fix, &normalise_id(id), argv.clone()).unwrap_or(argv);
+    let argv = uq_core::compat::launch::argv(fix, id, argv.clone()).unwrap_or(argv);
     Ok(Plan {
         command: scope_command(id.strip_suffix(".desktop").unwrap_or(id), &argv, rand),
         record: Some(id.to_string()),
