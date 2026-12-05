@@ -10,20 +10,33 @@
 //! once they are all there, have stopped changing, and no pacman transaction is running
 //! (Hyprland reloads when a file goes, not when it comes back, and a big package takes seconds
 //! to unpack). Each version of a file (its modification time and size) gets one recovery
-//! reload at most, so a file that is really broken can't make a reload loop.
+//! reload at most until a reload comes through clean, so a file that is really broken can't make
+//! a reload loop, and the same version installed again later (a downgrade, a reinstall) is still
+//! recovered. Time spent waiting for pacman doesn't count against [`WATCH_FOR`].
+//!
+//! Since 0.3.72 the stub runs `base.lua` with `dofile`, so a package update no longer makes
+//! Hyprland reload at all; this stays for the old stub (until `uqctl setup` or uqd replaces it)
+//! and for a reload that happens to land while a package is replacing the file. The new stub
+//! reports a failed `base.lua` as `uQ's base config didn't load (<path>): …`.
 
 use crate::service::Desktop;
 use std::collections::HashSet;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
+use uq_core::stub::BASE_FAILED;
 
 /// How often to look at the files.
 pub(crate) const WATCH_EVERY: Duration = Duration::from_secs(1);
 
-/// How long to keep looking before giving up (the file really is gone, or it is the user's).
+/// How long to keep looking, pacman's time aside, before giving up (the file really is gone, or
+/// it is the user's).
 pub(crate) const WATCH_FOR: Duration = Duration::from_secs(120);
+
+/// The longest wait in all, pacman's time included.
+pub(crate) const WATCH_MAX: Duration = Duration::from_secs(30 * 60);
 
 /// Module names worth looking at; anything longer is not one of uQ's paths.
 const MAX_NAME: usize = 1024;
@@ -31,8 +44,10 @@ const MAX_NAME: usize = 1024;
 /// pacman's lock: there while a transaction runs.
 const PACMAN_LOCK: &str = "/var/lib/pacman/db.lck";
 
-/// One version of a file: where it is, when it was last written and how big it is.
-type Stamp = (PathBuf, SystemTime, u64);
+/// One version of a file: where it is, its inode, when it was last written and how big it is.
+/// pacman writes every file it installs to a new inode, so a reinstall of the same version (same
+/// time and size from the package) is a new version here too.
+type Stamp = (PathBuf, u64, SystemTime, u64);
 
 /// What uqd remembers between reloads.
 #[derive(Debug)]
@@ -79,12 +94,14 @@ pub(crate) fn missing_modules(errors: &[String]) -> Vec<String> {
 }
 
 /// Every module a `require` failed on: missing ones, and the ones Hyprland reports as
-/// `require("<name>"): <error>` (a file that is there but didn't load), without repeats.
+/// `require("<name>"): <error>` (a file that is there but didn't load), and the `base.lua` the
+/// stub reports as [`BASE_FAILED`], without repeats.
 pub(crate) fn failed_modules(errors: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for n in missing_modules(errors)
         .into_iter()
         .chain(quoted(errors, "require(\"", "\"):"))
+        .chain(quoted(errors, BASE_FAILED, "): "))
     {
         if !out.contains(&n) {
             out.push(n);
@@ -121,14 +138,15 @@ fn stamps(files: &[PathBuf]) -> Option<Vec<Stamp>> {
         .iter()
         .map(|f| {
             let m = std::fs::metadata(f).ok().filter(|m| m.is_file())?;
-            Some((f.clone(), m.modified().ok()?, m.len()))
+            Some((f.clone(), m.ino(), m.modified().ok()?, m.len()))
         })
         .collect()
 }
 
 impl Desktop {
     /// Watch `files` until they are all there and unchanged for one look, with no package
-    /// transaction running, then reload once; give up after [`WATCH_FOR`].
+    /// transaction running, then reload once; give up after [`WATCH_FOR`] of looking (time while
+    /// pacman runs aside) or [`WATCH_MAX`] in all.
     fn watch_files(&self, files: Vec<PathBuf>) {
         if self.recover.watching.swap(true, Ordering::SeqCst) {
             return;
@@ -139,13 +157,28 @@ impl Desktop {
         let busy = self.recover.busy.clone();
         tokio::spawn(async move {
             let looks = WATCH_FOR.as_secs() / WATCH_EVERY.as_secs().max(1);
+            let most = WATCH_MAX.as_secs() / WATCH_EVERY.as_secs().max(1);
             let mut last: Option<Vec<Stamp>> = None;
-            for _ in 0..looks {
+            let (mut idle, mut all) = (0, 0);
+            loop {
+                if idle >= looks || all >= most {
+                    tracing::warn!(
+                        "[HYPR-005] gave up waiting for the config files Hyprland failed to load: {}",
+                        files
+                            .iter()
+                            .map(|f| f.display().to_string())
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    );
+                    break;
+                }
                 tokio::time::sleep(WATCH_EVERY).await;
+                all += 1;
                 if busy.exists() {
                     last = None;
                     continue;
                 }
+                idle += 1;
                 let now = stamps(&files);
                 if now.is_none() || now != last {
                     last = now;
@@ -164,6 +197,14 @@ impl Desktop {
                     );
                     if let Err(e) = comp.reload().await {
                         tracing::warn!("[HYPR-003] reloading Hyprland: {e}");
+                    } else if comp
+                        .config_errors()
+                        .await
+                        .is_ok_and(|e| failed_modules(&e).is_empty())
+                    {
+                        // It worked: forget the versions, as after any clean reload (its event
+                        // can be folded into the same second as a later failed one).
+                        tried.lock().unwrap_or_else(|e| e.into_inner()).clear();
                     }
                 }
                 break;
@@ -184,6 +225,12 @@ impl Desktop {
         };
         let files = failed_files(&errors, &self.paths.hypr_dir);
         if files.is_empty() {
+            // A clean reload: any version may have its one recovery reload again.
+            self.recover
+                .tried
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .clear();
             return;
         }
         if let Some(now) = stamps(&files) {

@@ -7,10 +7,21 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.72] - 2026-12-05
+
+Updating uq no longer leaves Hyprland in emergency mode.
+
 ### Fixed
 
+- **An update of uq (bindleUP, paru, pacman) no longer drops every shortcut.** Hyprland reloads whenever a file its config `require`d changes, and pacman replaces `/usr/share/uq/hypr/base.lua` by removing it and writing it again, so each update reloaded into a missing file, stopped at the first line and kept only Hyprland's three emergency shortcuts. uqd's recovery (HYPR-005) could miss it, and it never came back for a version it had already reloaded for, such as a reinstall or a downgrade and upgrade in one session. `~/.config/hypr/hyprland.lua` now runs `base.lua` with `dofile`, which Hyprland doesn't watch, so an update doesn't reload Hyprland at all; the new `base.lua` is read at the next reload or login. If a reload ever finds `base.lua` missing, the error is raised after `generated.lua` has bound every shortcut, so it shows as a config error and uqd reloads once the file is back, instead of emergency mode.
+- **The old `hyprland.lua` is replaced for you.** uqd (at login) and `uqctl setup` (which bindleUP runs after a uq update) swap the old three-line file for the new one when it is exactly uQ's; a file you edited is left alone.
+- **uqd's recovery is sturdier.** A file pacman wrote again counts as a new version even with the same time and size (it is a new inode), its once-per-version memory is cleared after every clean reload, time spent waiting for pacman no longer counts against its two minutes, and it logs when it gives up.
 - **Flatpak apps keep following the theme after it changes.** uQ gave Flatpak apps read-only access to `~/.local/state/uq/theme`, but uqd swaps in a new `theme/` folder on every change, so an app that was already open kept seeing the old, deleted one until it restarted. The global Flatpak override now grants the folder above it (`~/.local/state/uq`, read-only) and takes out the old entry uQ wrote. Any entry you wrote yourself is kept.
 - **App kits for Flatpak builds: uq-theme 1.2.0 and uq-consts 1.2.0.** Inside a Flatpak an app's `$XDG_STATE_HOME` is its own folder under `~/.var/app`, so a Flatpak build of a uQ app looked for the theme there and never found it. The kits now read the host's folder (`$HOST_XDG_STATE_HOME`, else `~/.local/state`) when `$FLATPAK_ID` is set. Outside Flatpak nothing changes.
+
+### Tests
+
+- `tests/live/upgrade-in-container.sh` (CI job `upgrade`): real pacman upgrades, downgrades and reinstalls of a package owning `base.lua` under a real Hyprland 0.57 with this checkout's uqd. With the new file the shortcuts never drop; with the old one uqd brings them back after every update; a reload while `base.lua` is missing keeps the shortcuts.
 
 ## [0.3.71] - 2026-12-05
 
