@@ -357,20 +357,18 @@ Kirigami.Dialog {
             }
         }
 
-        UqLabel {
+        ErrorLine {
             objectName: "previewError"
             visible: editor.kind === "window" && editor.previewResult.valid === false && String(editor.previewResult.error || "") !== ""
             text: "This rule can't be saved yet: " + String(editor.previewResult.error || "")
-            color: Kirigami.Theme.negativeTextColor
             wrapMode: Text.Wrap
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.largeSpacing
         }
-        UqLabel {
+        ErrorLine {
             objectName: "saveError"
             visible: editor.saveError !== ""
             text: editor.saveError
-            color: Kirigami.Theme.negativeTextColor
             wrapMode: Text.Wrap
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.largeSpacing

@@ -362,12 +362,11 @@ Kirigami.Dialog {
             }
         }
 
-        UqLabel {
+        ErrorLine {
             objectName: "problems"
             visible: (editor.shown.problems || []).length > 0
             text: (editor.shown.problems || []).map(p => String(p)).join("\n")
             wrapMode: Text.Wrap
-            color: Kirigami.Theme.negativeTextColor
             Layout.fillWidth: true
         }
         UqLabel {
@@ -377,12 +376,11 @@ Kirigami.Dialog {
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }
-        UqLabel {
+        ErrorLine {
             objectName: "saveError"
             visible: editor.saveError !== ""
             text: editor.saveError
             wrapMode: Text.Wrap
-            color: Kirigami.Theme.negativeTextColor
             Layout.fillWidth: true
         }
     }

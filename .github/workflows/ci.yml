@@ -86,7 +86,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install Rust, Qt and CMake
-        run: pacman -Syu --noconfirm --needed rust qt6-base qt6-declarative python-pyqt6 cmake gcc make git
+        run: pacman -Syu --noconfirm --needed rust qt6-base qt6-declarative python-pyqt6 kirigami cmake gcc make git
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -106,6 +106,10 @@ jobs:
           cmake --build /tmp/uqwheel-build
           QT_QPA_PLATFORM=offscreen ctest --test-dir /tmp/uqwheel-build --output-on-failure
           QT_QPA_PLATFORM=offscreen python3 native/uq-wheel/test/test_uq_wheel.py
+      - name: uq-copy (copy any error, code or id)
+        run: |
+          QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-copy/test/qml
+          QT_QPA_PLATFORM=offscreen python3 native/uq-copy/test/test_uq_copy.py
       - name: check-uq-theme.sh is up to date
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"

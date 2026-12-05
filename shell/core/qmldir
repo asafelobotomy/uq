@@ -20,4 +20,6 @@ LauncherStateIo 1.0 LauncherStateIo.qml
 UqBackdrop 1.0 UqBackdrop.qml
 UqCard 1.0 UqCard.qml
 UqPick 1.0 UqPick.qml
+UqCopy 1.0 UqCopy.qml
+ErrorLine 1.0 ErrorLine.qml
 ScrollHint 1.0 ScrollHint.qml

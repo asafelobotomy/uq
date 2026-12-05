@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fails (exit 1, listing file:line) if any .qml/.js under apps/uq-settings/qml, other than
-# qml/components/UqLabel.qml, instantiates Text, Label, TextEdit or TextInput, or calls
+# qml/components/UqLabel.qml and qml/components/UqCopy.qml (an invisible plain-text TextEdit, only
+# its way to the clipboard), instantiates Text, Label, TextEdit or TextInput, or calls
 # Qt.createQmlObject. All Settings text goes through UqLabel (plain text only; spec §2.1).
 # It also fails on any word of scripts/settings-jargon.txt inside a quoted string (plain words).
 set -u
@@ -10,7 +11,8 @@ cd "$(dirname "$0")/.." || exit 2
 
 dir=apps/uq-settings/qml
 [ -d "$dir" ] || exit 0
-mapfile -t files < <(find "$dir" -type f \( -name '*.qml' -o -name '*.js' \) ! -path "$dir/components/UqLabel.qml" | sort)
+mapfile -t files < <(find "$dir" -type f \( -name '*.qml' -o -name '*.js' \) ! -path "$dir/components/UqLabel.qml" \
+    ! -path "$dir/components/UqCopy.qml" | sort)
 [ ${#files[@]} = 0 ] && exit 0
 
 hits=$(qml_lint_hits "${files[@]}")

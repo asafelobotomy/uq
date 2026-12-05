@@ -251,11 +251,10 @@ QQC2.Dialog {
             closable: false
             Layout.fillWidth: true
         }
-        UqLabel {
+        ErrorLine {
             objectName: "saveError"
             visible: editor.saveError !== ""
             text: editor.saveError
-            color: Kirigami.Theme.negativeTextColor
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }

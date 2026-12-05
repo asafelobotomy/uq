@@ -100,6 +100,29 @@ fn the_shell_marks_a_choice_as_the_apps_do() {
 }
 
 #[test]
+fn the_shell_and_settings_copy_buttons_are_the_kits() {
+    // native/uq-copy/UqCopy.qml with the shell's type size, and with Kirigami's size and colours.
+    let body = |path: &str| {
+        let text = std::fs::read_to_string(repo().join(path)).unwrap();
+        text[text.find("AbstractButton {").unwrap()..].to_string()
+    };
+    let kit = body("native/uq-copy/UqCopy.qml");
+    assert_eq!(
+        body("shell/core/UqCopy.qml"),
+        kit.replace("Theme.bodySize", "Theme.fontSize")
+    );
+    assert_eq!(
+        body("apps/uq-settings/qml/components/UqCopy.qml"),
+        kit.replace(
+            "Math.round(Theme.bodySize + 12)",
+            "Kirigami.Units.gridUnit + 6"
+        )
+        .replace("Theme.textMuted", "Kirigami.Theme.disabledTextColor")
+        .replace("Theme.success", "Kirigami.Theme.positiveTextColor")
+    );
+}
+
+#[test]
 fn the_fallback_palette_is_graphite() {
     let reg = uq_core::theme::ThemeRegistry::load_dir(&repo().join("themes")).unwrap();
     for (variant, pal) in [

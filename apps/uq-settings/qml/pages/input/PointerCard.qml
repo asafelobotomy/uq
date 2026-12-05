@@ -83,12 +83,11 @@ SettingsCard {
         onChosen: v => card.set("pointer.hide_after", v)
         Layout.fillWidth: true
     }
-    UqLabel {
+    ErrorLine {
         objectName: "pointerError"
         visible: pm.error !== ""
         text: pm.error
         wrapMode: Text.Wrap
-        color: Kirigami.Theme.negativeTextColor
         Layout.fillWidth: true
         Layout.leftMargin: Kirigami.Units.largeSpacing
         Layout.rightMargin: Kirigami.Units.largeSpacing

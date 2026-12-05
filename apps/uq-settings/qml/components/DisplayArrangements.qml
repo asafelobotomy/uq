@@ -155,13 +155,12 @@ ColumnLayout {
         text: "No saved arrangements yet."
         opacity: 0.7
     }
-    UqLabel {
+    ErrorLine {
         id: failedLine
         objectName: "failedLine"
         visible: root.failed && root.current !== null
         text: root.failedText
         wrapMode: Text.Wrap
-        color: Kirigami.Theme.negativeTextColor
         Layout.fillWidth: true
     }
     Repeater {

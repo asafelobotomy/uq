@@ -7,6 +7,20 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.71] - 2026-12-05
+
+Every error, code and id can be copied.
+
+### Added
+
+- **A copy button beside every error, code and id.** Error lines in the shell (bar menu and editor, app menu, look=see>do_, Control Center groups), Settings error cards (which every app page uses), problem and crash rows on the Problems page, and the save and preview errors in Settings editors now carry a small "Copy to clipboard" icon. It copies exactly what the line says, ticks for a moment, and uses the shared selected/hover look. Field hints, "no matches", wrong-password and lock screen lines have none.
+- **New kit `native/uq-copy` 1.0.0.** `UqCopy.qml` (the button), `UqErrorLine.qml` (an error label with its copy button), `UqCopyAction.qml` (a Kirigami action for `InlineMessage`) and `uq_copy.py` (GTK 4 and PyQt6 helpers). Apps vendor it unchanged; `check-uq-native.sh` knows it.
+- **Widgets get `ctx.ErrorLine` and `ctx.UqCopy`.**
+
+### Tests
+
+- QML tests for the kit, the shell's ErrorLine and Settings' copy buttons (clipboard contents checked), Python tests for `uq_copy.py`, and a check that the shell and Settings copies match the kit.
+
 ## [0.3.70] - 2026-12-04
 
 look=see>do_ shows a file in its folder.

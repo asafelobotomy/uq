@@ -111,12 +111,11 @@ Rectangle {
             text: "Copied"
             color: Theme.success
         }
-        UqText {
+        ErrorLine {
             objectName: "lookseedoError"
             Layout.fillWidth: true
             visible: text !== ""
             text: root.error !== "" ? root.error : root.searchError
-            color: Theme.error
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight

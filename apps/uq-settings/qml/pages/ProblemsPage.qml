@@ -171,10 +171,19 @@ SettingsPage {
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
-                        UqLabel {
-                            text: crash.modelData.code + " · " + crash.modelData.id
-                            opacity: 0.5
-                            font: Kirigami.Theme.smallFont
+                        RowLayout {
+                            spacing: Kirigami.Units.smallSpacing
+
+                            UqLabel {
+                                text: crash.modelData.code + " · " + crash.modelData.id
+                                opacity: 0.5
+                                font: Kirigami.Theme.smallFont
+                            }
+                            UqCopy {
+                                objectName: "copyCrashCode"
+                                copyText: [crash.modelData.title, crash.modelData.reason,
+                                    "Code: " + crash.modelData.code, "ID: " + crash.modelData.id].join("\n")
+                            }
                         }
                     }
                     QQC2.Button {
@@ -291,13 +300,24 @@ SettingsPage {
                 title: problem.modelData.title !== "" ? problem.modelData.title : String(problem.modelData.code)
                 iconName: page.severityIcon(problem.modelData.severity)
 
-                UqLabel {
-                    text: problem.modelData.code + " · " + page.sourceName(problem.modelData.source)
-                          + (problem.modelData.owner !== "" && problem.modelData.owner !== "uQ" ? " (" + problem.modelData.owner + ")" : "")
-                          + " · " + page.timesText(problem.modelData)
-                    opacity: 0.7
-                    wrapMode: Text.Wrap
+                RowLayout {
+                    spacing: Kirigami.Units.smallSpacing
                     Layout.fillWidth: true
+
+                    UqLabel {
+                        text: problem.modelData.code + " · " + page.sourceName(problem.modelData.source)
+                              + (problem.modelData.owner !== "" && problem.modelData.owner !== "uQ" ? " (" + problem.modelData.owner + ")" : "")
+                              + " · " + page.timesText(problem.modelData)
+                        opacity: 0.7
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    UqCopy {
+                        objectName: "copyProblem"
+                        copyText: [problem.title, "Code: " + problem.modelData.code + " (" + page.sourceName(problem.modelData.source) + ")",
+                            page.plain(problem.modelData.means), problem.modelData.message].filter(s => s && s !== "").join("\n")
+                        Layout.alignment: Qt.AlignTop
+                    }
                 }
                 UqLabel {
                     text: page.plain(problem.modelData.means)
