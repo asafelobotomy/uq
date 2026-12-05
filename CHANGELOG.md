@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Flatpak apps keep following the theme after it changes.** uQ gave Flatpak apps read-only access to `~/.local/state/uq/theme`, but uqd swaps in a new `theme/` folder on every change, so an app that was already open kept seeing the old, deleted one until it restarted. The global Flatpak override now grants the folder above it (`~/.local/state/uq`, read-only) and takes out the old entry uQ wrote. Any entry you wrote yourself is kept.
+
 ## [0.3.70] - 2026-12-04
 
 look=see>do_ shows a file in its folder.
