@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use uq_core::autostart::Added;
 use uq_core::autostart::scan::{Plan, Resolved, known_ids, read_capped, read_folders, resolve};
-use uq_core::desktop_entry::{normalise_id, read_entry, valid_desktop_id, valid_override_source};
+use uq_core::desktop_entry::{find_in_dirs, read_entry, valid_desktop_id, valid_override_source};
 use uq_core::env::{environment_d_lines, session_env};
 use uq_core::profile;
 use uq_core::settings::{LiveOutput, parse_live, plan};
@@ -63,11 +63,7 @@ impl Desktop {
             if !valid_desktop_id(id) {
                 return None;
             }
-            let file = normalise_id(id);
-            let found = app_dirs.iter().find_map(|d| {
-                let p = d.join(&file);
-                read_capped(&p).map(|t| (p, t))
-            })?;
+            let found = find_in_dirs(&app_dirs, id, read_capped)?;
             Some(self.follow_override(id, found))
         };
         let mut plan = resolve(

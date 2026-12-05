@@ -18,7 +18,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 use uq_core::autostart::scan::{Plan, Resolved, resolve};
 use uq_core::autostart::{Added, Autostart};
-use uq_core::desktop_entry::{normalise_id, random_suffix, unit_id, valid_desktop_id};
+use uq_core::desktop_entry::{find_in_dirs, random_suffix, unit_id, valid_desktop_id};
 
 pub const FILE: &str = "last-session.json";
 /// How often the open apps are noted.
@@ -71,11 +71,7 @@ impl Desktop {
             if !valid_desktop_id(id) {
                 return None;
             }
-            let file = normalise_id(id);
-            let found = app_dirs.iter().find_map(|d| {
-                let p = d.join(&file);
-                uq_core::autostart::scan::read_capped(&p).map(|t| (p, t))
-            })?;
+            let found = find_in_dirs(&app_dirs, id, uq_core::autostart::scan::read_capped)?;
             Some(self.follow_override(id, found))
         };
         let exists = crate::startup::program_exists;

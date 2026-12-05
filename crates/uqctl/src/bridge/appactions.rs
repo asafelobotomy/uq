@@ -91,9 +91,10 @@ pub fn plan(
         .iter()
         .find(|a| a.id == action_id)
         .ok_or_else(|| format!("no app action {action_id:?}"))?;
-    if dirs.find(&desktop_id).is_none() {
-        return Err(format!("no app called {desktop_id}"));
-    }
+    // The installed file's name: `org.telegram.desktop` is `org.telegram.desktop.desktop`.
+    let desktop_id = dirs
+        .file_id(&desktop_id)
+        .ok_or_else(|| format!("no app called {desktop_id}"))?;
     if !action.program_exists() {
         return Err(format!("{} is missing", action.program()));
     }
@@ -286,6 +287,25 @@ mod tests {
             p.command.ends_with(
                 "-- '/usr/bin/term-x' '--' '/usr/bin/true' 'rm' 'org.gnome.Maps.desktop'"
             ),
+            "{}",
+            p.command
+        );
+        // An id that already ends in .desktop gets the installed file's name.
+        std::fs::write(
+            d.system[0].join("org.telegram.desktop.desktop"),
+            "[Desktop Entry]\nName=Telegram\nExec=Telegram\n",
+        )
+        .unwrap();
+        let p = plan(
+            &json!({"app_action": "check", "desktop_id": "org.telegram.desktop"}),
+            &acts,
+            &d,
+            1,
+            None,
+        )
+        .unwrap();
+        assert!(
+            p.command.ends_with("'org.telegram.desktop.desktop'"),
             "{}",
             p.command
         );

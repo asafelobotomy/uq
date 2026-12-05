@@ -247,8 +247,8 @@ pub async fn launch(
         .and_then(|a| a.get("desktop_id"))
         .and_then(Value::as_str)
         .filter(|id| valid_pinned_id(id));
-    let fix = match id {
-        Some(id) => fix_for(link, id).await,
+    let fix = match id.and_then(|id| Dirs::from_env().file_id(id)) {
+        Some(id) => fix_for(link, &id).await,
         None => None,
     };
     let plan = {
