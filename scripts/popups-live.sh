@@ -72,7 +72,7 @@ ShellRoot {
         model: [Quickshell.screens[0]]
         delegate: Bar {}
     }
-    QuickSettings {}
+    QuickSettings { id: quick }
     Centre {}
     function fill() {
         BarLayout.values = { shell: { bar: {
@@ -126,6 +126,48 @@ ShellRoot {
             }
             for (var i = 0; i < it.children.length; i++)
                 queue.push(it.children[i]);
+        }
+    }
+    // Under the pointer: the menu rows and tabs lit as hovered (UqPick), the tab shown, and where
+    // the open popup's rows and quick settings' tabs are, in their windows.
+    property string lit: ""
+    property string qtab: ""
+    function picks(item, out, rows) {
+        if (!item || !item.visible)
+            return;
+        if (item.ink !== undefined && item.usable !== undefined) {
+            var name = item.objectName !== "" ? item.objectName : (item.text !== undefined ? item.text : "?");
+            if (item.hovered)
+                out.push(name);
+            if (rows && item.width > 0) {
+                var p = item.mapToItem(null, 0, 0);
+                rows.push("PICK " + name.replace(/ /g, "_") + " " + Math.round(p.x) + " " + Math.round(p.y)
+                    + " " + Math.round(item.width) + " " + Math.round(item.height));
+            }
+        }
+        for (var i = 0; i < item.children.length; i++)
+            picks(item.children[i], out, rows);
+    }
+    Timer {
+        interval: 100; running: true; repeat: true
+        onTriggered: {
+            var out = [], rows = [];
+            var pop = BarLayout.activePopup;
+            if (pop)
+                shellRoot.picks(pop.contentItem, out, rows);
+            if (quick.shown)
+                shellRoot.picks(quick.contentItem, out, rows);
+            var s = out.join(","), sig = s + "|" + rows.join(";");
+            if (sig !== shellRoot.lit) {
+                shellRoot.lit = sig;
+                for (var i = 0; i < rows.length; i++)
+                    console.log(rows[i]);
+                console.log("LIT", s === "" ? "-" : s);
+            }
+            if (quick.tab !== shellRoot.qtab) {
+                shellRoot.qtab = quick.tab;
+                console.log("QTAB", quick.tab);
+            }
         }
     }
     // What a keybind does (Super+A, Super+N): Surfaces with no anchor.
@@ -244,6 +286,52 @@ ipc quicksettings; sleep 0.8
 click $(centre sysmon)
 expect "a click outside quick settings (by key) closes it" "closed none"
 
+# --- the pointer lights what it is over, and a click switches quick settings' tabs ---------------
+# Rows and tabs (UqPick) under the pointer report `hovered`; the harness logs them as LIT. A
+# controller's walk layer (PanelWalker) over every popup once took all hover from them.
+lit() { grep 'LIT ' "$tmp/qs.log" | tail -n1 | sed 's/.*LIT //'; }
+pick() { grep "PICK $1 " "$tmp/qs.log" | tail -n1 | sed 's/.*PICK [^ ]* //'; }
+layer() { hc layers -j | jq -r --arg n "$1" '.. | objects | select(.namespace? == $n) | "\(.x) \(.y)"' | head -n1; }
+at() {   # at NAMESPACE PICK: the middle of that row or tab, on the screen
+    local lx ly x y w h
+    read -r lx ly < <(layer "$1"); read -r x y w h < <(pick "$2")
+    [ -n "${lx:-}" ] && [ -n "${w:-}" ] && echo "$((lx + x + w / 2)) $((ly + y + h / 2))"
+}
+expect_lit() {
+    for _ in $(seq 1 15); do [ "$(lit)" = "$2" ] && { echo "ok: $1 ($2)"; return 0; }; sleep 0.1; done
+    check "$1: expected '$2' lit, got '$(lit)'"
+}
+n0=$(wc -l <"$tmp/qs.log")
+click $(centre crumbs) 273
+expect "island menu opens for the pointer" "closed popup"
+sleep 0.5
+first=$(tail -n +"$((n0 + 1))" "$tmp/qs.log" | grep 'PICK ' | sed -n 's/.*PICK \([^ ]*\) .*/\1/p' | head -n1)
+if [ -n "$first" ] && p=$(at uq-bar-popup "$first"); then
+    send "move $p" "sleep 400"; drain
+    expect_lit "the island menu row under the pointer lights up" "${first//_/ }"
+    still 4b-island-menu-hover
+else
+    check "the island menu's rows were never reported"
+fi
+esc
+click $qx $qy
+expect "quick settings opens for the pointer" "quicksettings none"
+sleep 0.5
+if p=$(at uq-quick tab-network); then
+    send "move $p" "sleep 400"; drain
+    expect_lit "the quick settings tab under the pointer lights up" "tab-network"
+    still 5b-quick-tab-hover
+    click $p
+    for _ in $(seq 1 15); do grep 'QTAB ' "$tmp/qs.log" | tail -n1 | grep -q network && break; sleep 0.1; done
+    grep 'QTAB ' "$tmp/qs.log" | tail -n1 | grep -q network && echo "ok: a click on Network switches the tab" \
+        || check "a click on the Network tab didn't switch to it ($(grep 'QTAB ' "$tmp/qs.log" | tail -n1))"
+    still 5c-quick-tab-clicked
+else
+    check "quick settings' tabs were never reported"
+fi
+esc
+expect "quick settings closes on Esc" "closed none"
+
 # --- the notification centre (built-in): from its island, Esc, a second click -------------------
 if [ -n "$(slot notif)" ]; then
     click $(centre notif)
@@ -306,6 +394,6 @@ errs='TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|Cann
 grep -qE "$errs" "$tmp/qs.log" && { grep -E "$errs" "$tmp/qs.log" | head -n 10; check "QML errors"; }
 [ -n "$cap" ] && ls -l "$cap" | grep popups-
 echo "--- tray.log"; tail -n 8 "$tmp/tray.log"
-echo "--- qs.log (tail)"; grep -v -e SLOT -e STATE "$tmp/qs.log" | tail -n 15
+echo "--- qs.log (tail)"; grep -v -e SLOT -e STATE -e PICK -e LIT "$tmp/qs.log" | tail -n 15
 [ "$bad" = 0 ] && echo "popups-live: all checks held"
 exit "$bad"

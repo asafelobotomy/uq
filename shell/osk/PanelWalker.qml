@@ -131,8 +131,12 @@ Item {
     Component.onCompleted: if (active) PadLink.openPanel(walker)
     Component.onDestruction: PadLink.closePanel(walker)
 
+    // On the item the walker sits in, not on the walker: a HoverHandler on this full-window
+    // cover, drawn above everything, takes the hover from every row and tab under it (Qt 6.12),
+    // so nothing in the panel lit up under the mouse. On a parent it is hovered alongside them.
     HoverHandler {
         id: hover
+        parent: walker.parent
         onPointChanged: {
             // Once per step: the pointer landed somewhere else than asked, so the window isn't
             // where the anchors said. Keep the difference and go again.

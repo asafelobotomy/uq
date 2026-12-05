@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.74] - 2026-12-05
+
+The mouse works in popups again.
+
+### Fixed
+
+- **Rows and tabs light up under the mouse again.** Island dropdowns, the uQ Island Menu, the Control Center, the power menu, the clipboard and the other popups stopped reacting to the pointer: nothing was lit as hovered, and the Control Center's tabs were awkward to use without the keyboard. The layer that lets a game controller walk a panel sat above everything in it, and on Qt 6.12 it took the hover from every row and tab below it. It now listens from underneath, so the pointer reaches the rows again. A new live check on Hyprland moves a real pointer over an island menu row and a Control Center tab, and clicks a tab.
+
 ## [0.3.73] - 2026-12-05
 
 Telegram opens again.
