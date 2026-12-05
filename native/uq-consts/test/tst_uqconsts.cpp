@@ -23,6 +23,18 @@ private slots:
         qunsetenv("XDG_STATE_HOME");
         QCOMPARE(uqconsts::paths::crashesDirPath(), QStringLiteral("/home/a/.local/state/uq/crashes"));
     }
+    void flatpakUsesTheHostsStateHome()
+    {
+        qputenv("HOME", "/home/a");
+        qputenv("XDG_STATE_HOME", "/home/a/.var/app/x.y/.local/state");
+        qputenv("FLATPAK_ID", "x.y");
+        QCOMPARE(uqconsts::paths::stateHome(), QStringLiteral("/home/a/.local/state"));
+        qputenv("HOST_XDG_STATE_HOME", "/st");
+        QCOMPARE(uqconsts::paths::tokensPath(), QStringLiteral("/st/uq/theme/tokens.json"));
+        qunsetenv("FLATPAK_ID");
+        qunsetenv("HOST_XDG_STATE_HOME");
+        qunsetenv("XDG_STATE_HOME");
+    }
     void cacheHome()
     {
         qputenv("HOME", "/home/a");

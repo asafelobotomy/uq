@@ -15,6 +15,12 @@ declare -A SUMS=(
     [1.1.0/uqkdetheme.h]=db8ea34b1b3ae221cedef91bb49f8d216f3207c2b24fcafd89f3616cccd77eec
     [1.1.0/uqtheme.cpp]=4288d8434201fd06ec41045c8da02719beca81603e425bf055c33c56fb1ce64a
     [1.1.0/uqtheme.h]=9b4fa4044dea6dd4d747df2bd65daf4f85bea7954b1cdfb62244b61b1b41afb1
+    [1.2.0/uq_theme.py]=ec0d8e07d7f6733b3f8d279eb5a1e57acedfb5c206a53ff4bf52cfae4f0f65cc
+    [1.2.0/uq_theme.rs]=a8299e3dd2b52be02ae345a9483258496af0aa43b401d06f032faf9fe54db124
+    [1.2.0/uqkdetheme.cpp]=39c7d27794f89a8130295b8981e47b361d7402264ec5e71510375154a26d8f2c
+    [1.2.0/uqkdetheme.h]=77177cda0b0a605bf7eb35fd41c86ff7b98454f60229bd46e700084173e97fe8
+    [1.2.0/uqtheme.cpp]=73715abedc383e576e482a1095b91a90426ba1b729b75dbaad6a2bee7480b8ec
+    [1.2.0/uqtheme.h]=a3876f6e298f5a6a291830bdc1a4a99777b559e77cc21c96b1d672bbe8941db7
 )
 if [ $# -lt 2 ] || ! [[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "usage: check-uq-theme.sh <pinned-version X.Y.Z> <vendored file>..." >&2

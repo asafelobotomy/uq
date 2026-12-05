@@ -5,7 +5,9 @@ for each language, and apps vendor those files unchanged. uQ compiles the same R
 (`uq_core::uq_consts`), and `crates/uq-core/tests/native_consts.rs` holds the shell's `Motion.qml`
 and `Theme.qml`, the Graphite theme and uqd's paths to it, so uQ can't drift from what it hands out.
 
-Version: **1.1.0** (the first line of each output says `uq-consts 1.1.0`).
+Version: **1.2.0** (the first line of each output says `uq-consts 1.2.0`). 1.2.0: inside a Flatpak
+(`$FLATPAK_ID` set) the path helpers name the host's folders (`$HOST_XDG_STATE_HOME`, else
+`~/.local/state`), where uQ writes, not the app's own under `~/.var/app`.
 
 | File | For | Needs |
 |---|---|---|

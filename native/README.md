@@ -6,8 +6,8 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 
 | Kit | Version | What it is |
 |---|---|---|
-| [`uq-consts`](uq-consts/) | 1.1.0 | the shared values (paths, install folders, D-Bus names, `uq_api`, motion, shape, a choice's look, type, fallback palette) for Rust, C++, QML, Python, JS and shell, `UqThemeBase.qml`, and `UqPick.qml` (the one look for a choice in a menu, list or picker) |
-| [`uq-theme`](uq-theme/) | 1.1.0 | reading and following `tokens.json` (Rust, C++, Python), and following uQ's KDE colour scheme (C++) |
+| [`uq-consts`](uq-consts/) | 1.2.0 | the shared values (paths, install folders, D-Bus names, `uq_api`, motion, shape, a choice's look, type, fallback palette) for Rust, C++, QML, Python, JS and shell, `UqThemeBase.qml`, and `UqPick.qml` (the one look for a choice in a menu, list or picker) |
+| [`uq-theme`](uq-theme/) | 1.2.0 | reading and following `tokens.json` (Rust, C++, Python), and following uQ's KDE colour scheme (C++) |
 | [`uq-diag`](uq-diag/) | 1.0.1 | problem codes, the log format and crash records (Rust, C++) |
 | [`uq-loc`](uq-loc/) | 1.0.0 | `check-loc.sh`: CI fails when a source file has more than 400 lines of code |
 | [`uq-fs`](uq-fs/) | 1.0.0 | the small file helpers for Rust: an all-or-nothing file write, "is this program installed", the XDG folders, percent-decoding |

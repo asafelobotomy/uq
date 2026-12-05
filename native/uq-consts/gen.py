@@ -75,7 +75,9 @@ def rust(c):
          "/// The version of this file; `check-uq-native.sh` compares it with the one a repo pins.",
          f'pub const VERSION: &str = "{v}";', ""]
     o += ["/// Per-user paths. `state_home()` is `$XDG_STATE_HOME` when it is absolute, else",
-          "/// `~/.local/state`; `cache_home()` likewise with `$XDG_CACHE_HOME` and `~/.cache`.",
+          "/// `~/.local/state`; `cache_home()` likewise with `$XDG_CACHE_HOME` and `~/.cache`. Inside a",
+          "/// Flatpak (`$FLATPAK_ID` set) they are the host's (`$HOST_XDG_STATE_HOME`, ...), where uQ",
+          "/// writes, not the app's own folders under `~/.var/app`.",
           "pub mod paths {",
           "    use std::ffi::OsString;",
           "    use std::path::PathBuf;", ""]
@@ -85,7 +87,9 @@ def rust(c):
             o.append(f'    pub const {k.upper()}: &str = "{val}";')
     o += ["",
           "    fn base(get: &dyn Fn(&str) -> Option<OsString>, var: &str, home_rel: &str) -> Option<PathBuf> {",
-          "        match get(var).map(PathBuf::from).filter(|p| p.is_absolute()) {",
+          "        let flatpak = get(\"FLATPAK_ID\").is_some_and(|v| !v.is_empty());",
+          "        let var = if flatpak { format!(\"HOST_{var}\") } else { var.to_string() };",
+          "        match get(&var).map(PathBuf::from).filter(|p| p.is_absolute()) {",
           "            Some(p) => Some(p),",
           "            None => get(\"HOME\").filter(|h| !h.is_empty()).map(|h| PathBuf::from(h).join(home_rel)),",
           "        }",
@@ -149,9 +153,12 @@ def cpp(c):
         for k, val in c["paths"][base].items():
             o.append(f'inline constexpr const char *{camel(k)} = "{val}"; // relative to {base}Home()')
     o += ["",
+          "// Inside a Flatpak ($FLATPAK_ID set) the host's folder ($HOST_XDG_STATE_HOME, ...), where uQ",
+          "// writes, not the app's own under ~/.var/app.",
           "inline QString base(const char *var, const char *homeRel)",
           "{",
-          "    const QString v = qEnvironmentVariable(var);",
+          "    const bool flatpak = !qEnvironmentVariableIsEmpty(\"FLATPAK_ID\");",
+          "    const QString v = qEnvironmentVariable(flatpak ? (QByteArray(\"HOST_\") + var).constData() : var);",
           "    if (QDir::isAbsolutePath(v))",
           "        return v;",
           "    return QDir::homePath() + QLatin1Char('/') + QLatin1String(homeRel);",
@@ -202,6 +209,9 @@ def python(c):
             o.append(f'{base.upper()}_{k.upper()} = "{val}"  # relative to {base}_home()')
     o += ["", "",
           "def _base(env, var, home_rel):",
+          "    # Inside a Flatpak ($FLATPAK_ID set) the host's folder, where uQ writes.",
+          "    if env.get(\"FLATPAK_ID\"):",
+          "        var = \"HOST_\" + var",
           "    v = env.get(var, \"\")",
           "    if os.path.isabs(v):",
           "        return Path(v)",
@@ -282,10 +292,10 @@ def shell(c):
         for k, col in c["palette"][name].items():
             o.append(f"UQ_PALETTE_{name.upper()}_{k.upper()}='{col}'")
     o += ["",
-          "# $XDG_STATE_HOME when it is absolute, else ~/.local/state.",
-          'uq_state_home() { case "${XDG_STATE_HOME:-}" in /*) printf %s "$XDG_STATE_HOME" ;; *) printf %s "$HOME/.local/state" ;; esac; }',
-          "# $XDG_CACHE_HOME when it is absolute, else ~/.cache.",
-          'uq_cache_home() { case "${XDG_CACHE_HOME:-}" in /*) printf %s "$XDG_CACHE_HOME" ;; *) printf %s "$HOME/.cache" ;; esac; }']
+          "# $XDG_STATE_HOME when it is absolute, else ~/.local/state (the host's inside a Flatpak).",
+          'uq_state_home() { _v=${XDG_STATE_HOME:-}; [ -n "${FLATPAK_ID:-}" ] && _v=${HOST_XDG_STATE_HOME:-}; case "$_v" in /*) printf %s "$_v" ;; *) printf %s "$HOME/.local/state" ;; esac; }',
+          "# $XDG_CACHE_HOME when it is absolute, else ~/.cache (the host's inside a Flatpak).",
+          'uq_cache_home() { _v=${XDG_CACHE_HOME:-}; [ -n "${FLATPAK_ID:-}" ] && _v=${HOST_XDG_CACHE_HOME:-}; case "$_v" in /*) printf %s "$_v" ;; *) printf %s "$HOME/.cache" ;; esac; }']
     for base in ("state", "cache"):
         for k in c["paths"][base]:
             o.append(f'uq_{k}() {{ printf %s/%s "$(uq_{base}_home)" "$UQ_{base.upper()}_{k.upper()}"; }}')

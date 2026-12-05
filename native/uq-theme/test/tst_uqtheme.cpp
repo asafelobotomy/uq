@@ -77,6 +77,14 @@ private slots:
         QCOMPARE(uqtheme::tokensPath("UQTHEME_TEST_TOKENS"), QStringLiteral("/fixture.json"));
         qputenv("XDG_STATE_HOME", "relative");
         QVERIFY(uqtheme::tokensPath().endsWith("/.local/state/uq/theme/tokens.json"));
+        qputenv("FLATPAK_ID", "x.y");
+        qputenv("XDG_STATE_HOME", "/x/app-state");
+        qputenv("HOST_XDG_STATE_HOME", "/x/host-state");
+        QCOMPARE(uqtheme::tokensPath(), QStringLiteral("/x/host-state/uq/theme/tokens.json"));
+        qunsetenv("HOST_XDG_STATE_HOME");
+        QCOMPARE(uqtheme::tokensPath(), QDir::homePath() + "/.local/state/uq/theme/tokens.json");
+        qunsetenv("FLATPAK_ID");
+        qunsetenv("XDG_STATE_HOME");
     }
     void changesAreFollowedLive()
     {

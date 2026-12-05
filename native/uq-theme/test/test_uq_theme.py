@@ -57,6 +57,12 @@ class Paths(unittest.TestCase):
         self.assertEqual(uq_theme.tokens_path("APP_TOKENS", env={"APP_TOKENS": "/f.json"}), Path("/f.json"))
         self.assertIsNone(uq_theme.tokens_path(env={}))
 
+    def test_inside_a_flatpak_the_path_is_the_hosts(self):
+        env = {"HOME": "/h", "FLATPAK_ID": "x.y", "XDG_STATE_HOME": "/h/.var/app/x.y/.local/state"}
+        self.assertEqual(uq_theme.tokens_path(env=env), Path("/h/.local/state/uq/theme/tokens.json"))
+        self.assertEqual(uq_theme.tokens_path(env={**env, "HOST_XDG_STATE_HOME": "/st"}),
+                         Path("/st/uq/theme/tokens.json"))
+
     def test_load_and_watch_folders(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "uq/theme/tokens.json"

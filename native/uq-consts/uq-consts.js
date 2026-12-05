@@ -1,9 +1,9 @@
-// uq-consts 1.1.0
+// uq-consts 1.2.0
 // The values uQ, Bindle and uQ's native apps share. Generated from uQ's
 // native/uq-consts/consts.toml by gen.py: vendor this file unchanged. An ES module with no
 // dependencies and no file system access (paths are relative to the XDG base directories).
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 
 export const statePaths = Object.freeze({
   "uqDir": "uq",
