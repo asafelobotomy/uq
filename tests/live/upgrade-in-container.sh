@@ -91,11 +91,16 @@ pids+=($!)
 # What the session has: uQ's shortcuts (the default set has dozens) and the first config error.
 binds() { hc binds -j 2>/dev/null | jq '[.[] | select((.description // "") | startswith("uq:"))] | length' 2>/dev/null || echo 0; }
 error1() { hc configerrors 2>/dev/null | grep -v '^\s*$' | head -n 1 | cut -c1-200; }
-( last=""; while :; do s="binds=$(binds) err=$(error1)"; [ "$s" != "$last" ] && echo "$(date +%s.%N) $s"; last=$s; sleep 0.1; done ) >"$w/timeline.log" 2>&1 &
+( last=""; while :; do s="binds=$(binds) err=$(error1)"; [ "$s" != "$last" ] && echo "$(date +%s.%N) $s"; last=$s; sleep 0.1; done ) >>"$w/timeline.log" 2>&1 &
 pids+=($!)
 mark() { echo "$(date +%s.%N) --- $*" >>"$w/timeline.log"; }
-# lowest FROM: the fewest shortcuts the watcher saw since the mark FROM.
-lowest() { sed -n "/--- $1\$/,\$p" "$w/timeline.log" | sed -n 's/.* binds=\([0-9]*\) .*/\1/p' | sort -n | head -n1; }
+# lowest FROM: the fewest shortcuts the session had from the mark FROM on (the watcher writes
+# only changes, so the count standing at the mark counts too).
+lowest() {
+    awk -v m="--- $1" '$0 ~ / binds=/ { split($2, b, "="); cur = b[2] + 0; if (on && cur < low) low = cur }
+        index($0, m) && substr($0, index($0, m)) == m { on = 1; low = cur }
+        END { if (on) print low }' "$w/timeline.log"
+}
 # wait_for SECONDS COMMAND...: until COMMAND succeeds.
 wait_for() { local n=$(($1 * 10)); shift; for _ in $(seq 1 "$n"); do "$@" && return 0; sleep 0.1; done; return 1; }
 full() { [ "$(binds)" -ge "$full" ] && [ -z "$(error1)" ]; }
@@ -138,6 +143,7 @@ wait_for 15 full || check "uqd didn't reload once base.lua was back: $(binds) sh
 # 4. The old stub (until setup or uqd replaces it): uqd still recovers every update.
 mark old-stub
 printf '%s\n' "$old_stub" >"$h/.config/hypr/hyprland.lua"
+sleep 2
 wait_for 10 full || check "the old stub didn't load: $(error1)"
 for step in "upgrade 1" "reinstall 1" "upgrade 2" "downgrade 1" "upgrade 2"; do
     set -- $step

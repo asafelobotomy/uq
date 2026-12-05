@@ -21,6 +21,7 @@
 
 use crate::service::Desktop;
 use std::collections::HashSet;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -43,8 +44,10 @@ const MAX_NAME: usize = 1024;
 /// pacman's lock: there while a transaction runs.
 const PACMAN_LOCK: &str = "/var/lib/pacman/db.lck";
 
-/// One version of a file: where it is, when it was last written and how big it is.
-type Stamp = (PathBuf, SystemTime, u64);
+/// One version of a file: where it is, its inode, when it was last written and how big it is.
+/// pacman writes every file it installs to a new inode, so a reinstall of the same version (same
+/// time and size from the package) is a new version here too.
+type Stamp = (PathBuf, u64, SystemTime, u64);
 
 /// What uqd remembers between reloads.
 #[derive(Debug)]
@@ -135,7 +138,7 @@ fn stamps(files: &[PathBuf]) -> Option<Vec<Stamp>> {
         .iter()
         .map(|f| {
             let m = std::fs::metadata(f).ok().filter(|m| m.is_file())?;
-            Some((f.clone(), m.modified().ok()?, m.len()))
+            Some((f.clone(), m.ino(), m.modified().ok()?, m.len()))
         })
         .collect()
 }
@@ -194,6 +197,14 @@ impl Desktop {
                     );
                     if let Err(e) = comp.reload().await {
                         tracing::warn!("[HYPR-003] reloading Hyprland: {e}");
+                    } else if comp
+                        .config_errors()
+                        .await
+                        .is_ok_and(|e| failed_modules(&e).is_empty())
+                    {
+                        // It worked: forget the versions, as after any clean reload (its event
+                        // can be folded into the same second as a later failed one).
+                        tried.lock().unwrap_or_else(|e| e.into_inner()).clear();
                     }
                 }
                 break;
