@@ -19,6 +19,14 @@ fn an_absolute_xdg_state_home_wins() {
 }
 
 #[test]
+fn inside_a_flatpak_the_hosts_state_home_counts() {
+    let get = env(&[("HOME", "/home/a"), ("FLATPAK_ID", "x.y"), ("XDG_STATE_HOME", "/home/a/.var/app/x.y/.local/state")]);
+    assert_eq!(paths::state_home_from(&get), Some(PathBuf::from("/home/a/.local/state")));
+    let get = env(&[("HOME", "/home/a"), ("FLATPAK_ID", "x.y"), ("HOST_XDG_STATE_HOME", "/st")]);
+    assert_eq!(paths::state_home_from(&get), Some(PathBuf::from("/st")));
+}
+
+#[test]
 fn a_relative_or_empty_xdg_state_home_is_ignored() {
     for v in ["", "rel/state"] {
         let pairs: &'static [(&str, &str)] =

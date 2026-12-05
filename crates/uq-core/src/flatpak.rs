@@ -30,14 +30,23 @@ fn fs_entry(path: &Path, home: Option<&Path>) -> String {
 }
 
 /// The read-only `filesystems` entries uQ's theme needs: the GTK css (which imports the rendered
-/// theme), kdeglobals, Kvantum's config and the rendered theme itself.
+/// theme), kdeglobals, Kvantum's config and the folder that holds the rendered theme. The folder
+/// above `theme/`, not `theme/` itself: uqd swaps in a new `theme/` on every change
+/// ([`crate::atomic::atomic_replace_dir`]), and a Flatpak app granted `theme/` keeps seeing the
+/// old, deleted one until it restarts.
 pub fn wanted_entries(p: &Paths, home: Option<&Path>) -> Vec<String> {
     let mut v: Vec<String> = ["gtk-3.0", "gtk-4.0", "Kvantum", "kdeglobals"]
         .iter()
         .map(|f| format!("xdg-config/{f}:ro"))
         .collect();
-    v.push(fs_entry(&p.theme_dir, home));
+    v.push(fs_entry(p.theme_dir.parent().unwrap_or(&p.theme_dir), home));
     v
+}
+
+/// Entries older uQ versions added and that now do harm: `theme/` itself (see
+/// [`wanted_entries`]). Only the exact text uQ wrote is taken out.
+pub fn retired_entries(p: &Paths, home: Option<&Path>) -> Vec<String> {
+    vec![fs_entry(&p.theme_dir, home)]
 }
 
 /// The path an entry grants, without its `:ro`/`:rw`/`:create` suffix or a leading `!`.
@@ -48,10 +57,10 @@ fn entry_path(e: &str) -> &str {
         .map_or(e, |(p, _)| p)
 }
 
-/// `existing` with `wanted` in `[Context] filesystems=`, or `None` when nothing changes. An entry
-/// already there for the same path (granted another way, or denied with `!`) is the user's
-/// choice and is kept as it is.
-pub fn with_entries(existing: &str, wanted: &[String]) -> Option<String> {
+/// `existing` with `wanted` in `[Context] filesystems=` and without `retired`, or `None` when
+/// nothing changes. An entry already there for the same path (granted another way, or denied with
+/// `!`) is the user's choice and is kept as it is.
+pub fn with_entries(existing: &str, wanted: &[String], retired: &[String]) -> Option<String> {
     let mut lines: Vec<String> = existing.lines().map(str::to_string).collect();
     let mut group = String::new();
     let mut ctx_at = None;
@@ -77,7 +86,11 @@ pub fn with_entries(existing: &str, wanted: &[String]) -> Option<String> {
         .filter(|s| !s.is_empty())
         .map(str::to_string)
         .collect();
-    let mut all = current.clone();
+    let mut all: Vec<String> = current
+        .iter()
+        .filter(|c| !retired.contains(c))
+        .cloned()
+        .collect();
     for w in wanted {
         if !all.iter().any(|c| entry_path(c) == entry_path(w)) {
             all.push(w.clone());
@@ -173,16 +186,17 @@ pub fn sync(p: &Paths) -> std::io::Result<bool> {
     sync_at(
         &global_override_path(p),
         &wanted_entries(p, home.as_deref()),
+        &retired_entries(p, home.as_deref()),
     )
 }
 
-fn sync_at(path: &Path, wanted: &[String]) -> std::io::Result<bool> {
+fn sync_at(path: &Path, wanted: &[String], retired: &[String]) -> std::io::Result<bool> {
     let existing = match std::fs::read_to_string(path) {
         Ok(s) => s,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => return Err(e),
     };
-    let entries = with_entries(&existing, wanted);
+    let entries = with_entries(&existing, wanted, retired);
     let text = entries.as_deref().unwrap_or(&existing);
     match with_env(text, &ENV).or(entries) {
         Some(new) => {
@@ -202,28 +216,32 @@ mod tests {
     fn wanted() -> Vec<String> {
         vec![
             "xdg-config/gtk-3.0:ro".into(),
-            "~/.local/state/uq/theme:ro".into(),
+            "~/.local/state/uq:ro".into(),
         ]
+    }
+
+    fn retired() -> Vec<String> {
+        vec!["~/.local/state/uq/theme:ro".into()]
     }
 
     #[test]
     fn creates_the_context_group() {
         assert_eq!(
-            with_entries("", &wanted()).unwrap(),
-            "[Context]\nfilesystems=xdg-config/gtk-3.0:ro;~/.local/state/uq/theme:ro;\n"
+            with_entries("", &wanted(), &retired()).unwrap(),
+            "[Context]\nfilesystems=xdg-config/gtk-3.0:ro;~/.local/state/uq:ro;\n"
         );
     }
 
     #[test]
     fn adds_to_existing_entries_and_keeps_the_rest() {
         let old = "[Context]\nsockets=wayland;\nfilesystems=~/Games;\n\n[Environment]\nFOO=1\n";
-        let new = with_entries(old, &wanted()).unwrap();
+        let new = with_entries(old, &wanted(), &retired()).unwrap();
         assert_eq!(
             new,
-            "[Context]\nsockets=wayland;\nfilesystems=~/Games;xdg-config/gtk-3.0:ro;~/.local/state/uq/theme:ro;\n\n[Environment]\nFOO=1\n"
+            "[Context]\nsockets=wayland;\nfilesystems=~/Games;xdg-config/gtk-3.0:ro;~/.local/state/uq:ro;\n\n[Environment]\nFOO=1\n"
         );
         assert_eq!(
-            with_entries(&new, &wanted()),
+            with_entries(&new, &wanted(), &retired()),
             None,
             "second pass is a no-op"
         );
@@ -231,8 +249,24 @@ mod tests {
 
     #[test]
     fn keeps_what_the_user_chose_for_the_same_path() {
-        let old = "[Context]\nfilesystems=!xdg-config/gtk-3.0;~/.local/state/uq/theme:rw;\n";
-        assert_eq!(with_entries(old, &wanted()), None);
+        let old = "[Context]\nfilesystems=!xdg-config/gtk-3.0;~/.local/state/uq:rw;\n";
+        assert_eq!(with_entries(old, &wanted(), &retired()), None);
+    }
+
+    #[test]
+    fn swaps_the_old_theme_folder_entry_for_its_parent() {
+        let old = "[Context]\nfilesystems=xdg-config/gtk-3.0:ro;~/.local/state/uq/theme:ro;~/x;\n";
+        assert_eq!(
+            with_entries(old, &wanted(), &retired()).unwrap(),
+            "[Context]\nfilesystems=xdg-config/gtk-3.0:ro;~/x;~/.local/state/uq:ro;\n"
+        );
+        let theirs = "[Context]\nfilesystems=~/.local/state/uq/theme:rw;\n";
+        assert!(
+            with_entries(theirs, &wanted(), &retired())
+                .unwrap()
+                .contains("uq/theme:rw;"),
+            "a grant the user wrote themselves is kept"
+        );
     }
 
     #[test]
@@ -270,8 +304,8 @@ mod tests {
     fn sync_writes_the_file() {
         let d = tempfile::tempdir().unwrap();
         let f = d.path().join("flatpak/overrides/global");
-        assert!(sync_at(&f, &wanted()).unwrap());
-        assert!(!sync_at(&f, &wanted()).unwrap());
+        assert!(sync_at(&f, &wanted(), &retired()).unwrap());
+        assert!(!sync_at(&f, &wanted(), &retired()).unwrap());
         assert!(
             std::fs::read_to_string(&f)
                 .unwrap()

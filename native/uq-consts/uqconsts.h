@@ -1,4 +1,4 @@
-// uq-consts 1.1.0
+// uq-consts 1.2.0
 //
 // The values uQ, Bindle and uQ's native apps share. Generated from uQ's
 // native/uq-consts/consts.toml by gen.py: vendor this header unchanged. Header-only; the path
@@ -10,7 +10,7 @@
 
 namespace uqconsts {
 
-inline constexpr const char *version = "1.1.0";
+inline constexpr const char *version = "1.2.0";
 
 namespace paths {
 
@@ -20,9 +20,12 @@ inline constexpr const char *tokens = "uq/theme/tokens.json"; // relative to sta
 inline constexpr const char *crashesDir = "uq/crashes"; // relative to stateHome()
 inline constexpr const char *quickshellCrashesDir = "quickshell/crashes"; // relative to cacheHome()
 
+// Inside a Flatpak ($FLATPAK_ID set) the host's folder ($HOST_XDG_STATE_HOME, ...), where uQ
+// writes, not the app's own under ~/.var/app.
 inline QString base(const char *var, const char *homeRel)
 {
-    const QString v = qEnvironmentVariable(var);
+    const bool flatpak = !qEnvironmentVariableIsEmpty("FLATPAK_ID");
+    const QString v = qEnvironmentVariable(flatpak ? (QByteArray("HOST_") + var).constData() : var);
     if (QDir::isAbsolutePath(v))
         return v;
     return QDir::homePath() + QLatin1Char('/') + QLatin1String(homeRel);

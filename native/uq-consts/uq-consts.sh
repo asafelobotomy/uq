@@ -1,10 +1,10 @@
-# uq-consts 1.1.0
+# uq-consts 1.2.0
 # The values uQ, Bindle and uQ's native apps share, for shell scripts and PKGBUILDs.
 # Generated from uQ's native/uq-consts/consts.toml by gen.py: vendor this file unchanged and
 # source it (`. scripts/uq-consts.sh`). It only sets variables and defines functions.
 # shellcheck shell=sh disable=SC2034
 
-UQ_CONSTS_VERSION=1.1.0
+UQ_CONSTS_VERSION=1.2.0
 UQ_STATE_UQ_DIR=uq
 UQ_STATE_THEME_DIR=uq/theme
 UQ_STATE_TOKENS=uq/theme/tokens.json
@@ -69,10 +69,10 @@ UQ_PALETTE_LIGHT_SUCCESS='#1e7a3a'
 UQ_PALETTE_LIGHT_WARNING='#8a6100'
 UQ_PALETTE_LIGHT_ERROR='#b3261e'
 
-# $XDG_STATE_HOME when it is absolute, else ~/.local/state.
-uq_state_home() { case "${XDG_STATE_HOME:-}" in /*) printf %s "$XDG_STATE_HOME" ;; *) printf %s "$HOME/.local/state" ;; esac; }
-# $XDG_CACHE_HOME when it is absolute, else ~/.cache.
-uq_cache_home() { case "${XDG_CACHE_HOME:-}" in /*) printf %s "$XDG_CACHE_HOME" ;; *) printf %s "$HOME/.cache" ;; esac; }
+# $XDG_STATE_HOME when it is absolute, else ~/.local/state (the host's inside a Flatpak).
+uq_state_home() { _v=${XDG_STATE_HOME:-}; [ -n "${FLATPAK_ID:-}" ] && _v=${HOST_XDG_STATE_HOME:-}; case "$_v" in /*) printf %s "$_v" ;; *) printf %s "$HOME/.local/state" ;; esac; }
+# $XDG_CACHE_HOME when it is absolute, else ~/.cache (the host's inside a Flatpak).
+uq_cache_home() { _v=${XDG_CACHE_HOME:-}; [ -n "${FLATPAK_ID:-}" ] && _v=${HOST_XDG_CACHE_HOME:-}; case "$_v" in /*) printf %s "$_v" ;; *) printf %s "$HOME/.cache" ;; esac; }
 uq_uq_dir() { printf %s/%s "$(uq_state_home)" "$UQ_STATE_UQ_DIR"; }
 uq_theme_dir() { printf %s/%s "$(uq_state_home)" "$UQ_STATE_THEME_DIR"; }
 uq_tokens() { printf %s/%s "$(uq_state_home)" "$UQ_STATE_TOKENS"; }
