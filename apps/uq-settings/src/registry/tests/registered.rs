@@ -247,6 +247,11 @@ fn startup_page_registered_with_search_entries() {
                 &["service", "static", "all"][..]
             ),
             (
+                "background-apps",
+                "Apps allowed to run in the background",
+                &["background", "flatpak", "permission", "portal", "tray"][..]
+            ),
+            (
                 "env-vars",
                 "Environment variables",
                 &["env", "variable", "path", "export"][..]
