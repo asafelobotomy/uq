@@ -116,9 +116,15 @@ expect_closed e-deaf "third Esc in time"
 key F7 1; is_open e-tool || fail "the second window never opened"
 send "mod super down" "sleep 60" "key space" "sleep 60" "mod super up"; drain; sleep 1
 if hc layers -j | grep -q uq-lookseedo; then echo "ok: the launcher is open"; else check "the launcher never opened"; fi
-key Escape 0.4; key Escape 0.8
+key Escape 0.8
+if hc layers -j | grep -q uq-lookseedo; then check "Esc left the launcher open"; fi
 expect_open e-tool "Esc in the launcher"
 expect_hints 3 "Esc in the launcher"
+# The launcher gone, the next Esc is the window's again: it ignores it, so the hint shows.
+key Escape 0.8
+expect_open e-tool "Esc after the launcher"
+expect_hints 4 "Esc after the launcher"
+sleep 1.6
 
 # uQ's close button: a floating Qt window draws none, so uQ adds one; a click closes the window.
 sleep 0.5
