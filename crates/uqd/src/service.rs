@@ -118,7 +118,7 @@ pub struct Desktop {
     pub(crate) themes: ThemeRegistry,
     pub(crate) state: State,
     pub(crate) comp: Arc<dyn Compositor>,
-    sys: Arc<dyn SystemSettings>,
+    pub(crate) sys: Arc<dyn SystemSettings>,
     pub(crate) events: broadcast::Sender<Event>,
     kvantum_dir: PathBuf,
     /// When launch counts were last written; `None` until the first save.

@@ -7,8 +7,17 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.83] - 2026-12-06
+
+uQ has event sounds (six free sound packs, a Sounds tab in Settings, a low-battery warning) and its own CC0 wallpapers with slideshow rules.
+
 ### Added
 
+- **Sound packs.** Six packs ship with uQ, all CC0 (free for anyone): uQ (the default; soft pings and pops), Chime (tuned marimba and glockenspiel notes), Calm (water drops, wind chimes, wood), Desk (paper, latches, a typewriter bell), Retro (8-bit blips and coins) and Signal (synthetic beeps). Each has a sound for every standard event name, so GTK and other apps that play sounds use the pack too. Where each sound comes from is in /usr/share/licenses/uq/SOUNDS.md.
+- **Settings › Sound › Sounds.** One switch for all event sounds, how loud they are, the pack (with a Listen button for each), and nine groups (notifications, alerts, log in and lock, devices and power, desktop feedback, windows, downloads, terminal, buttons) that each turn on or off. Every event can play the pack's sound, no sound, another pack's sound or a sound file of your own. Window and button sounds start off.
+- **Sounds in the desktop.** The volume keys click, screenshots have a shutter, recordings start and stop with a sound, and logging in, logging out, locking, unlocking, waking from sleep and plugging the charger in or out each play their sound.
+- **Low-battery warning.** At 10% and again at 5% on battery, a notification says how much is left and about how long, with its sound. Each warns once per discharge.
+- `uqctl sound play|file|list`: play an event sound as Settings says, show which file it would play, or list everything.
 - **uQ's own wallpapers.** The new `uq-wallpapers` package (optional, from the AUR) holds 46 pictures that anyone may use freely (CC0): 32 photos from Wikimedia Commons' reviewed Quality images and 14 paintings and prints from the Cleveland Museum of Art's open access collection, sized for screens up to 4K. They come in folders for morning, day, evening and night, the four seasons, landscapes, sea and lakes, cities, leaves and flowers, and paintings, so any of them works as a slideshow. Settings › Wallpaper › **Collection** shows them; a click uses one, **Use as a slideshow** uses a whole collection. Credits are in `/usr/share/uq/wallpapers/CREDITS.md`.
 - **Wallpaper rules.** Settings › Wallpaper › **Changes**: show another picture or slideshow at a time of day, on dates, on days of the week, or while the theme is dark or light, the computer is on battery or plugged in, or Do not disturb is on. Every condition in a rule must hold; the first rule that fits wins. Ready-made sets over the collection: Time of day, Seasons (also for the southern half of the world), and Light and dark. `uqctl wallpaper preset`, `rules` and `collection` do the same from a terminal.
 - **Slideshows shuffle and change at moments, not only on a timer.** A slideshow can show its pictures in a random order, change only at the moments you pick (the timer can be off), and also change at each login, after waking from sleep, or when the screen locks. Screens spanned by one picture stay in step.

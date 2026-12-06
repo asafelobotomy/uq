@@ -95,6 +95,7 @@ impl Settings {
             "night",
             "a11y",
             "pointer",
+            "sounds",
         ] {
             let mut next = out.clone();
             let replay = SETTING_KEYS
@@ -121,6 +122,7 @@ impl Settings {
                         "night" => out.night = d.night,
                         "a11y" => out.a11y = d.a11y,
                         "pointer" => out.pointer = d.pointer,
+                        "sounds" => out.sounds = d.sounds,
                         _ => out.mouse = d.mouse,
                     }
                 }

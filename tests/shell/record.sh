@@ -44,6 +44,7 @@ echo "ffmpeg \$*" >> "$calls"
 printf png > "\${@: -1}"
 SH
 printf '#!/bin/bash\necho "notify $*" >> "%s"\n' "$calls" > "$tmp/bin/notify-send"
+printf '#!/bin/bash\necho "uqctl $*" >> "%s"\n' "$calls" > "$tmp/bin/uqctl"
 cat > "$tmp/bin/qs" <<SH
 #!/bin/bash
 echo "qs \$*" >> "$calls"
@@ -59,7 +60,7 @@ chmod +x "$tmp/bin/"*
 rec() { # args… (env from the caller's environment)
     env UQ_REC_DIR="$tmp/out" UQ_REC_GSR="${GSR:-$tmp/bin/gsr}" UQ_REC_WFR="${WFR:-$tmp/bin/wfr}" \
         UQ_REC_FFMPEG="$tmp/bin/ffmpeg" UQ_REC_NOTIFY="$tmp/bin/notify-send" \
-        UQ_REC_HYPRCTL="$tmp/bin/hyprctl" UQ_REC_QS="$tmp/bin/qs" UQ_REC_SHELL=/shell \
+        UQ_REC_HYPRCTL="$tmp/bin/hyprctl" UQ_REC_QS="$tmp/bin/qs" UQ_REC_SHELL=/shell UQ_REC_UQCTL="$tmp/bin/uqctl" \
         XDG_RUNTIME_DIR="$tmp/rt" "$script" "$@"
 }
 state="$tmp/rt/uq-record.state"
@@ -107,6 +108,9 @@ if begin --audio area "10,-20 301x41"; then
         || bad "area: no preview: $(cat "$calls")"
     [ "$(grep -c 'call recording changed' "$calls")" = 2 ] || bad "area: the shell wasn't told it ended"
     rec status >/dev/null; [ $? = 1 ] || bad "status after the end isn't idle"
+    for _ in 1 2 3 4 5 6 7 8 9 10; do grep -q '^uqctl sound play uq-recording-stop$' "$calls" && break; sleep 0.1; done
+    grep -q '^uqctl sound play uq-recording-start$' "$calls" && grep -q '^uqctl sound play uq-recording-stop$' "$calls" \
+        || bad "area: no start and stop sounds: $(cat "$calls")"
 fi
 
 # --- a screen, stopped with the toggle ---------------------------------------------------------------

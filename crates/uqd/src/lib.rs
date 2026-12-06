@@ -26,6 +26,7 @@ mod rules;
 mod sections;
 pub mod service;
 pub mod session;
+mod sounds;
 mod startup;
 pub mod system;
 mod themes;

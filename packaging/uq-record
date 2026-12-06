@@ -24,12 +24,15 @@ ffmpeg=${UQ_REC_FFMPEG:-ffmpeg}
 notify=${UQ_REC_NOTIFY:-notify-send}
 hyprctl=${UQ_REC_HYPRCTL:-hyprctl}
 qs=${UQ_REC_QS:-qs}
+uqctl=${UQ_REC_UQCTL:-uqctl}
 shell_dir=${UQ_REC_SHELL:-/usr/share/uq/shell}
 rt=${XDG_RUNTIME_DIR:-/tmp}
 statef=$rt/uq-record.state
 lock=$rt/uq-record.lock
 
 have() { command -v "$1" >/dev/null 2>&1; }
+# An event sound (Settings › Sound › Sounds), never waited for.
+sound() { have "$uqctl" && { "$uqctl" sound play "$1" </dev/null >/dev/null 2>&1 9>&- & }; }
 say() { have "$notify" && "$notify" -a "Screen recording" "$@" >/dev/null 2>&1; }
 fail() {
     say -u critical "Recording failed" "$1"
@@ -159,6 +162,7 @@ start() {
     printf 'pid=%s\nfile=%s\nstarted=%s\n' "$pid" "$file" "$t0" >"$statef.new" && mv -f "$statef.new" "$statef"
     # Shift+Print, the stop button or a session ending stops the recorder; so does stopping this.
     trap 'kill -INT "$pid" 2>/dev/null' INT TERM HUP
+    sound uq-recording-start
     if [ "$(shell_call recording changed)" != ok ]; then
         say "Recording the screen" "Press Shift+Print to stop."
     fi
@@ -169,6 +173,7 @@ start() {
     rm -f "$statef"
     shell_call recording changed >/dev/null
     exec 9>&-
+    sound uq-recording-stop
 
     # Stopped, it exits 0 (or by the signal: 130, or 143 when it wouldn't stop). Anything else is a
     # recorder that failed, and what it left is not a video.

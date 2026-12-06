@@ -71,6 +71,8 @@ ShellRoot {
     MediaRoutes {}
     OsdWatch {}
     Osd {}
+    // Charger and battery sounds, and the low-battery warning.
+    BatteryWatch {}
 
     // The built-in notification server's popups and centre (used when NotifBackend picks it).
     Popups {}

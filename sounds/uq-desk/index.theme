@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=uQ Desk
+Comment=Paper, book pages, latches and a typewriter bell
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

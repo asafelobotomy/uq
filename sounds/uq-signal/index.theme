@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=uQ Signal
+Comment=Synthetic beeps, chirps and glitches
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

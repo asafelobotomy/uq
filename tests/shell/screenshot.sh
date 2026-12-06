@@ -44,6 +44,7 @@ cat >/dev/null
 sleep 5 &
 SH
 printf '#!/bin/bash\necho "notify $*" >> "%s"\n' "$calls" > "$tmp/bin/notify-send"
+printf '#!/bin/bash\necho "uqctl $*" >> "%s"\n' "$calls" > "$tmp/bin/uqctl"
 # PICKER=1: a shell with the area picker; otherwise the picker call fails (no shell, or an older
 # one) and region falls back to slurp.
 cat > "$tmp/bin/qs" <<SH
@@ -73,7 +74,7 @@ runa() { # mode argument [env...] (an empty argument is left out)
     env "$@" UQ_SHOT_DIR="$tmp/out" UQ_SHOT_GRIM="$tmp/bin/grim" \
         UQ_SHOT_SLURP="$tmp/bin/slurp" UQ_SHOT_COPY="$tmp/bin/wl-copy" UQ_SHOT_NOTIFY="$tmp/bin/notify-send" \
         UQ_SHOT_HYPRCTL="$tmp/bin/hyprctl" UQ_SHOT_QS="$tmp/bin/qs" UQ_SHOT_SHELL=/shell \
-        UQ_SHOT_STATE="$tmp/state.toml" XDG_RUNTIME_DIR="$tmp" \
+        UQ_SHOT_UQCTL="$tmp/bin/uqctl" UQ_SHOT_STATE="$tmp/state.toml" XDG_RUNTIME_DIR="$tmp" \
         "$script" "${args[@]}" 2>"$tmp/stderr" >/dev/null
 }
 saved() { compgen -G "$tmp/out/Screenshot_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_[0-9][0-9][0-9][0-9][0-9][0-9].png" >/dev/null; }
@@ -94,6 +95,8 @@ grep -q '^grim -g 10,-20 30x40 ' "$calls" || bad "area: $(cat "$calls")"
 grep -q '^slurp\|areapick' "$calls" && bad "area: opened a picker"
 grep -q '^qs ipc -p /shell call screenshot present .*\.png copied$' "$calls" || bad "area: no preview"
 saved || bad "area: nothing saved"
+for _ in 1 2 3 4 5 6 7 8 9 10; do grep -q '^uqctl sound play screen-capture$' "$calls" && break; sleep 0.1; done
+grep -q '^uqctl sound play screen-capture$' "$calls" || bad "area: no shutter sound: $(cat "$calls")"
 runa screen HDMI-A-1; rc=$?
 grep -q '^grim -o HDMI-A-1 ' "$calls" || bad "screen OUTPUT: $(cat "$calls")"
 for a in "" "10,20" "1,2 0x5" "1,2 3x4; rm" "a,b 1x1"; do

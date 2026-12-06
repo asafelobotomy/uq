@@ -3,3 +3,5 @@
 # Windows scripts must keep CRLF.
 *.bat text eol=crlf
 *.cmd text eol=crlf
+# Rendered sounds are binary.
+*.oga binary

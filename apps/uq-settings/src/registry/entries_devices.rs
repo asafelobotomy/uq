@@ -128,7 +128,7 @@ pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 19] = [
     ),
 ];
 
-pub(crate) static SOUND_SETTINGS: [SearchEntry; 4] = [
+pub(crate) static SOUND_SETTINGS: [SearchEntry; 7] = [
     entry(
         "sound-output",
         "Play sound through",
@@ -155,6 +155,42 @@ pub(crate) static SOUND_SETTINGS: [SearchEntry; 4] = [
         "sound-profiles",
         "Sound card modes",
         &["profile", "sound card", "hdmi", "duplex"],
+    ),
+    entry(
+        "sound-events",
+        "Event sounds",
+        &[
+            "alert",
+            "beep",
+            "notification sound",
+            "system sounds",
+            "volume",
+            "mute",
+        ],
+    ),
+    entry(
+        "sound-pack",
+        "Sound pack",
+        &[
+            "sound theme",
+            "chime",
+            "retro",
+            "calm",
+            "freedesktop",
+            "silent",
+        ],
+    ),
+    entry(
+        "sound-what-plays",
+        "Which events play a sound",
+        &[
+            "low battery",
+            "screenshot",
+            "login",
+            "plug in",
+            "error",
+            "own sound file",
+        ],
     ),
 ];
 
