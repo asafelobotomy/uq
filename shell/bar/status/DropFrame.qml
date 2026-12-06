@@ -36,6 +36,33 @@ Item {
     implicitWidth: 340
     implicitHeight: Math.min(maxHeight, all.implicitHeight)
 
+    // The keyboard starts on the first control, as in every other island popup, so Up/Down,
+    // Space and Tab work at once (the popup's own card held it, and keys did nothing until Tab).
+    function focusFirst() {
+        var n = frame.nextItemInFocusChain(true);
+        for (var p = n; p; p = p.parent) {
+            if (p === frame) {
+                n.forceActiveFocus();
+                return;
+            }
+        }
+    }
+    Component.onCompleted: Qt.callLater(frame.focusFirst)
+    // Rows that come in a moment later (networks, VPNs, devices) sit above the Settings link: while
+    // the keyboard still rests on the link where it was put at the start, it moves up to them.
+    Timer {
+        id: settle
+        interval: 1500
+        running: true
+    }
+    Connections {
+        target: col
+        function onImplicitHeightChanged() {
+            if (settle.running && settingsRow.activeFocus)
+                Qt.callLater(frame.focusFirst);
+        }
+    }
+
     // The keyboard moved to a control outside the visible part: bring it into view.
     Window.onActiveFocusItemChanged: scrollHint.reveal(Window.activeFocusItem)
 
@@ -70,6 +97,7 @@ Item {
                 wrapMode: Text.Wrap
             }
             MenuRow {
+                id: settingsRow
                 objectName: "dropSettings"
                 visible: frame.settingsPage !== ""
                 Layout.fillWidth: true

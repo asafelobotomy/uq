@@ -57,7 +57,10 @@ SettingsTab {
         objectName: "confirmErase"
         title: "Erase this computer and install it again?"
         standardButtons: Kirigami.Dialog.Cancel
-        onOpened: eraseField.clear()
+        onOpened: {
+            eraseField.clear();
+            eraseField.forceActiveFocus();
+        }
         customFooterActions: [
             Kirigami.Action {
                 text: "Prepare Factory Restore"

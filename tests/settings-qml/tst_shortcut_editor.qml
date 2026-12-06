@@ -206,6 +206,11 @@ Item {
             compare(e.draft().repeating, false);
         }
 
+        function test_your_own_shortcut_starts_at_its_name() {
+            const e = make(null, true);
+            tryVerify(() => control(e, "shortcutName").activeFocus, 1000, "the name field has the keyboard");
+        }
+
         function test_changing_one_of_uqs_edits_only_the_keys() {
             const e = make(lookseedoRow(), false);
             verify(!e.custom);

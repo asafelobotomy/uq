@@ -22,11 +22,22 @@ rc=0
 # SMOKE_ONLY="windows-live lookseedo-live": only these scripts/*-live.sh (the CI job "windows").
 if [ -n "${SMOKE_ONLY:-}" ]; then
     su tester -c "cd /src && cargo build --locked -p uqctl" || exit 1
+    # lock-live.sh unlocks for real: uQ's PAM stack and a password for tester.
+    live_pass=""
+    case " $SMOKE_ONLY " in *" lock-live "*)
+        install -m 644 /src/packaging/pam/uq-lock /etc/pam.d/uq-lock
+        live_pass="uq-live-$RANDOM$RANDOM"; echo "tester:$live_pass" | chpasswd ;;
+    esac
+    # surfaces-live.sh checks kyko's F12 drop-down with a released kyko (pinned; skipped if missing).
+    case " $SMOKE_ONLY " in *" surfaces-live "*)
+        { curl -fsSL -o /tmp/kyko.pkg.tar.zst https://github.com/asafelobotomy/kyko/releases/download/v1.5.0/kyko-1.5.0-1-x86_64.pkg.tar.zst \
+            && pacman -U --noconfirm --needed /tmp/kyko.pkg.tar.zst >/dev/null; } || echo "note: kyko didn't install, its drop-down is not checked" ;;
+    esac
     for s in $SMOKE_ONLY; do
         echo "=========== $s"
         su tester -c "set -e
             cd /src
-            export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd UQCTL=/src/target/debug/uqctl UQ_CAPTURE_DIR=/src/captures
+            export XDG_RUNTIME_DIR=\$(mktemp -d) LIBSEAT_BACKEND=seatd UQCTL=/src/target/debug/uqctl UQ_CAPTURE_DIR=/src/captures UQ_LIVE_PASSWORD='$live_pass'
             timeout 480 scripts/$s.sh" || { r=$?; [ "$r" = 77 ] || rc=$r; }
     done
     kill %1 2>/dev/null || true

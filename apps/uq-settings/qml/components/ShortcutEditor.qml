@@ -222,6 +222,8 @@ Kirigami.Dialog {
             Qt.callLater(() => editor.finishSave(editor.errorNow()));
     }
     onClosed: keyCapture.stop()
+    // Your own shortcut starts at its name; one of uQ's has only keys to change ("Press the keys…").
+    onOpened: if (editor.custom) nameBox.forceActiveFocus()
 
     title: editor.isNew ? "New shortcut" : "Change shortcut"
     standardButtons: Kirigami.Dialog.Cancel

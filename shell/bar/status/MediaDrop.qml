@@ -79,6 +79,7 @@ ColumnLayout {
             onPressed: media.player.previous()
         }
         Btn {
+            id: toggleBtn
             objectName: "mediaToggle"
             icon: media.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"
             label: media.playing ? "Pause" : "Play"
@@ -92,4 +93,7 @@ ColumnLayout {
             onPressed: media.player.next()
         }
     }
+
+    // The keyboard starts on Play/Pause, so Space or Enter plays or pauses at once.
+    Component.onCompleted: Qt.callLater(function () { toggleBtn.forceActiveFocus(); })
 }

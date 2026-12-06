@@ -473,8 +473,9 @@ end
 -- generated.lua still leaves a working desktop. Keep them equal to
 -- crates/uq-core/src/keybinds/defaults.rs (test base_lua_binds_equal_the_default_table).
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
--- kyko's drop-down terminal (Settings › kyko picks where it comes from).
-hl.bind("F12",                  hl.dsp.exec_cmd("kyko toggle"))
+-- kyko's drop-down terminal (Settings › kyko picks where it comes from). The description is how kyko
+-- sees uQ already binds F12 and skips its own (both would fire: open, then close at once).
+hl.bind("F12",                  hl.dsp.exec_cmd("kyko toggle"), { description = "uq:uq.terminal.dropdown" })
 hl.bind(mainMod .. " + Q",      hl.dsp.window.close())
 hl.bind(mainMod .. " + V",      function() uq.float() end)
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
