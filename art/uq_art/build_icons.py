@@ -10,7 +10,9 @@ from pathlib import Path
 from . import names, styles
 from .palettes import ORDER, palette
 
-INHERITS = "Adwaita,breeze,hicolor"
+# What isn't drawn here (the bar's status icons, most apps) comes from Papirus, uQ's icons before
+# these packs (a uq dependency), in the same variant, then breeze, Adwaita and hicolor.
+INHERITS = {"dark": "Papirus-Dark,breeze-dark,Adwaita,hicolor", "light": "Papirus-Light,breeze,Adwaita,hicolor"}
 # The Context= of each folder, as the freedesktop icon theme spec spells it (KDE's loader skips a
 # folder whose context it doesn't know).
 CONTEXT = {"apps": "Applications", "devices": "Devices", "mimetypes": "MimeTypes", "places": "Places"}
@@ -38,7 +40,7 @@ def build_one(out: Path, style: str, theme: str, variant: str) -> str:
         (d / f"{name}.svg").write_text(styles.icon(style, p, kind, g, hue))
     (root / "index.theme").write_text(index_theme(
         f"uQ {styles.NAMES[style]} ({p['name']} {variant})",
-        f"uQ's {styles.NAMES[style]} icons in the {p['name']} {variant} colours", dirs, INHERITS, True))
+        f"uQ's {styles.NAMES[style]} icons in the {p['name']} {variant} colours", dirs, INHERITS[variant], True))
     return folder
 
 
@@ -54,7 +56,7 @@ def build(out: Path) -> list:
         (top / "index.theme").write_text(index_theme(
             f"uQ {styles.NAMES[style]}",
             f"uQ's {styles.NAMES[style]} icons; uQ picks the colours of the active theme", [],
-            f"uQ-{styles.NAMES[style]}-graphite-dark,{INHERITS}", False))
+            f"uQ-{styles.NAMES[style]}-graphite-dark,{INHERITS['dark']}", False))
         made.append(top.name)
     return made
 

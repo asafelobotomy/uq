@@ -215,7 +215,6 @@ impl Theme {
     }
 
     /// A copy with the user's appearance overrides applied; each `Some` replaces the theme's value.
-    /// An icon theme with a folder for this theme and variant gets it ([`crate::icon_follow`]).
     pub fn with_appearance(&self, a: &Appearance) -> Theme {
         let mut t = self.clone();
         if let Some(v) = &a.ui_font {
@@ -236,13 +235,16 @@ impl Theme {
         if let Some(v) = &a.icon_theme {
             t.icons.theme = v.clone();
         }
-        t.icons.theme = crate::icon_follow::resolve(
-            &t.icons.theme,
-            &t.id,
-            t.variant.as_str(),
-            &crate::icon_follow::search_dirs(),
-        );
         t
+    }
+
+    /// The theme with its icon theme swapped for the folder made for this uQ theme and variant,
+    /// when one is installed under `dirs` ([`crate::icon_follow`]): uQ's own packs follow the
+    /// theme's colours this way.
+    pub fn follow_icons(mut self, dirs: &[std::path::PathBuf]) -> Theme {
+        self.icons.theme =
+            crate::icon_follow::resolve(&self.icons.theme, &self.id, self.variant.as_str(), dirs);
+        self
     }
 }
 

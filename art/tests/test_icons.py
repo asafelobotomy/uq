@@ -49,6 +49,9 @@ class Icons(unittest.TestCase):
         self.assertIn("Hidden=false", top)
         one = (self.out / "uQ-Ring-velvet-light" / "index.theme").read_text()
         self.assertIn("Hidden=true", one)
+        self.assertIn("Inherits=Papirus-Light,", one)
+        dark = (self.out / "uQ-Ring-velvet-dark" / "index.theme").read_text()
+        self.assertIn("Inherits=Papirus-Dark,", dark)
         for d in set(names.CONTEXTS.values()):
             self.assertIn(f"[scalable/{d}]", one)
         for c in ("Applications", "Devices", "MimeTypes", "Places"):

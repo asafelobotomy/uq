@@ -227,3 +227,47 @@ fn registry_skips_the_rendered_dir() {
     let reg = ThemeRegistry::load_dir(dir.path()).unwrap();
     assert_eq!(reg.ids(), vec!["solo"]);
 }
+
+#[test]
+fn follow_icons_takes_the_folder_for_this_theme() {
+    let t = Theme::from_toml(FIXTURE, "fixture", Variant::Dark).unwrap();
+    let a = Appearance {
+        icon_theme: Some("uQ-Ring".into()),
+        ..Appearance::default()
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let dirs = vec![dir.path().to_path_buf()];
+    assert_eq!(
+        t.with_appearance(&a).follow_icons(&dirs).icons.theme,
+        "uQ-Ring",
+        "nothing installed: unchanged"
+    );
+    for name in ["uQ-Ring-fixture-dark", "uQ-Ring-graphite-dark"] {
+        fs::create_dir_all(dir.path().join(name)).unwrap();
+        fs::write(dir.path().join(name).join("index.theme"), "[Icon Theme]\n").unwrap();
+    }
+    assert_eq!(
+        t.with_appearance(&a).follow_icons(&dirs).icons.theme,
+        "uQ-Ring-fixture-dark"
+    );
+}
+
+#[test]
+fn every_shipped_theme_uses_uq_ring() {
+    let reg = ThemeRegistry::load_dir(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../themes"),
+    )
+    .unwrap();
+    for id in [
+        "graphite", "matcha", "forest", "dracula", "gruvbox", "rosewood", "velvet",
+    ] {
+        for v in Variant::ALL {
+            assert_eq!(
+                reg.get(id, v).unwrap().icons.theme,
+                "uQ-Ring",
+                "{id} {}",
+                v.as_str()
+            );
+        }
+    }
+}
