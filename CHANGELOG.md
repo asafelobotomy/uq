@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.81] - 2026-12-06
+
+Buttons on app pages that ask "Are you sure?" work again.
+
+### Fixed
+
+- **A page command that asks first never asked.** uQ Settings raised the "Are you sure?" question before the page knew the request was its own, so the page dropped it: the button showed "Working…" for ever and nothing ran. It hit every confirmed command without a preview, such as crumBS's Clean up, Move to trash and Put back. The question is now queued like every answer, so it reaches the page after the request id.
+
 ## [0.3.80] - 2026-12-06
 
 Logging out no longer leaves a problem behind in Settings › Problems.
