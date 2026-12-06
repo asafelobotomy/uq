@@ -202,6 +202,12 @@ PanelWindow {
         return Quickshell.iconPath(r.theme, true) || Quickshell.iconPath("application-x-executable", true);
     }
 
+    // The right-click menu for a grid cell, opened from the keyboard: at the cell's middle.
+    function openMenuFor(cell) {
+        if (cell && cell.modelData)
+            actionMenu.openAt(cell, cell.width / 2, cell.height / 2, cell.modelData);
+    }
+
     function moveGrid(step) {
         var n = gridModel.length;
         if (n === 0)
@@ -334,6 +340,9 @@ PanelWindow {
                     Keys.onPressed: function (event) {
                         if (event.key === Qt.Key_Escape) {
                             Surfaces.close();
+                        } else if (event.key === Qt.Key_Menu
+                                   || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+                            root.openMenuFor(menuBody.appGrid.currentItem);
                         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                             if (root.gridModel.length > 0)
                                 root.launch(root.gridModel[Math.max(0, menuBody.appGrid.currentIndex)]);
@@ -416,10 +425,13 @@ PanelWindow {
             }
         }
 
-        // Right-click on an app: app actions from other apps (Phase 4 spec §2.4.2).
+        // Right-click on an app (or Menu / Shift+F10): Open, its actions, favourites, Uninstall….
         AppActionMenu {
             id: actionMenu
+            actionsOf: function (id) { var de = DesktopEntries.byId(id); return de ? de.actions : []; }
             onDone: Surfaces.close()
+            onOpenRequested: function (item) { root.launch(item); }
+            onFailed: function (text) { root.error = text; }
             onOpenChanged: if (!open && root.shown) field.forceActiveFocus()
         }
     }

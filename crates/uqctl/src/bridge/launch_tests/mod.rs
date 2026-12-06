@@ -32,5 +32,6 @@ fn htop_plan(d: &Dirs, terminal: Option<&str>) -> Plan {
 
 const HTOP: (&str, &str) = ("t.desktop", "[Desktop Entry]\nExec=htop\nTerminal=true\n");
 
+mod actions;
 mod scope;
 mod terminal;

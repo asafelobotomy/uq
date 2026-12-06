@@ -4,6 +4,7 @@
 //! `Outbound` over an mpsc channel, so concurrent replies and events never interleave mid-line.
 
 mod appactions;
+mod appowner;
 mod calc;
 mod contents;
 pub(crate) mod defaultapps;
@@ -150,6 +151,8 @@ async fn handle(s: &Services, call: &str, args: &[Value]) -> Result<Value, Strin
         "WindowLook" => Err("WindowLook takes no arguments".into()),
         "DefaultApps" => defaultapps::default_apps(link, args),
         "StaleApps" => staleapps::stale_apps(args),
+        "AppOwner" => appowner::app_owner(args).await,
+        "Uninstall" => appowner::uninstall(args).await,
         "Power" => power::power(args).await,
         "Lock" => logind::lock(args).await,
         "SleepLockReady" if args.is_empty() => {

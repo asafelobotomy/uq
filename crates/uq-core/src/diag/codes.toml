@@ -390,6 +390,13 @@ means = "Docking, tucking away, bringing back or opening a tab in look=see>do_'s
 fix = "Close the terminal window and open it again from look=see>do_."
 
 [[code]]
+id = "LAUNCH-004"
+severity = "warn"
+title = "An app's right-click menu choice failed"
+means = "Opening an app's own action, changing favourites or uninstalling from the app menu or look=see>do_ failed, or uQ couldn't tell what installed the app."
+fix = "Uninstalling a package needs bindaru (install it with Bindle); a Flatpak's own error is shown in the menu."
+
+[[code]]
 id = "POWER-001"
 severity = "error"
 title = "A power action failed"

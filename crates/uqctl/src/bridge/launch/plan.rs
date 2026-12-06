@@ -201,7 +201,13 @@ pub fn plan(
         name: entry.name.as_deref(),
         path: Some(&path),
     };
-    let mut argv = exec_argv(&entry.exec, &ctx).map_err(|e| format!("{id}: {e}"))?;
+    // `desktop_action`: one of the entry's own actions ("New Private Window"), run instead.
+    let exec = match obj.get("desktop_action") {
+        None | Some(Value::Null) => entry.exec.clone(),
+        Some(Value::String(a)) => action_exec(&path, a).map_err(|e| format!("{id}: {e}"))?,
+        Some(_) => return Err("desktop_action must be a string".into()),
+    };
+    let mut argv = exec_argv(&exec, &ctx).map_err(|e| format!("{id}: {e}"))?;
     if entry.terminal {
         argv.splice(0..0, terminal_prefix(dirs, terminal));
     }
@@ -213,4 +219,26 @@ pub fn plan(
         place: None,
         tabs: None,
     })
+}
+
+/// The `Exec` of the entry's `[Desktop Action NAME]`, when `Actions=` lists NAME.
+pub(super) fn action_exec(path: &str, action: &str) -> Result<String, String> {
+    let valid = !action.is_empty()
+        && action.len() <= 128
+        && action
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
+    if !valid {
+        return Err(format!("invalid desktop action {action:?}"));
+    }
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("can't read the entry ({})", e.kind()))?;
+    let listed = uq_core::desktop_entry::get_key(&text, "Desktop Entry", "Actions")
+        .is_some_and(|l| l.split(';').any(|a| a.trim() == action));
+    if !listed {
+        return Err(format!("no action called {action}"));
+    }
+    uq_core::desktop_entry::get_key(&text, &format!("Desktop Action {action}"), "Exec")
+        .filter(|e| !e.trim().is_empty())
+        .ok_or_else(|| format!("the action {action} has no Exec"))
 }

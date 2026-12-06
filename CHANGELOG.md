@@ -16,6 +16,19 @@ All notable changes to uQ are listed here. The format follows
 - F12 could open kyko's drop-down and close it again at once when uQ's own shortcuts hadn't been written yet (the fallback F12 in base.lua): kyko didn't recognise that bind as uQ's and added a second F12 of its own. The fallback now carries the name kyko looks for.
 - New live checks on Hyprland for what earlier ones didn't open: the desktop's right-click menu, the screenshot area picker and kyko's F12 drop-down (keys go to them and never to the window behind, Esc or F12 closes them, and the window has the keyboard again), and the lock screen (typing reaches its field at once, a wrong password keeps the field ready, the right one unlocks for real through PAM, and the keyboard goes back to the window).
 
+## [0.3.78] - 2026-12-06
+
+Every app in the app menu has a right-click menu, and the app menu button shows the uQ mark.
+
+### Added
+
+- **A right-click menu for every app in the app menu.** Right-click an app (or press Shift+F10 or the Menu key on the one picked) for: **Open**; the app's own actions, such as a browser's New Private Window; the actions other apps add for it; **Add to favourites** or **Remove from favourites** (favourites are the apps pinned to the bar); and **Uninstall…**. The same menu is on apps in look=see>do_'s results. Arrow keys, Enter and Esc work in it.
+- **Uninstall… goes the safe way.** For an app from a package, uQ opens bindaru at that package, and bindaru shows what goes with it and asks before anything is removed. For a Flatpak, the menu asks "Uninstall Paint Studio? Its settings and files stay." and then removes it (Flatpak asks for a password when it was installed for every user). uQ's own apps (uQ Settings and the rest of uq, Bindle, bindaru) don't offer Uninstall…, and neither do launchers you made yourself.
+
+### Changed
+
+- **The app menu button shows the uQ mark.** The three lines (☰) at the left of the bar are now uQ's own mark, the Q holding a u from the desktop backdrop and the login screen, drawn in the theme's accent colour. It follows every theme, dark or light, and turns to the accent's text colour when the menu is open. The mark is drawn once in `shell/logic/mark.js`, which the backdrop now shares.
+
 ## [0.3.77] - 2026-12-06
 
 Esc closes any popup window, floating windows without a close button get one, and Windows drives use the new NTFS driver.
