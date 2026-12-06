@@ -133,8 +133,7 @@ RowLayout {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: function (mouse) {
                         if (mouse.button === Qt.RightButton)
-                            actionMenu.openAt(cell, mouse.x, mouse.y,
-                                              String(cell.modelData.id || ""));
+                            actionMenu.openAt(cell, mouse.x, mouse.y, cell.modelData);
                         else
                             root.launch(cell.modelData);
                     }
@@ -147,7 +146,7 @@ RowLayout {
             visible: root.gridModel.length === 0
             text: root.searching ? "No matching apps"
                 : (root.currentCategory === M.FAVOURITES
-                   ? "No favourites yet: pin apps from the dock" : "No apps")
+                   ? "No favourites yet: right-click an app to add it" : "No apps")
             color: Theme.textMuted
         }
     }

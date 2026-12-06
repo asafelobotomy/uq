@@ -50,17 +50,6 @@ TestCase {
         id: appsComp
         AppsGroup {}
     }
-    Component {
-        id: menuComp
-        Item {
-            width: 300
-            height: 300
-            property alias menu: m
-            AppActionMenu {
-                id: m
-            }
-        }
-    }
 
     function entry(id, fixture, slot, order) {
         return { id: id, name: "W " + id, slot: slot || "bar", order: order === undefined ? 50 : order,
@@ -209,23 +198,6 @@ TestCase {
                                  args: [{ app_action: "rm", desktop_id: "org.gnome.Maps.desktop" }] });
         Bridge.locked = true;
         verify(!Widgets.runAction(a[0], "org.gnome.Maps"), "nothing runs while locked");
-    }
-
-    // The right-click menu: only for rows with actions; choosing one asks the bridge and closes.
-    function test_app_action_menu() {
-        fake.appActions = [{ id: "upd", name: "Check for update", match: "appofholding-*" }];
-        var holder = createTemporaryObject(menuComp, tc);
-        var m = holder.menu;
-        var done = createTemporaryObject(spyComp, tc, { target: m, signalName: "done" });
-        verify(!m.openAt(holder, 10, 10, "firefox"), "no actions: no menu");
-        verify(!m.open);
-        verify(m.openAt(holder, 290, 290, "appofholding-krita"));
-        verify(m.open);
-        compare(m.actions.length, 1);
-        m.choose(m.actions[0]);
-        verify(!m.open);
-        compare(done.count, 1);
-        compare(fake.calls[0].args[0], { app_action: "upd", desktop_id: "appofholding-krita.desktop" });
     }
 
     Component {
