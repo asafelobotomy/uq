@@ -51,6 +51,15 @@ pub mod qobject {
         /// The local path of a dialog's `file://` URL, percent-decoded; "" if it isn't local.
         #[qinvokable]
         fn local_path(self: &WallpaperModel, url: &QString) -> QString;
+
+        /// uQ's wallpaper collection as JSON (`{collections, pictures}` with absolute paths),
+        /// `{}` when it isn't installed.
+        #[qinvokable]
+        fn collection_json(self: &WallpaperModel) -> QString;
+
+        /// The ready-made rule sets: `[{id, name, about, rules}]`, `[]` without the collection.
+        #[qinvokable]
+        fn presets_json(self: &WallpaperModel) -> QString;
     }
 
     impl cxx_qt::Threading for WallpaperModel {}
@@ -159,5 +168,13 @@ impl WallpaperModel {
                 .unwrap_or_default()
                 .as_str(),
         )
+    }
+
+    fn collection_json(&self) -> QString {
+        QString::from(&wallpaper::collection_json(&uq_core::wallpaper_pack::dir()))
+    }
+
+    fn presets_json(&self) -> QString {
+        QString::from(&wallpaper::presets_json(&uq_core::wallpaper_pack::dir()))
     }
 }

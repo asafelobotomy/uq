@@ -2,9 +2,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
+import Quickshell.Services.UPower
 import Quickshell.Wayland
 import "../core"
+import "../notif"
 import "../logic/wallpaper.js" as W
+import "../logic/wallpaper-rules.js" as R
 
 // One wallpaper layer per screen (spec §2.3): a background-layer window with a colour, and one
 // image or a folder slideshow from Settings.values.wallpaper (this output's entry, else "*").
@@ -12,6 +15,9 @@ import "../logic/wallpaper.js" as W
 // pointer reaches only where no window or other layer is, so a right click on it opens the
 // desktop menu there (DesktopMenu, the "desktopmenu" surface); other buttons do nothing. An image
 // that fails to load stays transparent, so the colour shows; a slide that fails is skipped at once.
+// Rules (logic/wallpaper-rules.js) swap the picture or folder for a time of day, dates, weekdays,
+// the theme's light or dark, battery power or Do not disturb; a slideshow can shuffle and move on
+// at login, after waking and when the screen locks as well as on its timer.
 PanelWindow {
     id: win
 
@@ -25,8 +31,14 @@ PanelWindow {
     readonly property int fadeMs: 300
 
     readonly property var entry: W.entryFor(Settings.values.wallpaper, modelData.name)
-    readonly property string folder: entry && typeof entry.folder === "string" ? entry.folder : ""
-    readonly property string imagePath: entry && typeof entry.image === "string" ? entry.image : ""
+    // The clock rules look at: set again on each minute while a rule needs it, and after waking.
+    property date clock: new Date()
+    readonly property var active: R.activeTarget(entry, { now: clock, dark: Theme.variant !== "light",
+        battery: UPower.onBattery, dnd: NotifBackend.dnd })
+    readonly property string folder: active.folder
+    readonly property string imagePath: active.image
+    readonly property bool shuffle: !!(entry && entry.shuffle === true)
+    readonly property int intervalS: entry && entry.interval === 0 ? 0 : W.intervalMs(entry) / 1000
     readonly property int fit: W.fillMode(entry ? entry.fit : undefined)
     readonly property bool slideshow: folder !== ""
     // One picture across screens (the "*" entry with fit "span"): the box it covers relative to
@@ -38,14 +50,19 @@ PanelWindow {
     readonly property bool clocked: slideshow && spanning
 
     property var slideList: []
+    // The order slides show in (indices into slideList): by name, or shuffled.
+    property var slideOrder: []
+    // A position in slideOrder.
     property int slideIndex: 0
+    // Events (wake, lock, login) that moved a clocked slideshow on: added to the clock's slide.
+    property int eventSteps: 0
     // Slides that failed to load, by file name.
     property var badNames: ({})
-    // The same as indices into slideList, for W.nextReadable.
+    // The same as positions in slideOrder, for W.nextReadable.
     readonly property var errored: {
         var e = {};
-        for (var i = 0; i < slideList.length; i++)
-            if (badNames[slideList[i]])
+        for (var i = 0; i < slideOrder.length; i++)
+            if (badNames[slideList[slideOrder[i]]])
                 e[i] = true;
         return e;
     }
@@ -54,8 +71,8 @@ PanelWindow {
 
     readonly property string target: {
         if (slideshow)
-            return !exhausted && slideIndex >= 0 && slideIndex < slideList.length
-                ? W.fileUrl(folder + "/" + slideList[slideIndex]) : "";
+            return !exhausted && slideIndex >= 0 && slideIndex < slideOrder.length
+                ? W.fileUrl(folder + "/" + slideList[slideOrder[slideIndex]]) : "";
         return imagePath !== "" ? W.fileUrl(imagePath) : "";
     }
 
@@ -76,10 +93,20 @@ PanelWindow {
         var list = W.slides(names, readableFormats);
         if (JSON.stringify(list) === JSON.stringify(slideList))
             return;
-        var cur = slideList[slideIndex];
-        var at = list.indexOf(cur);
+        var first = slideList.length === 0;
+        var cur = slideList[slideOrder[slideIndex]];
         slideList = list;
+        // Spanning screens shuffle alike: the seed is the folder's slide count and the day.
+        slideOrder = R.order(list.length, shuffle, clocked ? list.length * 7919 + Math.floor(Date.now() / 86400000) : null);
+        var at = slideOrder.indexOf(list.indexOf(cur));
         slideIndex = at >= 0 ? at : 0;
+        // "Each login": a fresh start somewhere other than the first slide.
+        if (first && list.length > 1 && R.changesOn(entry, "login")) {
+            if (clocked)
+                eventSteps = Math.floor(Math.random() * list.length);
+            else if (!shuffle)
+                slideIndex = Math.floor(Math.random() * list.length);
+        }
         syncSlide();
     }
 
@@ -87,17 +114,49 @@ PanelWindow {
     function syncSlide() {
         if (!clocked)
             return;
-        var j = W.clockIndex(Date.now(), W.intervalMs(entry) / 1000, slideList.length, errored);
+        var n = slideOrder.length;
+        var j = intervalS > 0 ? W.clockIndex(Date.now(), intervalS, n, errored) : 0;
+        if (j >= 0 && n > 0)
+            j = (j + eventSteps) % n;
+        if (j >= 0 && errored[j])
+            j = W.nextReadable(j, n, errored);
         if (j >= 0)
             slideIndex = j;
     }
 
     onClockedChanged: syncSlide()
+    onShuffleChanged: {
+        slideList = [];
+        slideOrder = [];
+        rebuildSlides();
+    }
 
     function advance() {
-        var j = W.nextReadable(slideIndex, slideList.length, errored);
+        var n = slideOrder.length;
+        var j = W.nextReadable(slideIndex, n, errored);
+        // Round the whole shuffled list again: a new order, not starting on the slide just shown.
+        if (j >= 0 && j <= slideIndex && shuffle && n > 2) {
+            var cur = slideOrder[slideIndex];
+            var next = R.order(n, true, null);
+            if (next[0] === cur)
+                next.push(next.shift());
+            slideOrder = next;
+            j = W.nextReadable(-1, n, errored);
+        }
         if (j >= 0)
             slideIndex = j;
+    }
+
+    // A change_on event: the next slide (in step on every spanning screen).
+    function eventStep(event) {
+        if (!slideshow || slideOrder.length < 2 || !R.changesOn(entry, event))
+            return;
+        if (clocked) {
+            eventSteps++;
+            syncSlide();
+        } else {
+            advance();
+        }
     }
 
     // The slide on screen failed to load: mark it and move on at once.
@@ -125,15 +184,29 @@ PanelWindow {
 
     onFolderChanged: {
         slideList = [];
+        slideOrder = [];
         badNames = ({});
         slideIndex = 0;
     }
 
     Timer {
-        interval: W.intervalMs(win.entry)
+        interval: Math.max(10, win.intervalS) * 1000
         repeat: true
-        running: win.slideshow && !win.clocked && win.slideList.length > 1
+        running: win.slideshow && !win.clocked && win.slideList.length > 1 && win.intervalS > 0
         onTriggered: win.advance()
+    }
+
+    // Rules with a time, dates or days: look again on every whole minute.
+    Timer {
+        id: minuteTimer
+        interval: R.msToMinute(Date.now())
+        repeat: false
+        running: R.needsClock(win.entry)
+        onTriggered: {
+            win.clock = new Date();
+            interval = R.msToMinute(Date.now());
+            restart();
+        }
     }
 
     // The same slideshow on every spanning screen: wake on each interval boundary of the clock
@@ -146,7 +219,7 @@ PanelWindow {
             return W.msToBoundary(Date.now(), W.intervalMs(win.entry) / 1000);
         }
         repeat: true
-        running: win.clocked && win.slideList.length > 1
+        running: win.clocked && win.slideList.length > 1 && win.intervalS > 0
         // `interval` is worked out when `tick` changes, so start from a fresh one.
         onRunningChanged: if (running) win.tick++
         onTriggered: {
@@ -156,13 +229,21 @@ PanelWindow {
     }
     // After resume the monotonic timer may wake up to one interval late: name the slide now and
     // re-arm on the next boundary.
+    // Waking also brings the rules' clock up to date and is a change_on event; so is a lock.
     Connections {
         target: Bridge
         function onPrepareForSleep(sleeping) {
-            if (!sleeping && win.clocked) {
+            if (sleeping)
+                return;
+            win.clock = new Date();
+            if (win.clocked) {
                 win.syncSlide();
                 win.tick++;
             }
+            win.eventStep("wake");
+        }
+        function onLockRequested() {
+            win.eventStep("lock");
         }
     }
 

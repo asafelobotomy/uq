@@ -7,6 +7,12 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **uQ's own wallpapers.** The new `uq-wallpapers` package (optional, from the AUR) holds 46 pictures that anyone may use freely (CC0): 32 photos from Wikimedia Commons' reviewed Quality images and 14 paintings and prints from the Cleveland Museum of Art's open access collection, sized for screens up to 4K. They come in folders for morning, day, evening and night, the four seasons, landscapes, sea and lakes, cities, leaves and flowers, and paintings, so any of them works as a slideshow. Settings › Wallpaper › **Collection** shows them; a click uses one, **Use as a slideshow** uses a whole collection. Credits are in `/usr/share/uq/wallpapers/CREDITS.md`.
+- **Wallpaper rules.** Settings › Wallpaper › **Changes**: show another picture or slideshow at a time of day, on dates, on days of the week, or while the theme is dark or light, the computer is on battery or plugged in, or Do not disturb is on. Every condition in a rule must hold; the first rule that fits wins. Ready-made sets over the collection: Time of day, Seasons (also for the southern half of the world), and Light and dark. `uqctl wallpaper preset`, `rules` and `collection` do the same from a terminal.
+- **Slideshows shuffle and change at moments, not only on a timer.** A slideshow can show its pictures in a random order, change only at the moments you pick (the timer can be off), and also change at each login, after waking from sleep, or when the screen locks. Screens spanned by one picture stay in step.
+
 ## [0.3.82] - 2026-12-06
 
 Popular icon packs, one click away, each with its licence.

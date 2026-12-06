@@ -128,6 +128,9 @@ fn wallpaper(key: &str) -> Option<String> {
         "folder" => "Slideshow folder",
         "interval" => "Slideshow interval",
         "color" => "Background colour",
+        "shuffle" => "Slideshow order",
+        "change_on" => "Slideshow changes",
+        "rules" => "Wallpaper rules",
         _ => return None,
     };
     Some(if output == "*" {
