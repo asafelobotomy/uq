@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.79] - 2026-12-06
+
+The keyboard starts where you type in popups and dialogs, and F12 opens kyko's drop-down reliably.
+
 ### Fixed
 
 - **The keyboard starts where you type.** A focus review of every popup, dialog, field and button found a few that opened with nothing to type into or press:
