@@ -13,6 +13,14 @@ All notable changes to uQ are listed here. The format follows
 - **Wallpaper rules.** Settings › Wallpaper › **Changes**: show another picture or slideshow at a time of day, on dates, on days of the week, or while the theme is dark or light, the computer is on battery or plugged in, or Do not disturb is on. Every condition in a rule must hold; the first rule that fits wins. Ready-made sets over the collection: Time of day, Seasons (also for the southern half of the world), and Light and dark. `uqctl wallpaper preset`, `rules` and `collection` do the same from a terminal.
 - **Slideshows shuffle and change at moments, not only on a timer.** A slideshow can show its pictures in a random order, change only at the moments you pick (the timer can be off), and also change at each login, after waking from sleep, or when the screen locks. Screens spanned by one picture stay in step.
 
+## [0.3.82] - 2026-12-06
+
+Popular icon packs, one click away, each with its licence.
+
+### Added
+
+- **Icon packs in Settings › Appearance › Cursor and icons.** A gallery of nine popular packs: Papirus, Breeze, Adwaita, Tela Circle, Tango, Colloid, Qogir, WhiteSur and Kora. Each tile gives the pack's licence; Tango, the one in the public domain, carries a CC0 tag (the others use free licences: GPL, LGPL or CC-BY-SA, and install as their own packages). An installed pack shows six of its icons and a Use button, which picks its light or dark folder to suit the current look; the pack in use is framed. **Install and use** has Bindle install the pack (`bindle apply --only --with icons-<pack>`, Bindle 0.1.84), shows Bindle's progress on the tile, then uses it. If it fails, the tile says why, with a Copy icon for Bindle's lines. Searching Settings for "icon pack", "papirus", "tango" or "cc0" finds it.
+
 ## [0.3.81] - 2026-12-06
 
 Buttons on app pages that ask "Are you sure?" work again.

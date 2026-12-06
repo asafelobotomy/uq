@@ -8,6 +8,8 @@ import org.uq.settings
 import "../../components"
 
 SettingsTab {
+    id: tab
+
     // Passed in from AppearancePage.qml.
     property var am
     property var page
@@ -67,5 +69,9 @@ SettingsTab {
             onChosen: v => page.field("icon_theme", v)
             Layout.fillWidth: true
         }
+    }
+    IconPacksCard {
+        am: tab.am
+        page: tab.page
     }
 }

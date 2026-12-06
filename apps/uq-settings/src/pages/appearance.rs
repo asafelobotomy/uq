@@ -2,11 +2,14 @@
 //! Rust, tested against the fake uqd. `crate::appearance_model` is the thin QML object around it.
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use serde_json::{Value, json};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, Notify};
 use uq_core::client::DesktopProxy;
 
+use crate::icon_packs;
+use crate::pages::restore::bindle::{self, Run};
 use crate::pages::runner::{ORIGIN, PageLogic, parse_json, patch_section, sources};
 use crate::system_lists;
 
@@ -37,6 +40,8 @@ pub enum Op {
         field: String,
         value: Value,
     },
+    /// Install an icon pack of the gallery with Bindle; its output shows as `packRun`.
+    InstallPack(String),
 }
 
 pub struct AppearanceState {
@@ -44,15 +49,42 @@ pub struct AppearanceState {
     /// Writes read-modify-write the section, so one at a time.
     write: Mutex<()>,
     icon_dirs: Vec<PathBuf>,
+    /// The `bindle` that installs icon packs; `None` when Bindle isn't installed.
+    bindle: Option<PathBuf>,
+    /// The icon pack being installed, or the last one.
+    pub run: Arc<Run>,
 }
 
 impl AppearanceState {
     pub fn new(conn: zbus::Connection, icon_dirs: Vec<PathBuf>) -> Self {
+        Self::with_bindle(conn, icon_dirs, bindle::find())
+    }
+
+    pub fn with_bindle(
+        conn: zbus::Connection,
+        icon_dirs: Vec<PathBuf>,
+        bindle: Option<PathBuf>,
+    ) -> Self {
         Self {
             conn,
             write: Mutex::new(()),
             icon_dirs,
+            bindle,
+            run: Arc::new(Run::default()),
         }
+    }
+
+    /// Start Bindle on the pack; the page follows its lines through `watch`.
+    fn install_pack(&self, id: &str) -> zbus::Result<()> {
+        let failure = |m: &str| zbus::Error::Failure(m.into());
+        let pack = icon_packs::find(id).ok_or_else(|| failure("there is no such icon pack"))?;
+        let exe = self
+            .bindle
+            .as_deref()
+            .ok_or_else(|| failure("Bindle isn't installed, and it installs icon packs"))?;
+        self.run
+            .start(exe, icon_packs::install_args(pack), pack.id)
+            .map_err(|e| failure(&e))
     }
 }
 
@@ -78,7 +110,7 @@ async fn theme_list(proxy: &DesktopProxy<'_>) -> zbus::Result<Value> {
 }
 
 /// The state is `{themes: [{id, name, user}], theme, variant, schedule, appearance, cursorThemes, iconThemes,
-/// sources}`.
+/// sources, iconPacks, packRun, bindle}` (`iconPacks`: see [`icon_packs::gallery`]).
 impl PageLogic for AppearanceState {
     type Op = Op;
 
@@ -110,6 +142,7 @@ impl PageLogic for AppearanceState {
                 })
                 .await
             }
+            Op::InstallPack(id) => self.install_pack(&id),
         }
     }
 
@@ -120,6 +153,7 @@ impl PageLogic for AppearanceState {
         let schedule = parse_json(&proxy.get_schedule().await?)?;
         let appearance = parse_json(&proxy.get_section("appearance").await?)?;
         let sources = sources(&proxy, &["appearance"]).await;
+        let dark = variant == "dark";
         Ok(json!({
             "themes": themes,
             "theme": theme,
@@ -129,9 +163,22 @@ impl PageLogic for AppearanceState {
             "cursorThemes": system_lists::cursor_themes(&self.icon_dirs),
             "iconThemes": system_lists::icon_themes(&self.icon_dirs),
             "sources": sources,
+            "iconPacks": icon_packs::gallery(&self.icon_dirs, dark),
+            "packRun": self.run.get(),
+            "bindle": self.bindle.is_some(),
         }))
     }
+
+    async fn watch(&self, changed: Arc<Notify>) {
+        loop {
+            self.run.changed.notified().await;
+            changed.notify_one();
+        }
+    }
 }
+
+#[cfg(test)]
+mod pack_tests;
 
 #[cfg(test)]
 mod tests {
