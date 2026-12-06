@@ -215,6 +215,13 @@ title = "Files dragged out of browsers won't drop"
 means = "The Documents portal didn't answer at login. Browsers and Electron apps hand dragged files over through it, so files dragged out of them drop as nothing in Dolphin and other KDE apps."
 fix = "Run `systemctl --user status xdg-document-portal`. It needs the fuse3 package and /dev/fuse; reinstall xdg-desktop-portal if it is missing, then log out and back in."
 
+[[code]]
+id = "START-006"
+severity = "warn"
+title = "Apps can't ask to start at login"
+means = "uqd couldn't offer its Background portal backend, so Flatpak apps (and apps that ask through the portal) can't turn on their own Start at login or run in the background."
+fix = "Restart uqd with `systemctl --user restart uqd`. If another program holds the name org.freedesktop.impl.portal.desktop.uqd, close it."
+
 # ---- INTEG: other apps' integrations -------------------------------------------------------------
 [[code]]
 id = "INTEG-001"

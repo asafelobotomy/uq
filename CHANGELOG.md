@@ -12,6 +12,15 @@ All notable changes to uQ are listed here. The format follows
 - **A right-click menu for every app in the app menu.** Right-click an app (or press Shift+F10 or the Menu key on the one picked) for: **Open**; the app's own actions, such as a browser's New Private Window; the actions other apps add for it; **Add to favourites** or **Remove from favourites** (favourites are the apps pinned to the bar); and **Uninstall…**. The same menu is on apps in look=see>do_'s results. Arrow keys, Enter and Esc work in it.
 - **Uninstall… goes the safe way.** For an app from a package, uQ opens bindaru at that package, and bindaru shows what goes with it and asks before anything is removed. For a Flatpak, the menu asks "Uninstall Paint Studio? Its settings and files stay." and then removes it (Flatpak asks for a password when it was installed for every user). uQ's own apps (uQ Settings and the rest of uq, Bindle, bindaru) don't offer Uninstall…, and neither do launchers you made yourself.
 
+## [0.3.75] - 2026-12-06
+
+Apps that ask to start at login or run in the background now can, and Settings › Startup controls them.
+
+### Added
+
+- **Apps can ask to start at login, and you stay in charge.** Flatpak apps (Discord, Telegram, Spotify and others) turn on their own "start at login" or "keep running in the background" through the desktop portal's Background portal, which uQ never offered: their switch failed or did nothing. uqd is now uQ's Background portal backend, so the request goes through: the app's entry appears on Settings › Startup marked **The app asked to start at login**, with its own icon, and uQ starts it at login like any other. Turn it off there and it stays off, even when the app asks again. An app that asked without a command is started the way its own desktop file starts it.
+- **Settings › Startup › Background.** Lists the apps that asked to run in the background with no window open, and lets you turn each one off. An app turned off is closed the next time it runs with no window, and can't turn on its own start at login. The first time a Flatpak app keeps running with no window, uQ allows it and says so in one notification.
+
 ## [0.3.74] - 2026-12-05
 
 The mouse works in popups again.

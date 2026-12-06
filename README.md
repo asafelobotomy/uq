@@ -415,6 +415,23 @@ uQ". **Add an app or command** adds an installed app, or a command you type. A c
 into its words, the way a desktop file's `Exec` is, and run directly, with no shell: no pipes,
 no `$VAR`, no `&&`. At most 50 apps can be added.
 
+**Apps that ask to start at login.** Flatpak apps, and apps that ask through the desktop portal,
+turn on their own "start at login" with the Background portal (`RequestBackground`).
+xdg-desktop-portal only offers that portal when a backend implements
+`org.freedesktop.impl.portal.Background`, and neither the Hyprland nor the GTK backend does, so
+uqd is that backend (`org.freedesktop.impl.portal.desktop.uqd`, chosen through `uqd.portal`).
+xdg-desktop-portal then writes the app's file into `~/.config/autostart` (with
+`X-XDP-Autostart`), and its row says **The app asked to start at login**. It is started like
+any other entry, with its icon from the app's own desktop file; a request that carried no
+command starts the app the way its own desktop file does (or by D-Bus activation when it says
+so). Turning it off is kept in uQ's settings, so it stays off when the app asks again. uqd also
+tells xdg-desktop-portal which apps have a window open (from Hyprland's windows), and the first
+time a Flatpak app keeps running with no window it is allowed and you get one notification.
+The **Background** tab lists the apps that asked to run in the background and whether each may;
+turning one off writes `no` to the portal's permission store, so the app is closed the next
+time it runs with no window and can't turn on its own start at login. Background services
+started by `systemctl --user enable` are on the **Services** tab.
+
 **Environment variables** are set for every app uQ starts. A change reaches apps you start after
 it; apps that are open keep theirs, and one that was removed stays set until you log out. uQ
 writes them to `generated.lua` (Hyprland passes them on to the user's services) and to

@@ -18,6 +18,7 @@ fn source_name(s: Source) -> &'static str {
     match s {
         Source::System => "system",
         Source::Yours => "yours",
+        Source::App => "app",
         Source::Added => "added",
     }
 }
