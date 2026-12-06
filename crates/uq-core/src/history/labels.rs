@@ -92,6 +92,11 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("settings", "pointer.focus_follows") => "Focus follows the pointer",
         ("settings", "pointer.hide_while_typing") => "Hide the pointer while typing",
         ("settings", "pointer.hide_after") => "Hide the pointer when idle",
+        ("settings", "sounds.enabled") => "Event sounds",
+        ("settings", "sounds.pack") => "Sound pack",
+        ("settings", "sounds.volume") => "Event sound volume",
+        ("settings", "sounds.groups") => "Sound groups",
+        ("settings", "sounds.events") => "Sounds chosen by hand",
         ("layouts", k) => {
             let ws = k.strip_prefix("workspaces.")?;
             return Some(format!("Workspace {ws} layout"));

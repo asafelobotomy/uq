@@ -35,6 +35,7 @@ pub mod rules;
 pub mod schedule;
 pub mod servicemenus;
 pub mod settings;
+pub mod sound;
 pub mod startup_explain;
 pub mod state;
 pub mod stub;
