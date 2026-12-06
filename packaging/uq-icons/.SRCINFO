@@ -6,7 +6,7 @@ pkgbase = uq-icons
 	arch = any
 	license = CC0-1.0
 	makedepends = python
-	source = uq-0.3.83.tar.gz::https://github.com/asafelobotomy/uq/archive/refs/tags/v0.3.83.tar.gz
+	source = uq-0.3.84.tar.gz::https://github.com/asafelobotomy/uq/archive/refs/tags/v0.3.84.tar.gz
 	sha256sums = SKIP
 
 pkgname = uq-icons

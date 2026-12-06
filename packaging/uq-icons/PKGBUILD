@@ -1,10 +1,10 @@
 # Maintainer: asafelobotomy
 # uQ's own icon packs: uQ Ring, uQ Island and uQ Line, each drawn in every uQ theme's colours.
-# uQ picks the folder for the active theme (uQ 0.3.83+). Built from the uq release tarball by
+# uQ picks the folder for the active theme (uQ 0.3.84+). Built from the uq release tarball by
 # art/ (scripts/build-icon-pack.sh); bump _uqtag to the release whose art/ changed.
 pkgname=uq-icons
 pkgver=1.0.0
-_uqtag=0.3.83
+_uqtag=0.3.84
 pkgrel=1
 pkgdesc="uQ's own icon packs (Ring, Island, Line) in every uQ theme's colours"
 arch=(any)

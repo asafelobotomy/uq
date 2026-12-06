@@ -4,14 +4,14 @@
 # scripts/build-wallpaper-pack.sh from pictures.json and published as a release asset of the uq
 # repo (tag wallpapers-X.Y.Z); bump pkgver and the checksum together.
 pkgname=uq-wallpapers
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 pkgdesc="uQ's wallpaper collection: CC0 photos and paintings with time-of-day and season slideshows"
 arch=(any)
 url="https://github.com/asafelobotomy/uq"
 license=(CC0-1.0)
 source=("https://github.com/asafelobotomy/uq/releases/download/wallpapers-$pkgver/uq-wallpapers-$pkgver.tar")
-sha256sums=('4692d1fde7cd040e60bfd3788ca34c10a80ae2465c8238192878f4da35ba106a')
+sha256sums=('82b7d91d84c045e002faf09d6f2a25e0ea2ccdb4759e2925fb9d90ecfdbf9bd2')
 
 package() {
   local dest="$pkgdir/usr/share/uq/wallpapers"
