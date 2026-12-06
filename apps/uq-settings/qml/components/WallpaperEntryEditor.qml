@@ -22,6 +22,8 @@ GridLayout {
     property string error
     /// A function turning a dialog's file:// URL into a local path.
     property var toPath: url => String(url)
+    /// A function turning a saved path into the file shown now (uQ's own pictures follow the theme).
+    property var showPath: path => path
     /// The problem with this display's wallpaper, "" when it's fine.
     property string problem
     /// The display's width over its height, for the preview's shape.
@@ -29,7 +31,7 @@ GridLayout {
     /// The colour behind the picture when the entry has none: the theme's background.
     property color themeBackground: Kirigami.Theme.backgroundColor
     /// The picture on show in the preview: the image field's file, "" for none.
-    readonly property string pictureUrl: imagePath.text.trim() === "" ? "" : "file://" + imagePath.text.trim().split("/").map(encodeURIComponent).join("/")
+    readonly property string pictureUrl: imagePath.text.trim() === "" ? "" : "file://" + root.showPath(imagePath.text.trim()).split("/").map(encodeURIComponent).join("/")
     readonly property color shownColor: colorText.acceptableInput ? colorText.text : root.themeBackground
     readonly property string shownFit: root.fits[fitBox.currentIndex] ? root.fits[fitBox.currentIndex].id : "fill"
     readonly property string savedKey: JSON.stringify([root.output, saved("image", null), saved("fit", "fill"), saved("folder", null), saved("interval", 300), saved("color", null)])

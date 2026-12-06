@@ -59,6 +59,16 @@ TestCase {
         compare(W.fileUrl("/h/a#1?x%y z.png"), "file:///h/a%231%3Fx%25y%20z.png");
     }
 
+    function test_themed_follows_the_theme() {
+        compare(W.themed("/w/uq/{theme}/orbit.jpg", "matcha", "light"), "/w/uq/matcha-light/orbit.jpg");
+        compare(W.themed("/w/uq/{theme}", "rosewood", "dark"), "/w/uq/rosewood-dark");
+        // A user theme or none: Graphite's pictures, in the same variant.
+        compare(W.themed("/w/uq/{theme}", "user-mine", "light"), "/w/uq/graphite-light");
+        compare(W.themed("/w/uq/{theme}", "", "odd"), "/w/uq/graphite-dark");
+        compare(W.themed("/a/b.jpg", "matcha", "light"), "/a/b.jpg");
+        compare(W.themed(undefined, "matcha", "light"), "");
+    }
+
     function test_interval_default() {
         compare(W.intervalMs({}), 300000);
         compare(W.intervalMs({ interval: 60 }), 60000);

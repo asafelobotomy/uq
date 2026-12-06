@@ -27,6 +27,8 @@ QtObject {
     property string fontMono: "JetBrains Mono"
     property int fontSize: 11
     property string variant: "dark"
+    // The theme's id ("graphite", "user-..."); `id` itself is reserved in QML.
+    property string themeId: "graphite"
 
     // Corners inside a card: a row, button or field gets `radiusControl`, a chip or thumbnail
     // inside a row `radiusInner`, so nested corners stay concentric. Never below 0 (square themes).

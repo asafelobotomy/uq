@@ -6,7 +6,11 @@
 #
 #   scripts/build-wallpaper-pack.sh VERSION [OUT_DIR]
 #
-# Needs curl, jq and ImageMagick 7 (`magick`). Originals are kept in
+# uQ's own pictures (entries with "generate": a style of art/uq_art/wall_styles.py) are drawn,
+# not downloaded: once per theme and variant under uq/<theme>-<variant>/, which the manifest
+# names as uq/{theme}/ so they follow the theme.
+#
+# Needs curl, jq, ImageMagick 7 (`magick`) and python with numpy, pillow and cairosvg. Originals are kept in
 # ${XDG_CACHE_HOME:-~/.cache}/uq-wallpapers, so a rebuild downloads only what changed. Every
 # picture must be CC0: the manifest names its source page, which states the licence.
 set -euo pipefail
@@ -34,6 +38,9 @@ count=$(jq '.pictures | length' "$manifest")
 for i in $(seq 0 $((count - 1))); do
     p=$(jq -c ".pictures[$i]" "$manifest")
     id=$(jq -r .id <<<"$p")
+    if jq -e '.generate' <<<"$p" >/dev/null; then
+        continue
+    fi
     url=$(jq -r .url <<<"$p")
     orig=$cache/$id.orig
     if [ ! -s "$orig" ]; then
@@ -74,10 +81,15 @@ for i in $(seq 0 $((count - 1))); do
     echo "  $id"
 done
 
+echo "  uQ's own (every theme)"
+(cd "$here/art" && python3 -m uq_art.wallpapers "$root")
+
 jq --argjson v 1 '{version: $v,
-    collections: [.collections[] | {id, name}],
-    pictures: [.pictures[] | {id, title, author, source, license, collections,
-                              file: ("all/" + .id + ".jpg"), thumb: ("thumbs/" + .id + ".jpg")}]}' \
+    collections: [.collections[] | {id, name} + (if .folder then {folder} else {} end)],
+    pictures: [.pictures[] | {id, title, author, source, license, collections} +
+        (if .generate then {file: ("uq/{theme}/" + .generate + ".jpg"),
+                            thumb: ("thumbs/uq/{theme}/" + .generate + ".jpg")}
+         else {file: ("all/" + .id + ".jpg"), thumb: ("thumbs/" + .id + ".jpg")} end)]}' \
     "$manifest" >"$root/collection.json"
 
 {

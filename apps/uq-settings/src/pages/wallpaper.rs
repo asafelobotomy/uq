@@ -2,7 +2,7 @@
 //! Rust, tested against the fake uqd. `crate::wallpaper_model` is the thin QML object around it.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -83,8 +83,26 @@ pub fn problems(w: &Wallpaper) -> BTreeMap<String, String> {
     out
 }
 
+/// `path` as the shell shows it now: uQ's own wallpapers name their theme folder with
+/// `{theme}`, which becomes the theme in use (`uq_core::wallpaper_pack::themed`).
+pub fn themed_now(path: &str) -> String {
+    use uq_core::wallpaper_pack::{THEME_TOKEN, active_theme, themed};
+    if !path.contains(THEME_TOKEN) {
+        return path.to_owned();
+    }
+    let (id, variant) = active_theme(&uq_core::paths::Paths::from_env().theme_dir);
+    themed(path, &id, &variant)
+}
+
+fn themed_path(p: &Path) -> PathBuf {
+    p.to_str()
+        .map_or_else(|| p.to_path_buf(), |s| PathBuf::from(themed_now(s)))
+}
+
 /// What is wrong with an image or a folder, or `None`.
 fn target_problem(image: Option<&Path>, folder: Option<&Path>) -> Option<String> {
+    let (image, folder) = (image.map(themed_path), folder.map(themed_path));
+    let (image, folder) = (image.as_deref(), folder.as_deref());
     if let Some(folder) = folder {
         let has_image = std::fs::read_dir(folder).is_ok_and(|dir| {
             dir.flatten()
@@ -119,8 +137,16 @@ pub fn local_path(url: &str) -> Option<String> {
 }
 
 /// uQ's wallpaper collection at `base` as JSON for the page, `{}` when it isn't installed.
+/// Previews of uQ's own wallpapers show the theme in use; the files keep `{theme}`, so a picture
+/// put on the desktop follows the theme.
 pub fn collection_json(base: &Path) -> String {
     uq_core::wallpaper_pack::load(base)
+        .map(|mut m| {
+            for p in &mut m.pictures {
+                p.thumb = themed_now(&p.thumb);
+            }
+            m
+        })
         .and_then(|m| serde_json::to_string(&m).ok())
         .unwrap_or_else(|| "{}".into())
 }

@@ -52,6 +52,10 @@ pub mod qobject {
         #[qinvokable]
         fn local_path(self: &WallpaperModel, url: &QString) -> QString;
 
+        /// `path` with uQ's `{theme}` folder swapped for the theme in use, for previews.
+        #[qinvokable]
+        fn themed_path(self: &WallpaperModel, path: &QString) -> QString;
+
         /// uQ's wallpaper collection as JSON (`{collections, pictures}` with absolute paths),
         /// `{}` when it isn't installed.
         #[qinvokable]
@@ -168,6 +172,10 @@ impl WallpaperModel {
                 .unwrap_or_default()
                 .as_str(),
         )
+    }
+
+    fn themed_path(&self, path: &QString) -> QString {
+        QString::from(&wallpaper::themed_now(&path.to_string()))
     }
 
     fn collection_json(&self) -> QString {

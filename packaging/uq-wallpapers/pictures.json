@@ -1,6 +1,11 @@
 {
   "collections": [
     {
+      "id": "uq",
+      "name": "uQ",
+      "folder": "uq/{theme}"
+    },
+    {
       "id": "morning",
       "name": "Morning"
     },
@@ -54,6 +59,61 @@
     }
   ],
   "pictures": [
+    {
+      "id": "uq-orbit",
+      "title": "uQ Orbit",
+      "author": "uQ",
+      "source": "https://github.com/asafelobotomy/uq/tree/main/art",
+      "license": "CC0 1.0",
+      "generate": "orbit",
+      "collections": [
+        "uq"
+      ]
+    },
+    {
+      "id": "uq-islands",
+      "title": "uQ Islands",
+      "author": "uQ",
+      "source": "https://github.com/asafelobotomy/uq/tree/main/art",
+      "license": "CC0 1.0",
+      "generate": "islands",
+      "collections": [
+        "uq"
+      ]
+    },
+    {
+      "id": "uq-contour",
+      "title": "uQ Contour",
+      "author": "uQ",
+      "source": "https://github.com/asafelobotomy/uq/tree/main/art",
+      "license": "CC0 1.0",
+      "generate": "contour",
+      "collections": [
+        "uq"
+      ]
+    },
+    {
+      "id": "uq-aurora",
+      "title": "uQ Aurora",
+      "author": "uQ",
+      "source": "https://github.com/asafelobotomy/uq/tree/main/art",
+      "license": "CC0 1.0",
+      "generate": "aurora",
+      "collections": [
+        "uq"
+      ]
+    },
+    {
+      "id": "uq-weave",
+      "title": "uQ Weave",
+      "author": "uQ",
+      "source": "https://github.com/asafelobotomy/uq/tree/main/art",
+      "license": "CC0 1.0",
+      "generate": "weave",
+      "collections": [
+        "uq"
+      ]
+    },
     {
       "id": "sunrise-pier",
       "title": "Sunrise on Vereda del Lago",

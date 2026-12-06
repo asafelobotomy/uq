@@ -5,6 +5,11 @@
 //! `thumbs/`, and one folder per collection (`night/`, `winter/`, `art/`...) holding links to
 //! the pictures in it, so any collection works as a slideshow folder. `collection.json` lists
 //! them with their titles, authors, sources and licences.
+//!
+//! uQ's own drawn wallpapers come once per theme and variant (`uq/<theme>-<variant>/`), and the
+//! manifest names them with [`THEME_TOKEN`] in place of that folder: the path is stored in
+//! settings as it is, and [`themed`] (or the shell's `W.themed`) swaps in the theme in use, so
+//! the picture follows a theme change.
 
 use crate::settings::WallpaperRule;
 use serde::{Deserialize, Serialize};
@@ -20,7 +25,7 @@ const MAX_MANIFEST: u64 = 1 << 20;
 pub struct Collection {
     pub id: String,
     pub name: String,
-    /// Absolute after [`load`].
+    /// Relative in the manifest (the id when empty), absolute after [`load`].
     #[serde(default)]
     pub folder: String,
 }
@@ -73,12 +78,21 @@ pub fn load(base: &Path) -> Option<Manifest> {
         .read_to_string(&mut text)
         .ok()?;
     let mut m: Manifest = serde_json::from_str(&text).ok()?;
-    m.collections.retain_mut(|c| match inside(base, &c.id) {
-        Some(folder) => {
-            c.folder = folder;
-            true
+    m.collections.retain_mut(|c| {
+        match inside(
+            base,
+            if c.folder.is_empty() {
+                &c.id
+            } else {
+                &c.folder
+            },
+        ) {
+            Some(folder) => {
+                c.folder = folder;
+                true
+            }
+            None => false,
         }
-        None => false,
     });
     m.pictures
         .retain_mut(|p| match (inside(base, &p.file), inside(base, &p.thumb)) {
@@ -90,6 +104,45 @@ pub fn load(base: &Path) -> Option<Manifest> {
             _ => false,
         });
     Some(m)
+}
+
+/// Stands for `<theme>-<variant>` in a wallpaper path.
+pub const THEME_TOKEN: &str = "{theme}";
+/// The theme whose folder stands in for a theme the pack has no pictures for (user themes).
+pub const FALLBACK_THEME: &str = "graphite";
+
+/// `path` with [`THEME_TOKEN`] swapped for the theme in use. A user theme, or a theme the
+/// pack has no folder for, takes [`FALLBACK_THEME`]'s in the same variant. The shell's
+/// `W.themed` does the same without the folder check.
+pub fn themed(path: &str, theme_id: &str, variant: &str) -> String {
+    if !path.contains(THEME_TOKEN) {
+        return path.to_owned();
+    }
+    let variant = if variant == "light" { "light" } else { "dark" };
+    if !theme_id.is_empty() && !theme_id.starts_with(crate::theme::user::PREFIX) {
+        let own = path.replace(THEME_TOKEN, &format!("{theme_id}-{variant}"));
+        if Path::new(&own).exists() {
+            return own;
+        }
+    }
+    path.replace(THEME_TOKEN, &format!("{FALLBACK_THEME}-{variant}"))
+}
+
+/// The theme id and variant in use, from the shell's `tokens.json` under `theme_dir`;
+/// Graphite dark when it can't be read.
+pub fn active_theme(theme_dir: &Path) -> (String, String) {
+    let v: serde_json::Value = std::fs::read_to_string(theme_dir.join("tokens.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    let field = |k: &str, d: &str| {
+        v.get(k)
+            .and_then(|x| x.as_str())
+            .filter(|x| !x.is_empty())
+            .unwrap_or(d)
+            .to_owned()
+    };
+    (field("id", FALLBACK_THEME), field("variant", "dark"))
 }
 
 /// The ready-made rule sets, as `(id, name, what it does)`.

@@ -59,3 +59,56 @@ fn every_preset_is_valid_settings() {
         Some(Path::new("/usr/share/uq/wallpapers/autumn"))
     );
 }
+
+#[test]
+fn a_collection_can_name_its_own_folder() {
+    let d = tempfile::tempdir().unwrap();
+    write(
+        d.path(),
+        json!({"version": 1,
+        "collections": [{"id": "uq", "name": "uQ", "folder": "uq/{theme}"},
+                        {"id": "bad", "name": "Bad", "folder": "../x"}],
+        "pictures": []}),
+    );
+    let m = load(d.path()).unwrap();
+    assert_eq!(m.collections.len(), 1);
+    assert_eq!(
+        m.collections[0].folder,
+        d.path().join("uq/{theme}").to_str().unwrap()
+    );
+}
+
+#[test]
+fn themed_takes_the_theme_folder_else_graphite() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(d.path().join("uq/matcha-light")).unwrap();
+    let base = d.path().to_str().unwrap();
+    let p = format!("{base}/uq/{THEME_TOKEN}");
+    assert_eq!(
+        themed(&p, "matcha", "light"),
+        format!("{base}/uq/matcha-light")
+    );
+    // No folder for this theme, a user theme, or no theme at all: Graphite's, same variant.
+    assert_eq!(
+        themed(&p, "velvet", "light"),
+        format!("{base}/uq/graphite-light")
+    );
+    assert_eq!(
+        themed(&p, "user-mine", "dark"),
+        format!("{base}/uq/graphite-dark")
+    );
+    assert_eq!(themed(&p, "", "odd"), format!("{base}/uq/graphite-dark"));
+    assert_eq!(themed("/a/b.jpg", "matcha", "light"), "/a/b.jpg");
+}
+
+#[test]
+fn active_theme_reads_tokens_json() {
+    let d = tempfile::tempdir().unwrap();
+    assert_eq!(active_theme(d.path()), ("graphite".into(), "dark".into()));
+    std::fs::write(
+        d.path().join("tokens.json"),
+        r#"{"id": "rosewood", "variant": "light"}"#,
+    )
+    .unwrap();
+    assert_eq!(active_theme(d.path()), ("rosewood".into(), "light".into()));
+}
