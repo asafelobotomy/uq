@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.85] - 2026-12-06
+
+uQ 0.3.84's icons and wallpapers, now released.
+
+### Fixed
+
+- **0.3.84 was never published.** Its release build stopped because uq now needs `uq-icons`, which comes from the AUR. The build makes `uq-icons` from the same source first, so this release carries everything listed under 0.3.84.
+
 ## [0.3.84] - 2026-12-06
 
 uQ's own icons and wallpapers, in your theme's colours.
