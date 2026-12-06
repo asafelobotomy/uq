@@ -8,7 +8,9 @@
 set -eu
 card=${SMOKE_CARD:?SMOKE_CARD must name the DRM card}
 pacman -Syu --noconfirm --needed hyprland quickshell qt6-declarative qt6-svg pambase python python-evdev \
-    seatd ttf-dejavu >/dev/null
+    seatd ttf-dejavu rust gcc pkgconf libxkbcommon procps-ng >/dev/null
+# uqctl for the guard check (uqctl lock-guard).
+(cd /src && cargo build -q --locked -p uqctl)
 id tester >/dev/null 2>&1 || useradd -m tester
 # The password the test types; pam_unix checks it through unix_chkpwd like on a real system.
 echo 'tester:rightpass1' | chpasswd
@@ -17,6 +19,6 @@ chmod 666 "$card"
 SEATD_VTBOUND=0 seatd -u tester -l error &
 sleep 1
 rc=0
-timeout 300 python3 /src/scripts/lock/driver.py /src || rc=$?
+timeout 420 python3 /src/scripts/lock/driver.py /src || rc=$?
 kill %1 2>/dev/null || true
 exit "$rc"

@@ -188,6 +188,7 @@ package() {
   install -Dm644 packaging/uqlip.service "$pkgdir/usr/lib/systemd/user/uqlip.service"
   install -Dm644 packaging/uqpad.service "$pkgdir/usr/lib/systemd/user/uqpad.service"
   install -Dm644 packaging/uq-lock.service "$pkgdir/usr/lib/systemd/user/uq-lock.service"
+  install -Dm644 packaging/uq-lock-guard.service "$pkgdir/usr/lib/systemd/user/uq-lock-guard.service"
   install -Dm755 packaging/uq-lock-run "$pkgdir/usr/lib/uq/uq-lock-run"
   install -Dm644 packaging/pam/uq-greetd "$pkgdir/etc/pam.d/uq-greetd"
   install -Dm644 packaging/pam/uq-greeter "$pkgdir/etc/pam.d/uq-greeter"

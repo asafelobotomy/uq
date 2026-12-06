@@ -30,6 +30,21 @@ function avatarSource(accountsIcon, faceExists, home, name) {
     return Auth.avatarSource(accountsIcon, faceExists, home, name);
 }
 
+// Fingerprint rounds (one uq-lock-fingerprint conversation, up to pam_fprintd's max-tries=3
+// scans) that may end in a mismatch before the fingerprint is turned off until the password is
+// used: 3 rounds, at most 9 wrong scans. Timeouts and a missing reader don't count.
+var FPRINT_MAX_ROUNDS = 3;
+var FPRINT_OFF_TEXT = "Fingerprint is off after too many tries. Type your password.";
+
+// A round's PamResult name ("Success", "Failed", "MaxTries", "Error"): does it count as a miss?
+function fprintMiss(resultName) {
+    return resultName === "Failed" || resultName === "MaxTries";
+}
+
+function fprintExhausted(misses) {
+    return misses >= FPRINT_MAX_ROUNDS;
+}
+
 function fprintCanRestart(lastStartMs, nowMs) {
     return nowMs - lastStartMs >= FPRINT_RETRY_MS;
 }

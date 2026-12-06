@@ -204,4 +204,18 @@ TestCase {
         // Checked well before logind's default 5 s sleep delay runs out.
         verify(L.LAND_CHECK_MS < 4500);
     }
+
+    function test_fprint_cap() {
+        verify(L.fprintMiss("Failed"));
+        verify(L.fprintMiss("MaxTries"));
+        // A timeout or a missing reader is no wrong finger.
+        verify(!L.fprintMiss("Error"));
+        verify(!L.fprintMiss("Success"));
+        verify(!L.fprintMiss("Unknown"));
+        verify(!L.fprintExhausted(0));
+        verify(!L.fprintExhausted(L.FPRINT_MAX_ROUNDS - 1));
+        verify(L.fprintExhausted(L.FPRINT_MAX_ROUNDS));
+        compare(L.FPRINT_MAX_ROUNDS, 3);
+        verify(L.FPRINT_OFF_TEXT.indexOf("password") >= 0);
+    }
 }

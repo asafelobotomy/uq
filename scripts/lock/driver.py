@@ -195,6 +195,93 @@ if rc is None:
     lock4.kill()
 check("the session stays locked after the denial", not reached("zz"))
 hc("eval", "hl.clear_crashed_lockscreen()")
+time.sleep(1)
+
+# --- Hyprland crashes while locked (uqctl lock-guard + uq-lock-run) ---
+# start-hyprland brings a crashed compositor back with --safe-mode --locked: forced locked, no uQ
+# config (so no allow_session_lock_restore, no shell). The guard, which outlives the compositor,
+# must find the new one, see it locked with no lock screen, and start uq-lock through
+# uq-lock-run, which lets it take the lock over. A fake `systemctl` stands in for the user
+# manager: `show-environment` gives the current compositor (Hyprland imports it on start).
+guard_bin = os.path.join(repo, "target/debug/uqctl")
+if not os.access(guard_bin, os.X_OK):
+    setup_fail("target/debug/uqctl isn't built")
+bindir = os.path.join(work, "bin")
+os.makedirs(bindir, exist_ok=True)
+def write_exec(name, body):
+    path = os.path.join(bindir, name)
+    with open(path, "w") as f:
+        f.write("#!/bin/sh\n" + body)
+    os.chmod(path, 0o755)
+    return path
+def set_env(sig, wl):
+    with open(os.path.join(work, "env.dump"), "w") as f:
+        f.write(f"WAYLAND_DISPLAY={wl}\nHYPRLAND_INSTANCE_SIGNATURE={sig}\n")
+write_exec("systemctl", f'[ "$2" = show-environment ] && exec cat {work}/env.dump\nexit 1\n')
+start = write_exec("lock-start", f"""eval "$(sed 's/^/export /' {work}/env.dump)"
+UQ_LOCK_QS=qs UQ_LOCK_CONFIG={repo}/lock setsid {repo}/packaging/uq-lock-run >>{work}/lockG.log 2>&1 &
+""")
+active = write_exec("lock-active", f'exec pgrep -u {TESTER} -f "qs -p {repo}/lock$" >/dev/null\n')
+subprocess.run(["chown", "-R", TESTER, work], check=True)
+set_env(SIG, wl)
+guard = subprocess.Popen(["su", TESTER, "-c", f"exec env {env} PATH={bindir}:$PATH UQ_LOCK_GUARD_START={start} "
+                          f"UQ_LOCK_GUARD_ACTIVE={active} {guard_bin} lock-guard >{work}/guard.log 2>&1"])
+time.sleep(2)
+
+lock5 = start_lock("lock5.log")
+time.sleep(4)
+check("locked before the crash", not reached("zz"))
+subprocess.run(["pkill", "-SEGV", "-u", TESTER, "-x", "Hyprland"])
+wait_exit(hypr, 10)
+wait_exit(lock5, 10)
+time.sleep(1)
+
+hypr = subprocess.Popen(["su", TESTER, "-c", f"env {base_env} LIBSEAT_BACKEND=seatd LIBGL_ALWAYS_SOFTWARE=1 "
+                         f"Hyprland --safe-mode --locked >{work}/hypr2.log 2>&1"])
+old_sig = SIG
+for _ in range(100):
+    d = os.path.join(rt, "hypr")
+    new = [x for x in os.listdir(d) if x != old_sig and os.path.exists(os.path.join(d, x, ".socket.sock"))]
+    if new:
+        SIG = new[0]
+        break
+    time.sleep(0.2)
+else:
+    setup_fail("the second Hyprland never opened its socket")
+time.sleep(1)
+socks = sorted(f for f in os.listdir(rt) if f.startswith("wayland-") and not f.endswith(".lock"))
+wl = socks[-1]
+env = f"{base_env} HYPRLAND_INSTANCE_SIGNATURE={SIG} WAYLAND_DISPLAY={wl} QT_QPA_PLATFORM=wayland"
+set_env(SIG, wl)
+for _ in range(50):
+    if "lock-test-keyboard" in hc("-j", "devices"):
+        break
+    time.sleep(0.2)
+subprocess.Popen(["su", TESTER, "-c", f"env {env} qs -p {repo}/scripts/lock/probe.qml >{work}/probe.log 2>&1"])
+
+relocked = False
+for _ in range(60):
+    if qs_pids(f"{repo}/lock"):
+        relocked = True
+        break
+    time.sleep(0.5)
+check("after a crash while locked, the guard starts uq-lock on the new Hyprland", relocked,
+      "guard.log: " + log("guard.log")[-400:].replace("\n", " | "))
+time.sleep(4)
+check("still locked after the crash", not reached("zz"))
+clear_field()
+typed("rightpass1", enter=True)
+gone = False
+for _ in range(30):
+    if not qs_pids(f"{repo}/lock"):
+        gone = True
+        break
+    time.sleep(0.5)
+check("the right password unlocks the safe-mode session", gone,
+      "lockG.log: " + log("lockG.log")[-400:].replace("\n", " | "))
+focus_probe()
+check("keys reach the desktop after that unlock", reached("ok"))
+guard.terminate()
 
 hypr.terminate()
 print(f"lock: {sum(results)}/{len(results)} passed")

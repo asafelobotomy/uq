@@ -262,9 +262,10 @@ jobs:
   lock:
     # uQ's real lock screen (scripts/lock/driver.py): lock/, the uq-lock PAM stack and a uinput
     # keyboard on a real Hyprland (vkms), set up like the numlock job. Wrong and right passwords,
-    # kill -9 of the lock, and a lock the compositor denies.
+    # kill -9 of the lock, a lock the compositor denies, and Hyprland crashing while locked (back in
+    # safe mode, re-locked by uqctl lock-guard through uq-lock-run).
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
