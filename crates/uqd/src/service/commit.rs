@@ -329,8 +329,6 @@ impl Desktop {
                     if let Err(e) = self.sys.apply(&theme) {
                         tracing::warn!("[THEME-003] system settings: {e}");
                     }
-                    // Event sounds follow uQ's choice in every app (`sounds.rs`).
-                    self.sync_sounds();
                     // Every Qt and GTK app follows the theme without a manual step: create
                     // the per-app config files that are missing (never replacing one the user
                     // wrote), then write the look into them. Kvantum is used when installed
@@ -341,6 +339,9 @@ impl Desktop {
                     if theme_apps {
                         self.theme_apps(&theme, kvantum);
                     }
+                    // Event sounds follow uQ's choice in every app (`sounds.rs`). After the app
+                    // theming, so the copy of another app's kdeglobals is kept as they left it.
+                    self.sync_sounds();
                     // KDE's and xdg-terminal-exec's terminal (Dolphin's "Open Terminal Here",
                     // GTK apps): the one chosen in Settings, else uQ's unless one is named.
                     self.sync_terminal(None);
