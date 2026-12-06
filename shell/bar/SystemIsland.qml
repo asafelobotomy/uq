@@ -238,10 +238,11 @@ Island {
             rest: Theme.surfaceAlt
             Accessible.role: Accessible.Button
             Accessible.name: "App menu"
-            UqText {
+            UqMark {
                 anchors.centerIn: parent
-                text: "☰"
-                color: menuButton.open ? Theme.accentText : Theme.textMuted
+                width: Math.round(Math.min(root.menuW, root.cell) * 0.68)
+                height: width
+                color: menuButton.open ? Theme.accentText : Theme.accent
             }
             MouseArea {
                 id: menuMouse

@@ -1,4 +1,5 @@
 import QtQuick
+import "../logic/mark.js" as Mark
 
 // uQ's own backdrop: soft facets in the theme's colours with the uQ mark (a Q whose bowl holds a
 // u) at the centre. Used where no wallpaper is set (the desktop and the login screen), so it
@@ -64,28 +65,8 @@ Item {
         ctx.globalAlpha = 1;
         if (!root.showMark)
             return;
-        var r = Math.min(w, h) * 0.12, cx = w / 2, cy = h * 0.46, lw = Math.max(2, r * 0.1);
-        ctx.strokeStyle = root.accent;
-        ctx.lineWidth = lw;
-        ctx.lineCap = "butt";
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-        ctx.stroke();
-        var a = Math.PI / 4;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55);
-        ctx.lineTo(cx + Math.cos(a) * r * 1.3, cy + Math.sin(a) * r * 1.3);
-        ctx.stroke();
-        // The u: two stems and a half circle.
-        var uw = r * 0.62, top = cy - r * 0.38, bot = cy + r * 0.3;
-        ctx.lineCap = "square";
-        ctx.beginPath();
-        ctx.moveTo(cx - uw / 2, top);
-        ctx.lineTo(cx - uw / 2, bot - uw / 2);
-        ctx.arc(cx, bot - uw / 2, uw / 2, Math.PI, 0, true);
-        ctx.moveTo(cx + uw / 2, bot - uw / 2);
-        ctx.lineTo(cx + uw / 2, top);
-        ctx.stroke();
+        var r = Math.min(w, h) * 0.12;
+        Mark.draw(ctx, w / 2, h * 0.46, r, Math.max(2, r * 0.1), root.accent);
     }
 
     Canvas {
