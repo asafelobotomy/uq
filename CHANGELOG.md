@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The app menu button shows the uQ mark.** The three lines (☰) at the left of the bar are now uQ's own mark, the Q holding a u from the desktop backdrop and the login screen, drawn in the theme's accent colour. It follows every theme, dark or light, and turns to the accent's text colour when the menu is open. The mark is drawn once in `shell/logic/mark.js`, which the backdrop now shares.
+
 ## [0.3.77] - 2026-12-06
 
 Esc closes any popup window, floating windows without a close button get one, and Windows drives use the new NTFS driver.
