@@ -39,7 +39,7 @@ require([[$root/config/hypr/base.lua]])
 hl.monitor({ output = "", mode = "1280x720", position = "auto", scale = 1 })
 hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
 LUA
-env XDG_RUNTIME_DIR="$rt" LIBGL_ALWAYS_SOFTWARE=1 UQ_DEV_SESSION=1 HOME="$tmp/home" \
+env XDG_RUNTIME_DIR="$rt" LIBGL_ALWAYS_SOFTWARE=1 UQ_DEV_SESSION=1 HOME="$tmp/home" DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" \
     Hyprland -c "$tmp/hypr.lua" >"$tmp/hypr.log" 2>&1 &
 pids+=($!)
 live_wait_hypr
