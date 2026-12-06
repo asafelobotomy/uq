@@ -84,7 +84,7 @@ fn gallery_lists_every_pack_and_samples_installed_ones() {
         b.path().to_path_buf(),
         a.path().join("missing"),
     ];
-    let g = gallery(&dirs, true);
+    let g = gallery(&dirs, "graphite", true);
     let list = g.as_array().unwrap();
     assert_eq!(list.len(), PACKS.len());
     let get = |id: &str| list.iter().find(|p| p["id"] == id).unwrap().clone();
@@ -117,9 +117,12 @@ fn gallery_lists_every_pack_and_samples_installed_ones() {
 }
 
 #[test]
-fn only_tango_is_marked_cc0_and_ids_are_bindle_modules() {
+fn uqs_packs_and_tango_are_cc0_and_ids_are_bindle_modules() {
     let cc0: Vec<&str> = PACKS.iter().filter(|p| p.cc0).map(|p| p.id).collect();
-    assert_eq!(cc0, ["tango"]);
+    assert_eq!(cc0, ["uq-ring", "uq-island", "uq-line", "tango"]);
+    for p in PACKS {
+        assert_eq!(follows_theme(p), p.id.starts_with("uq-"), "{}", p.id);
+    }
     for p in PACKS {
         assert!(valid_theme_name(p.stem), "{}", p.stem);
         assert!(find(p.id).is_some());
@@ -129,4 +132,37 @@ fn only_tango_is_marked_cc0_and_ids_are_bindle_modules() {
         ["apply", "--only", "--with", "icons-tango", "--yes"]
     );
     assert!(find("rm -rf").is_none());
+}
+
+#[test]
+fn uqs_packs_sample_the_folder_for_the_active_theme() {
+    let a = tempfile::tempdir().unwrap();
+    theme(a.path(), "uQ-Ring", "", &[]);
+    for t in ["uQ-Ring-graphite-dark", "uQ-Ring-matcha-light"] {
+        theme(
+            a.path(),
+            t,
+            "scalable/places",
+            &[("scalable/places", "folder.svg")],
+        );
+    }
+    let dirs = [a.path().to_path_buf()];
+    let get = |theme: &str, dark: bool| {
+        let g = gallery(&dirs, theme, dark);
+        g.as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == "uq-ring")
+            .unwrap()
+            .clone()
+    };
+    let ring = get("matcha", false);
+    assert_eq!(
+        ring["preferred"], "uQ-Ring",
+        "Settings stores the pack, not a colour"
+    );
+    let s = ring["samples"][0].as_str().unwrap();
+    assert!(s.contains("/uQ-Ring-matcha-light/"), "{s}");
+    let s = get("mine", true)["samples"][0].as_str().unwrap().to_owned();
+    assert!(s.contains("/uQ-Ring-graphite-dark/"), "a user theme: {s}");
 }

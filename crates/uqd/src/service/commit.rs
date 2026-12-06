@@ -141,7 +141,9 @@ impl Desktop {
             .ok_or_else(|| DesktopError::UnknownTheme(next.theme.clone()))?
             .clone();
         // The user's appearance overrides win over the theme's fonts, cursor and icons.
-        let mut theme = theme.with_appearance(&next.settings.appearance);
+        let mut theme = theme
+            .with_appearance(&next.settings.appearance)
+            .follow_icons(&self.paths.startup.icon_dirs());
         // Windows' corners set on the Look page are every app's corners too: the shell, uQ's
         // apps (tokens.json), Qt (Kvantum) and GTK all draw with the radius Hyprland rounds to.
         if let Some(r) = next.settings.look.rounding {

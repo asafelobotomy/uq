@@ -1,0 +1,41 @@
+"""uQ's line glyphs, part one (apps and places) on a 24 grid: one stroke weight (the mark's, 8.5 % of the side), round ends.
+Each glyph is SVG drawing (paths/circles/rects) using stroke="currentColor"; a FILL marker is
+a filled dot."""
+
+BASE = {
+    "home": '<path d="M4 11 L12 4 L20 11 M6 9.5 V20 H18 V9.5 M10 20 V14.5 H14 V20"/>',
+    "folder": '<path d="M3 7 a2 2 0 0 1 2-2 h4 l2 2 h8 a2 2 0 0 1 2 2 v9 a2 2 0 0 1-2 2 H5 a2 2 0 0 1-2-2 Z"/>',
+    "download": '<path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19.5 H19"/>',
+    "document": '<path d="M7 3 h7 l4 4 v13 a1 1 0 0 1-1 1 H7 a1 1 0 0 1-1-1 V4 a1 1 0 0 1 1-1 Z M14 3 v4 h4 M9 12 h6 M9 16 h6"/>',
+    "picture": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17.5 l5-5 4 4 2.5-2.5 4.5 4.5"/>',
+    "music": '<path d="M9 17.5 V6 l10-2 v11.5"/><circle cx="7" cy="17.5" r="2.2"/><circle cx="17" cy="15.5" r="2.2"/>',
+    "video": '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5 l5-3 v9 l-5-3"/>',
+    "trash": '<path d="M4 7 h16 M9 7 V4.5 h6 V7 M6.5 7 l1 13 h9 l1-13 M10 11 v5.5 M14 11 v5.5"/>',
+    "terminal": '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9.5 l3 2.5 -3 2.5 M12.5 15 h4.5"/>',
+    "settings": '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.6 v2.6 M12 18.8 v2.6 M2.6 12 h2.6 M18.8 12 h2.6 M5.35 5.35 l1.85 1.85 M16.8 16.8 l1.85 1.85 M5.35 18.65 l1.85-1.85 M16.8 7.2 l1.85-1.85"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12 h18"/>',
+    "editor": '<path d="M4 6 h16 M4 10.5 h16 M4 15 h6.5 M13.5 20.5 v-2.6 l5.2-5.2 2.6 2.6 -5.2 5.2 Z"/>',
+    "portal": '<path d="M3 7 a2 2 0 0 1 2-2 h4 l2 2 h8 a2 2 0 0 1 2 2 v9 a2 2 0 0 1-2 2 H5 a2 2 0 0 1-2-2 Z"/><circle cx="12" cy="13.5" r="3"/>',
+    "media": '<circle cx="12" cy="12" r="9"/><path d="M10 8.5 v7 l6-3.5 Z"/>',
+    "torrent": '<circle cx="6" cy="7" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.4 7 h7.2 M7.2 9.1 l3.6 6.8 M16.8 9.1 l-3.6 6.8"/>',
+    "tasks": '<path d="M3 12.5 h4 l2.5-6 4.5 12 2.5-6 h4.5"/>',
+    "shield": '<path d="M12 3 l7 3 v5.5 c0 4.5-3 7.8-7 9.5 c-4-1.7-7-5-7-9.5 V6 Z M8.6 12 l2.4 2.4 4.4-4.6"/>',
+    "package": '<path d="M12 3 l8 4.5 v9 L12 21 4 16.5 v-9 Z M4 7.5 l8 4.5 8-4.5 M12 12 v9"/>',
+    "bell": '<path d="M6 16.5 v-5.5 a6 6 0 0 1 12 0 v5.5 l1.5 1.5 h-15 Z M10 21 h4"/>',
+    "lock": '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 v3"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 l5 5"/>',
+    "wifi": '<path d="M3.5 9.5 a12 12 0 0 1 17 0 M6.5 12.8 a7.6 7.6 0 0 1 11 0 M9.5 16 a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="19.2" r="0.6"/>',
+    "volume": '<path d="M4 9.5 h3.5 l4.5-4 v13 l-4.5-4 H4 Z M15.5 9 a4 4 0 0 1 0 6 M18 6.5 a7.5 7.5 0 0 1 0 11"/>',
+    "battery": '<rect x="2.5" y="7.5" width="17" height="9" rx="2.2"/><path d="M22 10.5 v3 M6 12 h7.5"/>',
+    "bluetooth": '<path d="M7 7.5 l10 9 -5 4.5 V3 l5 4.5 -10 9"/>',
+    "calculator": '<rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7.5 h7 M9 12 h0 M12 12 h0 M15 12 h0 M9 16 h0 M12 16 h0 M15 16 h0"/>',
+    "calendar": '<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10 h17 M8 3 v4 M16 3 v4 M8 14 h0 M12 14 h0 M16 14 h0"/>',
+    "mail": '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M4 7.5 l8 6 8-6"/>',
+    "emoji": '<circle cx="12" cy="12" r="9"/><path d="M8 14 a4.5 4.5 0 0 0 8 0 M9 9.5 h0 M15 9.5 h0"/>',
+    "pdf": '<path d="M7 3 h7 l4 4 v13 a1 1 0 0 1-1 1 H7 a1 1 0 0 1-1-1 V4 a1 1 0 0 1 1-1 Z M14 3 v4 h4"/><rect x="8.5" y="11" width="7" height="6" rx="1"/>',
+    "ram": '<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 10 v4 M11 10 v4 M15 10 v4 M6 17 v2.5 M10 17 v2.5 M14 17 v2.5 M18 17 v2.5"/>',
+    "vpn": '<circle cx="12" cy="12" r="9"/><path d="M12 3 v18 M3 12 h18"/><rect x="9" y="9.5" width="6" height="5" rx="1"/>',
+    "broom": '<path d="M19 4 L11 12 M8.5 11 l4.5 4.5 -3 5 c-2 0-5.5-2.5-6.5-6.5 Z"/>',
+    "camera": '<rect x="3" y="7" width="18" height="13" rx="2.2"/><path d="M8.5 7 l1.5-3 h4 l1.5 3"/><circle cx="12" cy="13.5" r="3.6"/>',
+}
+

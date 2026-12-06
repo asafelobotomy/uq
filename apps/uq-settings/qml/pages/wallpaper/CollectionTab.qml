@@ -41,7 +41,7 @@ SettingsTab {
     SettingsCard {
         title: "uQ's wallpapers"
         iconName: "folder-image"
-        help: "Photos and paintings that are free for anyone to use (CC0). Click one to use it."
+        help: "Photos, paintings and uQ's own drawings, all free for anyone to use (CC0). uQ's own come in your theme's colours and change with it. Click one to use it."
         wide: true
 
         DisplayPicker {

@@ -122,6 +122,7 @@ SettingsPage {
                 error: wm.error
                 enabled: page.ready
                 toPath: url => wm.localPath(url)
+                showPath: path => wm.themedPath(path)
                 onChanged: patch => wm.patchEntry(page.selected, JSON.stringify(patch))
                 Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.smallSpacing

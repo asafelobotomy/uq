@@ -4,18 +4,9 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use uq_core::settings::valid_theme_name;
 
-/// The folders themes are installed in: system, user, and the legacy `~/.icons`.
+/// The folders themes are installed in: user, the legacy `~/.icons`, and the system's.
 pub fn real_dirs() -> Vec<PathBuf> {
-    let mut dirs = vec![PathBuf::from("/usr/share/icons")];
-    if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
-        let data = std::env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-            .unwrap_or_else(|| home.join(".local/share"));
-        dirs.push(data.join("icons"));
-        dirs.push(home.join(".icons"));
-    }
-    dirs
+    uq_core::icon_follow::search_dirs()
 }
 
 /// Names of the theme directories under `dirs` that satisfy `keep` and that uqd would accept
@@ -45,10 +36,12 @@ pub fn cursor_themes(dirs: &[PathBuf]) -> Vec<String> {
     themes(dirs, |p| p.join("cursors").is_dir())
 }
 
-/// Directories with an `index.theme` and at least one subdirectory other than `cursors`.
+/// Directories with an `index.theme` and at least one subdirectory other than `cursors`, and not
+/// marked `Hidden=true` (uQ's per-theme icon folders, which uQ picks itself).
 pub fn icon_themes(dirs: &[PathBuf]) -> Vec<String> {
     themes(dirs, |p| {
         p.join("index.theme").is_file()
+            && !uq_core::icon_follow::hidden(p)
             && std::fs::read_dir(p).is_ok_and(|rd| {
                 rd.flatten()
                     .any(|e| e.path().is_dir() && e.file_name() != "cursors")
@@ -82,6 +75,13 @@ mod tests {
         mk(b.path(), "Papirus", &["32x32"], true); // duplicate
         mk(b.path(), "Adwaita", &["cursors"], false); // cursor theme, no index needed
         fs::write(b.path().join("stray-file"), "x").unwrap();
+        // A folder uQ picks for the theme itself is not offered on its own.
+        mk(b.path(), "uQ-Ring-graphite-dark", &["scalable"], false);
+        fs::write(
+            b.path().join("uQ-Ring-graphite-dark/index.theme"),
+            "[Icon Theme]\nHidden=true\n",
+        )
+        .unwrap();
         // Names uqd would refuse are not offered.
         mk(b.path(), "Bad\u{e9}Name", &["cursors", "scalable"], true);
         mk(b.path(), &"L".repeat(65), &["cursors", "scalable"], true);

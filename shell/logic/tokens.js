@@ -8,7 +8,7 @@ function defaults() {
         border: "#5a5a5d", success: "#81c995", warning: "#fdd663", error: "#f28b82",
         radius: 10, gapIn: 5, gapOut: 12, borderWidth: 2,
         fontUi: "Inter", fontMono: "JetBrains Mono", fontSize: 11,
-        variant: "dark"
+        variant: "dark", themeId: "graphite"
     };
 }
 
@@ -53,6 +53,7 @@ function toTheme(o) {
         gapOut: int(u.gap_out, d.gapOut, 0), borderWidth: int(u.border_width, d.borderWidth, 0),
         fontUi: str(f.ui, d.fontUi), fontMono: str(f.mono, d.fontMono),
         fontSize: int(f.size, d.fontSize, 1),
-        variant: (o && (o.variant === "dark" || o.variant === "light")) ? o.variant : d.variant
+        variant: (o && (o.variant === "dark" || o.variant === "light")) ? o.variant : d.variant,
+        themeId: str(o && o.id, d.themeId)
     };
 }

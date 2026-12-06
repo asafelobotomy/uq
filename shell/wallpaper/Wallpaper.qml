@@ -35,8 +35,8 @@ PanelWindow {
     property date clock: new Date()
     readonly property var active: R.activeTarget(entry, { now: clock, dark: Theme.variant !== "light",
         battery: UPower.onBattery, dnd: NotifBackend.dnd })
-    readonly property string folder: active.folder
-    readonly property string imagePath: active.image
+    readonly property string folder: W.themed(active.folder, Theme.themeId, Theme.variant)
+    readonly property string imagePath: W.themed(active.image, Theme.themeId, Theme.variant)
     readonly property bool shuffle: !!(entry && entry.shuffle === true)
     readonly property int intervalS: entry && entry.interval === 0 ? 0 : W.intervalMs(entry) / 1000
     readonly property int fit: W.fillMode(entry ? entry.fit : undefined)

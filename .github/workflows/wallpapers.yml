@@ -32,7 +32,7 @@ jobs:
       contents: write # create the release
     steps:
       - name: Tools
-        run: pacman -Syu --noconfirm --needed base-devel git jq imagemagick libjpeg-turbo github-cli
+        run: pacman -Syu --noconfirm --needed base-devel git jq imagemagick libjpeg-turbo github-cli python python-numpy python-pillow python-cairosvg
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

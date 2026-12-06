@@ -237,6 +237,15 @@ impl Theme {
         }
         t
     }
+
+    /// The theme with its icon theme swapped for the folder made for this uQ theme and variant,
+    /// when one is installed under `dirs` ([`crate::icon_follow`]): uQ's own packs follow the
+    /// theme's colours this way.
+    pub fn follow_icons(mut self, dirs: &[std::path::PathBuf]) -> Theme {
+        self.icons.theme =
+            crate::icon_follow::resolve(&self.icons.theme, &self.id, self.variant.as_str(), dirs);
+        self
+    }
 }
 
 /// What the theme list shows about one theme. `Theme` itself carries none of this, because it is

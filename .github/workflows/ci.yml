@@ -157,7 +157,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install Rust, Qt, Python, Node and CMake
-        run: pacman -Syu --noconfirm --needed rust qt6-base qt6-declarative cmake gcc make git python nodejs
+        run: pacman -Syu --noconfirm --needed rust qt6-base qt6-declarative cmake gcc make git python python-numpy python-pillow python-cairosvg nodejs
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -175,6 +175,7 @@ jobs:
         run: |
           python3 -m unittest discover -s native/uq-consts/test -v
           python3 -m unittest discover -s native/uq-theme/test -v
+          python3 -m unittest discover -s art/tests -v
           node --test native/uq-page/test/uq-page.test.mjs
       - name: C++ and QML
         run: |

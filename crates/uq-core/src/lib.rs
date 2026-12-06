@@ -18,6 +18,7 @@ pub mod flatpak;
 pub mod fuzzy;
 pub mod gestures;
 pub mod history;
+pub mod icon_follow;
 pub mod integration;
 pub mod kdeglobals;
 pub mod keybinds;

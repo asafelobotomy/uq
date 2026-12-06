@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.84] - 2026-12-06
+
+uQ's own icons and wallpapers, in your theme's colours.
+
+### Added
+
+- **uQ Ring is the default icon theme for every uQ theme.** `uq` now depends on `uq-icons`. Icons the pack doesn't draw (the bar's status icons, most third-party apps) still come from Papirus in the same light or dark variant, so they look as before. A pack picked in Settings still wins.
+- **Three uQ icon packs: uQ Ring, uQ Island and uQ Line** (the new `uq-icons` package, CC0). Ring puts every app inside the uQ mark's ring and tail in the theme's accent; Island uses rounded tiles like the bar's islands, each app in one of the theme's colours; Line is quiet line icons in the theme's text colour. Each covers uQ's own apps, common apps and settings, folders, drives and file types (209 icons), and falls back to Papirus (then Breeze, Adwaita and hicolor) for the rest. They lead the gallery in Settings › Appearance › Cursor and icons, tagged CC0, with Install and use (Bindle module `icons-uq-ring`, `icons-uq-island` or `icons-uq-line`).
+- **Icon packs that follow the theme.** Each uQ pack is drawn in every uQ theme's colours, light and dark. uQ uses the folder for the active theme, so the icons change when you change theme or switch between light and dark. Any icon theme can do the same by shipping `<name>-<theme>-<variant>` folders. Those per-theme folders are marked hidden, so the plain Icon theme list doesn't show them. For a theme of your own, the uQ packs use their Graphite colours.
+- **uQ's own drawn wallpapers, in your theme's colours.** Five styles (Orbit, Islands, Contour, Aurora and Weave) drawn from each uQ theme's palette, light and dark, in the new **uQ** collection of Settings › Wallpaper › Collection (uq-wallpapers 1.1.0, CC0). A picture from it follows the theme: change theme or switch between light and dark and the wallpaper changes with it, on the desktop and in Settings' previews. A theme of your own gets the Graphite colours.
+- The art is drawn in code (`art/`, `scripts/build-icon-pack.sh`), with no picture sources and no image model, and is tested in CI.
+
 ## [0.3.83] - 2026-12-06
 
 uQ has event sounds (six free sound packs, a Sounds tab in Settings, a low-battery warning) and its own CC0 wallpapers with slideshow rules.

@@ -24,6 +24,7 @@ TestCase {
         compare(t.fontMono, "Bar Mono");
         compare(t.fontSize, 14);
         compare(t.variant, "light");
+        compare(t.themeId, "x");
     }
 
     function test_garbage_is_null() {
@@ -43,6 +44,7 @@ TestCase {
         compare(e.radius, 10);
         compare(e.fontUi, "Inter");
         compare(e.variant, "dark");
+        compare(e.themeId, "graphite");
     }
 
     function test_wrong_types_fall_back() {

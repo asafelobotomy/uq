@@ -115,6 +115,18 @@ impl StartupPaths {
             .collect()
     }
 
+    /// The folders icon themes are installed in: the user's, the legacy `~/.icons`, then every
+    /// data dir's `icons`.
+    pub fn icon_dirs(&self) -> Vec<PathBuf> {
+        let mut dirs = vec![self.data_home.join("icons"), self.home.join(".icons")];
+        for d in self.data_dirs.iter().map(|d| d.join("icons")) {
+            if !dirs.contains(&d) {
+                dirs.push(d);
+            }
+        }
+        dirs
+    }
+
     /// The applications folders, data home first, in lookup order.
     pub fn app_dirs(&self) -> Vec<PathBuf> {
         std::iter::once(&self.data_home)

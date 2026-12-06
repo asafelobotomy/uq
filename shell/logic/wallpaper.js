@@ -154,3 +154,15 @@ function intervalMs(entry) {
 function fileUrl(path) {
     return "file://" + String(path).split("/").map(encodeURIComponent).join("/");
 }
+
+// uQ's own wallpapers come once per theme and variant (uq/<theme>-<variant>/) and are saved with
+// "{theme}" in place of that folder, so they follow the theme. A user theme takes Graphite's
+// pictures. Mirrors uq_core::wallpaper_pack::themed (which also checks the folder exists).
+var THEME_TOKEN = "{theme}";
+function themed(path, themeId, variant) {
+    var p = String(path || "");
+    if (p.indexOf(THEME_TOKEN) < 0)
+        return p;
+    var id = typeof themeId === "string" && themeId !== "" && themeId.indexOf("user-") !== 0 ? themeId : "graphite";
+    return p.split(THEME_TOKEN).join(id + "-" + (variant === "light" ? "light" : "dark"));
+}

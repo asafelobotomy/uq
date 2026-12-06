@@ -4,7 +4,7 @@
 # pkgver is the Cargo.toml version with '-rc.N' written 'rcN' (pacman forbids '-');
 # scripts/bump-version.sh keeps them in step.
 pkgname=uq
-pkgver=0.3.83
+pkgver=0.3.84
 pkgrel=1
 _tag=${pkgver/rc/-rc.}
 # The uq-hyprland-pin this release's config/hypr/base.lua is tested with: equal to
@@ -17,7 +17,7 @@ url="https://github.com/asafelobotomy/uq"
 license=(MIT CC0-1.0)
 depends=("uq-hyprland-pin>=$_pin" dbus glib2 shared-mime-info gcc-libs 'quickshell>=0.3.1' 'quickshell<0.4' upower systemd noto-fonts-emoji gnome-keyring
   kirigami qqc2-desktop-style qt6-declarative kvantum polkit kcolorscheme kconfig
-  plasma-integration papirus-icon-theme adw-gtk-theme inter-font ttf-jetbrains-mono
+  plasma-integration papirus-icon-theme uq-icons adw-gtk-theme inter-font ttf-jetbrains-mono
   xdg-desktop-portal-gtk xdg-desktop-portal-hyprland libnotify hyprsunset libxkbcommon xkeyboard-config
   kio-admin)
 install=uq.install

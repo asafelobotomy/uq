@@ -1,0 +1,142 @@
+"""Which freedesktop icon names the pack draws, and how: each name maps to (kind, glyph, hue).
+
+kind: "app" (an app tile), "place" (a folder), "device" (an app tile in the neutral colour),
+"mime" (a page with the glyph), "mark" (the uQ mark itself). hue picks one of the theme's colours
+(styles.hues), so related icons share a colour; None means the accent. Names that are not here
+fall through to the inherited themes (index.theme Inherits=)."""
+
+A, P, D, M = "app", "place", "device", "mime"
+
+# uQ's own apps: the Icon= of each one's .desktop file.
+UQ_APPS = {
+    "preferences-desktop": (A, "settings", 0),
+    "org.kyko.Kyko": (A, "terminal", 1),
+    "io.github.asafelobotomy.uqportal": (A, "portal", 2),
+    "io.github.asafelobotomy.uqword": (A, "editor", 3),
+    "uqview": (A, "pdf", 4),
+    "io.github.asafelobotomy.reelo": (A, "media", 5),
+    "io.github.asafelobotomy.uqbit": (A, "torrent", 6),
+    "io.github.asafelobotomy.uqtasks": (A, "tasks", 0),
+    "oysterav": (A, "shield", 1),
+    "bindle": (A, "package", 2),
+    "bindaru": (A, "install", 3),
+    "folder-download": (P, "download", None),
+    "io.github.asafelobotomy.emobie": (A, "emoji", 4),
+    "org.notify.Panel": (A, "bell", 5),
+    "romforge": (A, "cartridge", 6),
+    "scale_tail": (A, "mesh", 0),
+    "io.github.XZram": (A, "ram", 1),
+    "io.github.appofholding": (A, "bag", 2),
+    "av-morning-star": (A, "star", 3),
+    "io.github.asafelobotomy.uqexec": (A, "exe", 4),
+    "applets-screenshooter": (A, "screenshot", 5),
+    "preferences-desktop-wallpaper": (A, "wallpaper", 6),
+    "start-here": ("mark", "uqmark", None),
+    "distributor-logo": ("mark", "uqmark", None),
+    "uq": ("mark", "uqmark", None),
+}
+
+# Common apps and settings categories, by their freedesktop or well-known names.
+GENERIC_APPS = {
+    "utilities-terminal": (A, "terminal", 1), "org.kde.konsole": (A, "terminal", 1),
+    "kitty": (A, "terminal", 1), "foot": (A, "terminal", 1), "Alacritty": (A, "terminal", 1),
+    "org.gnome.Terminal": (A, "terminal", 1), "org.gnome.Console": (A, "terminal", 1),
+    "system-file-manager": (A, "portal", 2), "org.kde.dolphin": (A, "portal", 2),
+    "org.gnome.Nautilus": (A, "portal", 2), "thunar": (A, "portal", 2), "nemo": (A, "portal", 2),
+    "accessories-text-editor": (A, "editor", 3), "text-editor": (A, "editor", 3),
+    "org.kde.kwrite": (A, "editor", 3), "org.kde.kate": (A, "editor", 3),
+    "org.gnome.TextEditor": (A, "editor", 3), "gedit": (A, "editor", 3), "mousepad": (A, "editor", 3),
+    "multimedia-video-player": (A, "media", 5), "vlc": (A, "media", 5), "mpv": (A, "media", 5),
+    "org.kde.haruna": (A, "media", 5), "org.gnome.Totem": (A, "media", 5), "celluloid": (A, "media", 5),
+    "multimedia-audio-player": (A, "music", 5), "org.kde.elisa": (A, "music", 5),
+    "multimedia-photo-viewer": (A, "photo", 4), "image-viewer": (A, "photo", 4),
+    "org.kde.gwenview": (A, "photo", 4), "org.gnome.Loupe": (A, "photo", 4), "eog": (A, "photo", 4),
+    "org.kde.okular": (A, "pdf", 4), "okular": (A, "pdf", 4), "org.gnome.Evince": (A, "pdf", 4),
+    "org.gnome.Papers": (A, "pdf", 4),
+    "qbittorrent": (A, "torrent", 6), "org.qbittorrent.qBittorrent": (A, "torrent", 6),
+    "transmission": (A, "torrent", 6),
+    "utilities-system-monitor": (A, "tasks", 0), "org.kde.plasma-systemmonitor": (A, "tasks", 0),
+    "org.gnome.SystemMonitor": (A, "tasks", 0), "htop": (A, "tasks", 0), "btop": (A, "tasks", 0),
+    "accessories-calculator": (A, "calculator", 3), "org.kde.kcalc": (A, "calculator", 3),
+    "org.gnome.Calculator": (A, "calculator", 3), "galculator": (A, "calculator", 3),
+    "office-calendar": (A, "calendar", 6), "org.gnome.Calendar": (A, "calendar", 6),
+    "internet-mail": (A, "mail", 2), "mail-client": (A, "mail", 2),
+    "internet-web-browser": (A, "globe", 1), "web-browser": (A, "globe", 1),
+    "accessories-archiver": (A, "archive", 5), "org.kde.ark": (A, "archive", 5),
+    "org.gnome.FileRoller": (A, "archive", 5), "file-roller": (A, "archive", 5),
+    "accessories-character-map": (A, "font", 3), "org.gnome.Characters": (A, "emoji", 4),
+    "accessories-screenshot": (A, "screenshot", 5), "org.kde.spectacle": (A, "screenshot", 5),
+    "help-browser": (A, "help", 1), "help-about": (A, "help", 1),
+    "system-software-install": (A, "install", 3), "system-software-update": (A, "update", 3),
+    "org.kde.discover": (A, "install", 3), "org.gnome.Software": (A, "install", 3),
+    "preferences-system": (A, "settings", 0), "systemsettings": (A, "settings", 0),
+    "org.gnome.Settings": (A, "settings", 0), "gnome-control-center": (A, "settings", 0),
+    "preferences-desktop-theme": (A, "palette", 2), "preferences-desktop-color": (A, "palette", 2),
+    "preferences-desktop-font": (A, "font", 3), "preferences-desktop-keyboard": (A, "keyboard", 4),
+    "preferences-desktop-display": (A, "monitor", 5), "preferences-system-network": (A, "wifi", 6),
+    "preferences-desktop-notification": (A, "bell", 5), "preferences-system-bluetooth": (A, "bluetooth", 1),
+    "bluetooth": (A, "bluetooth", 1), "blueman": (A, "bluetooth", 1),
+    "preferences-desktop-sound": (A, "volume", 6), "multimedia-volume-control": (A, "volume", 6),
+    "org.pulseaudio.pavucontrol": (A, "volume", 6), "pavucontrol": (A, "volume", 6),
+    "system-users": (A, "users", 0), "preferences-system-time": (A, "clock", 1),
+    "preferences-desktop-accessibility": (A, "access", 2), "preferences-desktop-locale": (A, "language", 3),
+    "preferences-system-power": (A, "power", 4), "printer": (A, "printer", 5),
+    "input-gaming": (A, "gamepad", 6), "applications-games": (A, "gamepad", 6),
+    "preferences-desktop-screensaver": (A, "lock", 0), "system-lock-screen": (A, "lock", 0),
+    "applications-graphics": (A, "brush", 2), "applications-development": (A, "code", 3),
+    "applications-multimedia": (A, "film", 5), "applications-internet": (A, "globe", 1),
+    "applications-office": (A, "document", 2), "applications-system": (A, "settings", 0),
+    "applications-utilities": (A, "broom", 4), "applications-accessories": (A, "broom", 4),
+    "camera-photo": (A, "camera", 4), "audio-recorder": (A, "wave", 6),
+    "internet-chat": (A, "chat", 2),
+}
+
+PLACES = {
+    "folder": (P, "", None), "inode-directory": (P, "", None), "folder-open": (P, "", None),
+    "user-home": (P, "home", None), "folder-home": (P, "home", None),
+    "user-desktop": (P, "desktop", None), "folder-desktop": (P, "desktop", None),
+    "folder-documents": (P, "document", None), "folder-download": (P, "download", None),
+    "folder-downloads": (P, "download", None), "folder-music": (P, "music", None),
+    "folder-pictures": (P, "picture", None), "folder-images": (P, "picture", None),
+    "folder-videos": (P, "video", None), "folder-video": (P, "video", None),
+    "folder-templates": (P, "template", None), "folder-publicshare": (P, "share", None),
+    "folder-remote": (P, "cloud", None), "folder-network": (P, "cloud", None),
+    "network-workgroup": (P, "cloud", None), "folder-games": (P, "gamepad", None),
+    "folder-code": (P, "code", None), "folder-development": (P, "code", None),
+    "user-trash": (D, "trash", None), "user-trash-full": (D, "trash-full", None),
+    "trash-empty": (D, "trash", None), "trash-full": (D, "trash-full", None),
+    "drive-harddisk": (D, "drive", None), "drive-harddisk-solidstate": (D, "drive", None),
+    "drive-removable-media": (D, "usb", None), "drive-removable-media-usb": (D, "usb", None),
+    "media-flash": (D, "usb", None), "drive-optical": (D, "disc", None), "media-optical": (D, "disc", None),
+    "computer": (D, "monitor", None), "network-server": (D, "server", None),
+}
+
+MIMES = {
+    "text-x-generic": (M, "", 0), "text-plain": (M, "", 0), "text-x-log": (M, "", 0),
+    "text-x-script": (M, "code", 3), "application-x-shellscript": (M, "code", 3),
+    "text-x-python": (M, "code", 3), "text-x-csrc": (M, "code", 3), "text-x-rust": (M, "code", 3),
+    "text-html": (M, "globe", 1), "text-x-markdown": (M, "editor", 0),
+    "application-json": (M, "braces", 3), "text-x-toml": (M, "braces", 3),
+    "application-pdf": (M, "pdf", 4), "x-office-document": (M, "editor", 1),
+    "x-office-spreadsheet": (M, "sheet", 4), "x-office-presentation": (M, "slides", 5),
+    "x-office-calendar": (M, "calendar", 6),
+    "image-x-generic": (M, "photo", 4), "audio-x-generic": (M, "music", 5),
+    "video-x-generic": (M, "film", 5), "font-x-generic": (M, "font", 3),
+    "package-x-generic": (M, "package", 2), "application-x-archive": (M, "archive", 2),
+    "application-zip": (M, "archive", 2), "application-x-compressed-tar": (M, "archive", 2),
+    "application-x-7z-compressed": (M, "archive", 2), "application-x-rar": (M, "archive", 2),
+    "application-x-executable": (M, "app-window", 6), "application-x-sharedlib": (M, "settings", 6),
+    "application-x-msdownload": (M, "exe", 6), "application-x-ms-dos-executable": (M, "exe", 6),
+    "application-x-msi": (M, "exe", 6),
+    "application-x-bittorrent": (M, "torrent", 6), "application-x-cd-image": (M, "disc", 0),
+    "application-x-iso9660-image": (M, "disc", 0), "application-x-desktop": (M, "app-window", 1),
+    "unknown": (M, "unknown", 0), "application-octet-stream": (M, "unknown", 0),
+    "application-x-nes-rom": (M, "cartridge", 6), "application-x-snes-rom": (M, "cartridge", 6),
+    "application-x-gba-rom": (M, "cartridge", 6), "application-x-n64-rom": (M, "cartridge", 6),
+}
+
+CONTEXTS = {"app": "apps", "mark": "apps", "place": "places", "device": "devices", "mime": "mimetypes"}
+
+
+def all_names() -> dict:
+    return {**GENERIC_APPS, **PLACES, **MIMES, **UQ_APPS}

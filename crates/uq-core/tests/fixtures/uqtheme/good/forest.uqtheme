@@ -30,7 +30,7 @@ mono = "JetBrains Mono"
 size = 11
 
 [dark.icons]
-theme = "Papirus-Dark"
+theme = "uQ-Ring"
 cursor_theme = "Bibata-Modern-Classic"
 cursor_size = 24
 
@@ -63,7 +63,7 @@ mono = "JetBrains Mono"
 size = 11
 
 [light.icons]
-theme = "Papirus-Light"
+theme = "uQ-Ring"
 cursor_theme = "Bibata-Modern-Ice"
 cursor_size = 24
 
