@@ -96,6 +96,7 @@ uqctl pin add org.mozilla.firefox      # also: pin rm <id>, pin list
 uqctl weather set "Paris" [--pick 2]   # geocodes, prints the top 5, stores one; weather off
 uqctl idle set lock 300                # dim | lock | screen-off | suspend | locked-screen-off; secs or off
 uqctl wallpaper set -- ~/Pictures/sea.jpg  # [--output DP-1] [--fit fill|fit|center|tile|span]; wallpaper get
+uqctl wallpaper preset time-of-day         # seasons, seasons-south, light-dark, none; wallpaper rules, wallpaper collection
 uqctl notif backend builtin            # auto | notifi | builtin | swaync | mako | dunst
 uqctl privacy public-ip on             # or: privacy launches off
 uqctl mouse speed -0.3                 # -1..1; also: accel default|adaptive|flat,
@@ -227,6 +228,18 @@ it.
 A wallpaper entry for **All displays** can use **Span across displays**: one image is drawn over
 the screens at their real positions, and each screen shows its part. Screens with their own
 entry are left out. A folder slideshow changes slide on every screen together.
+
+**Collection** shows uQ's own wallpapers (the optional `uq-wallpapers` package: 46 CC0 photos and
+paintings sized for 4K, in folders for morning, day, evening, night, the four seasons, landscapes,
+sea and lakes, cities, leaves and flowers, and paintings). Click one to use it, or use a whole
+collection as a slideshow. Credits are in `/usr/share/uq/wallpapers/CREDITS.md`.
+
+**Changes** sets how a slideshow moves on: shuffle, on a timer (or not), and also at each login,
+after waking from sleep or when the screen locks. Its **Rules** show another picture or folder at a
+time of day, on dates (25 Dec, or 1 Dec to 28 Feb), on days of the week, or while the theme is dark
+or light, the computer is on battery or plugged in, or Do not disturb is on; every condition in a
+rule must hold, and the first rule that fits wins. Ready-made sets over the collection: Time of
+day, Seasons (and for the southern half of the world), and Light and dark.
 
 #### Profiles page
 

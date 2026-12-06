@@ -10,6 +10,8 @@ use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 use uq_core::settings::Fit;
 
+mod rules;
+
 /// The origin uqd's history records for uqctl's writes.
 const ORIGIN: &str = "uqctl";
 const UNDERSTAND: &str = "Got an answer uqctl doesn't understand.";
@@ -31,6 +33,19 @@ pub enum WallpaperCmd {
         /// fill, fit, center, tile or span. Kept as it is when left out.
         #[arg(long, value_parser = Fit::NAMES)]
         fit: Option<String>,
+    },
+    /// List uQ's own wallpapers (the uq-wallpapers package) by collection.
+    Collection,
+    /// List the rules that swap the wallpaper (time of day, dates, days, dark or light...).
+    Rules,
+    /// Use a ready-made set of rules over uQ's collection, in place of the rules there now:
+    /// time-of-day, seasons, seasons-south or light-dark. `none` removes every rule.
+    Preset {
+        #[arg(value_parser = rules::PRESET_NAMES)]
+        name: String,
+        /// One display (as `hyprctl monitors` names it), not every display.
+        #[arg(long)]
+        output: Option<String>,
     },
 }
 
@@ -122,7 +137,13 @@ fn lines(section: &Value) -> Result<Vec<String>, String> {
                 .unwrap_or_else(|| "(theme)".into());
             let fit = text(e, "fit").unwrap_or_else(|| "fill".into());
             let name = if name == ALL { "every display" } else { name };
-            format!("{name}\t{what}\t{fit}")
+            let n = e.get("rules").and_then(Value::as_array).map_or(0, Vec::len);
+            let extra = match n {
+                0 => String::new(),
+                1 => "\t(1 rule)".into(),
+                n => format!("\t({n} rules)"),
+            };
+            format!("{name}\t{what}\t{fit}{extra}")
         })
         .collect();
     if out.is_empty() {
@@ -142,6 +163,23 @@ pub async fn run(proxy: &zbus::Proxy<'_>, cmd: WallpaperCmd) -> Result<Vec<Strin
         WallpaperCmd::Set { path, output, fit } => {
             let image = picture(&path)?;
             let next = with_image(&section, &image, output.as_deref(), fit.as_deref())?;
+            if next != section {
+                proxy
+                    .call::<_, _, ()>("SetSection", &("wallpaper", next.to_string(), ORIGIN))
+                    .await
+                    .map_err(describe)?;
+            }
+            Ok(vec![])
+        }
+        WallpaperCmd::Collection => rules::collection(&uq_core::wallpaper_pack::dir()),
+        WallpaperCmd::Rules => rules::list(&section),
+        WallpaperCmd::Preset { name, output } => {
+            let next = rules::with_preset(
+                &section,
+                &name,
+                output.as_deref().unwrap_or(ALL),
+                &uq_core::wallpaper_pack::dir(),
+            )?;
             if next != section {
                 proxy
                     .call::<_, _, ()>("SetSection", &("wallpaper", next.to_string(), ORIGIN))

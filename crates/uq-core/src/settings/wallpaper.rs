@@ -1,9 +1,14 @@
-//! The `wallpaper` section: per-output (or `*`) image, folder slideshow and colour.
+//! The `wallpaper` section: per-output (or `*`) image, folder slideshow and colour, and rules that
+//! swap the picture for a time of day, dates, weekdays or a state of the desktop.
+
+pub mod rules;
 
 use super::{SettingError, check_known, invalid};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Component, PathBuf};
+
+pub use rules::WallpaperRule;
 
 const MAX_OUTPUTS: usize = 16;
 const MAX_PATH_BYTES: usize = 4096;
@@ -46,10 +51,26 @@ pub struct WallpaperEntry {
     pub fit: Fit,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub folder: Option<PathBuf>,
-    /// Slideshow interval in seconds, 10 to 86400.
+    /// Slideshow interval in seconds, 10 to 86400; 0 changes the slide only on `change_on`
+    /// events.
     pub interval: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    /// Slides in a random order (a new order each time round) instead of by name.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub shuffle: bool,
+    /// Also move to another slide on these events (see [`rules::EVENTS`]).
+    #[serde(
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "rules::lenient_events"
+    )]
+    pub change_on: Vec<String>,
+    /// The first rule that matches shows its picture or folder instead.
+    #[serde(
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "rules::lenient_rules"
+    )]
+    pub rules: Vec<WallpaperRule>,
 }
 
 impl Default for WallpaperEntry {
@@ -60,6 +81,9 @@ impl Default for WallpaperEntry {
             folder: None,
             interval: 300,
             color: None,
+            shuffle: false,
+            change_on: Vec::new(),
+            rules: Vec::new(),
         }
     }
 }
@@ -79,7 +103,7 @@ fn valid_output(name: &str) -> bool {
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-')))
 }
 
-fn check_path(key: &str, p: &Option<PathBuf>) -> Result<(), SettingError> {
+pub(crate) fn check_path(key: &str, p: &Option<PathBuf>) -> Result<(), SettingError> {
     let Some(p) = p else { return Ok(()) };
     let Some(s) = p.to_str() else {
         return Err(invalid(key, "must be valid UTF-8"));
@@ -113,7 +137,16 @@ fn check_color(key: &str, c: &Option<String>) -> Result<(), SettingError> {
 }
 
 impl WallpaperEntry {
-    pub const FIELDS: [&str; 5] = ["image", "fit", "folder", "interval", "color"];
+    pub const FIELDS: [&str; 8] = [
+        "image",
+        "fit",
+        "folder",
+        "interval",
+        "color",
+        "shuffle",
+        "change_on",
+        "rules",
+    ];
 }
 
 impl Wallpaper {
@@ -135,6 +168,7 @@ impl Wallpaper {
                     "expected fill, fit, center, tile or span",
                 ));
             }
+            rules::check_keys(&key, e)?;
         }
         Ok(())
     }
@@ -159,10 +193,14 @@ impl Wallpaper {
             }
             check_path(&key("image"), &e.image)?;
             check_path(&key("folder"), &e.folder)?;
-            if !(10..=86400).contains(&e.interval) {
-                return Err(invalid(&key("interval"), "must be between 10 and 86400"));
+            if e.interval != 0 && !(10..=86400).contains(&e.interval) {
+                return Err(invalid(
+                    &key("interval"),
+                    "must be 0 (no timer) or between 10 and 86400",
+                ));
             }
             check_color(&key("color"), &e.color)?;
+            rules::validate(&format!("wallpaper.outputs.{name}"), &e.rules, &e.change_on)?;
         }
         Ok(())
     }
@@ -235,7 +273,7 @@ mod tests {
     #[test]
     fn interval_and_color() {
         let mut s = Settings::default();
-        for bad in [9, 86401] {
+        for bad in [1, 9, 86401] {
             assert!(
                 s.set_section("wallpaper", json!({"outputs": {"*": {"interval": bad}}}))
                     .is_err()

@@ -43,6 +43,7 @@ pub mod terminal_pref;
 #[cfg(feature = "test-bus")]
 pub mod test_bus;
 pub mod theme;
+pub mod wallpaper_pack;
 pub mod welcome;
 
 /// uq-consts, the values uQ shares with Bindle and its apps (`native/uq-consts`). uQ compiles the

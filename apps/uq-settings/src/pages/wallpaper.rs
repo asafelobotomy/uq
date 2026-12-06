@@ -62,32 +62,41 @@ fn readable_file(path: &Path) -> bool {
 }
 
 /// What is wrong with each output's wallpaper, by output name. This mirrors the shell: a folder
-/// wins over an image (`shell/wallpaper/Wallpaper.qml`), so only the one in use is checked. Outputs that are fine are left out.
+/// wins over an image (`shell/wallpaper/Wallpaper.qml`), so only the one in use is checked, and
+/// then each rule's. Outputs that are fine are left out.
 pub fn problems(w: &Wallpaper) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     for (name, entry) in &w.outputs {
-        if let Some(folder) = &entry.folder {
-            let has_image = std::fs::read_dir(folder).is_ok_and(|dir| {
-                dir.flatten()
-                    .take(MAX_SCANNED)
-                    .any(|f| is_image(&f.path()) && readable_file(&f.path()))
-            });
-            if !has_image {
-                out.insert(
-                    name.clone(),
-                    format!("The folder has no readable images: {}", folder.display()),
-                );
-            }
-        } else if let Some(image) = &entry.image
-            && !readable_file(image)
-        {
-            out.insert(
-                name.clone(),
-                format!("The image can't be read: {}", image.display()),
-            );
+        let own = target_problem(entry.image.as_deref(), entry.folder.as_deref());
+        let rule = || {
+            entry.rules.iter().enumerate().find_map(|(i, r)| {
+                target_problem(r.image.as_deref(), r.folder.as_deref()).map(|p| {
+                    let label = r.name.clone().unwrap_or_else(|| format!("Rule {}", i + 1));
+                    format!("{label}: {p}")
+                })
+            })
+        };
+        if let Some(p) = own.or_else(rule) {
+            out.insert(name.clone(), p);
         }
     }
     out
+}
+
+/// What is wrong with an image or a folder, or `None`.
+fn target_problem(image: Option<&Path>, folder: Option<&Path>) -> Option<String> {
+    if let Some(folder) = folder {
+        let has_image = std::fs::read_dir(folder).is_ok_and(|dir| {
+            dir.flatten()
+                .take(MAX_SCANNED)
+                .any(|f| is_image(&f.path()) && readable_file(&f.path()))
+        });
+        (!has_image).then(|| format!("The folder has no readable images: {}", folder.display()))
+    } else {
+        image
+            .filter(|i| !readable_file(i))
+            .map(|i| format!("The image can't be read: {}", i.display()))
+    }
 }
 
 /// The local path a file or folder dialog's `file://` URL names, percent-decoded. A bare
@@ -107,6 +116,29 @@ pub fn local_path(url: &str) -> Option<String> {
         .decode_utf8()
         .ok()?;
     Some(decoded.into_owned())
+}
+
+/// uQ's wallpaper collection at `base` as JSON for the page, `{}` when it isn't installed.
+pub fn collection_json(base: &Path) -> String {
+    uq_core::wallpaper_pack::load(base)
+        .and_then(|m| serde_json::to_string(&m).ok())
+        .unwrap_or_else(|| "{}".into())
+}
+
+/// The presets with their rules, `[]` when the collection isn't installed (they use its folders).
+pub fn presets_json(base: &Path) -> String {
+    use uq_core::wallpaper_pack::{PRESETS, load, preset};
+    if load(base).is_none() {
+        return "[]".into();
+    }
+    let list: Vec<Value> = PRESETS
+        .iter()
+        .filter_map(|(id, name, about)| {
+            let rules = preset(id, base)?;
+            Some(json!({"id": id, "name": name, "about": about, "rules": rules}))
+        })
+        .collect();
+    Value::Array(list).to_string()
 }
 
 impl WallpaperState {
