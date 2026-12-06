@@ -42,6 +42,10 @@ optdepends=(
   'xzram: the Memory and swap page in Settings'
   'scale_tail: the Tailscale page and quick-settings tile'
   'reelo: the default media player, themed like uQ, with the Media player page'
+  'udisks2: open, format and eject drives in uQportal and other file managers'
+  'ntfsprogs: format, rename and check Windows (NTFS) drives'
+  'exfatprogs: format, rename and check exFAT drives (USB sticks, SD cards)'
+  'dosfstools: format, rename and check FAT32 drives'
   'uqportal: uQ-themed file picker and Open with dialog for Firefox, Brave, Electron and Flatpak apps'
   'greetd: the uQ login screen (run0 uqctl greeter enable)'
   'networkmanager-openvpn: OpenVPN connections on the Network settings page'
@@ -176,6 +180,7 @@ package() {
   install -Dm644 packaging/uq-settings-helper.service "$pkgdir/usr/lib/systemd/system/uq-settings-helper.service"
   install -Dm644 packaging/polkit/org.uq.settings.policy "$pkgdir/usr/share/polkit-1/actions/org.uq.settings.policy"
   install -Dm644 packaging/polkit/49-uq-greeter-theme.rules "$pkgdir/usr/share/polkit-1/rules.d/49-uq-greeter-theme.rules"
+  install -Dm644 packaging/udev/90-uq-drives.rules "$pkgdir/usr/lib/udev/rules.d/90-uq-drives.rules"
   # The helper's unit makes these writable only if they exist.
   install -dm755 "$pkgdir/etc/uq" "$pkgdir/etc/systemd/logind.conf.d"
   # Plugin settings pages are read from here (one directory per page); uQ ships only uqlip's.
