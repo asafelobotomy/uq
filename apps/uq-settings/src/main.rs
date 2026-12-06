@@ -23,6 +23,7 @@ mod defaultapps_model;
 mod desktop_entries;
 mod displays_model;
 mod history_model;
+mod icon_packs;
 mod input_model;
 mod instance;
 mod keybinds_model;

@@ -72,6 +72,8 @@ fn main() {
         QmlFile::from("qml/components/ThemeEditor.qml"),
         QmlFile::from("qml/pages/AppearancePage.qml"),
         QmlFile::from("qml/pages/appearance/CursorIconsTab.qml"),
+        QmlFile::from("qml/pages/appearance/IconPacksCard.qml"),
+        QmlFile::from("qml/pages/appearance/IconPackTile.qml"),
         QmlFile::from("qml/pages/appearance/FontsTab.qml"),
         QmlFile::from("qml/pages/appearance/ImportExportTab.qml"),
         QmlFile::from("qml/pages/appearance/ThemeTab.qml"),
