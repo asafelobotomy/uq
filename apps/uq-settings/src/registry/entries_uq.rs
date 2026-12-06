@@ -314,7 +314,7 @@ pub(crate) static KEYBINDS_SETTINGS: [SearchEntry; 5] = [
     ),
 ];
 
-pub(crate) static STARTUP_SETTINGS: [SearchEntry; 10] = [
+pub(crate) static STARTUP_SETTINGS: [SearchEntry; 11] = [
     entry(
         "login-apps",
         "Apps that start when you log in",
@@ -355,6 +355,11 @@ pub(crate) static STARTUP_SETTINGS: [SearchEntry; 10] = [
         "services-show-all",
         "Show every service",
         &["service", "static", "all"],
+    ),
+    entry(
+        "background-apps",
+        "Apps allowed to run in the background",
+        &["background", "flatpak", "permission", "portal", "tray"],
     ),
     entry(
         "env-vars",

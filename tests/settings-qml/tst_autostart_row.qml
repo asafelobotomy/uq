@@ -134,6 +134,8 @@ TestCase {
         compare(child(added, "appSource").text, "Added in uQ");
         compare(child(added, "appCommand").text, "backup-check --quiet");
         compare(child(make({ source: "yours" }), "appSource").text, "Yours");
+        compare(child(make({ source: "app" }), "appSource").text, "The app asked to start at login");
+        verify(!child(make({ source: "app" }), "removeApp").visible);
         compare(child(make(), "appSource").text, "From the system");
     }
 
