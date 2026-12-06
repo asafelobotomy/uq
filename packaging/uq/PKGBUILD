@@ -4,7 +4,7 @@
 # pkgver is the Cargo.toml version with '-rc.N' written 'rcN' (pacman forbids '-');
 # scripts/bump-version.sh keeps them in step.
 pkgname=uq
-pkgver=0.3.75
+pkgver=0.3.76
 pkgrel=1
 _tag=${pkgver/rc/-rc.}
 # The uq-hyprland-pin this release's config/hypr/base.lua is tested with: equal to
@@ -60,6 +60,7 @@ optdepends=(
   'uqview: Mark up and Open in the screenshot preview; the image and PDF viewer'
   'uqword: the text editor and notes, themed like uQ, with the Text editor page'
   'uqtasks: the task manager the system monitor opens, with the Task manager page'
+  'uqexec: Windows programs installed and run in their own sandbox, with the Windows apps page'
 )
 # Keep !lto: rustc links with lld, and makepkg's LTO flags make the cxx-qt C++ objects unreadable to it.
 options=(!lto)
@@ -193,6 +194,7 @@ package() {
   install -Dm644 packaging/uqlip.service "$pkgdir/usr/lib/systemd/user/uqlip.service"
   install -Dm644 packaging/uqpad.service "$pkgdir/usr/lib/systemd/user/uqpad.service"
   install -Dm644 packaging/uq-lock.service "$pkgdir/usr/lib/systemd/user/uq-lock.service"
+  install -Dm644 packaging/uq-lock-guard.service "$pkgdir/usr/lib/systemd/user/uq-lock-guard.service"
   install -Dm755 packaging/uq-lock-run "$pkgdir/usr/lib/uq/uq-lock-run"
   install -Dm644 packaging/pam/uq-greetd "$pkgdir/etc/pam.d/uq-greetd"
   install -Dm644 packaging/pam/uq-greeter "$pkgdir/etc/pam.d/uq-greeter"

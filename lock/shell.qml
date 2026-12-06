@@ -16,6 +16,15 @@ ShellRoot {
 
     Component.onCompleted: Quickshell.watchFiles = false
 
+    // Set only by a successful unlock: every other end of the lock is a lost lock (lock.js
+    // lockLost) and makes uq-lock exit with L.LOST_EXIT, so the unit starts it again.
+    property bool unlockedByUs: false
+
+    function lose(why) {
+        console.warn("uq[LOCK-001] uq-lock: " + why + "; starting over to lock again");
+        Qt.exit(L.LOST_EXIT);
+    }
+
     ThemeIo {
         bridged: false
     }
@@ -23,6 +32,7 @@ ShellRoot {
     Auth {
         id: authority
         onUnlocked: {
+            root.unlockedByUs = true;
             lock.locked = false;
             // One event-loop turn so the unlock request reaches the compositor before exiting.
             quitTimer.start();
@@ -35,9 +45,22 @@ ShellRoot {
         onTriggered: Qt.quit()
     }
 
+    // The compositor never confirmed the lock (a request left pending): start over.
+    Timer {
+        interval: L.SECURE_TIMEOUT_MS
+        running: !lock.secure && !root.unlockedByUs
+        onTriggered: root.lose("the compositor didn't confirm the lock")
+    }
+
     WlSessionLock {
         id: lock
         locked: true
+        // The compositor denied the lock or another locker superseded it (Quickshell then drops
+        // the lock itself). Staying up would leave uq-lock.service active with no lock.
+        onLockedChanged: {
+            if (L.lockLost(locked, root.unlockedByUs))
+                root.lose("the compositor ended the lock");
+        }
         onSecureChanged: {
             if (secure)
                 Quickshell.execDetached(["qs", "ipc", "-p", L.siblingShellDir(Quickshell.shellDir),

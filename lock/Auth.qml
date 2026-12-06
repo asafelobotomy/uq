@@ -180,11 +180,19 @@ Item {
             auth.fprintMessage = L.messageView(fp.message, fp.messageIsError);
         }
         onCompleted: function (result) {
-            console.info("uq-lock: fingerprint", auth.resultName(result));
-            if (result === PamResult.Success)
+            var name = auth.resultName(result);
+            console.info("uq-lock: fingerprint", name);
+            if (result === PamResult.Success) {
                 auth.succeed();
-            else
-                auth.fprintEnded();
+                return;
+            }
+            if (L.fprintMiss(name))
+                auth.fprintRoundsMissed += 1;
+            if (L.fprintExhausted(auth.fprintRoundsMissed)) {
+                auth.fprintOff();
+                return;
+            }
+            auth.fprintEnded();
         }
         onError: function (error) {
             console.info("uq-lock: fingerprint error");
@@ -193,7 +201,7 @@ Item {
     }
 
     function startFprint() {
-        if (done || fp.active)
+        if (done || fp.active || fprintDisabled)
             return;
         fprintAttemptMs = Date.now();
         fprintMessage = { text: "", error: false };
@@ -206,7 +214,7 @@ Item {
     // every FPRINT_RETRY_MS (longer after several misses in a row, see fprintMisses), for as long
     // as the lock lasts. This also covers resume (fprintd often isn't back yet on the first try).
     function fprintEnded() {
-        if (done || fp.active || fprintMissing)
+        if (done || fp.active || fprintMissing || fprintDisabled)
             return;
         var gap = Math.min(L.FPRINT_RETRY_MS * Math.pow(2, Math.max(0, fprintMisses - 1)), fprintMaxWaitMs);
         var wait = Math.max(L.FPRINT_RETRY_MS, gap) - (Date.now() - fprintAttemptMs);
@@ -227,6 +235,23 @@ Item {
         }
     }
 
+    // Rounds that ended in a mismatch during this lock (lock.js fprintMiss). At
+    // L.FPRINT_MAX_ROUNDS the fingerprint is off until the password unlocks, so the sensor can't
+    // be tried without end.
+    property int fprintRoundsMissed: 0
+    property bool fprintDisabled: false
+    function fprintOff() {
+        if (fprintDisabled)
+            return;
+        fprintDisabled = true;
+        fpRetry.stop();
+        if (fp.active)
+            fp.abort();
+        fprintMessage = { text: "", error: false };
+        message = { text: L.FPRINT_OFF_TEXT, error: true };
+        console.info("uq-lock: fingerprint off after too many tries");
+    }
+
     // fprintd isn't installed: there is no fingerprint to wait for, so stop asking for this lock
     // (the next lock checks again). Only the password is offered.
     property bool fprintMissing: false
@@ -239,7 +264,7 @@ Item {
     }
 
     function listFingers() {
-        if (fprintMissing)
+        if (fprintMissing || fprintDisabled)
             return;
         fprintAttemptMs = Date.now();
         fprintList.didStart = false;

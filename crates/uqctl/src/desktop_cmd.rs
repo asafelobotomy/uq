@@ -204,6 +204,7 @@ pub(crate) async fn run(cmd: Cmd) -> Result<(), String> {
         | Cmd::Greeter { .. }
         | Cmd::Integrations { .. }
         | Cmd::Bridge { .. }
+        | Cmd::LockGuard
         | Cmd::Settings { .. }
         | Cmd::Welcome { .. }
         | Cmd::Log(_)

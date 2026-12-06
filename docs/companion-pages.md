@@ -30,6 +30,7 @@ Pages added since the first six above (on `uq_api` 2 or 3, each checked by the s
 | Emoji and macros | `emobie` | [emobie](https://github.com/asafelobotomy/emobie) | Settings, macros and deleted macros | `emobie` |
 | Picture viewer | `uqview` | [uqview](https://github.com/asafelobotomy/uqview) | Makes uQview the app for pictures, and its viewing and mark-up options | `uqview` |
 | Task manager | `uqtasks` | [uqtasks](https://github.com/asafelobotomy/uqtasks) | The view it opens in, system processes, asking before End task, how often it samples, the CPU scale and graphics use per process | `uqtasks` |
+| Windows apps | `uqexec` | [uqexec](https://github.com/asafelobotomy/uqexec) | The installed Windows apps with Remove, and what new apps run on (Wine or Proton) and may see and use | `uqexec` |
 | Text editor | `uqword` | [uqword](https://github.com/asafelobotomy/uqword) | Makes uQword the app for text, code and Markdown, its wrapping, indent, saving and session options, and the notes folder | `uqword` |
 | Torrents | `uqbit` | [uqbit](https://github.com/asafelobotomy/uqbit) | Makes uQbit the app for torrents and magnet links, the engine and seeding after closing, the tray, the download folder, and privacy (VPN lock, encryption, blocklist, scanning) | `uqbit` |
 | File picker | `uqportal` | [uqportal](https://github.com/asafelobotomy/uqportal) | Turns uQ's file picker on for every app that asks the portal, and its view, sorting, previews and starting folder | `uqportal` |
