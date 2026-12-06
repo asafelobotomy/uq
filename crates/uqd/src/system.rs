@@ -8,6 +8,8 @@ pub trait SystemSettings: Send + Sync {
     /// One key's current value (`gsettings get`), as plain text: `'Inter 11'` reads `Inter 11`
     /// and `uint32 24` reads `24`. `None` when gsettings is missing or fails.
     fn read(&self, schema: &str, key: &str) -> Option<String>;
+    /// Set one key (`gsettings set`).
+    fn set(&self, schema: &str, key: &str, value: &str) -> std::io::Result<()>;
     /// Restart uQ's shell (`uq-shell.service`) if it is running, so it starts again with the
     /// icon theme in the `shell.env` just written: Quickshell reads it only at start.
     fn restart_shell(&self) -> std::io::Result<()>;
@@ -144,6 +146,19 @@ impl SystemSettings for GSettings {
         Ok(())
     }
 
+    fn set(&self, schema: &str, key: &str, value: &str) -> std::io::Result<()> {
+        let status = std::process::Command::new(&self.binary)
+            .args(["set", schema, key, value])
+            .status()?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(std::io::Error::other(format!(
+                "gsettings set {schema} {key} failed: {status}"
+            )))
+        }
+    }
+
     fn read(&self, schema: &str, key: &str) -> Option<String> {
         let out = std::process::Command::new(&self.binary)
             .args(["get", schema, key])
@@ -237,6 +252,10 @@ impl SystemSettings for FakeSystem {
             .unwrap()
             .get(&(schema.to_string(), key.to_string()))
             .cloned()
+    }
+    fn set(&self, schema: &str, key: &str, value: &str) -> std::io::Result<()> {
+        self.set_value(schema, key, value);
+        Ok(())
     }
     fn notify_kde_apps(&self) -> std::io::Result<()> {
         self.kde_notifies

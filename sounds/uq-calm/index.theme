@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=uQ Calm
+Comment=Water drops, wind chimes and wood
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

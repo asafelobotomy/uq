@@ -511,3 +511,18 @@ severity = "warn"
 title = "Tamper protection is off"
 means = "oysterAV is installed but its tamper protection isn't on, so its scanners, settings and quarantine aren't guarded against being switched off or changed."
 fix = "Turn it on from the Security island, in Settings › Security › Protection, or with `oyst-cli protection on`. It asks for an administrator's password."
+
+# ---- SOUND: event sounds and sound packs ---------------------------------------------------------
+[[code]]
+id = "SOUND-001"
+severity = "warn"
+title = "Your sound choices couldn't be shared with apps"
+means = "uQ couldn't write the uq-custom sound theme, or tell GTK and KDE apps to use it. uQ's own sounds still follow Settings, but other apps may play their usual sounds."
+fix = "Check that ~/.local/share/sounds is writable and that gsettings (glib2) is installed, then change any setting on Settings › Sound › Sounds to write it again."
+
+[[code]]
+id = "SOUND-002"
+severity = "warn"
+title = "A sound couldn't be played"
+means = "uQ found the sound to play but couldn't start a player for it, so the event was silent."
+fix = "Make sure PipeWire's pw-play (the pipewire package) or PulseAudio's paplay is installed, and that sound works in Settings › Sound."

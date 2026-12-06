@@ -169,6 +169,10 @@ fn main() {
         QmlFile::from("qml/pages/printers/PrinterCard.qml"),
         QmlFile::from("qml/pages/printers/SettingsDialog.qml"),
         QmlFile::from("qml/pages/SoundPage.qml"),
+        QmlFile::from("qml/pages/sound/SoundsTab.qml"),
+        QmlFile::from("qml/pages/sound/PackCard.qml"),
+        QmlFile::from("qml/pages/sound/SoundGroup.qml"),
+        QmlFile::from("qml/pages/sound/EventRow.qml"),
     ]))
     .qt_module("Gui")
     .qt_module("Quick")
@@ -205,6 +209,7 @@ fn main() {
         "src/network_model.rs",
         "src/bluetooth_model.rs",
         "src/sound_model.rs",
+        "src/sounds_model.rs",
         "src/services_model.rs",
         "src/background_model.rs",
         "src/printers_model.rs",

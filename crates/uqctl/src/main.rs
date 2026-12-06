@@ -16,6 +16,7 @@ mod reset_cmd;
 mod settings_app;
 mod settings_cmd;
 mod setup;
+mod sound_cmd;
 mod theme_cmd;
 mod wallpaper_cmd;
 mod welcome_cmd;
@@ -153,6 +154,10 @@ async fn main() -> ExitCode {
     if let Cmd::Brightness { change } = cli.cmd {
         // sysfs and logind only: no uqd.
         return brightness_cmd::main(change).await;
+    }
+    if let Cmd::Sound { cmd } = cli.cmd {
+        // state.toml and the sound themes only: no uqd.
+        return sound_cmd::main(cmd);
     }
     if let Cmd::Clip { cmd } = cli.cmd {
         // uqlip's own socket, not the desktop bus.

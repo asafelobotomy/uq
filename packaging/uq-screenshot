@@ -30,6 +30,7 @@ copy=${UQ_SHOT_COPY:-wl-copy}
 notify=${UQ_SHOT_NOTIFY:-notify-send}
 hyprctl=${UQ_SHOT_HYPRCTL:-hyprctl}
 qs=${UQ_SHOT_QS:-qs}
+uqctl=${UQ_SHOT_UQCTL:-uqctl}
 shell_dir=${UQ_SHOT_SHELL:-/usr/share/uq/shell}
 state=${UQ_SHOT_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/uq/state.toml}
 lock=${XDG_RUNTIME_DIR:-/tmp}/uq-screenshot.lock
@@ -123,6 +124,9 @@ esac
 
 # Capturing is over: let go of the lock before starting anything that outlives this script.
 exec 9>&-
+
+# The shutter sound (Settings › Sound › Sounds; silent when that is off).
+have "$uqctl" && { "$uqctl" sound play screen-capture </dev/null >/dev/null 2>&1 & }
 
 # The clipboard. wl-copy forks to serve it; stdio and the lock are not passed on.
 copied=none

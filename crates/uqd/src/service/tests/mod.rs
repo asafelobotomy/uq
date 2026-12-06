@@ -72,5 +72,6 @@ mod launch;
 mod layout_schedule;
 mod night;
 mod settings;
+mod sounds;
 mod theme;
 mod verify_startup;

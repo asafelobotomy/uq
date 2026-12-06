@@ -1,0 +1,78 @@
+name: Wallpaper pack
+
+# Builds the uq-wallpapers release asset (scripts/build-wallpaper-pack.sh, from
+# packaging/uq-wallpapers/pictures.json) and publishes it as the GitHub Release
+# wallpapers-X.Y.Z, never marked latest (uQ's own v* releases stay latest).
+#
+# Push a wallpapers-X.Y.Z tag, or run it by hand with the version. The job checks the version
+# against packaging/uq-wallpapers/PKGBUILD's pkgver, prints the tarball's sha256 and uploads the
+# PKGBUILD and .SRCINFO with that checksum as the `aur` artifact: commit that checksum to
+# packaging/uq-wallpapers (if it changed) and push those files to the AUR.
+
+on:
+  push:
+    tags: ['wallpapers-*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Pack version (the PKGBUILD's pkgver)
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: wallpapers
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    permissions:
+      contents: write # create the release
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed base-devel git jq imagemagick libjpeg-turbo github-cli python python-numpy python-pillow python-cairosvg
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Version
+        id: v
+        env:
+          INPUT: ${{ inputs.version }}
+          REF: ${{ github.ref_name }}
+        run: |
+          v=${INPUT:-${REF#wallpapers-}}
+          want=$(sed -n 's/^pkgver=//p' packaging/uq-wallpapers/PKGBUILD)
+          [ "$v" = "$want" ] || { echo "::error::version $v is not the PKGBUILD's pkgver $want"; exit 1; }
+          echo "version=$v" >>"$GITHUB_OUTPUT"
+      - name: Build the pack
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          scripts/build-wallpaper-pack.sh "$V" dist
+          sha=$(sha256sum "dist/uq-wallpapers-$V.tar" | cut -d' ' -f1)
+          echo "sha256 $sha" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p aur
+          sed "s/^sha256sums=.*/sha256sums=('$sha')/" packaging/uq-wallpapers/PKGBUILD >aur/PKGBUILD
+          useradd -m builder
+          chown -R builder aur
+          su builder -c "cd aur && makepkg --printsrcinfo > .SRCINFO"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          tag=wallpapers-$V
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::$tag already exists; a published pack is never replaced (its checksum is on the AUR)."
+            exit 1
+          fi
+          gh release create "$tag" "dist/uq-wallpapers-$V.tar" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest=false --title "uQ wallpapers $V" \
+            --notes "uQ's CC0 wallpaper collection, packaged on the AUR as uq-wallpapers. Credits are in CREDITS.md inside the tarball."
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aur
+          path: aur/
+          include-hidden-files: true

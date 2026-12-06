@@ -101,8 +101,14 @@ QtObject {
 
     property Connections bridgeConn: Connections {
         target: Bridge
+        // The login sound, once per login: a restarted shell or bridge doesn't play it again.
+        function onConnectedChanged() {
+            if (Bridge.connected)
+                Sounds.once("desktop-login");
+        }
         function onLockedChanged() {
             root.step(Bridge.locked ? "locked" : "unlocked");
+            Sounds.play(Bridge.locked ? "desktop-screen-lock" : "desktop-screen-unlock");
             if (Bridge.locked) {
                 root.landTimer.stop();
                 root.check();
@@ -110,6 +116,8 @@ QtObject {
         }
         function onPrepareForSleep(sleeping) {
             root.step(sleeping ? "sleep" : "wake");
+            if (!sleeping)
+                Sounds.play("suspend-resume");
         }
         function onLockRequested() {
             root.lock();

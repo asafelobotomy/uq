@@ -54,7 +54,11 @@ pub async fn power(args: &[Value]) -> Result<Value, String> {
     let [Value::String(action)] = args else {
         return Err("Power takes one string argument (the action)".into());
     };
-    match argv_for(action)? {
+    let cmd = argv_for(action)?;
+    if matches!(action.as_str(), "logout" | "reboot" | "poweroff") {
+        farewell().await;
+    }
+    match cmd {
         PowerCmd::Argv(argv) => {
             let (prog, rest) = argv.split_first().ok_or("empty power command")?;
             let status = tokio::process::Command::new(prog)
@@ -77,6 +81,18 @@ pub async fn power(args: &[Value]) -> Result<Value, String> {
         },
     }
 }
+
+/// The log-out sound (Settings › Sound › Sounds), given a moment to be heard before the session
+/// ends. Nothing to play, no wait.
+async fn farewell() {
+    let paths = uq_core::paths::Paths::from_env();
+    if let Ok(Some(_)) = crate::sound_cmd::play_event(&paths, "desktop-logout") {
+        tokio::time::sleep(std::time::Duration::from_millis(FAREWELL_MS)).await;
+    }
+}
+
+/// How long the log-out sound gets: uQ's packs keep it under a second.
+const FAREWELL_MS: u64 = 900;
 
 #[cfg(test)]
 mod tests {

@@ -47,7 +47,7 @@ mod groups;
 pub use groups::*;
 
 /// Every key `Settings::apply` accepts; anything else is rejected.
-pub const SETTING_KEYS: [&str; 32] = [
+pub const SETTING_KEYS: [&str; 37] = [
     "pinned",
     "weather_location",
     "idle.dim",
@@ -80,6 +80,11 @@ pub const SETTING_KEYS: [&str; 32] = [
     "pointer.focus_follows",
     "pointer.hide_while_typing",
     "pointer.hide_after",
+    "sounds.enabled",
+    "sounds.pack",
+    "sounds.volume",
+    "sounds.groups",
+    "sounds.events",
 ];
 
 /// Keys that change Hyprland's config: uqd renders, verifies and reloads for these instead of
@@ -183,6 +188,9 @@ pub struct Settings {
     pub a11y: A11y,
     #[serde(deserialize_with = "lenient")]
     pub pointer: PointerSettings,
+    /// Event sounds: the pack, loudness and per-group and per-event choices (`[sounds]`).
+    #[serde(deserialize_with = "lenient")]
+    pub sounds: crate::sound::SoundSettings,
 }
 
 pub(crate) fn invalid(key: &str, reason: impl Into<String>) -> SettingError {
@@ -392,6 +400,7 @@ impl Settings {
             // The clock island's own switch (the bar writes it; Settings writes the section).
             "shell.clock_24h" => next.shell.clock_24h = as_bool(key, &value)?,
             _ if next.apply_extra(key, &value)? => {}
+            _ if next.sounds.apply(key, &value)? => {}
             _ => return Err(SettingError::UnknownKey(key.to_string())),
         }
         if key.starts_with("idle.") {

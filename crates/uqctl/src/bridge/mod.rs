@@ -155,6 +155,20 @@ async fn handle(s: &Services, call: &str, args: &[Value]) -> Result<Value, Strin
         "Uninstall" => appowner::uninstall(args).await,
         "Power" => power::power(args).await,
         "Lock" => logind::lock(args).await,
+        "PlaySound" => match args {
+            [Value::String(name)] => {
+                let paths = uq_core::paths::Paths::from_env();
+                crate::sound_cmd::play_event(&paths, name).map(|f| json!(f.is_some()))
+            }
+            _ => Err("PlaySound takes one string argument (the sound name)".into()),
+        },
+        "PlaySoundOnce" => match args {
+            [Value::String(name)] => {
+                let paths = uq_core::paths::Paths::from_env();
+                crate::sound_cmd::play_once(&paths, name).map(|f| json!(f.is_some()))
+            }
+            _ => Err("PlaySoundOnce takes one string argument (the sound name)".into()),
+        },
         "SleepLockReady" if args.is_empty() => {
             s.logind.sleep_lock_ready();
             Ok(Value::Null)
