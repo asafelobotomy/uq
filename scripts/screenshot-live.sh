@@ -231,6 +231,9 @@ if command -v wf-recorder >/dev/null 2>&1; then
     [ -s "$rstate" ] || check "Enter in the picker started no recording"
     sleep 2.5; still 7-recording
     "${shell_env[@]}" uq-record || check "Shift+Print didn't stop the recording"
+    # The stop returns once the recorder has exited; the recording's own script removes the state
+    # file just after, so give it a moment.
+    for _ in $(seq 1 20); do [ -e "$rstate" ] || break; sleep 0.25; done
     [ ! -e "$rstate" ] || check "the recording's state file stayed"
     v=$(ls -1t "$vids"/Recording_*.mp4 2>/dev/null | head -n1)
     [ -n "$v" ] && [ -s "$v" ] || check "no video was saved in $vids"
