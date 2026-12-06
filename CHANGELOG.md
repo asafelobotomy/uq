@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.83] - 2026-12-06
+
+uQ's own CC0 wallpapers, and slideshows that follow the time of day, the season or the theme.
+
 ### Added
 
 - **uQ's own wallpapers.** The new `uq-wallpapers` package (optional, from the AUR) holds 46 pictures that anyone may use freely (CC0): 32 photos from Wikimedia Commons' reviewed Quality images and 14 paintings and prints from the Cleveland Museum of Art's open access collection, sized for screens up to 4K. They come in folders for morning, day, evening and night, the four seasons, landscapes, sea and lakes, cities, leaves and flowers, and paintings, so any of them works as a slideshow. Settings › Wallpaper › **Collection** shows them; a click uses one, **Use as a slideshow** uses a whole collection. Credits are in `/usr/share/uq/wallpapers/CREDITS.md`.
