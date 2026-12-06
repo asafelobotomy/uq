@@ -4,7 +4,7 @@
 # pkgver is the Cargo.toml version with '-rc.N' written 'rcN' (pacman forbids '-');
 # scripts/bump-version.sh keeps them in step.
 pkgname=uq
-pkgver=0.3.82
+pkgver=0.3.83
 pkgrel=1
 _tag=${pkgver/rc/-rc.}
 # The uq-hyprland-pin this release's config/hypr/base.lua is tested with: equal to
@@ -28,6 +28,7 @@ optdepends=(
   'kyko: default terminal (SUPER+Return)'
   'kitty: terminal used where kyko is not installed'
   'bibata-cursor-theme: cursor theme used by every uQ theme'
+  "uq-icons: uQ's own icon packs (Ring, Island, Line) in every uQ theme's colours"
   'wireplumber: volume keys and the Sound settings page'
   'networkmanager: network status in the shell and the Network settings page'
   'scdr: CPU priorities for the focused app and builds (enable scdr-session; uQ starts it)'

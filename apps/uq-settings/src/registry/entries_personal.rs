@@ -50,6 +50,9 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
             "breeze",
             "tango",
             "cc0",
+            "uq ring",
+            "uq island",
+            "uq line",
         ],
     ),
     entry(

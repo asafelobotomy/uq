@@ -1,5 +1,6 @@
-// The Cursor and icons tab's icon pack gallery (AppearanceModel's `iconPacks`): popular packs
-// Bindle installs, each with its licence. Tango is public domain (tagged CC0); the others use
+// The Cursor and icons tab's icon pack gallery (AppearanceModel's `iconPacks`): uQ's own packs
+// (CC0, in the theme's colours) and popular packs Bindle installs, each with its licence. Tango
+// is public domain (tagged CC0); the others use
 // free licences and come as their own packages. Install and use installs a pack, then uses the
 // folder that suits the current light or dark look once it's there.
 import QtQuick
@@ -37,7 +38,7 @@ SettingsCard {
     wide: true
     title: "Icon packs"
     iconName: "preferences-desktop-icons"
-    help: "Popular icon packs, each with its licence. Tango is in the public domain, like CC0; the others use free licences (GPL, LGPL or CC-BY-SA) and install as their own packages. Bindle installs them."
+    help: "uQ's own icon packs, which take your theme's colours and change with it, and popular icon packs, each with its licence. uQ's packs are CC0 and Tango is in the public domain; the others use free licences (GPL, LGPL or CC-BY-SA) and install as their own packages. Bindle installs them."
 
     GridLayout {
         columns: Math.max(1, Math.floor(width / (Kirigami.Units.gridUnit * 13)))

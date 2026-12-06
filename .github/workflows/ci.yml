@@ -175,6 +175,7 @@ jobs:
         run: |
           python3 -m unittest discover -s native/uq-consts/test -v
           python3 -m unittest discover -s native/uq-theme/test -v
+          python3 -m unittest discover -s art/tests -v
           node --test native/uq-page/test/uq-page.test.mjs
       - name: C++ and QML
         run: |

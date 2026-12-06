@@ -215,6 +215,7 @@ impl Theme {
     }
 
     /// A copy with the user's appearance overrides applied; each `Some` replaces the theme's value.
+    /// An icon theme with a folder for this theme and variant gets it ([`crate::icon_follow`]).
     pub fn with_appearance(&self, a: &Appearance) -> Theme {
         let mut t = self.clone();
         if let Some(v) = &a.ui_font {
@@ -235,6 +236,12 @@ impl Theme {
         if let Some(v) = &a.icon_theme {
             t.icons.theme = v.clone();
         }
+        t.icons.theme = crate::icon_follow::resolve(
+            &t.icons.theme,
+            &t.id,
+            t.variant.as_str(),
+            &crate::icon_follow::search_dirs(),
+        );
         t
     }
 }

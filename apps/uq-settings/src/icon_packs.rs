@@ -4,6 +4,10 @@
 //!
 //! A pack counts as installed when any of its folders is: `stem` itself or `stem-<variant>`
 //! (Papirus-Dark, Colloid-Purple-Light…), so no variant list is kept here.
+//!
+//! uQ's own packs (`uQ-Ring`, `uQ-Island`, `uQ-Line`, the `uq-icons` package) come first. They
+//! are drawn in every uQ theme's colours and follow the theme ([`uq_core::icon_follow`]): their
+//! samples come from the folder for the active theme.
 
 use std::path::{Path, PathBuf};
 
@@ -26,6 +30,30 @@ pub struct Pack {
 /// The packs, in the order the gallery shows them. Bindle's catalog/arch/icons.toml lists the
 /// same ids.
 pub const PACKS: &[Pack] = &[
+    Pack {
+        id: "uq-ring",
+        name: "uQ Ring",
+        stem: "uQ-Ring",
+        licence: "CC0 1.0",
+        cc0: true,
+        blurb: "uQ's own: every app in the uQ mark's ring, in your theme's colours.",
+    },
+    Pack {
+        id: "uq-island",
+        name: "uQ Island",
+        stem: "uQ-Island",
+        licence: "CC0 1.0",
+        cc0: true,
+        blurb: "uQ's own: rounded tiles like the bar's islands, in your theme's colours.",
+    },
+    Pack {
+        id: "uq-line",
+        name: "uQ Line",
+        stem: "uQ-Line",
+        licence: "CC0 1.0",
+        cc0: true,
+        blurb: "uQ's own: quiet line icons in your theme's text colour.",
+    },
     Pack {
         id: "papirus",
         name: "Papirus",
@@ -229,17 +257,28 @@ fn samples(name: &str, dirs: &[PathBuf]) -> Vec<String> {
         .collect()
 }
 
-/// `[{id, name, licence, cc0, blurb, variants, preferred, samples}]` for the page.
-pub fn gallery(dirs: &[PathBuf], dark: bool) -> Value {
+/// Whether the pack is one of uQ's own, which follow the uQ theme.
+pub fn follows_theme(pack: &Pack) -> bool {
+    pack.stem.starts_with("uQ-")
+}
+
+/// `[{id, name, licence, cc0, blurb, variants, preferred, samples}]` for the page, for uQ
+/// theme `theme` in its dark or light variant.
+pub fn gallery(dirs: &[PathBuf], theme: &str, dark: bool) -> Value {
     Value::Array(
         PACKS
             .iter()
             .map(|p| {
                 let variants = variants(p.stem, dirs);
                 let preferred = preferred(p.stem, &variants, dark);
+                let variant = if dark { "dark" } else { "light" };
                 let samples = preferred
                     .as_deref()
-                    .map(|n| samples(n, dirs))
+                    .map(|n| match follows_theme(p) {
+                        true => uq_core::icon_follow::resolve(n, theme, variant, dirs),
+                        false => n.to_owned(),
+                    })
+                    .map(|n| samples(&n, dirs))
                     .unwrap_or_default();
                 json!({
                     "id": p.id,

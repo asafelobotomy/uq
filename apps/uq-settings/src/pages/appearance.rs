@@ -163,7 +163,7 @@ impl PageLogic for AppearanceState {
             "cursorThemes": system_lists::cursor_themes(&self.icon_dirs),
             "iconThemes": system_lists::icon_themes(&self.icon_dirs),
             "sources": sources,
-            "iconPacks": icon_packs::gallery(&self.icon_dirs, dark),
+            "iconPacks": icon_packs::gallery(&self.icon_dirs, &theme, dark),
             "packRun": self.run.get(),
             "bindle": self.bindle.is_some(),
         }))

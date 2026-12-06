@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.83] - 2026-12-06
+
+uQ's own icons, in your theme's colours.
+
+### Added
+
+- **Three uQ icon packs: uQ Ring, uQ Island and uQ Line** (the new `uq-icons` package, CC0). Ring puts every app inside the uQ mark's ring and tail in the theme's accent; Island uses rounded tiles like the bar's islands, each app in one of the theme's colours; Line is quiet line icons in the theme's text colour. Each covers uQ's own apps, common apps and settings, folders, drives and file types (209 icons), and falls back to Adwaita, Breeze and hicolor for the rest. They lead the gallery in Settings › Appearance › Cursor and icons, tagged CC0, with Install and use (Bindle module `icons-uq-ring`, `icons-uq-island` or `icons-uq-line`).
+- **Icon packs that follow the theme.** Each uQ pack is drawn in every uQ theme's colours, light and dark. uQ uses the folder for the active theme, so the icons change when you change theme or switch between light and dark. Any icon theme can do the same by shipping `<name>-<theme>-<variant>` folders. Those per-theme folders are marked hidden, so the plain Icon theme list doesn't show them. For a theme of your own, the uQ packs use their Graphite colours.
+- The art is drawn in code (`art/`, `scripts/build-icon-pack.sh`), with no picture sources and no image model, and is tested in CI.
+
 ## [0.3.82] - 2026-12-06
 
 Popular icon packs, one click away, each with its licence.
