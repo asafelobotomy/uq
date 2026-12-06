@@ -1,6 +1,8 @@
 //! Event sounds desktop-wide: after a `sounds.*` change (and once per live session, with the
 //! theme), write the `uq-custom` sound theme and point GTK (gsettings) and KDE (`kdeglobals`) at
-//! it, so other apps play the pack and the hand-picked sounds too. Every step is best effort.
+//! it, so other apps play the pack and the hand-picked sounds too. `kdeglobals` is another app's
+//! file: with Appearance's "Theme other apps" off it is left alone, like the rest of its keys.
+//! Every step is best effort.
 
 use crate::service::Desktop;
 use uq_core::sound;
@@ -16,6 +18,9 @@ impl Desktop {
                 tracing::warn!("[SOUND-001] {e}");
                 break;
             }
+        }
+        if !self.state.settings.appearance.theme_apps {
+            return;
         }
         let kde = uq_core::kdeglobals::conf_path(&self.paths);
         if let Err(e) = sound::sync_kdeglobals(&kde, s) {

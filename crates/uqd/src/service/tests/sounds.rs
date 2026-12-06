@@ -56,3 +56,18 @@ async fn other_settings_leave_sounds_alone() {
             .is_none()
     );
 }
+
+#[tokio::test]
+async fn kdeglobals_is_left_alone_when_other_apps_are_not_themed() {
+    let mut r = rig();
+    r.desktop.state.settings.appearance.theme_apps = false;
+    r.desktop
+        .set_setting("sounds.pack", json!("calm"), Origin::Settings)
+        .await
+        .unwrap();
+    let kde = uq_core::kdeglobals::conf_path(r.desktop.paths());
+    let text = fs::read_to_string(kde).unwrap_or_default();
+    assert!(!text.contains("[Sounds]"), "{text}");
+    let data = &r.desktop.paths().startup.data_home;
+    assert!(data.join("sounds/uq-custom/index.theme").exists());
+}
