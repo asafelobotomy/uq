@@ -4,11 +4,11 @@
 //! bridge plays through the same [`play_event`].
 
 use clap::Subcommand;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use uq_core::paths::Paths;
-use uq_core::sound::{self, Group, SoundSettings, Themes};
+use uq_core::sound::{self, SoundSettings, Themes};
 
 #[derive(Subcommand)]
 pub(crate) enum SoundCmd {
@@ -52,37 +52,7 @@ pub(crate) fn play_event(paths: &Paths, name: &str) -> Result<Option<PathBuf>, S
 }
 
 fn list(paths: &Paths) -> Value {
-    let s = settings(paths);
-    let themes = Themes::from_paths(&paths.startup);
-    let packs: Vec<Value> = sound::PACKS
-        .iter()
-        .map(|p| {
-            let installed = p.theme.is_empty() || themes.has(p.theme);
-            json!({"id": p.id, "label": p.label, "blurb": p.blurb, "installed": installed})
-        })
-        .collect();
-    let groups: Vec<Value> = Group::ALL
-        .iter()
-        .map(|g| json!({"id": g.id(), "label": g.label(), "on": s.group_on(*g)}))
-        .collect();
-    let events: Vec<Value> = sound::EVENTS
-        .iter()
-        .map(|e| {
-            json!({
-                "name": e.name,
-                "label": e.label,
-                "group": e.group.id(),
-                "choice": s.events.get(e.name).cloned()
-                    .unwrap_or_else(|| (if e.default_on { "pack" } else { "none" }).into()),
-                "file": sound::resolve(&s, &themes, e.name).map(|p| p.display().to_string()),
-            })
-        })
-        .collect();
-    json!({
-        "enabled": s.enabled, "pack": s.pack, "volume": s.volume,
-        "packs": packs, "groups": groups, "events": events,
-        "themes": themes.installed(),
-    })
+    sound::catalog(&settings(paths), &Themes::from_paths(&paths.startup))
 }
 
 pub(crate) fn main(cmd: SoundCmd) -> ExitCode {

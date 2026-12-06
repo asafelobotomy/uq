@@ -47,6 +47,7 @@ mod services_model;
 mod session;
 mod shell_model;
 mod sound_model;
+mod sounds_model;
 mod startup_model;
 mod system_lists;
 mod themes_model;

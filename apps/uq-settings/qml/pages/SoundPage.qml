@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
+import "sound"
 
 SettingsPage {
     id: page
@@ -66,7 +67,8 @@ SettingsPage {
     banners: [
         ErrorCard {
             objectName: "notAvailable"
-            visible: page.loaded && page.snap.available === false
+            // Event sounds (the last tab) are settings only; they don't need the sound service.
+            visible: page.loaded && page.snap.available === false && page.tabList[page.currentIndex] !== soundsTab
             title: "Not available"
             detail: String(page.snap.text || "")
             Layout.fillWidth: true
@@ -397,5 +399,9 @@ SettingsPage {
                 }
             }
         }
+    }
+
+    SoundsTab {
+        id: soundsTab
     }
 }

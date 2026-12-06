@@ -32,6 +32,7 @@ pub mod runner;
 pub mod services;
 pub mod shell;
 pub mod sound;
+pub mod sounds;
 pub mod startup;
 pub mod sysbus;
 pub mod themes;

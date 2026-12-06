@@ -1,6 +1,7 @@
 //! Event sounds (Settings › Sound › Sounds): the events uQ names, the packs it ships, the
 //! person's choices, finding the file a sound name plays, and playing it.
 
+mod catalog;
 mod custom;
 mod desktop;
 mod events;
@@ -8,6 +9,7 @@ mod play;
 mod settings;
 mod theme;
 
+pub use catalog::catalog;
 pub use custom::{SILENCE, custom_theme_files, write_custom_theme};
 pub use desktop::{gsettings_commands, sounds_on, sync_kdeglobals, with_kde_sounds};
 pub use events::{EVENTS, Event, Group, event};
@@ -31,8 +33,8 @@ pub struct Pack {
     pub blurb: &'static str,
 }
 
-/// The packs, in the order Settings shows them. The six `uq*` themes come with the
-/// `uq-sounds` package; freedesktop with `sound-theme-freedesktop`.
+/// The packs, in the order Settings shows them. The six `uq*` themes come with uQ itself;
+/// freedesktop with `sound-theme-freedesktop`.
 pub const PACKS: [Pack; 8] = [
     Pack {
         id: "uq",
