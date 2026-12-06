@@ -30,6 +30,21 @@ function avatarSource(accountsIcon, faceExists, home, name) {
     return Auth.avatarSource(accountsIcon, faceExists, home, name);
 }
 
+// Fingerprint rounds (one uq-lock-fingerprint conversation, up to pam_fprintd's max-tries=3
+// scans) that may end in a mismatch before the fingerprint is turned off until the password is
+// used: 3 rounds, at most 9 wrong scans. Timeouts and a missing reader don't count.
+var FPRINT_MAX_ROUNDS = 3;
+var FPRINT_OFF_TEXT = "Fingerprint is off after too many tries. Type your password.";
+
+// A round's PamResult name ("Success", "Failed", "MaxTries", "Error"): does it count as a miss?
+function fprintMiss(resultName) {
+    return resultName === "Failed" || resultName === "MaxTries";
+}
+
+function fprintExhausted(misses) {
+    return misses >= FPRINT_MAX_ROUNDS;
+}
+
 function fprintCanRestart(lastStartMs, nowMs) {
     return nowMs - lastStartMs >= FPRINT_RETRY_MS;
 }
@@ -118,4 +133,37 @@ function secureStep(s, ev, nowMs) {
         r.sleepPending = false;
     }
     return r;
+}
+
+// --- uq-lock's own guard (lock/shell.qml) ---
+// The exit status uq-lock uses when its lock ended without a successful unlock (the compositor
+// denied it or another locker took over) or never became secure. It isn't 0, so
+// uq-lock.service restarts it and the session is locked again; 0 still means "unlocked".
+var LOST_EXIT = 3;
+// How long uq-lock waits for the compositor to confirm the lock (Hyprland confirms within 5 s
+// even without a frame) before it starts over.
+var SECURE_TIMEOUT_MS = 15000;
+
+// WlSessionLock.locked went false: true when that wasn't our own unlock, so uq-lock must exit
+// with LOST_EXIT rather than idle on with no lock while its unit still looks active (which made
+// every later `systemctl --user start uq-lock` a no-op: the screen never locked again).
+function lockLost(locked, unlockedByUs) {
+    return !locked && !unlockedByUs;
+}
+
+// --- the shell's check that a lock request landed (session/Session.qml) ---
+// How long after asking for the lock the shell checks that the session is locked.
+var LAND_CHECK_MS = 3000;
+
+// The session still isn't locked LAND_CHECK_MS after a request. `checks` is how many checks
+// this request had before this one. uq-lock.service not running (failed, skipped, missing):
+// "fallback", so hyprlock locks instead. Running but not locking (its lock was superseded
+// without a word, which Hyprland 0.57 does, so `start` was a no-op): "restart" it once, then
+// "fallback" if the next check still finds the session open.
+function landDecision(locked, unitActive, checks) {
+    if (locked)
+        return "none";
+    if (!unitActive)
+        return "fallback";
+    return (checks || 0) < 1 ? "restart" : "fallback";
 }

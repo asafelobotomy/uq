@@ -12,6 +12,22 @@ All notable changes to uQ are listed here. The format follows
 - **A right-click menu for every app in the app menu.** Right-click an app (or press Shift+F10 or the Menu key on the one picked) for: **Open**; the app's own actions, such as a browser's New Private Window; the actions other apps add for it; **Add to favourites** or **Remove from favourites** (favourites are the apps pinned to the bar); and **Uninstall…**. The same menu is on apps in look=see>do_'s results. Arrow keys, Enter and Esc work in it.
 - **Uninstall… goes the safe way.** For an app from a package, uQ opens bindaru at that package, and bindaru shows what goes with it and asks before anything is removed. For a Flatpak, the menu asks "Uninstall Paint Studio? Its settings and files stay." and then removes it (Flatpak asks for a password when it was installed for every user). uQ's own apps (uQ Settings and the rest of uq, Bindle, bindaru) don't offer Uninstall…, and neither do launchers you made yourself.
 
+## [0.3.76] - 2026-12-06
+
+The lock screen can't quietly stop locking, comes back after a crash, and stops trying fingerprints after repeated misses.
+
+### Security
+
+- **The lock screen can no longer quietly stop locking.** When another locker (such as hyprlock) took over the lock, Hyprland 0.57 doesn't tell uQ's lock screen, so it kept running with no lock. Its service still looked active, so every later lock (Super+L, idle, lid close, sleep) did nothing until the next login. Now uQ checks three seconds after every lock request that the session is really locked. If the lock screen is running without a lock, uQ restarts it. If the session is still open after that, or the lock screen can't run at all (the service failed, was skipped or is missing), hyprlock locks instead. Without hyprlock, a critical notification says the screen didn't lock (problem LOCK-001), not just a line in the log. The lock screen also starts over by itself when its lock ends without an unlock, or when the compositor doesn't confirm it within 15 seconds.
+- **A crash while locked no longer strands you on Hyprland's "lock missing" page.** start-hyprland brings a crashed Hyprland back locked but in safe mode, without uQ's config, so nothing started the lock screen again and only a TTY could get you back in. A new lock guard (uq-lock-guard.service, `uqctl lock-guard`) keeps running across the crash, finds the new Hyprland, sees it locked with no lock screen and starts uQ's lock, which may now always take over a dead lock. The same guard locks before sleep and on logind's request while the shell is restarting, holding its own sleep delay until Hyprland reports the session locked.
+- **Fingerprint unlock stops after repeated misses.** After 3 rounds of wrong fingers (up to 9 scans) the lock screen turns the fingerprint off and asks for your password, instead of letting the sensor be tried for as long as the lock lasts.
+- **The login screen shows only PNG and JPEG avatars.** Any local account can set its own picture, and the login screen decoded whatever format it was in. It now checks each picture's first bytes and shows the initial instead for anything else, so no other image decoder runs on the login screen.
+- **The login screen's failure count stays in a folder of its own.** When its usual state folder can't be written, the login screen now refuses a folder or link someone else made first under the runtime folder and uses a private one instead.
+
+### Added
+
+- **A live check of the real lock screen.** The new CI job "lock" runs uQ's lock screen and its PAM stack on a real Hyprland and types at it with a kernel keyboard: keys never reach the desktop while locked, a wrong password keeps it locked, kill -9 of the lock keeps it locked and a new lock takes over, the right password unlocks, and a denied lock now exits instead of idling.
+
 ## [0.3.75] - 2026-12-06
 
 Apps that ask to start at login or run in the background now can, and Settings › Startup controls them.

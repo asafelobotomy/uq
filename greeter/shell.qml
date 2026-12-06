@@ -181,9 +181,54 @@ ShellRoot {
     function usersFinished() {
         if (usersDone)
             return;
-        users = G.visibleUsers(loadedUsers);
+        var icons = G.iconsToCheck(loadedUsers);
+        if (icons.length > 0 && !iconCheck.finished) {
+            if (iconCheck.running)
+                return;
+            iconCheck.command = ["sh", "-c", G.ICON_CHECK_SCRIPT, "sh"].concat(icons);
+            iconCheck.running = true;
+            return;
+        }
+        users = G.visibleUsers(G.keepCheckedIcons(loadedUsers, iconCheck.okText));
         usersDone = true;
         maybeStart();
+    }
+
+    // Only PNG and JPEG avatars are shown (greeter.js ICON_CHECK_SCRIPT); a failed check shows
+    // initials, never the pictures unchecked.
+    Process {
+        id: iconCheck
+        property bool didStart: false
+        property bool finished: false
+        property bool gotExit: false
+        property bool gotOut: false
+        property string okText: ""
+        // Exit and stdout arrive in either order; the list is built once both are in.
+        function conclude() {
+            if (!gotExit || !gotOut || finished)
+                return;
+            finished = true;
+            root.usersFinished();
+        }
+        onStarted: didStart = true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                iconCheck.okText = text;
+                iconCheck.gotOut = true;
+                iconCheck.conclude();
+            }
+        }
+        onExited: {
+            gotExit = true;
+            conclude();
+        }
+        onRunningChanged: {
+            if (!running && !didStart) {
+                didStart = true;
+                finished = true;
+                root.usersFinished();
+            }
+        }
     }
 
     // Users and sessions are both in: show the form.

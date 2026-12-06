@@ -183,6 +183,8 @@ end
 for _, want in ipairs({
   {"hyprland.start", "systemctl --user restart uqd.service"},
   {"hyprland.start", "systemctl --user restart uq-shell.service"},
+  -- start, not restart: the guard outlives a compositor crash to re-lock the next one.
+  {"hyprland.start", "systemctl --user start uq-lock-guard.service"},
   {"hyprland.start", "XDG_SESSION_TYPE"},
   {"hyprland.start", "XDG_SESSION_ID"},
   {"hyprland.shutdown", "systemctl --user stop uqd.service"},
