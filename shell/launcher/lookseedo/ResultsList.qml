@@ -130,10 +130,11 @@ Flickable {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: function (mouse) {
                                 if (mouse.button === Qt.RightButton) {
-                                    // App actions from other apps (Phase 4 §2.4.2).
-                                    if (row.isApp && sec.modelData.pick !== true && row.modelData.id)
-                                        actionMenu.openAt(row, mouse.x, mouse.y,
-                                                          String(row.modelData.id || ""));
+                                    // The app's menu: Open, its actions, favourites, Uninstall….
+                                    if (row.isApp && sec.modelData.pick !== true && row.modelData.id) {
+                                        actionMenu.openSlot = { group: sec.index, index: row.index };
+                                        actionMenu.openAt(row, mouse.x, mouse.y, row.modelData);
+                                    }
                                 } else {
                                     root.activateClicked(sec.index, row.index);
                                 }

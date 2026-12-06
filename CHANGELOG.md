@@ -7,6 +7,11 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A right-click menu for every app in the app menu.** Right-click an app (or press Shift+F10 or the Menu key on the one picked) for: **Open**; the app's own actions, such as a browser's New Private Window; the actions other apps add for it; **Add to favourites** or **Remove from favourites** (favourites are the apps pinned to the bar); and **Uninstall…**. The same menu is on apps in look=see>do_'s results. Arrow keys, Enter and Esc work in it.
+- **Uninstall… goes the safe way.** For an app from a package, uQ opens bindaru at that package, and bindaru shows what goes with it and asks before anything is removed. For a Flatpak, the menu asks "Uninstall Paint Studio? Its settings and files stay." and then removes it (Flatpak asks for a password when it was installed for every user). uQ's own apps (uQ Settings and the rest of uq, Bindle, bindaru) don't offer Uninstall…, and neither do launchers you made yourself.
+
 ## [0.3.74] - 2026-12-05
 
 The mouse works in popups again.

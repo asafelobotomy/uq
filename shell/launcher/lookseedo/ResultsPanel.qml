@@ -150,7 +150,14 @@ Rectangle {
 
     AppActionMenu {
         id: actionMenu
+        actionsOf: function (id) { var de = DesktopEntries.byId(id); return de ? de.actions : []; }
         onDone: Surfaces.close()
+        onOpenRequested: function (item) {
+            var at = actionMenu.openSlot;
+            if (at)
+                root.activateClicked(at.group, at.index);
+        }
+        onFailed: function (text) { root.error = text; }
         onOpenChanged: if (!open && root.shown) field.forceActiveFocus()
     }
 }

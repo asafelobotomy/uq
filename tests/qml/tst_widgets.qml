@@ -211,21 +211,56 @@ TestCase {
         verify(!Widgets.runAction(a[0], "org.gnome.Maps"), "nothing runs while locked");
     }
 
-    // The right-click menu: only for rows with actions; choosing one asks the bridge and closes.
+    // The right-click menu: Open, the app's own actions, other apps' actions, favourites and
+    // Uninstall… (once the bridge says the app can go). Choosing asks the bridge and closes.
     function test_app_action_menu() {
         fake.appActions = [{ id: "upd", name: "Check for update", match: "appofholding-*" }];
         var holder = createTemporaryObject(menuComp, tc);
         var m = holder.menu;
+        m.bridge = fake;
+        m.actionsOf = function (id) { return [{ id: "new", name: "New Canvas" }]; };
         var done = createTemporaryObject(spyComp, tc, { target: m, signalName: "done" });
-        verify(!m.openAt(holder, 10, 10, "firefox"), "no actions: no menu");
+        var opened = createTemporaryObject(spyComp, tc, { target: m, signalName: "openRequested" });
+        verify(!m.openAt(holder, 10, 10, { id: "" }), "no app: no menu");
         verify(!m.open);
-        verify(m.openAt(holder, 290, 290, "appofholding-krita"));
+        verify(m.openAt(holder, 290, 290, { id: "appofholding-krita", name: "Krita" }));
         verify(m.open);
-        compare(m.actions.length, 1);
-        m.choose(m.actions[0]);
+        compare(fake.calls[0], { call: "AppOwner", args: ["appofholding-krita"] });
+        var kinds = m.rows.map(function (r) { return r.kind; });
+        compare(kinds.slice(0, 3), ["open", "desktop", "integration"]);
+        compare(m.rows[1].text, "New Canvas");
+        // The owner's answer adds Uninstall….
+        wait(20);
+        m.owner = { kind: "package", name: "krita", removable: true };
+        compare(m.rows[m.rows.length - 1].kind, "uninstall");
+        // Other apps' actions run through the registry and close the launcher.
+        m.choose(m.rows[2]);
         verify(!m.open);
         compare(done.count, 1);
-        compare(fake.calls[0].args[0], { app_action: "upd", desktop_id: "appofholding-krita.desktop" });
+        compare(fake.calls[1].args[0], { app_action: "upd", desktop_id: "appofholding-krita.desktop" });
+        // Open hands the app back to the parent, which launches it.
+        verify(m.openAt(holder, 20, 20, { id: "appofholding-krita", name: "Krita" }));
+        m.choose(m.rows[0]);
+        compare(opened.count, 1);
+        compare(opened.signalArguments[0][0].id, "appofholding-krita");
+        // A desktop action is a Launch with the action's id.
+        verify(m.openAt(holder, 20, 20, { id: "appofholding-krita", name: "Krita" }));
+        m.choose(m.rows[1]);
+        var last = fake.calls[fake.calls.length - 1];
+        compare(last, { call: "Launch", args: [{ desktop_id: "appofholding-krita", desktop_action: "new" }] });
+        // A Flatpak's Uninstall… asks first: the first choice only shows the question.
+        verify(m.openAt(holder, 20, 20, { id: "org.x.Paint", name: "Paint" }));
+        m.owner = { kind: "flatpak", name: "org.x.Paint", removable: true };
+        var n = fake.calls.length;
+        m.choose(m.rows[m.rows.length - 1]);
+        verify(m.open && m.confirming);
+        compare(fake.calls.length, n);
+        m.activate(0);
+        verify(!m.open);
+        compare(fake.calls[fake.calls.length - 1], { call: "Uninstall", args: ["org.x.Paint"] });
+        // Locked: nothing opens.
+        Bridge.locked = true;
+        verify(!m.openAt(holder, 20, 20, { id: "appofholding-krita" }));
     }
 
     Component {

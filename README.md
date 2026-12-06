@@ -544,6 +544,11 @@ See [`docs/companion-pages.md`](docs/companion-pages.md).
 - Tapping `SUPER` (left SUPER, pressed and released alone) opens or closes the app menu. It
   doesn't open when you press and release another key or mouse button while SUPER is held. On
   Hyprland 0.56 it can still open if you release SUPER while that other key is still down.
+  A right click on an app there (or Shift+F10 on the one picked) opens its menu: Open, the app's
+  own actions (a browser's New Private Window), Add to or Remove from favourites (the apps pinned
+  to the bar) and Uninstall…, which opens bindaru at the app's package (bindaru asks before it
+  removes anything) or, for a Flatpak, asks and then removes it. Apps in look=see>do_ have the
+  same menu.
 - `SUPER+A` opens or closes quick settings (volume, mic, brightness, Wi-Fi, Bluetooth and more).
 - Each icon at the right of the bar opens a dropdown of its own on a click: network (Wi-Fi and
   your saved VPNs), Bluetooth, sound (volume, output and input device), battery (time left, power
