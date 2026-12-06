@@ -1,0 +1,15 @@
+[Unit]
+Description=uQ lock guard (locks before sleep without the shell, and after a crash while locked)
+Documentation=https://github.com/asafelobotomy/uq
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Slice=session.slice
+# Started by base.lua's start hook inside Hyprland, like uqd and the shell. It is not restarted by
+# a new Hyprland: it keeps running across a compositor crash (the session target stays up), which
+# is how it reaches the Hyprland that start-hyprland brings back locked in safe mode.
+ExecCondition=/bin/sh -c 'test -n "$HYPRLAND_INSTANCE_SIGNATURE" && test -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock"'
+ExecStart=/usr/bin/uqctl lock-guard
+Restart=always
+RestartSec=2

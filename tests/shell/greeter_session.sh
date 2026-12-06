@@ -172,5 +172,22 @@ env -u UQ_GREETER_STATUS PATH="$tmp/bin:$PATH" UQ_GREETER_HYPRCTL="$tmp/bin/hypr
     "$script" --shell 2>/dev/null
 grep -q 'hyprctl dispatch' "$tmp/calls" || { echo "FAIL: --shell without status didn't exit Hyprland"; fail=1; }
 
+# 11. The state folder isn't writable: the failure count goes to a folder of our own in the
+# runtime dir, never through a link (or a folder) someone else made there first.
+mkdir -p "$tmp/ro" "$tmp/elsewhere"
+chmod 555 "$tmp/ro"
+rm -rf "$tmp/rt/uq-greeter"
+ln -s "$tmp/elsewhere" "$tmp/rt/uq-greeter"
+run crash UQ_GREETER_STATE_DIR="$tmp/ro/state"
+if [ -w "$tmp/ro" ]; then
+    echo "greeter_session: running as root; the unwritable state folder check was skipped"
+else
+    [ -e "$tmp/elsewhere/failures" ] && { echo "FAIL: the failure count followed a planted link"; fail=1; }
+    ls "$tmp/rt"/uq-greeter-state.*/failures >/dev/null 2>&1 \
+        || { echo "FAIL: no private failure count: $(ls -la "$tmp/rt")"; fail=1; }
+fi
+rm -rf "$tmp/rt/uq-greeter" "$tmp/rt"/uq-greeter-state.*
+chmod 755 "$tmp/ro"
+
 [ "$fail" = 0 ] && echo "greeter_session ok"
 exit "$fail"
