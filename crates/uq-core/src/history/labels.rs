@@ -59,6 +59,8 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("shell", "edge_titles") => "Window titles on screen-edge indicators",
         ("shell", "edge_style") => "Screen-edge indicator style",
         ("shell", "fit_windows") => "Keep windows on screen",
+        ("shell", "esc_close") => "Esc closes popup windows",
+        ("shell", "close_buttons") => "Close buttons on windows without one",
         ("settings", "pinned") => "Pinned apps",
         ("settings", "weather_location") => "Weather location",
         ("settings", "idle.dim") => "Dim the screen",

@@ -7,6 +7,15 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.77] - 2026-12-06
+
+Esc closes any popup window, floating windows without a close button get one, and Windows drives use the new NTFS driver.
+
+### Added
+
+- **Esc closes popup windows, and every floating window gets a way to close.** Esc still goes to the app first, so a dialog that closes itself on Esc does just that. If the app leaves its popup (a dialog, or another window of an app that already has one) open, a hint says "Press Esc again to close", and a second Esc within a moment closes it, the way its own close button would. An Esc that the app used for something else, closing a menu or list inside the dialog, never closes the dialog. Terminals, games, video and anything under the launcher or a drop-down terminal are left alone. Settings › Shell › Windows has "A second Esc closes it" (the default), "Close it at once" and "Leave it to the app".
+- **uQ's own close button on floating windows that have none.** Hyprland draws no title bars, so Qt and KDE dialogs, uQ's own apps, terminals and X11 apps had no X when floating. uQ now puts a small round close button in their top-right corner; apps that draw their own (GTK, Firefox, Chromium and Electron apps, Telegram, Steam) are left as they are. It can be turned off in Settings › Shell › Windows. A new live check on Hyprland presses real keys and clicks the button.
+
 ### Changed
 
 - **Windows (NTFS) drives open with the kernel's new NTFS driver.** Linux 7.1 added a new built-in NTFS driver, and Arch builds it. uQ now asks the disk service to try it before the older ntfs3 driver, for every file manager. The difference matters for a drive Windows left hibernated or with Fast Startup on: the new driver opens it read-only, so nothing Windows still holds is lost, while ntfs3 opened it for writing. On kernels without the new driver, ntfs3 is used as before. Tested on Arch's 7.3 kernel with real NTFS, exFAT and FAT images.

@@ -88,6 +88,10 @@ ShellRoot {
     // Floating windows kept inside their screen, never cut off (shell.fit_windows).
     FitWindows {}
 
+    // uQ's close button on floating windows that have none, and Esc on popup windows
+    // (shell.close_buttons, shell.esc_close).
+    WindowButtons {}
+
     // Screens in the scrolling layout: a window opened from a Full column gets a Full screen of
     // its own after it, one opened from a Half column is Half, and a lone window is Full.
     ColumnPolicy {}
