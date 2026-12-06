@@ -7,6 +7,11 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Esc closes popup windows, and every floating window gets a way to close.** Esc still goes to the app first, so a dialog that closes itself on Esc does just that. If the app leaves its popup (a dialog, or another window of an app that already has one) open, a hint says "Press Esc again to close", and a second Esc within a moment closes it, the way its own close button would. An Esc that the app used for something else, closing a menu or list inside the dialog, never closes the dialog. Terminals, games, video and anything under the launcher or a drop-down terminal are left alone. Settings › Shell › Windows has "A second Esc closes it" (the default), "Close it at once" and "Leave it to the app".
+- **uQ's own close button on floating windows that have none.** Hyprland draws no title bars, so Qt and KDE dialogs, uQ's own apps, terminals and X11 apps had no X when floating. uQ now puts a small round close button in their top-right corner; apps that draw their own (GTK, Firefox, Chromium and Electron apps, Telegram, Steam) are left as they are. It can be turned off in Settings › Shell › Windows. A new live check on Hyprland presses real keys and clicks the button.
+
 ## [0.3.74] - 2026-12-05
 
 The mouse works in popups again.

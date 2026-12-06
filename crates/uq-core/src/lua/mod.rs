@@ -271,6 +271,7 @@ pub fn emit_generated_with_apps(
     out.push_str(&rules::emit_window_block(&rules.window));
     out.push_str(&rules::emit_layer_block(&rules.layer));
     let _ = write!(out, "\n{}", emit_binds(binds));
+    let _ = write!(out, "\n{}", keybinds::ESC_CLOSE);
     out
 }
 

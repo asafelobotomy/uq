@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 23] = [
     entry(
         "pins",
         "Pinned apps",
@@ -65,6 +65,25 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
             "floating",
             "window",
         ],
+    ),
+    entry(
+        "close-buttons",
+        "Close buttons on windows without one",
+        &[
+            "close",
+            "x",
+            "button",
+            "titlebar",
+            "title bar",
+            "decoration",
+            "floating",
+            "dialog",
+        ],
+    ),
+    entry(
+        "esc-close",
+        "Esc closes popup windows",
+        &["esc", "escape", "close", "popup", "dialog", "window", "key"],
     ),
     entry(
         "notif-backend",

@@ -320,7 +320,7 @@ jobs:
           echo "SMOKE_CARD=$card" >> "$GITHUB_ENV"
       - name: Window handling on Hyprland
         run: |
-          docker run --rm --device "$SMOKE_CARD" -e SMOKE_CARD -e SMOKE_UID="$(id -u)" -e SMOKE_ONLY="focus-live layouts-live windows-live" \
+          docker run --rm --device "$SMOKE_CARD" -e SMOKE_CARD -e SMOKE_UID="$(id -u)" -e SMOKE_ONLY="focus-live esc-live layouts-live windows-live" \
             -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash /src/scripts/smoke-in-container.sh
       - name: Timings
         if: always()
