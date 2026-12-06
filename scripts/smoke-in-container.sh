@@ -30,8 +30,8 @@ if [ -n "${SMOKE_ONLY:-}" ]; then
     esac
     # surfaces-live.sh checks kyko's F12 drop-down with a released kyko (pinned; skipped if missing).
     case " $SMOKE_ONLY " in *" surfaces-live "*)
-        pacman -U --noconfirm --needed https://github.com/asafelobotomy/kyko/releases/download/v1.4.3/kyko-1.4.3-1-x86_64.pkg.tar.zst >/dev/null \
-            || echo "note: kyko didn't install, its drop-down is not checked" ;;
+        { curl -fsSL -o /tmp/kyko.pkg.tar.zst https://github.com/asafelobotomy/kyko/releases/download/v1.4.3/kyko-1.4.3-1-x86_64.pkg.tar.zst \
+            && pacman -U --noconfirm --needed /tmp/kyko.pkg.tar.zst >/dev/null; } || echo "note: kyko didn't install, its drop-down is not checked" ;;
     esac
     for s in $SMOKE_ONLY; do
         echo "=========== $s"

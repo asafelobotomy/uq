@@ -111,8 +111,18 @@ else
     # The keyboard is back with the window.
     sleep 0.8
     send "type zqback" "sleep 400"; drain
-    typed zqback && echo "ok: after unlocking, the window has the keyboard again" \
-        || check "after unlocking, typing did not reach the window"
+    if typed zqback; then echo "ok: after unlocking, the window has the keyboard again"
+    else
+        check "after unlocking, typing did not reach the window"
+        if [ "$comp" = Hyprland ]; then
+            echo "    active window: $(hc activewindow -j | jq -c '{title, address, focusHistoryID}')"
+            echo "    cursor: $(hc cursorpos)"
+            a=$(hc clients -j | jq -r '.[] | select(.title == "w1") | .address')
+            hc dispatch "hl.dsp.focus({ window = \"address:$a\" })" >/dev/null; sleep 0.5
+            send "type zqrefocus" "sleep 400"; drain
+            typed zqrefocus && echo "    after focusing w1 by address it has the keyboard" || echo "    focusing w1 by address did not help"
+        fi
+    fi
     still 4-unlocked
 fi
 typed "$pass" && check "the password reached the window"
