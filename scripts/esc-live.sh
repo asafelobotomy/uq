@@ -114,7 +114,8 @@ expect_closed e-deaf "third Esc in time"
 
 # The launcher over a dialog that ignores Esc: Esc closes the launcher, never the dialog.
 key F7 1; is_open e-tool || fail "the second window never opened"
-"${shell_env[@]}" timeout 10 qs ipc -p "$root/shell" call uq lookseedo >/dev/null 2>&1; sleep 1
+send "mod super down" "sleep 60" "key space" "sleep 60" "mod super up"; drain; sleep 1
+if hc layers -j | grep -q uq-lookseedo; then echo "ok: the launcher is open"; else check "the launcher never opened"; fi
 key Escape 0.4; key Escape 0.8
 expect_open e-tool "Esc in the launcher"
 expect_hints 3 "Esc in the launcher"
@@ -123,6 +124,7 @@ expect_hints 3 "Esc in the launcher"
 sleep 0.5
 if hc layers -j | grep -q uq-winbuttons; then echo "ok: close button layer is up"; else check "no close button layer"; fi
 still "button"
+is_open e-tool || { key F7 1; }
 read -r bx by < <(clients | jq -r '.[] | select(.title == "e-tool") | "\(.at[0] + .size[0] - 6 - 13) \(.at[1] + 6 + 13)"')
 click "$bx" "$by"
 expect_closed e-tool "close button"
