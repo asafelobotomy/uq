@@ -9,13 +9,17 @@ All notable changes to uQ are listed here. The format follows
 
 ## [0.3.83] - 2026-12-06
 
-uQ's own icons, in your theme's colours.
+uQ's own icons and wallpapers, in your theme's colours.
 
 ### Added
 
-- **Three uQ icon packs: uQ Ring, uQ Island and uQ Line** (the new `uq-icons` package, CC0). Ring puts every app inside the uQ mark's ring and tail in the theme's accent; Island uses rounded tiles like the bar's islands, each app in one of the theme's colours; Line is quiet line icons in the theme's text colour. Each covers uQ's own apps, common apps and settings, folders, drives and file types (209 icons), and falls back to Adwaita, Breeze and hicolor for the rest. They lead the gallery in Settings › Appearance › Cursor and icons, tagged CC0, with Install and use (Bindle module `icons-uq-ring`, `icons-uq-island` or `icons-uq-line`).
+- **uQ Ring is the default icon theme for every uQ theme.** `uq` now depends on `uq-icons`. Icons the pack doesn't draw (the bar's status icons, most third-party apps) still come from Papirus in the same light or dark variant, so they look as before. A pack picked in Settings still wins.
+- **Three uQ icon packs: uQ Ring, uQ Island and uQ Line** (the new `uq-icons` package, CC0). Ring puts every app inside the uQ mark's ring and tail in the theme's accent; Island uses rounded tiles like the bar's islands, each app in one of the theme's colours; Line is quiet line icons in the theme's text colour. Each covers uQ's own apps, common apps and settings, folders, drives and file types (209 icons), and falls back to Papirus (then Breeze, Adwaita and hicolor) for the rest. They lead the gallery in Settings › Appearance › Cursor and icons, tagged CC0, with Install and use (Bindle module `icons-uq-ring`, `icons-uq-island` or `icons-uq-line`).
 - **Icon packs that follow the theme.** Each uQ pack is drawn in every uQ theme's colours, light and dark. uQ uses the folder for the active theme, so the icons change when you change theme or switch between light and dark. Any icon theme can do the same by shipping `<name>-<theme>-<variant>` folders. Those per-theme folders are marked hidden, so the plain Icon theme list doesn't show them. For a theme of your own, the uQ packs use their Graphite colours.
 - The art is drawn in code (`art/`, `scripts/build-icon-pack.sh`), with no picture sources and no image model, and is tested in CI.
+- **uQ's own wallpapers.** The new `uq-wallpapers` package (optional, from the AUR) holds 46 pictures that anyone may use freely (CC0): 32 photos from Wikimedia Commons' reviewed Quality images and 14 paintings and prints from the Cleveland Museum of Art's open access collection, sized for screens up to 4K. They come in folders for morning, day, evening and night, the four seasons, landscapes, sea and lakes, cities, leaves and flowers, and paintings, so any of them works as a slideshow. Settings › Wallpaper › **Collection** shows them; a click uses one, **Use as a slideshow** uses a whole collection. Credits are in `/usr/share/uq/wallpapers/CREDITS.md`.
+- **Wallpaper rules.** Settings › Wallpaper › **Changes**: show another picture or slideshow at a time of day, on dates, on days of the week, or while the theme is dark or light, the computer is on battery or plugged in, or Do not disturb is on. Every condition in a rule must hold; the first rule that fits wins. Ready-made sets over the collection: Time of day, Seasons (also for the southern half of the world), and Light and dark. `uqctl wallpaper preset`, `rules` and `collection` do the same from a terminal.
+- **Slideshows shuffle and change at moments, not only on a timer.** A slideshow can show its pictures in a random order, change only at the moments you pick (the timer can be off), and also change at each login, after waking from sleep, or when the screen locks. Screens spanned by one picture stay in step.
 
 ## [0.3.82] - 2026-12-06
 

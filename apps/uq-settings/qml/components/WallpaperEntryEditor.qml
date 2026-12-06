@@ -344,8 +344,9 @@ GridLayout {
             settingId: "wallpaper-interval"
             iconName: "media-playlist-shuffle"
             label: "Change the picture every"
+            help: root.saved("interval", 300) === 0 ? "Off: the Changes tab says when the picture changes." : ""
             highlight: root.highlight
-            enabled: root.enabled && folderPath.text !== ""
+            enabled: root.enabled && folderPath.text !== "" && root.saved("interval", 300) !== 0
             Layout.fillWidth: true
             QQC2.SpinBox {
                 id: minutes

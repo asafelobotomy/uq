@@ -25,7 +25,7 @@ wayland-backend = { version = "0.3", features = ["log"] }
 wayland-protocols-misc = { version = "0.3", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 # Only the keymap compiler: the virtual keyboard sends the same US keymap a real one would.
-xkbcommon = { version = "0.8", default-features = false }
+xkbcommon = { version = "0.9", default-features = false }
 
 [dev-dependencies]
 tempfile.workspace = true

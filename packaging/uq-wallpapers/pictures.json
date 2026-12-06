@@ -1,0 +1,658 @@
+{
+  "collections": [
+    {
+      "id": "morning",
+      "name": "Morning"
+    },
+    {
+      "id": "day",
+      "name": "Day"
+    },
+    {
+      "id": "evening",
+      "name": "Evening"
+    },
+    {
+      "id": "night",
+      "name": "Night"
+    },
+    {
+      "id": "spring",
+      "name": "Spring"
+    },
+    {
+      "id": "summer",
+      "name": "Summer"
+    },
+    {
+      "id": "autumn",
+      "name": "Autumn"
+    },
+    {
+      "id": "winter",
+      "name": "Winter"
+    },
+    {
+      "id": "landscapes",
+      "name": "Landscapes"
+    },
+    {
+      "id": "water",
+      "name": "Sea and lakes"
+    },
+    {
+      "id": "cities",
+      "name": "Cities"
+    },
+    {
+      "id": "plants",
+      "name": "Leaves and flowers"
+    },
+    {
+      "id": "art",
+      "name": "Paintings and prints"
+    }
+  ],
+  "pictures": [
+    {
+      "id": "sunrise-pier",
+      "title": "Sunrise on Vereda del Lago",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunrise_on_Vereda_del_Lago.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Sunrise_on_Vereda_del_Lago.jpg/3840px-Sunrise_on_Vereda_del_Lago.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "morning",
+        "water"
+      ]
+    },
+    {
+      "id": "sunrise-sea",
+      "title": "July sunrise over the sea",
+      "author": "Smailtn",
+      "source": "https://commons.wikimedia.org/wiki/File:Lever_du_16_Juillet_2025.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Lever_du_16_Juillet_2025.jpg/3840px-Lever_du_16_Juillet_2025.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "morning",
+        "water",
+        "summer"
+      ]
+    },
+    {
+      "id": "misty-forest-path",
+      "title": "Falkenstein in November",
+      "author": "Romzig",
+      "source": "https://commons.wikimedia.org/wiki/File:Falkenstein_(November_2024).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Falkenstein_%28November_2024%29.jpg/3840px-Falkenstein_%28November_2024%29.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "morning",
+        "autumn",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "frosted-trees",
+      "title": "Woodland pool after snowfall",
+      "author": "Peter Cooper Jr.",
+      "source": "https://commons.wikimedia.org/wiki/File:Capen_Hill_Woodland_Pool_after_snowfall,_2025-01-20.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Capen_Hill_Woodland_Pool_after_snowfall%2C_2025-01-20.jpg/3840px-Capen_Hill_Woodland_Pool_after_snowfall%2C_2025-01-20.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "morning",
+        "winter"
+      ]
+    },
+    {
+      "id": "forest-sunbeams",
+      "title": "Luisenburg forest in May",
+      "author": "Romzig",
+      "source": "https://commons.wikimedia.org/wiki/File:Blankenburg,_Luisenburg_(Mai_2023).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Blankenburg%2C_Luisenburg_%28Mai_2023%29.jpg/3840px-Blankenburg%2C_Luisenburg_%28Mai_2023%29.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "morning",
+        "spring",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "mountain-lake",
+      "title": "Lake Kawaguchi",
+      "author": "DimiTalen",
+      "source": "https://commons.wikimedia.org/wiki/File:Kawaguchiko_rowing_center_jetties_on_Lake_Kawaguchi,_with_Mount_Setto_in_the_background,_Fujikawaguchiko,_2016.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Kawaguchiko_rowing_center_jetties_on_Lake_Kawaguchi%2C_with_Mount_Setto_in_the_background%2C_Fujikawaguchiko%2C_2016.jpg/3840px-Kawaguchiko_rowing_center_jetties_on_Lake_Kawaguchi%2C_with_Mount_Setto_in_the_background%2C_Fujikawaguchiko%2C_2016.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "day",
+        "summer",
+        "water",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "sea-bay",
+      "title": "Capo Coda Cavallo, Sardinia",
+      "author": "Benoît Prieur",
+      "source": "https://commons.wikimedia.org/wiki/File:Capo_Coda_Cavallo_(San_Teodoro,_Italy)_2017.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Capo_Coda_Cavallo_%28San_Teodoro%2C_Italy%29_2017.jpg/3840px-Capo_Coda_Cavallo_%28San_Teodoro%2C_Italy%29_2017.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "day",
+        "summer",
+        "water"
+      ]
+    },
+    {
+      "id": "turquoise-cove",
+      "title": "Cap Hmem cove",
+      "author": "Smailtn",
+      "source": "https://commons.wikimedia.org/wiki/File:Cap_Hmem_Crique.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Cap_Hmem_Crique.jpg/3840px-Cap_Hmem_Crique.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "day",
+        "summer",
+        "water"
+      ]
+    },
+    {
+      "id": "green-hills",
+      "title": "Forest in north Euboea",
+      "author": "Jebulon",
+      "source": "https://commons.wikimedia.org/wiki/File:Forest_north_Euboea_Greece.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Forest_north_Euboea_Greece.jpg/3840px-Forest_north_Euboea_Greece.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "day",
+        "summer",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "snowy-peaks",
+      "title": "Aiguille du Fruit",
+      "author": "DimiTalen",
+      "source": "https://commons.wikimedia.org/wiki/File:Aiguille_du_Fruit_and_C%C3%B4te_Brune_chairlift.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Aiguille_du_Fruit_and_C%C3%B4te_Brune_chairlift.jpg/3840px-Aiguille_du_Fruit_and_C%C3%B4te_Brune_chairlift.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "day",
+        "winter",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "river-cliffs",
+      "title": "Rocher Bayard, Dinant",
+      "author": "DimiTalen",
+      "source": "https://commons.wikimedia.org/wiki/File:Forested_hill_with_Rocher_Bayard_and_other_formations,_Dinant,_2025.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Forested_hill_with_Rocher_Bayard_and_other_formations%2C_Dinant%2C_2025.jpg/3840px-Forested_hill_with_Rocher_Bayard_and_other_formations%2C_Dinant%2C_2025.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "day",
+        "spring",
+        "water"
+      ]
+    },
+    {
+      "id": "island-sails",
+      "title": "Sunset Key and sailboats",
+      "author": "Julian Lupyan",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunset_Key_and_Sailboats,_Florida,_2025.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Sunset_Key_and_Sailboats%2C_Florida%2C_2025.jpg/3840px-Sunset_Key_and_Sailboats%2C_Florida%2C_2025.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "day",
+        "summer",
+        "water"
+      ]
+    },
+    {
+      "id": "field-at-dusk",
+      "title": "Field on Île d'Orléans",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ_sur_l%27%C3%AEle_d%27Orl%C3%A9ans.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Champ_sur_l%27%C3%AEle_d%27Orl%C3%A9ans.jpg/3840px-Champ_sur_l%27%C3%AEle_d%27Orl%C3%A9ans.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "evening",
+        "autumn",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "mountain-alpenglow",
+      "title": "Mount Rainier at sunset",
+      "author": "Caleb Riston",
+      "source": "https://commons.wikimedia.org/wiki/File:Rainier20200906.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Rainier20200906.jpg/3840px-Rainier20200906.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "evening",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "lighthouse-sunset",
+      "title": "Ned Point Light at sunset",
+      "author": "Balon Greyjoy",
+      "source": "https://commons.wikimedia.org/wiki/File:Ned_Point_Light_Sunset_1.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Ned_Point_Light_Sunset_1.jpg/3840px-Ned_Point_Light_Sunset_1.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "evening",
+        "water"
+      ]
+    },
+    {
+      "id": "tree-at-sunset",
+      "title": "Sunset from Dresser Hill",
+      "author": "Peter Cooper Jr.",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunset_from_Dresser_Hill,_Charlton_MA_2026-05-10.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Sunset_from_Dresser_Hill%2C_Charlton_MA_2026-05-10.jpg/3840px-Sunset_from_Dresser_Hill%2C_Charlton_MA_2026-05-10.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "evening",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "boats-at-sunset",
+      "title": "Juan Griego sunset",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Juan_Griego_Sunset.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Juan_Griego_Sunset.jpg/3840px-Juan_Griego_Sunset.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "evening",
+        "water",
+        "summer"
+      ]
+    },
+    {
+      "id": "chateau-at-dusk",
+      "title": "Château Frontenac at dusk",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_lit_up_at_dusk,_seen_from_L%C3%A9vis.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Ch%C3%A2teau_Frontenac_lit_up_at_dusk%2C_seen_from_L%C3%A9vis.jpg/3840px-Ch%C3%A2teau_Frontenac_lit_up_at_dusk%2C_seen_from_L%C3%A9vis.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "evening",
+        "cities",
+        "autumn"
+      ]
+    },
+    {
+      "id": "old-town-at-night",
+      "title": "Quebec City at night",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Chateau_Frontenac_illuminated_at_night_in_Quebec_City.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Chateau_Frontenac_illuminated_at_night_in_Quebec_City.jpg/3840px-Chateau_Frontenac_illuminated_at_night_in_Quebec_City.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "night",
+        "cities"
+      ]
+    },
+    {
+      "id": "river-bridge-at-night",
+      "title": "Sant'Angelo bridge by night, Rome",
+      "author": "Jebulon",
+      "source": "https://commons.wikimedia.org/wiki/File:Saint_Peter%27s_Basilica,_Sant%27Angelo_bridge,_by_night,_Rome,_Italy.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Saint_Peter%27s_Basilica%2C_Sant%27Angelo_bridge%2C_by_night%2C_Rome%2C_Italy.jpg/3840px-Saint_Peter%27s_Basilica%2C_Sant%27Angelo_bridge%2C_by_night%2C_Rome%2C_Italy.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "night",
+        "cities",
+        "water"
+      ]
+    },
+    {
+      "id": "city-lights",
+      "title": "Hong Kong harbour at night",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Harbour_view_from_International_Commerce_Center_Building.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Hong_Kong_Harbour_view_from_International_Commerce_Center_Building.jpg/3840px-Hong_Kong_Harbour_view_from_International_Commerce_Center_Building.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "night",
+        "cities"
+      ]
+    },
+    {
+      "id": "skyline-at-night",
+      "title": "Mexico City at night",
+      "author": "Sebaso",
+      "source": "https://commons.wikimedia.org/wiki/File:20150716_Mexico_City_at_Night_IMG_6614_by_sebaso.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/20150716_Mexico_City_at_Night_IMG_6614_by_sebaso.jpg/3840px-20150716_Mexico_City_at_Night_IMG_6614_by_sebaso.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "night",
+        "cities"
+      ]
+    },
+    {
+      "id": "snowy-night",
+      "title": "Château Ango des Maizerets in winter",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Ango_des_Maizerets.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Ch%C3%A2teau_Ango_des_Maizerets.jpg/3840px-Ch%C3%A2teau_Ango_des_Maizerets.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "night",
+        "winter"
+      ]
+    },
+    {
+      "id": "moon-over-lake",
+      "title": "Lac Delage at night",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Lac_Delage_at_night,_Quebec,_Canada.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Lac_Delage_at_night%2C_Quebec%2C_Canada.jpg/3840px-Lac_Delage_at_night%2C_Quebec%2C_Canada.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "night",
+        "water"
+      ]
+    },
+    {
+      "id": "maple-leaves",
+      "title": "Maple leaves in autumn",
+      "author": "Tsyganov Sergey",
+      "source": "https://commons.wikimedia.org/wiki/File:Autumn_leaves_%D0%92%D1%81%D0%B5_%D0%BA%D1%80%D0%B0%D1%81%D0%BA%D0%B8_%D0%BE%D1%81%D0%B5%D0%BD%D0%B8_%D0%9B%D0%B8%D1%81%D1%82%D1%8C%D1%8F_%D0%BA%D0%BB%D0%B5%D0%BD%D0%B0_21.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Autumn_leaves_%D0%92%D1%81%D0%B5_%D0%BA%D1%80%D0%B0%D1%81%D0%BA%D0%B8_%D0%BE%D1%81%D0%B5%D0%BD%D0%B8_%D0%9B%D0%B8%D1%81%D1%82%D1%8C%D1%8F_%D0%BA%D0%BB%D0%B5%D0%BD%D0%B0_21.jpg/3840px-Autumn_leaves_%D0%92%D1%81%D0%B5_%D0%BA%D1%80%D0%B0%D1%81%D0%BA%D0%B8_%D0%BE%D1%81%D0%B5%D0%BD%D0%B8_%D0%9B%D0%B8%D1%81%D1%82%D1%8C%D1%8F_%D0%BA%D0%BB%D0%B5%D0%BD%D0%B0_21.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "autumn",
+        "plants"
+      ]
+    },
+    {
+      "id": "autumn-hills",
+      "title": "Autumn forest, Quebec City",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "https://commons.wikimedia.org/wiki/File:Autumn_forest_near_Avenue_du_Bourg-Royal,_Quebec_City.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Autumn_forest_near_Avenue_du_Bourg-Royal%2C_Quebec_City.jpg/3840px-Autumn_forest_near_Avenue_du_Bourg-Royal%2C_Quebec_City.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "autumn",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "garden-in-autumn",
+      "title": "Heavenly Falls, Portland Japanese Garden",
+      "author": "Daderot",
+      "source": "https://commons.wikimedia.org/wiki/File:Heavenly_Falls_-_Portland_Japanese_Garden_-_Portland,_Oregon_-_DSC08322.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Heavenly_Falls_-_Portland_Japanese_Garden_-_Portland%2C_Oregon_-_DSC08322.jpg/3840px-Heavenly_Falls_-_Portland_Japanese_Garden_-_Portland%2C_Oregon_-_DSC08322.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "autumn",
+        "plants",
+        "water"
+      ]
+    },
+    {
+      "id": "winter-lake",
+      "title": "Hasselfelde in January",
+      "author": "Romzig",
+      "source": "https://commons.wikimedia.org/wiki/File:Hasselfelde_(Januar_2026)_5.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Hasselfelde_%28Januar_2026%29_5.jpg/3840px-Hasselfelde_%28Januar_2026%29_5.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "winter",
+        "water"
+      ]
+    },
+    {
+      "id": "peak-in-mist",
+      "title": "Aiguille Rousse above the clouds",
+      "author": "DimiTalen",
+      "source": "https://commons.wikimedia.org/wiki/File:Aiguille_Rousse_in_sea_of_clouds,_2018.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Aiguille_Rousse_in_sea_of_clouds%2C_2018.jpg/3840px-Aiguille_Rousse_in_sea_of_clouds%2C_2018.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "winter",
+        "landscapes"
+      ]
+    },
+    {
+      "id": "wild-rose",
+      "title": "Dog rose in June",
+      "author": "Romzig",
+      "source": "https://commons.wikimedia.org/wiki/File:Hundsrose_(Juni_2025).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Hundsrose_%28Juni_2025%29.jpg/3840px-Hundsrose_%28Juni_2025%29.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "spring",
+        "plants"
+      ]
+    },
+    {
+      "id": "wild-roses",
+      "title": "Dog roses at Gåseberg",
+      "author": "W.carter",
+      "source": "https://commons.wikimedia.org/wiki/File:Rosa_canina_in_G%C3%A5seberg_2.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Rosa_canina_in_G%C3%A5seberg_2.jpg/3840px-Rosa_canina_in_G%C3%A5seberg_2.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "spring",
+        "plants"
+      ]
+    },
+    {
+      "id": "ferns",
+      "title": "Beech and ferns, Gullmarsskogen",
+      "author": "W.carter",
+      "source": "https://commons.wikimedia.org/wiki/File:Beech_and_ferns_in_Gullmarsskogen.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Beech_and_ferns_in_Gullmarsskogen.jpg/3840px-Beech_and_ferns_in_Gullmarsskogen.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "spring",
+        "summer",
+        "plants"
+      ]
+    },
+    {
+      "id": "church-twilight",
+      "title": "Twilight in the Wilderness",
+      "author": "Frederic Edwin Church, 1860",
+      "source": "https://clevelandart.org/art/1965.233",
+      "url": "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "evening",
+        "autumn"
+      ]
+    },
+    {
+      "id": "homer-morning-sea",
+      "title": "Early Morning After a Storm at Sea",
+      "author": "Winslow Homer, 1900–1903",
+      "source": "https://clevelandart.org/art/1924.195",
+      "url": "https://openaccess-cdn.clevelandart.org/1924.195/1924.195_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "morning",
+        "water"
+      ]
+    },
+    {
+      "id": "heade-point-judith",
+      "title": "Point Judith, Rhode Island",
+      "author": "Martin Johnson Heade, 1867–68",
+      "source": "https://clevelandart.org/art/1970.161",
+      "url": "https://openaccess-cdn.clevelandart.org/1970.161/1970.161_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "night",
+        "water"
+      ]
+    },
+    {
+      "id": "gifford-home-wilderness",
+      "title": "A Home in the Wilderness",
+      "author": "Sanford Robinson Gifford, 1866",
+      "source": "https://clevelandart.org/art/1970.162",
+      "url": "https://openaccess-cdn.clevelandart.org/1970.162/1970.162_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "evening",
+        "autumn"
+      ]
+    },
+    {
+      "id": "cole-schroon-mountain",
+      "title": "View of Schroon Mountain",
+      "author": "Thomas Cole, 1838",
+      "source": "https://clevelandart.org/art/1917.1335",
+      "url": "https://openaccess-cdn.clevelandart.org/1917.1335/1917.1335_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "day",
+        "autumn"
+      ]
+    },
+    {
+      "id": "bierstadt-starr-king",
+      "title": "Mount Starr King, Yosemite",
+      "author": "Albert Bierstadt, 1866",
+      "source": "https://clevelandart.org/art/1922.684",
+      "url": "https://openaccess-cdn.clevelandart.org/1922.684/1922.684_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "day",
+        "summer"
+      ]
+    },
+    {
+      "id": "duncanson-kashmir",
+      "title": "Vale of Kashmir",
+      "author": "Robert S. Duncanson, 1867",
+      "source": "https://clevelandart.org/art/2014.12",
+      "url": "https://openaccess-cdn.clevelandart.org/2014.12/2014.12_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "day",
+        "spring"
+      ]
+    },
+    {
+      "id": "hiroshige-takanawa-moon",
+      "title": "Full Moon over Takanawa",
+      "author": "Utagawa Hiroshige, c. 1831",
+      "source": "https://clevelandart.org/art/1930.187",
+      "url": "https://openaccess-cdn.clevelandart.org/1930.187/1930.187_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "night"
+      ],
+      "trim": [
+        0.035,
+        0.05,
+        0.035,
+        0.05
+      ]
+    },
+    {
+      "id": "hiroshige-kambara-snow",
+      "title": "Kambara: Evening Snow",
+      "author": "Utagawa Hiroshige, 1797–1858",
+      "source": "https://clevelandart.org/art/1940.984",
+      "url": "https://openaccess-cdn.clevelandart.org/1940.984/1940.984_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "winter",
+        "night"
+      ],
+      "trim": [
+        0.05,
+        0.07,
+        0.05,
+        0.07
+      ]
+    },
+    {
+      "id": "hokusai-red-fuji",
+      "title": "South Wind, Clear Sky (Red Fuji)",
+      "author": "Katsushika Hokusai, early 1830s",
+      "source": "https://clevelandart.org/art/1930.189",
+      "url": "https://openaccess-cdn.clevelandart.org/1930.189/1930.189_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "day",
+        "summer"
+      ],
+      "trim": [
+        0.04,
+        0.05,
+        0.04,
+        0.05
+      ]
+    },
+    {
+      "id": "corot-ville-davray",
+      "title": "Pond at Ville-d'Avray",
+      "author": "Jean Baptiste Camille Corot, late 1860s",
+      "source": "https://clevelandart.org/art/1944.80",
+      "url": "https://openaccess-cdn.clevelandart.org/1944.80/1944.80_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "spring",
+        "evening"
+      ]
+    },
+    {
+      "id": "benouville-capri",
+      "title": "Capri",
+      "author": "Jean Achille Benouville, c. 1845",
+      "source": "https://clevelandart.org/art/1980.5",
+      "url": "https://openaccess-cdn.clevelandart.org/1980.5/1980.5_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "summer",
+        "day",
+        "water"
+      ]
+    },
+    {
+      "id": "whittredge-haywain",
+      "title": "Landscape with Haywain",
+      "author": "Worthington Whittredge, 1861",
+      "source": "https://clevelandart.org/art/1975.20",
+      "url": "https://openaccess-cdn.clevelandart.org/1975.20/1975.20_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "summer",
+        "morning"
+      ]
+    },
+    {
+      "id": "beers-mountain-stream",
+      "title": "A Mountain Stream",
+      "author": "Julie H. Beers, 1870",
+      "source": "https://clevelandart.org/art/2025.199",
+      "url": "https://openaccess-cdn.clevelandart.org/2025.199/2025.199_print.jpg",
+      "license": "CC0 1.0",
+      "collections": [
+        "art",
+        "autumn"
+      ]
+    }
+  ]
+}

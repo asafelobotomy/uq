@@ -321,6 +321,10 @@ fn wildcard_paths_name_the_screen_or_workspace() {
         Some("Gaps between windows")
     );
     assert_eq!(label("wallpaper", "outputs.DP-1.bogus"), None);
+    assert_eq!(
+        label("wallpaper", "outputs.*.rules").as_deref(),
+        Some("Wallpaper rules (all screens)")
+    );
 }
 
 #[test]
