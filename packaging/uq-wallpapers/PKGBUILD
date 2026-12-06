@@ -2,7 +2,8 @@
 # uQ's own wallpaper collection: CC0 photos and paintings, sized for screens up to 4K, with
 # folders for time of day, seasons and themes that work as slideshows. Built by
 # scripts/build-wallpaper-pack.sh from pictures.json and published as a release asset of the uq
-# repo (tag wallpapers-X.Y.Z); bump pkgver and the checksum together.
+# repo (tag wallpapers-X.Y.Z, made by .github/workflows/wallpapers.yml); bump pkgver, then take
+# the checksum from that workflow.
 pkgname=uq-wallpapers
 pkgver=1.0.0
 pkgrel=1
