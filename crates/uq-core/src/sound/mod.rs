@@ -5,6 +5,7 @@ mod catalog;
 mod custom;
 mod desktop;
 mod events;
+mod group;
 mod play;
 mod settings;
 mod theme;
