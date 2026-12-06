@@ -11,7 +11,7 @@ arch=(any)
 url="https://github.com/asafelobotomy/uq"
 license=(CC0-1.0)
 source=("https://github.com/asafelobotomy/uq/releases/download/wallpapers-$pkgver/uq-wallpapers-$pkgver.tar")
-sha256sums=('SKIP')
+sha256sums=('4692d1fde7cd040e60bfd3788ca34c10a80ae2465c8238192878f4da35ba106a')
 
 package() {
   local dest="$pkgdir/usr/share/uq/wallpapers"
