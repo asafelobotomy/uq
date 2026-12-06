@@ -13,6 +13,14 @@ All notable changes to uQ are listed here. The format follows
 - **Wallpaper rules.** Settings › Wallpaper › **Changes**: show another picture or slideshow at a time of day, on dates, on days of the week, or while the theme is dark or light, the computer is on battery or plugged in, or Do not disturb is on. Every condition in a rule must hold; the first rule that fits wins. Ready-made sets over the collection: Time of day, Seasons (also for the southern half of the world), and Light and dark. `uqctl wallpaper preset`, `rules` and `collection` do the same from a terminal.
 - **Slideshows shuffle and change at moments, not only on a timer.** A slideshow can show its pictures in a random order, change only at the moments you pick (the timer can be off), and also change at each login, after waking from sleep, or when the screen locks. Screens spanned by one picture stay in step.
 
+## [0.3.81] - 2026-12-06
+
+Buttons on app pages that ask "Are you sure?" work again.
+
+### Fixed
+
+- **A page command that asks first never asked.** uQ Settings raised the "Are you sure?" question before the page knew the request was its own, so the page dropped it: the button showed "Working…" for ever and nothing ran. It hit every confirmed command without a preview, such as crumBS's Clean up, Move to trash and Put back. The question is now queued like every answer, so it reaches the page after the request id.
+
 ## [0.3.80] - 2026-12-06
 
 Logging out no longer leaves a problem behind in Settings › Problems.
