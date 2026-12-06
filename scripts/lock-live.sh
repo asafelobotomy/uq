@@ -72,11 +72,26 @@ pids+=($!)
 live_start_input 1280 720
 bad=0
 typed() { grep -q "w1:.*$1" "$tmp/w1.log"; }
-for _ in $(seq 1 40); do
+for _ in $(seq 1 100); do
     send "type a" "sleep 150"; drain
     typed a && break
 done
 typed a || fail "the test window never got the keyboard ($(tail -n 3 "$tmp/w1.log"))"
+if [ "$comp" = Hyprland ]; then
+    # Hyprland's own first-run notice is a floating window: close it, and give w1 the keyboard.
+    for _ in $(seq 1 10); do
+        n=$(hc clients -j | jq -r '.[] | select(.class | test("hyprland")) | .address' | head -n1)
+        [ -n "$n" ] && { hc dispatch "hl.dsp.window.close({ window = \"address:$n\" })" >/dev/null; sleep 0.5; break; }
+        sleep 0.2
+    done
+    a=$(hc clients -j | jq -r '.[] | select(.title == "w1") | .address')
+    hc dispatch "hl.dsp.focus({ window = \"address:$a\" })" >/dev/null; sleep 0.3
+fi
+# The pointer rests off the window (on the bar's strip), as it often does when you walk away: on
+# unlocking, the keyboard must still go back to the window that had it, not to what is under it.
+send "move 640 8" "sleep 200"; drain
+send "type b" "sleep 200"; drain
+typed ab || fail "the test window lost the keyboard before the lock ($(tail -n 3 "$tmp/w1.log"))"
 echo "ok: the window has the keyboard"
 
 # --- lock ----------------------------------------------------------------------------------------

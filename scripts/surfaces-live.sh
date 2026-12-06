@@ -134,6 +134,13 @@ fi
 # --- kyko's F12 drop-down, with the pointer resting on the window --------------------------------
 if command -v kyko >/dev/null 2>&1; then
     send "move $((wx + ww / 2)) $((wy + wh / 2))" "sleep 200"; drain
+    # Start the drop-down once from here, so its log is ours and its first start is out of the way.
+    "${shell_env[@]}" kyko toggle >"$tmp/kyko.log" 2>&1 &
+    pids+=($!)
+    for _ in $(seq 1 60); do layer kyko && break; sleep 0.25; done
+    layer kyko || { tail -n 20 "$tmp/kyko.log" | sed 's/^/    kyko: /'; fail "kyko's drop-down never appeared"; }
+    settle 1; "${shell_env[@]}" kyko toggle >/dev/null 2>&1; wait_layer kyko 0 || check "kyko toggle did not hide it"
+    back "kyko's first start"
     for round in 1 2; do
         send "key F12" "sleep 300"; drain
         wait_layer kyko 1 || { sleep 4; wait_layer kyko 1; } || { check "F12 opened no drop-down (round $round)"; break; }
