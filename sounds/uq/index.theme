@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=uQ uQ
+Comment=Soft, short pings and pops
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

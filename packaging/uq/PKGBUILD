@@ -14,7 +14,7 @@ _pin=0.56.2
 pkgdesc="Themeable Hyprland desktop: shell, theme and layout daemon, CLI and base config"
 arch=(x86_64)
 url="https://github.com/asafelobotomy/uq"
-license=(MIT)
+license=(MIT CC0-1.0)
 depends=("uq-hyprland-pin>=$_pin" dbus glib2 shared-mime-info gcc-libs 'quickshell>=0.3.1' 'quickshell<0.4' upower systemd noto-fonts-emoji gnome-keyring
   kirigami qqc2-desktop-style qt6-declarative kvantum polkit kcolorscheme kconfig
   plasma-integration papirus-icon-theme adw-gtk-theme inter-font ttf-jetbrains-mono
@@ -49,7 +49,8 @@ optdepends=(
   'uqportal: uQ-themed file picker and Open with dialog for Firefox, Brave, Electron and Flatpak apps'
   'greetd: the uQ login screen (run0 uqctl greeter enable)'
   'networkmanager-openvpn: OpenVPN connections on the Network settings page'
-  'sound-theme-freedesktop: the test sound on the Sound settings page'
+  'sound-theme-freedesktop: sounds for names uQ'"'"'s own sound packs leave out'
+  'libcanberra: event sounds in GTK and other apps that follow the sound theme'
   'xorg-xrandr: tells X11 apps which display is the main one'
   'grim: screenshots (Print)'
   'slurp: pick an area for a screenshot when the uQ shell is not running'
@@ -128,6 +129,10 @@ package() {
   rm -rf "$pkgdir/usr/share/uq/templates/provider/target" \
     "$pkgdir/usr/share/uq/templates/provider/Cargo.lock" \
     "$pkgdir/usr/share/uq/templates/provider/.gitignore"
+  # uQ's sound packs (freedesktop sound themes; many names are symlinks to a shared sound).
+  install -dm755 "$pkgdir/usr/share/sounds"
+  cp -a --no-preserve=ownership sounds/uq sounds/uq-* "$pkgdir/usr/share/sounds/"
+  install -Dm644 sounds/CREDITS.md "$pkgdir/usr/share/licenses/$pkgname/SOUNDS.md"
   # Every theme variant's tokens.json, rendered by uqd's renderer, for the greeter (it never reads
   # a home directory). The themes loader skips this rendered/ directory.
   target/release/uqctl render-themes --themes themes --templates templates \

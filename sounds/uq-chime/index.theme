@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=uQ Chime
+Comment=Tuned marimba, glockenspiel and kalimba notes
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

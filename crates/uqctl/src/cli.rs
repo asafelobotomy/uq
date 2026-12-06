@@ -155,6 +155,11 @@ pub(crate) enum Cmd {
     /// The screen backlight: print it, or `up`, `down` or a percent (`40%`). What the
     /// brightness keys and the quick-settings slider run.
     Brightness { change: Option<String> },
+    /// Event sounds: play one as Settings says, print its file, or list packs and events.
+    Sound {
+        #[command(subcommand)]
+        cmd: crate::sound_cmd::SoundCmd,
+    },
     /// Start an app by its desktop id (e.g. `org.mozilla.firefox`), as the shell does: with its
     /// fix from Apps and scaling, in its own scope. `--terminal` starts the terminal chosen in
     /// Settings › Default apps instead (what Super+Return runs).

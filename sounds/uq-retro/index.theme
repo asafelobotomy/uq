@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=uQ Retro
+Comment=8-bit blips, coins and power-ups
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo
