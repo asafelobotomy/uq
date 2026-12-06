@@ -23,7 +23,8 @@ pub mod qobject {
     unsafe extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// `{themes, theme, variant, schedule, appearance, cursorThemes, iconThemes, sources}`;
+        /// `{themes, theme, variant, schedule, appearance, cursorThemes, iconThemes, sources, iconPacks,
+        /// packRun, bindle}`;
         /// `{}` until uqd has been read.
         #[qproperty(QString, state_json)]
         /// The message of the last refused change, "" when there is none.
@@ -50,6 +51,10 @@ pub mod qobject {
         /// Apply `appearance` to the session again, over what changed it while running.
         #[qinvokable]
         fn reapply(self: Pin<&mut AppearanceModel>, domain: &QString);
+
+        /// Install the gallery's icon pack `id` with Bindle (`packRun` shows how it goes).
+        #[qinvokable]
+        fn install_icon_pack(self: Pin<&mut AppearanceModel>, id: &QString);
     }
 
     impl cxx_qt::Threading for AppearanceModel {}
@@ -129,6 +134,10 @@ impl AppearanceModel {
                 variant: variant.to_string(),
             },
         );
+    }
+
+    fn install_icon_pack(self: Pin<&mut Self>, id: &QString) {
+        model_core::start(self, Op::InstallPack(id.to_string()));
     }
 
     fn set_schedule(self: Pin<&mut Self>, json: &QString) {

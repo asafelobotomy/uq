@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.82] - 2026-12-06
+
+Popular icon packs, one click away, each with its licence.
+
+### Added
+
+- **Icon packs in Settings › Appearance › Cursor and icons.** A gallery of nine popular packs: Papirus, Breeze, Adwaita, Tela Circle, Tango, Colloid, Qogir, WhiteSur and Kora. Each tile gives the pack's licence; Tango, the one in the public domain, carries a CC0 tag (the others use free licences: GPL, LGPL or CC-BY-SA, and install as their own packages). An installed pack shows six of its icons and a Use button, which picks its light or dark folder to suit the current look; the pack in use is framed. **Install and use** has Bindle install the pack (`bindle apply --only --with icons-<pack>`, Bindle 0.1.84), shows Bindle's progress on the tile, then uses it. If it fails, the tile says why, with a Copy icon for Bindle's lines. Searching Settings for "icon pack", "papirus", "tango" or "cc0" finds it.
+
 ## [0.3.81] - 2026-12-06
 
 Buttons on app pages that ask "Are you sure?" work again.
