@@ -16,6 +16,45 @@ All notable changes to uQ are listed here. The format follows
 - F12 could open kyko's drop-down and close it again at once when uQ's own shortcuts hadn't been written yet (the fallback F12 in base.lua): kyko didn't recognise that bind as uQ's and added a second F12 of its own. The fallback now carries the name kyko looks for.
 - New live checks on Hyprland for what earlier ones didn't open: the desktop's right-click menu, the screenshot area picker and kyko's F12 drop-down (keys go to them and never to the window behind, Esc or F12 closes them, and the window has the keyboard again), and the lock screen (typing reaches its field at once, a wrong password keeps the field ready, the right one unlocks for real through PAM, and the keyboard goes back to the window).
 
+## [0.3.77] - 2026-12-06
+
+Esc closes any popup window, floating windows without a close button get one, and Windows drives use the new NTFS driver.
+
+### Added
+
+- **Esc closes popup windows, and every floating window gets a way to close.** Esc still goes to the app first, so a dialog that closes itself on Esc does just that. If the app leaves its popup (a dialog, or another window of an app that already has one) open, a hint says "Press Esc again to close", and a second Esc within a moment closes it, the way its own close button would. An Esc that the app used for something else, closing a menu or list inside the dialog, never closes the dialog. Terminals, games, video and anything under the launcher or a drop-down terminal are left alone. Settings › Shell › Windows has "A second Esc closes it" (the default), "Close it at once" and "Leave it to the app".
+- **uQ's own close button on floating windows that have none.** Hyprland draws no title bars, so Qt and KDE dialogs, uQ's own apps, terminals and X11 apps had no X when floating. uQ now puts a small round close button in their top-right corner; apps that draw their own (GTK, Firefox, Chromium and Electron apps, Telegram, Steam) are left as they are. It can be turned off in Settings › Shell › Windows. A new live check on Hyprland presses real keys and clicks the button.
+
+### Changed
+
+- **Windows (NTFS) drives open with the kernel's new NTFS driver.** Linux 7.1 added a new built-in NTFS driver, and Arch builds it. uQ now asks the disk service to try it before the older ntfs3 driver, for every file manager. The difference matters for a drive Windows left hibernated or with Fast Startup on: the new driver opens it read-only, so nothing Windows still holds is lost, while ntfs3 opened it for writing. On kernels without the new driver, ntfs3 is used as before. Tested on Arch's 7.3 kernel with real NTFS, exFAT and FAT images.
+- uQ now suggests `ntfsprogs`, `exfatprogs` and `dosfstools` (format, rename and check NTFS, exFAT and FAT32 drives) and `udisks2`. Arch moved mkfs.ntfs and ntfsfix out of `ntfs-3g` into `ntfsprogs`.
+
+## [0.3.76] - 2026-12-06
+
+The lock screen can't quietly stop locking, comes back after a crash, and stops trying fingerprints after repeated misses.
+
+### Security
+
+- **The lock screen can no longer quietly stop locking.** When another locker (such as hyprlock) took over the lock, Hyprland 0.57 doesn't tell uQ's lock screen, so it kept running with no lock. Its service still looked active, so every later lock (Super+L, idle, lid close, sleep) did nothing until the next login. Now uQ checks three seconds after every lock request that the session is really locked. If the lock screen is running without a lock, uQ restarts it. If the session is still open after that, or the lock screen can't run at all (the service failed, was skipped or is missing), hyprlock locks instead. Without hyprlock, a critical notification says the screen didn't lock (problem LOCK-001), not just a line in the log. The lock screen also starts over by itself when its lock ends without an unlock, or when the compositor doesn't confirm it within 15 seconds.
+- **A crash while locked no longer strands you on Hyprland's "lock missing" page.** start-hyprland brings a crashed Hyprland back locked but in safe mode, without uQ's config, so nothing started the lock screen again and only a TTY could get you back in. A new lock guard (uq-lock-guard.service, `uqctl lock-guard`) keeps running across the crash, finds the new Hyprland, sees it locked with no lock screen and starts uQ's lock, which may now always take over a dead lock. The same guard locks before sleep and on logind's request while the shell is restarting, holding its own sleep delay until Hyprland reports the session locked.
+- **Fingerprint unlock stops after repeated misses.** After 3 rounds of wrong fingers (up to 9 scans) the lock screen turns the fingerprint off and asks for your password, instead of letting the sensor be tried for as long as the lock lasts.
+- **The login screen shows only PNG and JPEG avatars.** Any local account can set its own picture, and the login screen decoded whatever format it was in. It now checks each picture's first bytes and shows the initial instead for anything else, so no other image decoder runs on the login screen.
+- **The login screen's failure count stays in a folder of its own.** When its usual state folder can't be written, the login screen now refuses a folder or link someone else made first under the runtime folder and uses a private one instead.
+
+### Added
+
+- **A live check of the real lock screen.** The new CI job "lock" runs uQ's lock screen and its PAM stack on a real Hyprland and types at it with a kernel keyboard: keys never reach the desktop while locked, a wrong password keeps it locked, kill -9 of the lock keeps it locked and a new lock takes over, the right password unlocks, and a denied lock now exits instead of idling.
+
+## [0.3.75] - 2026-12-06
+
+Apps that ask to start at login or run in the background now can, and Settings › Startup controls them.
+
+### Added
+
+- **Apps can ask to start at login, and you stay in charge.** Flatpak apps (Discord, Telegram, Spotify and others) turn on their own "start at login" or "keep running in the background" through the desktop portal's Background portal, which uQ never offered: their switch failed or did nothing. uqd is now uQ's Background portal backend, so the request goes through: the app's entry appears on Settings › Startup marked **The app asked to start at login**, with its own icon, and uQ starts it at login like any other. Turn it off there and it stays off, even when the app asks again. An app that asked without a command is started the way its own desktop file starts it.
+- **Settings › Startup › Background.** Lists the apps that asked to run in the background with no window open, and lets you turn each one off. An app turned off is closed the next time it runs with no window, and can't turn on its own start at login. The first time a Flatpak app keeps running with no window, uQ allows it and says so in one notification.
+
 ## [0.3.74] - 2026-12-05
 
 The mouse works in popups again.

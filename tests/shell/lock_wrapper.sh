@@ -28,6 +28,10 @@ SH
     chmod +x "$tmp/qs"
 }
 
+# hyprctl: records what it was asked; the wrapper must not depend on it working.
+printf '#!/bin/sh\necho "$*" >> "%s/hyprctl.calls"\nexit 1\n' "$tmp" > "$tmp/hyprctl"
+chmod +x "$tmp/hyprctl"
+export UQ_LOCK_HYPRCTL="$tmp/hyprctl"
 for code in 3 0; do
     stub "$code"
     # Command substitution waits for the grep child too (it holds the pipe until EOF).
@@ -38,6 +42,10 @@ for code in 3 0; do
     case "$out" in *"INFO: unrelated stdout line"*) ;; *) echo "FAIL: unrelated stdout line lost: $out"; fail=1;; esac
     grep -qx 'ARGS -p /usr/share/uq/lock' <<<"$out" || { echo "FAIL: wrong qs args: $out"; fail=1; }
 done
+# Before the lock starts, Hyprland is told to let it take over a dead lock (safe mode after a
+# crash while locked has no uQ config to say so).
+grep -qx "eval hl.config({ misc = { allow_session_lock_restore = true } })" "$tmp/hyprctl.calls" \
+    || { echo "FAIL: allow_session_lock_restore not set: $(cat "$tmp/hyprctl.calls" 2>/dev/null)"; fail=1; }
 # exec: the process systemd started is qs itself (same PID), not a shell waiting on it. In its own
 # session, so the filter can be found afterwards: it must end with qs, not linger.
 stub 0

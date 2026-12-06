@@ -174,7 +174,10 @@ fn hostile_strings_stay_inside_lua_strings() {
         &StartupRender::default(),
     );
     assert!(!out.contains("EVILNAME"), "{out}");
-    let lines: Vec<&str> = out.lines().filter(|l| l.contains("_rule({")).collect();
+    let lines: Vec<&str> = out
+        .lines()
+        .filter(|l| l.contains("_rule({") && !l.contains("uq-base:"))
+        .collect();
     assert_eq!(lines.len(), 3, "{out}");
     for line in lines {
         assert!(line.starts_with("hl."), "{line}");

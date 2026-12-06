@@ -35,7 +35,7 @@ const SETTING_KEYS: [&str; 13] = [
 ];
 
 /// The `shell` section's fields (`islands.<id>` patches one island).
-const SHELL_FIELDS: [&str; 7] = [
+const SHELL_FIELDS: [&str; 9] = [
     "providers",
     "clock_24h",
     "terminal",
@@ -43,6 +43,8 @@ const SHELL_FIELDS: [&str; 7] = [
     "edge_titles",
     "edge_style",
     "fit_windows",
+    "esc_close",
+    "close_buttons",
 ];
 
 #[derive(Debug, Clone)]

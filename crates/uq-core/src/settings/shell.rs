@@ -16,6 +16,10 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 use zbus::names::WellKnownName;
 
+mod esc;
+pub use esc::EscClose;
+use esc::lenient_esc_close;
+
 /// Providers the launcher always has, in their default order. The apps group is not one.
 /// The launcher'"'"'s own search groups, in the order they show after Apps: web addresses, the
 /// calculator, Run, open windows, Commands, Settings and files (every `files:<type>` group, contents too).
@@ -223,6 +227,12 @@ pub struct ShellSettings {
     /// over an edge is moved back (`shell/windows/`).
     #[serde(deserialize_with = "lenient_true")]
     pub fit_windows: bool,
+    /// Esc closes popup windows (dialogs) whose app leaves them open.
+    #[serde(deserialize_with = "lenient_esc_close")]
+    pub esc_close: EscClose,
+    /// uQ's own close button on floating windows whose app draws none.
+    #[serde(deserialize_with = "lenient_true")]
+    pub close_buttons: bool,
 }
 
 impl Default for ShellSettings {
@@ -239,6 +249,8 @@ impl Default for ShellSettings {
             edge_titles: false,
             edge_style: EdgeStyle::Tab,
             fit_windows: true,
+            esc_close: EscClose::Twice,
+            close_buttons: true,
         }
     }
 }
@@ -259,7 +271,7 @@ fn expect_bool(key: &str, v: &Value) -> Result<bool, SettingError> {
 
 impl ShellSettings {
     /// Every key of the `shell` section.
-    pub const FIELDS: [&str; 11] = [
+    pub const FIELDS: [&str; 13] = [
         "islands",
         "bar",
         "providers",
@@ -271,6 +283,8 @@ impl ShellSettings {
         "edge_titles",
         "edge_style",
         "fit_windows",
+        "esc_close",
+        "close_buttons",
     ];
 
     /// Rules shared by the API and the loader: ids valid, unique, at most 64, terminal valid.
@@ -389,6 +403,17 @@ impl ShellSettings {
         }
         if let Some(f) = obj.get("fit_windows") {
             out.fit_windows = expect_bool("shell.fit_windows", f)?;
+        }
+        if let Some(f) = obj.get("close_buttons") {
+            out.close_buttons = expect_bool("shell.close_buttons", f)?;
+        }
+        if let Some(e) = obj.get("esc_close") {
+            out.esc_close = serde_json::from_value(e.clone()).map_err(|_| {
+                invalid(
+                    "shell.esc_close",
+                    format!("expected one of {:?}", EscClose::NAMES),
+                )
+            })?;
         }
         if let Some(f) = obj.get("date_format") {
             out.date_format = serde_json::from_value(f.clone()).map_err(|_| {

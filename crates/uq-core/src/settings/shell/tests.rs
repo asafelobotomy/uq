@@ -254,3 +254,33 @@ fn load_is_lenient() {
         }
     );
 }
+
+#[test]
+fn esc_close_and_close_buttons() {
+    let mut set = Settings::default();
+    assert_eq!(
+        set.shell.esc_close,
+        EscClose::Twice,
+        "second Esc for a new user"
+    );
+    assert!(set.shell.close_buttons, "close buttons on for a new user");
+    set.set_section("shell", json!({"esc_close": "off", "close_buttons": false}))
+        .unwrap();
+    assert_eq!(set.shell.esc_close, EscClose::Off);
+    assert!(!set.shell.close_buttons);
+    assert_eq!(set.section("shell").unwrap()["esc_close"], "off");
+    assert!(
+        set.set_section("shell", json!({"esc_close": "never"}))
+            .is_err()
+    );
+    assert!(
+        set.set_section("shell", json!({"close_buttons": "no"}))
+            .is_err()
+    );
+    let s: ShellSettings = serde_json::from_value(json!({"esc_close": 3})).unwrap();
+    assert_eq!(
+        s.esc_close,
+        EscClose::Twice,
+        "a wrong type keeps the default"
+    );
+}

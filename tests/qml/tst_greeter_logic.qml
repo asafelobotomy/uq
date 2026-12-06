@@ -331,4 +331,31 @@ TestCase {
         compare(G.mainScreen(["DP-1", "eDP-1"], ""), "DP-1");
         compare(G.mainScreen([], "DP-1"), "");
     }
+
+    // --- avatars: only PNG/JPEG reach the image decoders ---
+    function test_icons_to_check() {
+        var icon = G.ICONS_DIR + "alice";
+        var users = [{ name: "alice", icon: icon }, { name: "bob", icon: "" },
+                     { name: "eve", icon: "/etc/shadow" }, { name: "al2", icon: icon }];
+        compare(G.iconsToCheck(users), [icon]);
+        compare(G.iconsToCheck([]), []);
+        compare(G.iconsToCheck(null), []);
+    }
+
+    function test_keep_checked_icons() {
+        var a = G.ICONS_DIR + "alice", b = G.ICONS_DIR + "bob";
+        var users = [{ name: "alice", icon: a, realName: "A" }, { name: "bob", icon: b }];
+        var out = G.keepCheckedIcons(users, a + "\n");
+        compare(out[0].icon, a);
+        compare(out[0].realName, "A");
+        compare(out[1].icon, "");
+        // The input is left as it was.
+        compare(users[1].icon, b);
+        // No output (a failed check): no pictures at all. A path outside the folder never passes.
+        compare(G.keepCheckedIcons(users, "")[0].icon, "");
+        compare(G.keepCheckedIcons([{ name: "x", icon: "/etc/x" }], "/etc/x\n")[0].icon, "");
+        // The script names only PNG and JPEG signatures.
+        verify(G.ICON_CHECK_SCRIPT.indexOf("89504e470d0a1a0a") >= 0);
+        verify(G.ICON_CHECK_SCRIPT.indexOf("ffd8ff") >= 0);
+    }
 }

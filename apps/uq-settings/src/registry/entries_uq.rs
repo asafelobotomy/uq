@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 23] = [
     entry(
         "pins",
         "Pinned apps",
@@ -65,6 +65,25 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
             "floating",
             "window",
         ],
+    ),
+    entry(
+        "close-buttons",
+        "Close buttons on windows without one",
+        &[
+            "close",
+            "x",
+            "button",
+            "titlebar",
+            "title bar",
+            "decoration",
+            "floating",
+            "dialog",
+        ],
+    ),
+    entry(
+        "esc-close",
+        "Esc closes popup windows",
+        &["esc", "escape", "close", "popup", "dialog", "window", "key"],
     ),
     entry(
         "notif-backend",
@@ -314,7 +333,7 @@ pub(crate) static KEYBINDS_SETTINGS: [SearchEntry; 5] = [
     ),
 ];
 
-pub(crate) static STARTUP_SETTINGS: [SearchEntry; 10] = [
+pub(crate) static STARTUP_SETTINGS: [SearchEntry; 11] = [
     entry(
         "login-apps",
         "Apps that start when you log in",
@@ -355,6 +374,11 @@ pub(crate) static STARTUP_SETTINGS: [SearchEntry; 10] = [
         "services-show-all",
         "Show every service",
         &["service", "static", "all"],
+    ),
+    entry(
+        "background-apps",
+        "Apps allowed to run in the background",
+        &["background", "flatpak", "permission", "portal", "tray"],
     ),
     entry(
         "env-vars",
