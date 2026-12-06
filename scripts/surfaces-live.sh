@@ -53,6 +53,10 @@ echo "hyprland: $(hc version -j | jq -r '.tag // .version')"
 shell_env=(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" HYPRLAND_INSTANCE_SIGNATURE="$sig"
     DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" PATH="$(dirname "$uqctl"):$PATH" HOME="$tmp/home"
     XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
+# What base.lua does at login (UQ_DEV_SESSION skips it): programs the bus starts on demand, like
+# kyko's drop-down on the first F12, get the display.
+"${shell_env[@]}" dbus-update-activation-environment XDG_RUNTIME_DIR WAYLAND_DISPLAY \
+    HYPRLAND_INSTANCE_SIGNATURE HOME XDG_STATE_HOME QT_QPA_PLATFORM LC_ALL >/dev/null 2>&1
 "${shell_env[@]}" qs -p "$root/shell" --no-duplicate >"$tmp/qs.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 1 50); do hc layers -j | grep -q uq-bar && break; sleep 0.2; done
@@ -138,7 +142,7 @@ if command -v kyko >/dev/null 2>&1; then
     "${shell_env[@]}" kyko toggle >"$tmp/kyko.log" 2>&1 &
     pids+=($!)
     for _ in $(seq 1 60); do layer kyko && break; sleep 0.25; done
-    layer kyko || { tail -n 20 "$tmp/kyko.log" | sed 's/^/    kyko: /'; fail "kyko's drop-down never appeared"; }
+    layer kyko || { tail -n 20 "$tmp/kyko.log" "$tmp/dbus.log" | sed 's/^/    kyko: /'; fail "kyko's drop-down never appeared"; }
     settle 1; "${shell_env[@]}" kyko toggle >/dev/null 2>&1; wait_layer kyko 0 || check "kyko toggle did not hide it"
     back "kyko's first start"
     for round in 1 2; do
