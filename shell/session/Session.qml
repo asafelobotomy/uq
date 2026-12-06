@@ -10,6 +10,9 @@ import "../logic/lock.js" as L
 // - lockSecure(): uq-lock reports WlSessionLock.secure; a pending sleep then gets SleepLockReady
 //   so the bridge drops its delay inhibitor. One that beats LockState(true) is remembered for
 //   L.EARLY_SECURE_MS and counted once the lock lands (lock.js secureStep holds the rules).
+// - Landing: L.LAND_CHECK_MS after each request, a session that still isn't locked while
+//   uq-lock.service isn't running (failed, skipped, missing) is locked with hyprlock instead
+//   (lock.js landDecision), so a broken lock unit never leaves the session open unnoticed.
 // - Recovery: while locked, every 3 s, `systemctl --user is-active uq-lock.service`; when it isn't
 //   active (the lock client died), start it again.
 QtObject {
@@ -65,11 +68,13 @@ QtObject {
             return;
         starting = true;
         lockRequestedAt = Date.now();
+        landTimer.restart();
         Bridge.call("Lock").then(function () {
             root.starting = false;
         }).catch(function (e) {
             root.starting = false;
             console.warn("uq[LOCK-001] Lock failed: " + e);
+            root.checkLanded();
         });
     }
 
@@ -97,8 +102,10 @@ QtObject {
         target: Bridge
         function onLockedChanged() {
             root.step(Bridge.locked ? "locked" : "unlocked");
-            if (Bridge.locked)
+            if (Bridge.locked) {
+                root.landTimer.stop();
                 root.check();
+            }
         }
         function onPrepareForSleep(sleeping) {
             root.step(sleeping ? "sleep" : "wake");
@@ -128,5 +135,75 @@ QtObject {
             if (!running && !root.checkStarted)
                 root.checked(false);
         }
+    }
+
+    // --- landing (lock.js landDecision) ---
+    property bool landStarted: false
+
+    function checkLanded() {
+        if (Bridge.locked || landProc.running)
+            return;
+        landStarted = false;
+        landProc.running = true;
+    }
+
+    function landed(unitActive) {
+        switch (L.landDecision(Bridge.locked, unitActive)) {
+        case "wait":
+            // uq-lock is up and retries on its own; look again in a moment.
+            landTimer.restart();
+            break;
+        case "fallback":
+            fallbackLock();
+            break;
+        }
+    }
+
+    property Timer landTimer: Timer {
+        interval: L.LAND_CHECK_MS
+        onTriggered: root.checkLanded()
+    }
+
+    // Fixed argv, never a shell. Exit 0 = active (running).
+    property Process landProc: Process {
+        command: ["systemctl", "--user", "is-active", "--quiet", "uq-lock.service"]
+        onStarted: root.landStarted = true
+        onExited: function (code) {
+            root.landed(code === 0);
+        }
+        onRunningChanged: {
+            if (!running && !root.landStarted)
+                root.landed(false);
+        }
+    }
+
+    property bool fallbackStarted: false
+
+    function fallbackLock() {
+        if (fallbackProc.running)
+            return;
+        console.warn("uq[LOCK-001] uq-lock.service isn't running; locking with hyprlock instead");
+        fallbackStarted = false;
+        fallbackProc.running = true;
+    }
+
+    // hyprlock (an optional dependency) as the last resort. Not installed: say so loudly, since
+    // the screen is then not locked.
+    property Process fallbackProc: Process {
+        command: ["hyprlock"]
+        onStarted: root.fallbackStarted = true
+        onRunningChanged: {
+            if (!running && !root.fallbackStarted) {
+                console.warn("uq[LOCK-001] the screen is NOT locked: uq-lock.service isn't running and hyprlock isn't installed");
+                if (!notLockedNote.running)
+                    notLockedNote.running = true;
+            }
+        }
+    }
+
+    property Process notLockedNote: Process {
+        command: ["notify-send", "--app-name=uQ", "--urgency=critical", "--icon=system-lock-screen",
+                  "The screen didn't lock",
+                  "uQ's lock screen isn't running. Run systemctl --user status uq-lock to see why (problem LOCK-001)."]
     }
 }

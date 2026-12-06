@@ -119,3 +119,32 @@ function secureStep(s, ev, nowMs) {
     }
     return r;
 }
+
+// --- uq-lock's own guard (lock/shell.qml) ---
+// The exit status uq-lock uses when its lock ended without a successful unlock (the compositor
+// denied it or another locker took over) or never became secure. It isn't 0, so
+// uq-lock.service restarts it and the session is locked again; 0 still means "unlocked".
+var LOST_EXIT = 3;
+// How long uq-lock waits for the compositor to confirm the lock (Hyprland confirms within 5 s
+// even without a frame) before it starts over.
+var SECURE_TIMEOUT_MS = 15000;
+
+// WlSessionLock.locked went false: true when that wasn't our own unlock, so uq-lock must exit
+// with LOST_EXIT rather than idle on with no lock while its unit still looks active (which made
+// every later `systemctl --user start uq-lock` a no-op: the screen never locked again).
+function lockLost(locked, unlockedByUs) {
+    return !locked && !unlockedByUs;
+}
+
+// --- the shell's check that a lock request landed (session/Session.qml) ---
+// How long after asking for the lock the shell checks that the session is locked.
+var LAND_CHECK_MS = 3000;
+
+// The session still isn't locked LAND_CHECK_MS after a request: "wait" while uq-lock.service is
+// running (it retries on its own, see lockLost), "fallback" otherwise (the unit failed, was
+// skipped or doesn't exist), so hyprlock locks instead and nothing is left open.
+function landDecision(locked, unitActive) {
+    if (locked)
+        return "none";
+    return unitActive ? "wait" : "fallback";
+}

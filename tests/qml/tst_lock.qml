@@ -181,4 +181,23 @@ TestCase {
         compare(r.secure, false);
         compare(r.earlySecureAt, -1);
     }
+
+    // --- uq-lock's own guard and the shell's landing check ---
+    function test_lock_lost() {
+        verify(L.lockLost(false, false));
+        verify(!L.lockLost(false, true));
+        verify(!L.lockLost(true, false));
+        verify(!L.lockLost(true, true));
+        verify(L.LOST_EXIT !== 0);
+        verify(L.SECURE_TIMEOUT_MS > 5000);
+    }
+
+    function test_land_decision() {
+        compare(L.landDecision(true, true), "none");
+        compare(L.landDecision(true, false), "none");
+        compare(L.landDecision(false, true), "wait");
+        compare(L.landDecision(false, false), "fallback");
+        // Checked well before logind's default 5 s sleep delay runs out.
+        verify(L.LAND_CHECK_MS < 4500);
+    }
 }

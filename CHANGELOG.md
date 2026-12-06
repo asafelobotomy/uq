@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- **The lock screen can no longer quietly stop locking.** When the compositor refused uQ's lock, or another locker took over, the lock screen stayed running with no lock, so its service still looked active and every later lock (Super+L, idle, lid close, sleep) did nothing. It now exits and its service starts it again until the session is really locked; a lock that the compositor never confirms is started over after 15 seconds too. A successful unlock is still the only clean exit.
+- **A lock that can't start falls back to hyprlock.** Three seconds after any lock request (Super+L, idle, logind, before sleep), uQ checks that the session is locked. If it isn't and uQ's lock screen isn't running at all (the service failed, was skipped or is missing), hyprlock locks instead. Without hyprlock installed, a critical notification says the screen didn't lock (problem LOCK-001), rather than only a line in the log.
+- **The login screen's failure count stays in a folder of its own.** When its usual state folder can't be written, the login screen now refuses a folder or link someone else made first under the runtime folder and uses a private one instead.
+
+### Added
+
+- **A live check of the real lock screen.** The new CI job "lock" runs uQ's lock screen and its PAM stack on a real Hyprland and types at it with a kernel keyboard: keys never reach the desktop while locked, a wrong password keeps it locked, kill -9 of the lock keeps it locked and a new lock takes over, the right password unlocks, and a denied lock now exits instead of idling.
+
 ## [0.3.74] - 2026-12-05
 
 The mouse works in popups again.
