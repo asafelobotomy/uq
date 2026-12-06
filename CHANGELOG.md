@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.80] - 2026-12-06
+
+Every app in the app menu has a right-click menu.
+
 ### Added
 
 - **A right-click menu for every app in the app menu.** Right-click an app (or press Shift+F10 or the Menu key on the one picked) for: **Open**; the app's own actions, such as a browser's New Private Window; the actions other apps add for it; **Add to favourites** or **Remove from favourites** (favourites are the apps pinned to the bar); and **Uninstall…**. The same menu is on apps in look=see>do_'s results. Arrow keys, Enter and Esc work in it.
