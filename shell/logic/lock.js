@@ -140,11 +140,15 @@ function lockLost(locked, unlockedByUs) {
 // How long after asking for the lock the shell checks that the session is locked.
 var LAND_CHECK_MS = 3000;
 
-// The session still isn't locked LAND_CHECK_MS after a request: "wait" while uq-lock.service is
-// running (it retries on its own, see lockLost), "fallback" otherwise (the unit failed, was
-// skipped or doesn't exist), so hyprlock locks instead and nothing is left open.
-function landDecision(locked, unitActive) {
+// The session still isn't locked LAND_CHECK_MS after a request. `checks` is how many checks
+// this request had before this one. uq-lock.service not running (failed, skipped, missing):
+// "fallback", so hyprlock locks instead. Running but not locking (its lock was superseded
+// without a word, which Hyprland 0.57 does, so `start` was a no-op): "restart" it once, then
+// "fallback" if the next check still finds the session open.
+function landDecision(locked, unitActive, checks) {
     if (locked)
         return "none";
-    return unitActive ? "wait" : "fallback";
+    if (!unitActive)
+        return "fallback";
+    return (checks || 0) < 1 ? "restart" : "fallback";
 }

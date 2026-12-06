@@ -10,9 +10,9 @@ import "../logic/lock.js" as L
 // - lockSecure(): uq-lock reports WlSessionLock.secure; a pending sleep then gets SleepLockReady
 //   so the bridge drops its delay inhibitor. One that beats LockState(true) is remembered for
 //   L.EARLY_SECURE_MS and counted once the lock lands (lock.js secureStep holds the rules).
-// - Landing: L.LAND_CHECK_MS after each request, a session that still isn't locked while
-//   uq-lock.service isn't running (failed, skipped, missing) is locked with hyprlock instead
-//   (lock.js landDecision), so a broken lock unit never leaves the session open unnoticed.
+// - Landing: L.LAND_CHECK_MS after each request, a session that still isn't locked gets
+//   uq-lock.service restarted (it was running without a lock) or, failing that or when the unit
+//   isn't running at all, hyprlock (lock.js landDecision), so the session is never left open.
 // - Recovery: while locked, every 3 s, `systemctl --user is-active uq-lock.service`; when it isn't
 //   active (the lock client died), start it again.
 QtObject {
@@ -68,6 +68,7 @@ QtObject {
             return;
         starting = true;
         lockRequestedAt = Date.now();
+        landChecks = 0;
         landTimer.restart();
         Bridge.call("Lock").then(function () {
             root.starting = false;
@@ -139,6 +140,7 @@ QtObject {
 
     // --- landing (lock.js landDecision) ---
     property bool landStarted: false
+    property int landChecks: 0
 
     function checkLanded() {
         if (Bridge.locked || landProc.running)
@@ -148,15 +150,24 @@ QtObject {
     }
 
     function landed(unitActive) {
-        switch (L.landDecision(Bridge.locked, unitActive)) {
-        case "wait":
-            // uq-lock is up and retries on its own; look again in a moment.
+        var d = L.landDecision(Bridge.locked, unitActive, landChecks);
+        landChecks += 1;
+        switch (d) {
+        case "restart":
+            console.warn("uq[LOCK-001] uq-lock.service is running without a lock; restarting it");
+            if (!restartProc.running)
+                restartProc.running = true;
             landTimer.restart();
             break;
         case "fallback":
             fallbackLock();
             break;
         }
+    }
+
+    // Fixed argv, never a shell.
+    property Process restartProc: Process {
+        command: ["systemctl", "--user", "restart", "--no-block", "uq-lock.service"]
     }
 
     property Timer landTimer: Timer {

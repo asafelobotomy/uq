@@ -9,8 +9,8 @@ from a uinput keyboard, so they go through Hyprland's input path like a person's
   - a wrong password keeps the session locked
   - kill -9 of the lock keeps the session locked, and a new uq-lock locks over it again
   - the right password unlocks, uq-lock exits 0 and keys reach the desktop again
-  - a lock the compositor denies makes uq-lock exit 3 (lock.js LOST_EXIT) instead of idling on
-    with no lock (which left uq-lock.service "active" and every later lock a no-op)
+  - a lock the compositor denies makes uq-lock exit non-zero (restarted by its unit) instead of
+    idling on with no lock
 
   driver.py <repo>
 Exit 0 all passed, 1 a check failed, 2 setup failed.
@@ -134,6 +134,11 @@ def wait_exit(proc, secs):
     except subprocess.TimeoutExpired:
         return None
 
+def clear_field():
+    """The checks above typed into the lock's password field; empty it first."""
+    for _ in range(12):
+        tap(e.KEY_BACKSPACE)
+
 results = []
 def check(name, ok, detail=""):
     results.append(ok)
@@ -165,6 +170,7 @@ lock2 = start_lock("lock2.log")
 time.sleep(4)
 check("a new uq-lock locks over the dead one", wait_exit(lock2, 0.1) is None and not reached("zz"))
 
+clear_field()
 typed("rightpass1", enter=True)
 rc = wait_exit(lock2, 15)
 check("the right password unlocks and uq-lock exits 0", rc == 0,
@@ -181,7 +187,9 @@ for pid in qs_pids(f"{repo}/lock"):
 wait_exit(lock3, 5)
 lock4 = start_lock("lock4.log")
 rc = wait_exit(lock4, 20)
-check("a denied lock makes uq-lock exit 3, not idle with no lock", rc == 3,
+# Quickshell either drops the lock (uq-lock exits 3) or hits a Wayland error on the dead lock
+# object (exit 255): either way it must exit non-zero so its unit restarts it, never idle.
+check("a denied lock makes uq-lock exit non-zero, not idle with no lock", rc not in (None, 0),
       f"exit {rc}; lock4.log: " + log("lock4.log")[-400:].replace("\n", " | "))
 if rc is None:
     lock4.kill()

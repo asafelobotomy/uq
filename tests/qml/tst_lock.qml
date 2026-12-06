@@ -193,10 +193,14 @@ TestCase {
     }
 
     function test_land_decision() {
-        compare(L.landDecision(true, true), "none");
-        compare(L.landDecision(true, false), "none");
-        compare(L.landDecision(false, true), "wait");
-        compare(L.landDecision(false, false), "fallback");
+        compare(L.landDecision(true, true, 0), "none");
+        compare(L.landDecision(true, false, 3), "none");
+        compare(L.landDecision(false, false, 0), "fallback");
+        // Running without a lock: restart once, then hyprlock.
+        compare(L.landDecision(false, true, 0), "restart");
+        compare(L.landDecision(false, true, undefined), "restart");
+        compare(L.landDecision(false, true, 1), "fallback");
+        compare(L.landDecision(false, true, 2), "fallback");
         // Checked well before logind's default 5 s sleep delay runs out.
         verify(L.LAND_CHECK_MS < 4500);
     }
