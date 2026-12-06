@@ -162,26 +162,29 @@ impl Wayland {
         self.conn.as_fd().as_raw_fd()
     }
 
-    /// Send what is queued. `Err` means the compositor is gone.
-    pub fn flush(&mut self) -> Result<(), String> {
-        self.conn.flush().map_err(|e| e.to_string())
+    /// Send what is queued.
+    pub fn flush(&mut self) -> Result<(), LostConnection> {
+        self.conn.flush().map_err(LostConnection::from)
     }
 
     /// Read and handle what the compositor sent (it sends little: this keeps the socket drained
     /// and notices a closed connection).
-    pub fn read(&mut self) -> Result<(), String> {
+    pub fn read(&mut self) -> Result<(), LostConnection> {
         if let Some(guard) = self.conn.prepare_read() {
             match guard.read() {
                 Ok(_) => {}
                 Err(wayland_client::backend::WaylandError::Io(e))
                     if e.kind() == io::ErrorKind::WouldBlock => {}
-                Err(e) => return Err(e.to_string()),
+                Err(e) => return Err(e.into()),
             }
         }
         self.queue
             .dispatch_pending(&mut self.globals)
             .map(|_| ())
-            .map_err(|e| e.to_string())
+            .map_err(|e| LostConnection {
+                gone: false,
+                message: e.to_string(),
+            })
     }
 
     fn now(&self) -> u32 {
@@ -327,5 +330,48 @@ impl Sink for Wayland {
                 .button(self.now(), code, wl_pointer::ButtonState::Released);
         }
         self.pointer.frame();
+    }
+}
+
+/// Why the Wayland connection stopped working.
+#[derive(Debug)]
+pub struct LostConnection {
+    /// The compositor hung up (logout, shutdown, Hyprland exiting): nothing went wrong in uqpad.
+    pub gone: bool,
+    pub message: String,
+}
+
+impl From<wayland_client::backend::WaylandError> for LostConnection {
+    fn from(e: wayland_client::backend::WaylandError) -> Self {
+        use wayland_client::backend::WaylandError;
+        let gone = matches!(&e, WaylandError::Io(io) if hung_up(io.kind()));
+        LostConnection {
+            gone,
+            message: e.to_string(),
+        }
+    }
+}
+
+/// The socket errors that mean the other end closed it.
+pub fn hung_up(kind: io::ErrorKind) -> bool {
+    matches!(
+        kind,
+        io::ErrorKind::BrokenPipe | io::ErrorKind::ConnectionReset | io::ErrorKind::UnexpectedEof
+    )
+}
+
+#[cfg(test)]
+mod lost_tests {
+    use super::*;
+    use wayland_client::backend::WaylandError;
+
+    #[test]
+    fn a_hang_up_is_the_session_ending() {
+        for kind in [io::ErrorKind::BrokenPipe, io::ErrorKind::ConnectionReset] {
+            assert!(LostConnection::from(WaylandError::Io(kind.into())).gone);
+        }
+        assert!(
+            !LostConnection::from(WaylandError::Io(io::ErrorKind::PermissionDenied.into())).gone
+        );
     }
 }
