@@ -7,7 +7,7 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.3.80] - 2026-12-06
+## [0.3.78] - 2026-12-06
 
 Every app in the app menu has a right-click menu.
 
@@ -15,6 +15,20 @@ Every app in the app menu has a right-click menu.
 
 - **A right-click menu for every app in the app menu.** Right-click an app (or press Shift+F10 or the Menu key on the one picked) for: **Open**; the app's own actions, such as a browser's New Private Window; the actions other apps add for it; **Add to favourites** or **Remove from favourites** (favourites are the apps pinned to the bar); and **Uninstall…**. The same menu is on apps in look=see>do_'s results. Arrow keys, Enter and Esc work in it.
 - **Uninstall… goes the safe way.** For an app from a package, uQ opens bindaru at that package, and bindaru shows what goes with it and asks before anything is removed. For a Flatpak, the menu asks "Uninstall Paint Studio? Its settings and files stay." and then removes it (Flatpak asks for a password when it was installed for every user). uQ's own apps (uQ Settings and the rest of uq, Bindle, bindaru) don't offer Uninstall…, and neither do launchers you made yourself.
+
+## [0.3.77] - 2026-12-06
+
+Esc closes any popup window, floating windows without a close button get one, and Windows drives use the new NTFS driver.
+
+### Added
+
+- **Esc closes popup windows, and every floating window gets a way to close.** Esc still goes to the app first, so a dialog that closes itself on Esc does just that. If the app leaves its popup (a dialog, or another window of an app that already has one) open, a hint says "Press Esc again to close", and a second Esc within a moment closes it, the way its own close button would. An Esc that the app used for something else, closing a menu or list inside the dialog, never closes the dialog. Terminals, games, video and anything under the launcher or a drop-down terminal are left alone. Settings › Shell › Windows has "A second Esc closes it" (the default), "Close it at once" and "Leave it to the app".
+- **uQ's own close button on floating windows that have none.** Hyprland draws no title bars, so Qt and KDE dialogs, uQ's own apps, terminals and X11 apps had no X when floating. uQ now puts a small round close button in their top-right corner; apps that draw their own (GTK, Firefox, Chromium and Electron apps, Telegram, Steam) are left as they are. It can be turned off in Settings › Shell › Windows. A new live check on Hyprland presses real keys and clicks the button.
+
+### Changed
+
+- **Windows (NTFS) drives open with the kernel's new NTFS driver.** Linux 7.1 added a new built-in NTFS driver, and Arch builds it. uQ now asks the disk service to try it before the older ntfs3 driver, for every file manager. The difference matters for a drive Windows left hibernated or with Fast Startup on: the new driver opens it read-only, so nothing Windows still holds is lost, while ntfs3 opened it for writing. On kernels without the new driver, ntfs3 is used as before. Tested on Arch's 7.3 kernel with real NTFS, exFAT and FAT images.
+- uQ now suggests `ntfsprogs`, `exfatprogs` and `dosfstools` (format, rename and check NTFS, exFAT and FAT32 drives) and `udisks2`. Arch moved mkfs.ntfs and ntfsfix out of `ntfs-3g` into `ntfsprogs`.
 
 ## [0.3.76] - 2026-12-06
 

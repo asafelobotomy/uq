@@ -1,0 +1,11 @@
+# uQ: how the disk service (UDisks2) opens Windows (NTFS) drives, for every app that asks it to
+# (uQportal, Dolphin, Nautilus, udiskie…). /etc/udisks2/mount_options.conf stays yours.
+#
+# The kernel has two NTFS drivers. "ntfs" (Linux 7.1 on; Arch builds it) opens a drive that
+# Windows left hibernated or with Fast Startup on read-only, so nothing Windows still holds in
+# memory is lost; "ntfs3" opens such a drive for writing. UDisks2 tries ntfs3 first, so uQ puts
+# "ntfs" first. Kernels without it fall through to ntfs3. Both get uid/gid and windows_names
+# (no names Windows can't open) from UDisks2's own defaults.
+# With ntfs-3g installed, its mount.ntfs takes the "ntfs" name: drives then open through FUSE,
+# which is slower but also refuses to write to a hibernated drive. ntfsprogs alone doesn't do that.
+SUBSYSTEM=="block", ENV{ID_FS_TYPE}=="ntfs", ENV{UDISKS_MOUNT_OPTIONS_NTFS_DRIVERS}="ntfs,ntfs3"

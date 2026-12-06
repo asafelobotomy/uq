@@ -67,7 +67,8 @@ pub(crate) fn hostile_rules_run_as_one_call_each() {
     let base_window_rules = base.matches("hl.window_rule(").count();
     assert_eq!(
         count("hl.window_rule"),
-        hostile.window.len() + base_window_rules,
+        // + the modal-dialog tag rule of the Esc hook (esc.lua).
+        hostile.window.len() + base_window_rules + 1,
         "{text}"
     );
     assert_eq!(
@@ -125,10 +126,11 @@ pub(crate) fn app_rules_run_as_one_call_each() {
         String::from_utf8_lossy(&out.stderr)
     );
     let count = |name: &str| text.lines().filter(|l| *l == name).count();
-    // Three from the rendered config, the rest from base.lua (password prompts, uqportal).
+    // Three from the rendered config and the Esc hook's modal tag, the rest from base.lua
+    // (password prompts, uqportal).
     assert_eq!(
         count("hl.window_rule"),
-        rules().window.len() + 3 + base_rules("hl.window_rule("),
+        rules().window.len() + 3 + 1 + base_rules("hl.window_rule("),
         "{text}"
     );
     assert!(!text.contains("hl.exec_cmd:x"), "{text}");

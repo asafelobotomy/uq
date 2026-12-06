@@ -39,6 +39,11 @@ pub fn emit_binds(kb: &Keybinds) -> String {
     out
 }
 
+/// Esc closes popup windows: the modal-dialog tag rule, `uq.esc()` and its bind on Escape, which
+/// leaves the key to the app as well (`non_consuming`). Not a shortcut of the table: the shell
+/// decides what a press does (`shell.esc_close`, shell/windows/WindowButtons.qml).
+pub const ESC_CLOSE: &str = include_str!("esc.lua");
+
 /// The two lines that go before a mouse bind's own: one tells the shell the button went down, the
 /// other that it came up. Both leave the click to the bind (`non_consuming`); the release one
 /// ignores modifiers, since Super may be let go before the button. They are what lets the shell
