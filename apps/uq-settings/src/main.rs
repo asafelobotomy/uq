@@ -15,6 +15,7 @@ use clap::Parser;
 mod about_model;
 mod app;
 mod appearance_model;
+mod background_model;
 mod bluetooth_model;
 mod compat_model;
 mod datetime_model;

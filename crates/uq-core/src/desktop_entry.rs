@@ -124,6 +124,9 @@ pub struct Entry {
     pub uq_override: bool,
     pub uq_source: Option<String>,
     pub uq_autostart: bool,
+    /// The app id in `X-XDP-Autostart` (the Background portal wrote the file) or `X-Flatpak`
+    /// (a Flatpak app's own autostart file): the app asked to start at login.
+    pub asked_by: Option<String>,
     /// `MimeType`: the file types the app opens.
     pub mime_types: Vec<String>,
 }
@@ -166,6 +169,7 @@ pub fn read_entry(text: &str) -> Entry {
             "X-uQ-Override" => e.uq_override = b,
             "X-uQ-Source" => e.uq_source = s(),
             "X-uQ-Autostart" => e.uq_autostart = b,
+            "X-XDP-Autostart" | "X-Flatpak" if !v.is_empty() => e.asked_by = s(),
             "MimeType" => e.mime_types = split_list(v),
             _ => {}
         }

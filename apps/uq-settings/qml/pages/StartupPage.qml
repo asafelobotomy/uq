@@ -296,6 +296,11 @@ SettingsPage {
         iconName: "preferences-system-services"
     }
 
+    BackgroundTab {
+        title: "Background"
+        iconName: "system-run"
+    }
+
     EnvironmentTab {
         title: "Environment"
         iconName: "code-variable"
