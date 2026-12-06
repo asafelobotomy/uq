@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.76] - 2026-12-06
+
+The lock screen can't quietly stop locking, comes back after a crash, and stops trying fingerprints after repeated misses.
+
 ### Security
 
 - **The lock screen can no longer quietly stop locking.** When another locker (such as hyprlock) took over the lock, Hyprland 0.57 doesn't tell uQ's lock screen, so it kept running with no lock. Its service still looked active, so every later lock (Super+L, idle, lid close, sleep) did nothing until the next login. Now uQ checks three seconds after every lock request that the session is really locked. If the lock screen is running without a lock, uQ restarts it. If the session is still open after that, or the lock screen can't run at all (the service failed, was skipped or is missing), hyprlock locks instead. Without hyprlock, a critical notification says the screen didn't lock (problem LOCK-001), not just a line in the log. The lock screen also starts over by itself when its lock ends without an unlock, or when the compositor doesn't confirm it within 15 seconds.
