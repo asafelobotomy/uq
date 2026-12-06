@@ -68,6 +68,7 @@ pkgbase = uq
 	optdepends = dosfstools: format, rename and check FAT32 drives
 	optdepends = uqportal: uQ-themed file picker and Open with dialog for Firefox, Brave, Electron and Flatpak apps
 	optdepends = greetd: the uQ login screen (run0 uqctl greeter enable)
+	optdepends = uq-wallpapers: the uQ wallpaper collection (CC0), with time-of-day and season slideshows
 	optdepends = networkmanager-openvpn: OpenVPN connections on the Network settings page
 	optdepends = sound-theme-freedesktop: sounds for names uQ's own sound packs leave out
 	optdepends = libcanberra: event sounds in GTK and other apps that follow the sound theme

@@ -81,7 +81,7 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
     ),
 ];
 
-pub(crate) static WALLPAPER_SETTINGS: [SearchEntry; 6] = [
+pub(crate) static WALLPAPER_SETTINGS: [SearchEntry; 11] = [
     entry(
         "wallpaper-display",
         "Wallpaper display",
@@ -111,6 +111,52 @@ pub(crate) static WALLPAPER_SETTINGS: [SearchEntry; 6] = [
         "wallpaper-color",
         "Background colour",
         &["color", "solid", "fallback", "backdrop"],
+    ),
+    entry(
+        "wallpaper-collection",
+        "uQ's wallpapers",
+        &[
+            "collection",
+            "gallery",
+            "free wallpapers",
+            "cc0",
+            "pictures",
+            "photos",
+            "paintings",
+        ],
+    ),
+    entry(
+        "wallpaper-shuffle",
+        "Shuffle the slideshow",
+        &["random", "order", "slideshow"],
+    ),
+    entry(
+        "wallpaper-timer",
+        "Change the wallpaper on a timer",
+        &["interval", "slideshow", "rotate"],
+    ),
+    entry(
+        "wallpaper-change-on",
+        "Change the wallpaper at login, waking or locking",
+        &["login", "wake", "resume", "lock", "events"],
+    ),
+    entry(
+        "wallpaper-presets",
+        "Wallpaper rules",
+        &[
+            "time of day",
+            "seasons",
+            "dates",
+            "schedule",
+            "dark",
+            "light",
+            "battery",
+            "night",
+            "morning",
+            "evening",
+            "weekend",
+            "do not disturb",
+        ],
     ),
 ];
 

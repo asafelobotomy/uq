@@ -1,0 +1,11 @@
+pkgbase = uq-wallpapers
+	pkgdesc = uQ's wallpaper collection: CC0 photos and paintings with time-of-day and season slideshows
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/asafelobotomy/uq
+	arch = any
+	license = CC0-1.0
+	source = https://github.com/asafelobotomy/uq/releases/download/wallpapers-1.0.0/uq-wallpapers-1.0.0.tar
+	sha256sums = 4692d1fde7cd040e60bfd3788ca34c10a80ae2465c8238192878f4da35ba106a
+
+pkgname = uq-wallpapers

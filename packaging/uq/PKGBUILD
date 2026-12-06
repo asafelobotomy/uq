@@ -48,6 +48,7 @@ optdepends=(
   'dosfstools: format, rename and check FAT32 drives'
   'uqportal: uQ-themed file picker and Open with dialog for Firefox, Brave, Electron and Flatpak apps'
   'greetd: the uQ login screen (run0 uqctl greeter enable)'
+  'uq-wallpapers: the uQ wallpaper collection (CC0), with time-of-day and season slideshows'
   'networkmanager-openvpn: OpenVPN connections on the Network settings page'
   'sound-theme-freedesktop: sounds for names uQ'"'"'s own sound packs leave out'
   'libcanberra: event sounds in GTK and other apps that follow the sound theme'

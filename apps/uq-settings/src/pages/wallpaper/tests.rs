@@ -1,7 +1,7 @@
 use super::*;
 use crate::pages::fake_uqd;
 use crate::pages::runner::{Outcome, run};
-use uq_core::settings::WallpaperEntry;
+use uq_core::settings::{WallpaperEntry, WallpaperRule};
 use uq_core::state::State;
 use uq_core::test_bus::{connect, private_bus};
 
@@ -148,6 +148,29 @@ fn missing_image_is_reported() {
         p["DP-2"],
         format!("The folder has no readable images: {}", empty.display())
     );
+
+    // A rule's picture is checked too, after the entry's own, and named.
+    let mut ruled = entry(Some(&good), None);
+    ruled.rules = vec![
+        WallpaperRule {
+            state: Some("dark".into()),
+            folder: Some(pics.clone()),
+            ..WallpaperRule::default()
+        },
+        WallpaperRule {
+            name: Some("Nights".into()),
+            state: Some("dark".into()),
+            image: Some(gone.clone()),
+            ..WallpaperRule::default()
+        },
+    ];
+    let w = Wallpaper {
+        outputs: BTreeMap::from([("*".into(), ruled)]),
+    };
+    assert_eq!(
+        problems(&w)["*"],
+        format!("Nights: The image can't be read: {}", gone.display())
+    );
 }
 
 #[test]
@@ -196,7 +219,9 @@ async fn a_stalled_scan_still_delivers_the_outcome() {
     assert!(started.elapsed() < Duration::from_secs(2));
     assert_eq!(
         out.error.as_deref(),
-        Some("invalid value for wallpaper.outputs.DP-1.interval: must be between 10 and 86400"),
+        Some(
+            "invalid value for wallpaper.outputs.DP-1.interval: must be 0 (no timer) or between 10 and 86400"
+        ),
         "a refused write's message still arrives"
     );
     assert_eq!(out.state["problemsSkipped"], true);
@@ -316,7 +341,9 @@ async fn error_restores_state() {
     let out = run(&r.state, set("DP-1", json!({"fit": "fill", "interval": 5}))).await;
     assert_eq!(
         out.error.as_deref(),
-        Some("invalid value for wallpaper.outputs.DP-1.interval: must be between 10 and 86400")
+        Some(
+            "invalid value for wallpaper.outputs.DP-1.interval: must be 0 (no timer) or between 10 and 86400"
+        )
     );
     assert_eq!(out.state, before);
 }
@@ -342,7 +369,10 @@ async fn every_field_round_trips() {
     let rig = rig(json!({})).await;
     let image = json!({"image": "/usr/share/b.png", "fit": "tile", "interval": 600,
                        "color": "#102030"});
-    let folder = json!({"folder": "/usr/share/pics", "fit": "center", "interval": 45});
+    let folder = json!({"folder": "/usr/share/pics", "fit": "center", "interval": 45,
+                        "shuffle": true, "change_on": ["wake"],
+                        "rules": [{"name": "Nights", "time_from": "21:00", "time_to": "06:00",
+                                   "folder": "/usr/share/night"}]});
     for op in [
         set("*", image.clone()),
         set("DP-1", folder.clone()),
@@ -370,7 +400,34 @@ async fn every_field_round_trips() {
     assert_eq!(
         outputs["DP-1"],
         json!({"folder": "/usr/share/pics", "fit": "center",
-                                       "interval": 45})
+                                       "interval": 45, "shuffle": true, "change_on": ["wake"],
+                                       "rules": [{"name": "Nights", "time_from": "21:00",
+                                                  "time_to": "06:00",
+                                                  "folder": "/usr/share/night"}]})
     );
     assert!(outputs.get("HDMI-A-1").is_none(), "{outputs}");
+}
+
+#[test]
+fn collection_and_presets_need_the_collection() {
+    let d = tempfile::tempdir().unwrap();
+    assert_eq!(collection_json(d.path()), "{}");
+    assert_eq!(presets_json(d.path()), "[]");
+    std::fs::write(
+        d.path().join("collection.json"),
+        json!({"version": 1, "collections": [{"id": "night", "name": "Night"}],
+               "pictures": [{"id": "a", "title": "A", "author": "X", "source": "https://e/a",
+                             "license": "CC0 1.0", "file": "all/a.jpg", "thumb": "thumbs/a.jpg",
+                             "collections": ["night"]}]})
+        .to_string(),
+    )
+    .unwrap();
+    let c: Value = serde_json::from_str(&collection_json(d.path())).unwrap();
+    assert_eq!(
+        c["pictures"][0]["file"],
+        json!(d.path().join("all/a.jpg").to_str().unwrap())
+    );
+    let p: Value = serde_json::from_str(&presets_json(d.path())).unwrap();
+    assert_eq!(p[0]["id"], "time-of-day");
+    assert_eq!(p[0]["rules"].as_array().unwrap().len(), 4);
 }

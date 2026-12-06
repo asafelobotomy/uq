@@ -1,5 +1,7 @@
 // Wallpaper: an image or a folder slideshow, how it fits, and the background colour, for all
-// displays or for one (picked from a row of display chips), beside a large preview. Everything is read from and written to uqd through WallpaperModel; a
+// displays or for one (picked from a row of display chips), beside a large preview; uQ's own
+// collection (Collection tab); and how a slideshow changes and the rules that swap the picture
+// (Changes tab). Everything is read from and written to uqd through WallpaperModel; a
 // refused change shows uqd's message and the controls go back to the last good value.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -7,6 +9,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
+import "wallpaper"
 
 SettingsPage {
     id: page
@@ -103,106 +106,9 @@ SettingsPage {
             id: wallCard
             wide: true
 
-            // The displays as chips: All displays, the connected screens, then saved ones that
-            // aren't connected (dimmed). A dot marks a display with a wallpaper of its own.
-            SettingRow {
-                settingId: "wallpaper-display"
-                highlight: App.highlight
-                enabled: page.ready
-                wideControls: true
-                Layout.fillWidth: true
-
-                RowLayout {
-                    id: displayBox
-                    objectName: "displayBox"
-                    spacing: Kirigami.Units.smallSpacing
-                    Layout.fillWidth: true
-                    Accessible.role: Accessible.Grouping
-                    Accessible.name: "Display"
-
-                    QQC2.ButtonGroup {
-                        id: displayGroup
-                    }
-                    Repeater {
-                        model: page.displays
-                        QQC2.Button {
-                            required property var modelData
-                            objectName: "display-" + modelData.name
-                            checkable: true
-                            checked: page.selected === modelData.name
-                            QQC2.ButtonGroup.group: displayGroup
-                            opacity: modelData.connected ? 1 : 0.6
-                            Accessible.name: modelData.title + (modelData.connected ? "" : ", not connected") + (modelData.own ? ", own wallpaper" : "")
-                            QQC2.ToolTip.visible: hovered && (modelData.own || !modelData.connected)
-                            QQC2.ToolTip.text: !modelData.connected ? "Not connected" : "Has its own wallpaper"
-                            contentItem: RowLayout {
-                                spacing: Kirigami.Units.smallSpacing
-                                Kirigami.Icon {
-                                    source: modelData.name === "*" ? "view-grid" : "monitor"
-                                    implicitWidth: Kirigami.Units.iconSizes.small
-                                    implicitHeight: Kirigami.Units.iconSizes.small
-                                    Accessible.ignored: true
-                                }
-                                UqLabel {
-                                    text: modelData.title
-                                    font.bold: page.selected === modelData.name
-                                }
-                                Rectangle {
-                                    visible: modelData.own
-                                    implicitWidth: Kirigami.Units.smallSpacing * 2
-                                    implicitHeight: implicitWidth
-                                    radius: implicitWidth / 2
-                                    color: Kirigami.Theme.highlightColor
-                                }
-                            }
-                            onClicked: {
-                                page.selected = modelData.name;
-                                checked = Qt.binding(() => page.selected === modelData.name);
-                            }
-                        }
-                    }
-                    Item {
-                        Layout.fillWidth: true
-                    }
-                    QQC2.Button {
-                        objectName: "removeEntry"
-                        visible: page.hasOwn
-                        enabled: page.ready
-                        Accessible.name: page.selected === "*" ? "Remove the wallpaper" : "Use the All displays wallpaper"
-                        contentItem: RowLayout {
-                            spacing: Kirigami.Units.smallSpacing
-                            Kirigami.Icon {
-                                source: page.selected === "*" ? "edit-delete" : "edit-undo"
-                                implicitWidth: Kirigami.Units.iconSizes.small
-                                implicitHeight: Kirigami.Units.iconSizes.small
-                                Accessible.ignored: true
-                            }
-                            UqLabel {
-                                text: page.selected === "*" ? "Remove the wallpaper" : "Use the All displays wallpaper"
-                            }
-                        }
-                        onClicked: wm.clearEntry(page.selected)
-                    }
-                }
-            }
-            RowLayout {
-                visible: page.selected !== "*" && !page.hasOwn
-                spacing: Kirigami.Units.smallSpacing
-                Layout.fillWidth: true
-                Layout.leftMargin: Kirigami.Units.largeSpacing
-                Kirigami.Icon {
-                    source: "documentinfo"
-                    implicitWidth: Kirigami.Units.iconSizes.small
-                    implicitHeight: Kirigami.Units.iconSizes.small
-                    Accessible.ignored: true
-                }
-                UqLabel {
-                    objectName: "inheritNote"
-                    text: page.outputs["*"] ? "Shows the All displays wallpaper. A change here gives it its own." : "No wallpaper of its own yet. A change here gives it one."
-                    wrapMode: Text.Wrap
-                    opacity: 0.7
-                    Layout.fillWidth: true
-                }
+            DisplayPicker {
+                wallPage: page
+                wallModel: wm
             }
 
             WallpaperEntryEditor {
@@ -221,5 +127,15 @@ SettingsPage {
                 Layout.topMargin: Kirigami.Units.smallSpacing
             }
         }
+    }
+
+    CollectionTab {
+        wallPage: page
+        wallModel: wm
+    }
+
+    ChangesTab {
+        wallPage: page
+        wallModel: wm
     }
 }
