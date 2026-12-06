@@ -4,7 +4,7 @@
 # pkgver is the Cargo.toml version with '-rc.N' written 'rcN' (pacman forbids '-');
 # scripts/bump-version.sh keeps them in step.
 pkgname=uq
-pkgver=0.3.74
+pkgver=0.3.75
 pkgrel=1
 _tag=${pkgver/rc/-rc.}
 # The uq-hyprland-pin this release's config/hypr/base.lua is tested with: equal to
@@ -163,6 +163,10 @@ package() {
   install -Dm755 target/release/uq-settings "$pkgdir/usr/bin/uq-settings"
   install -Dm644 packaging/org.uq.Settings.desktop "$pkgdir/usr/share/applications/org.uq.Settings.desktop"
   install -Dm644 packaging/dbus/org.uq.Settings1.service "$pkgdir/usr/share/dbus-1/services/org.uq.Settings1.service"
+  # uqd's Background portal backend: apps asking to start at login or run in the background.
+  install -Dm644 packaging/portal/uqd.portal "$pkgdir/usr/share/xdg-desktop-portal/portals/uqd.portal"
+  install -Dm644 packaging/dbus/org.freedesktop.impl.portal.desktop.uqd.service \
+    "$pkgdir/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.uqd.service"
   # uq-settings-helper: uQ's only root-side code. D-Bus-activated on the system bus, hardened
   # by its systemd unit, and every method checks its own polkit action before it writes.
   install -Dm755 target/release/uq-settings-helper "$pkgdir/usr/lib/uq/uq-settings-helper"
