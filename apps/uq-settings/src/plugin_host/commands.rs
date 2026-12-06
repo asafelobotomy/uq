@@ -120,7 +120,10 @@ impl PluginHost {
         id
     }
 
-    /// Hold `pending` and show the question (and the plan, "" for none).
+    /// Hold `pending` and show the question (and the plan, "" for none). The question is
+    /// queued, as `deliver` is: asked from inside `runCommand`, an emit there and then would reach
+    /// the page before it has the request id `runCommand` returns, so the page would drop it and
+    /// the command would wait for an answer for ever.
     pub(super) fn ask(
         mut self: Pin<&mut Self>,
         id: i32,
@@ -130,7 +133,11 @@ impl PluginHost {
     ) {
         let page = QString::from(&pending.page);
         self.as_mut().rust_mut().pending.insert(id, pending);
-        self.confirm_requested(id, page, QString::from(text), QString::from(plan_json));
+        let text = QString::from(text);
+        let plan = QString::from(plan_json);
+        let _ = self
+            .qt_thread()
+            .queue(move |host| host.confirm_requested(id, page, text, plan));
     }
 
     pub(crate) fn answer(mut self: Pin<&mut Self>, request: i32, confirmed: bool) {
