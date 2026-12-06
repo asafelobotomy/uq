@@ -15,6 +15,7 @@ use std::fs::OpenOptions;
 use std::io::Read;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
+mod asked;
 mod copies;
 pub use copies::*;
 
@@ -57,6 +58,9 @@ pub struct Found {
 pub enum Source {
     System,
     Yours,
+    /// A file in the user's folder that an app asked for through the Background portal (or a
+    /// Flatpak app's own): `X-XDP-Autostart` or `X-Flatpak`.
+    App,
     Added,
 }
 
@@ -300,6 +304,7 @@ fn resolve_found(
     f: &Found,
     state: &Autostart,
     compat: &Compat,
+    apps: asked::Apps,
     exists: &dyn Fn(&str) -> bool,
 ) -> Option<Resolved> {
     let stem = f.id.strip_suffix(".desktop").unwrap_or(&f.id);
@@ -326,11 +331,21 @@ fn resolve_found(
         }
     };
     let e = read_entry(text);
+    let source = match source {
+        Source::Yours if asked::asked_id(&e).is_some() => Source::App,
+        s => s,
+    };
+    // An app's request names the app; its own installed file gives the icon and, when the
+    // request carried no command, the way to start it.
+    let own = (source == Source::App)
+        .then(|| asked::own_entry(&e, apps))
+        .flatten();
+    let icon = icon_of(&e).or_else(|| own.as_ref().and_then(|(_, o)| icon_of(o)));
     let choice = state.choice(&f.id);
     let row = Row {
         id: f.id.clone(),
         name: clean_display(e.name.as_deref().unwrap_or(stem), MAX_NAME_CHARS),
-        icon: icon_of(&e),
+        icon,
         source,
         enabled: choice
             .and_then(|c| c.enabled)
@@ -342,10 +357,27 @@ fn resolve_found(
         retry: state.retry,
     };
     let hidden = match source {
-        Source::Yours => HIDDEN_YOURS,
+        Source::Yours | Source::App => HIDDEN_YOURS,
         _ => HIDDEN_SYSTEM,
     };
-    let checked = check_entry(&e, path, hidden, true, exists);
+    let checked = match (source, &own) {
+        (Source::App, _) if e.exec.is_none() && !e.hidden => {
+            match (asked::activation_argv(&e), own) {
+                (Some(argv), _) => check_entry(&e, path, hidden, true, exists).or_else(|why| {
+                    if why == UNREADABLE {
+                        Ok((argv, None))
+                    } else {
+                        Err(why)
+                    }
+                }),
+                (None, Some((own_path, own_e))) => {
+                    check_entry(&own_e, &own_path, NOT_INSTALLED, false, exists)
+                }
+                (None, None) => Err(NOT_INSTALLED),
+            }
+        }
+        _ => check_entry(&e, path, hidden, true, exists),
+    };
     Some(row.finish(checked, Some(&f.id), compat))
 }
 
@@ -397,7 +429,7 @@ pub fn resolve(
 ) -> Vec<Resolved> {
     let mut rows: Vec<Resolved> = found
         .iter()
-        .filter_map(|f| resolve_found(f, state, compat, exists))
+        .filter_map(|f| resolve_found(f, state, compat, apps, exists))
         .chain(
             state
                 .added

@@ -125,6 +125,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !dev {
         tokio::spawn(uqd::portal::check(conn.clone()));
     }
+    // Apps asking to start at login or run in the background go through the Background portal,
+    // which xdg-desktop-portal only offers with a backend (background.rs).
+    if !dev {
+        let iface = uqd::background::BackgroundIface::new(
+            Arc::new(HyprSocket::from_env()),
+            Arc::new(SessionNotifier::new(conn.clone())),
+        );
+        uqd::background::serve(&conn, iface, HyprSocket::from_env().event_path()).await;
+    }
     // Screens may have changed while uqd was stopped: match once, then follow the events.
     shared.lock().await.outputs_changed(false).await;
     if let Some(path) = HyprSocket::from_env().event_path() {

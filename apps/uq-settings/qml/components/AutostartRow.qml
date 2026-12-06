@@ -28,6 +28,8 @@ ColumnLayout {
             return "From the system";
         case "yours":
             return "Yours";
+        case "app":
+            return "The app asked to start at login";
         case "added":
             return "Added in uQ";
         default:

@@ -61,8 +61,14 @@ fi
 # Failures are kept where they survive greetd restarting this script (one timestamp per line).
 mkdir -p "$state_dir" 2>/dev/null
 if [ ! -w "$state_dir" ]; then
+    # Only a folder of our own: under a shared /tmp another account could have made it (or a link
+    # by that name) first, and then decide when the text greeter takes over.
     state_dir="${XDG_RUNTIME_DIR:-/tmp}/uq-greeter"
-    mkdir -p -m 700 "$state_dir" 2>/dev/null
+    mkdir -m 700 "$state_dir" 2>/dev/null
+    if [ -L "$state_dir" ] || [ ! -d "$state_dir" ] || [ ! -O "$state_dir" ] || [ ! -w "$state_dir" ]; then
+        state_dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/uq-greeter-state.XXXXXX") ||
+            { say "no private folder for the failure count; using agreety"; exec "$agreety" --cmd "$session_cmd"; }
+    fi
 fi
 failures="$state_dir/failures"
 

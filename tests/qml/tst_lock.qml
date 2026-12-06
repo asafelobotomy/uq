@@ -181,4 +181,41 @@ TestCase {
         compare(r.secure, false);
         compare(r.earlySecureAt, -1);
     }
+
+    // --- uq-lock's own guard and the shell's landing check ---
+    function test_lock_lost() {
+        verify(L.lockLost(false, false));
+        verify(!L.lockLost(false, true));
+        verify(!L.lockLost(true, false));
+        verify(!L.lockLost(true, true));
+        verify(L.LOST_EXIT !== 0);
+        verify(L.SECURE_TIMEOUT_MS > 5000);
+    }
+
+    function test_land_decision() {
+        compare(L.landDecision(true, true, 0), "none");
+        compare(L.landDecision(true, false, 3), "none");
+        compare(L.landDecision(false, false, 0), "fallback");
+        // Running without a lock: restart once, then hyprlock.
+        compare(L.landDecision(false, true, 0), "restart");
+        compare(L.landDecision(false, true, undefined), "restart");
+        compare(L.landDecision(false, true, 1), "fallback");
+        compare(L.landDecision(false, true, 2), "fallback");
+        // Checked well before logind's default 5 s sleep delay runs out.
+        verify(L.LAND_CHECK_MS < 4500);
+    }
+
+    function test_fprint_cap() {
+        verify(L.fprintMiss("Failed"));
+        verify(L.fprintMiss("MaxTries"));
+        // A timeout or a missing reader is no wrong finger.
+        verify(!L.fprintMiss("Error"));
+        verify(!L.fprintMiss("Success"));
+        verify(!L.fprintMiss("Unknown"));
+        verify(!L.fprintExhausted(0));
+        verify(!L.fprintExhausted(L.FPRINT_MAX_ROUNDS - 1));
+        verify(L.fprintExhausted(L.FPRINT_MAX_ROUNDS));
+        compare(L.FPRINT_MAX_ROUNDS, 3);
+        verify(L.FPRINT_OFF_TEXT.indexOf("password") >= 0);
+    }
 }

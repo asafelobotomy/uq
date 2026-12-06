@@ -74,6 +74,37 @@ function iconAllowed(path) {
         && path.slice(ICONS_DIR.length) !== "." && path.slice(ICONS_DIR.length) !== "..";
 }
 
+// Avatars are pictures any local user can set for themselves (AccountsService), decoded by the
+// greeter. Only PNG and JPEG are shown, by their first bytes, so no other image decoder (TIFF,
+// PSD, EXR and the rest from kimageformats) ever runs on the login screen. The check prints
+// each passing path on its own line; anything else falls back to the initial.
+var ICON_CHECK_SCRIPT = 'for f; do h=$(od -An -tx1 -N8 -- "$f" 2>/dev/null | tr -d " \\n"); '
+    + 'case "$h" in 89504e470d0a1a0a|ffd8ff*) printf "%s\\n" "$f";; esac; done';
+
+// The icon paths to check: every user's allowed icon, once.
+function iconsToCheck(users) {
+    var out = [];
+    for (var i = 0; i < (users || []).length; i++) {
+        var p = users[i] && users[i].icon;
+        if (iconAllowed(p) && out.indexOf(p) < 0)
+            out.push(p);
+    }
+    return out;
+}
+
+// `users` with every icon the check didn't pass (ICON_CHECK_SCRIPT's output) cleared.
+function keepCheckedIcons(users, checkOutput) {
+    var ok = String(checkOutput || "").split("\n").filter(iconAllowed);
+    return (users || []).map(function (u) {
+        var c = {};
+        for (var k in u)
+            c[k] = u[k];
+        if (ok.indexOf(c.icon) < 0)
+            c.icon = "";
+        return c;
+    });
+}
+
 // `busctl call … Properties GetAll s org.freedesktop.Accounts.User` → {name, realName, icon,
 // system, locked}, or null when the user name is missing or invalid.
 function parseUserProps(text) {

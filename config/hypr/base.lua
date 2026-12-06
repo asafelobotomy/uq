@@ -70,7 +70,7 @@ hl.on("hyprland.start", function()
     -- KDE's app cache (ksycoca) is rebuilt once the menu is named, so a cache from a session
     -- without it doesn't keep the list empty.
     hl.exec_cmd("command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 --noincremental >/dev/null 2>&1")
-    hl.exec_cmd("test -n \"$UQ_DEV_SESSION\" || { dbus-update-activation-environment --systemd " .. session_env .. "; systemctl --user restart uqd.service; systemctl --user restart uq-shell.service; systemctl --user -q is-enabled scdr-session.service && systemctl --user restart scdr-session.service; }")
+    hl.exec_cmd("test -n \"$UQ_DEV_SESSION\" || { dbus-update-activation-environment --systemd " .. session_env .. "; systemctl --user restart uqd.service; systemctl --user restart uq-shell.service; systemctl --user start uq-lock-guard.service; systemctl --user -q is-enabled scdr-session.service && systemctl --user restart scdr-session.service; }")
 end)
 -- The shell and uqlip are stopped here and waited for (os.execute blocks; exec_cmd doesn't):
 -- Hyprland closes its Wayland socket right after this hook, and a shell that loses its compositor
