@@ -141,6 +141,7 @@ pub const UQ_UNITS: &[&str] = &[
     "uqd.service",
     "uq-shell.service",
     "uq-lock.service",
+    "uq-lock-guard.service",
     "uqlip.service",
     "uqpad.service",
 ];

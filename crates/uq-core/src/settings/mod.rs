@@ -39,8 +39,8 @@ pub use monitors::{
     counts_in_sets, parse_live, stays_visible, valid_mode, valid_output_name, valid_profile_id,
 };
 pub use shell::{
-    BUILTIN_PROVIDERS, DateFormat, EdgeStyle, Islands, ProviderPref, ShellSettings, TempUnit,
-    provider_enabled, provider_order, valid_terminal,
+    BUILTIN_PROVIDERS, DateFormat, EdgeStyle, EscClose, Islands, ProviderPref, ShellSettings,
+    TempUnit, provider_enabled, provider_order, valid_terminal,
 };
 pub use wallpaper::{Fit, Wallpaper, WallpaperEntry};
 mod groups;

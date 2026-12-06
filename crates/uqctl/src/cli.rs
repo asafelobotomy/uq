@@ -172,6 +172,10 @@ pub(crate) enum Cmd {
         #[arg(long, hide = true, value_name = "DIR")]
         root: Option<std::path::PathBuf>,
     },
+    /// The lock screen's safety net (uq-lock-guard.service): locks before sleep and on logind's
+    /// request when the shell is down, and after Hyprland comes back locked from a crash.
+    #[command(hide = true)]
+    LockGuard,
     /// Widgets, settings pages, launcher providers and app actions from other apps.
     Integrations {
         #[command(subcommand)]

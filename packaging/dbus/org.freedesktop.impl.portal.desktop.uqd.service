@@ -1,0 +1,6 @@
+# uqd's Background portal backend (crates/uqd/src/background.rs). uqd runs for the whole uQ
+# session; this lets xdg-desktop-portal start it should it ask first.
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.uqd
+Exec=/bin/false
+SystemdService=uqd.service

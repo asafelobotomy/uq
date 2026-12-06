@@ -25,7 +25,7 @@ pub struct App {
     pub bins: &'static [&'static str],
 }
 
-pub const APPS: [App; 19] = [
+pub const APPS: [App; 20] = [
     App {
         id: "noti-fi",
         name: "noti-fi",
@@ -129,6 +129,14 @@ pub const APPS: [App; 19] = [
         package: "uqword",
         integrations: &["uqword"],
         bins: &["uqword"],
+    },
+    App {
+        id: "uqexec",
+        name: "uQexec",
+        description: "Installs and runs Windows programs, each in a sandbox of its own.",
+        package: "uqexec",
+        integrations: &["uqexec"],
+        bins: &["uqexec"],
     },
     App {
         id: "uqtasks",

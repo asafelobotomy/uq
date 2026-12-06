@@ -108,11 +108,13 @@ fn main() {
         QmlFile::from("qml/pages/rules/TemplateDialog.qml"),
         QmlFile::from("qml/pages/rules/WindowRulesTab.qml"),
         QmlFile::from("qml/pages/ShellPage.qml"),
+        QmlFile::from("qml/pages/shell/WindowsSection.qml"),
         QmlFile::from("qml/pages/StartupPage.qml"),
         QmlFile::from("qml/pages/startup/EnvironmentTab.qml"),
         QmlFile::from("qml/pages/startup/SessionTab.qml"),
         QmlFile::from("qml/pages/startup/ServicesTab.qml"),
         QmlFile::from("qml/pages/startup/ServiceRow.qml"),
+        QmlFile::from("qml/pages/startup/BackgroundTab.qml"),
         QmlFile::from("qml/pages/WallpaperPage.qml"),
         QmlFile::from("qml/pages/PowerPage.qml"),
         QmlFile::from("qml/pages/UsersPage.qml"),
@@ -197,6 +199,7 @@ fn main() {
         "src/bluetooth_model.rs",
         "src/sound_model.rs",
         "src/services_model.rs",
+        "src/background_model.rs",
         "src/printers_model.rs",
     ])
     .cpp_file("cpp/window.cpp")

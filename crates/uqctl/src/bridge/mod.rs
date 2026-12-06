@@ -12,7 +12,7 @@ mod dispatch;
 mod feeds;
 mod files;
 pub(crate) mod launch;
-mod locknotify;
+pub(crate) mod locknotify;
 pub(crate) mod logind;
 pub(crate) mod net;
 mod news;

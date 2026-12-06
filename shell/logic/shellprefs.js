@@ -111,3 +111,9 @@ function clock24FromState(text) {
     }
     return true;
 }
+
+// shell.close_buttons: uQ's close button on floating windows whose app draws none
+// (shell/windows/WindowButtons.qml). On unless set to false.
+function closeButtons(shell) {
+    return !(shell && shell.close_buttons === false);
+}

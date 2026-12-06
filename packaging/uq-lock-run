@@ -7,5 +7,13 @@
 # exec keeps qs as the unit's main PID with its own exit status, so RestartPreventExitStatus=0 still
 # means "unlocked". The grep ends on EOF once qs and its children are gone; the unit's
 # KillMode=control-group stops it with the unit, so nothing outlives the lock.
-# UQ_LOCK_QS replaces the qs binary for tests/shell/lock_wrapper.sh only.
-exec "${UQ_LOCK_QS:-/usr/bin/qs}" -p /usr/share/uq/lock > >(grep --line-buffered -v 'quickshell\.service\.pam') 2>&1
+#
+# First it makes sure Hyprland lets this lock take over a lock whose client died
+# (misc:allow_session_lock_restore). uQ's config sets it, but a Hyprland that start-hyprland
+# brought back locked after a crash runs in safe mode without that config, and would refuse the
+# lock: the screen stayed on Hyprland's "lock missing" page with no way to unlock but a TTY.
+# Same user as the compositor; it only lets a lock in, never out.
+# UQ_LOCK_QS, UQ_LOCK_HYPRCTL and UQ_LOCK_CONFIG replace the qs binary, hyprctl and the lock
+# config for tests only (tests/shell/lock_wrapper.sh, scripts/lock/driver.py).
+"${UQ_LOCK_HYPRCTL:-hyprctl}" eval 'hl.config({ misc = { allow_session_lock_restore = true } })' >/dev/null 2>&1
+exec "${UQ_LOCK_QS:-/usr/bin/qs}" -p "${UQ_LOCK_CONFIG:-/usr/share/uq/lock}" > >(grep --line-buffered -v 'quickshell\.service\.pam') 2>&1

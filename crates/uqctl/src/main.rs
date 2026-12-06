@@ -8,6 +8,7 @@ mod greeter_cmd;
 mod integrations;
 mod keys_cmd;
 mod launch_cmd;
+mod lockguard;
 mod pad_cmd;
 mod profile_cmd;
 mod render_themes;
@@ -114,6 +115,9 @@ async fn main() -> ExitCode {
     if let Cmd::Greeter { cmd } = &cli.cmd {
         // Local files and systemctl only: no uqd.
         return greeter_cmd::main(cmd);
+    }
+    if let Cmd::LockGuard = cli.cmd {
+        return lockguard::main().await;
     }
     if let Cmd::RenderThemes(args) = cli.cmd {
         return render_themes::main(&args);
