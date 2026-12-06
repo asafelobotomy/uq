@@ -89,6 +89,18 @@ fn check_focus(core: &mut Core<Wayland, Session>) {
     core.focus(window, holds);
 }
 
+/// The Wayland connection stopped. A hang-up is the end of the session (logout, shutdown): stop
+/// quietly with exit 0, so systemd neither restarts uqpad nor marks it failed and Settings ›
+/// Problems doesn't list it. Anything else is PAD-001.
+fn session_over(e: uqpad::wl::LostConnection) -> Result<(), String> {
+    if e.gone {
+        tracing::info!("stopping: the compositor has gone ({})", e.message);
+        Ok(())
+    } else {
+        Err(format!("the compositor connection failed: {}", e.message))
+    }
+}
+
 fn daemon() -> Result<(), String> {
     let wayland = Wayland::connect()?;
     let session = Hypr::from_env().map_or(Session::Other(NoCompositor), Session::Hypr);
@@ -112,9 +124,9 @@ fn daemon() -> Result<(), String> {
     let mut pad_events = Vec::new();
     let mut watching = 0;
     loop {
-        core.sink
-            .flush()
-            .map_err(|e| format!("the compositor went away: {e}"))?;
+        if let Err(e) = core.sink.flush() {
+            return session_over(e);
+        }
         let outbox = std::mem::take(&mut core.outbox);
         clients.broadcast(&outbox);
 
@@ -133,10 +145,10 @@ fn daemon() -> Result<(), String> {
         fds.extend(clients.fds());
         let ready = poll(&fds, timeout);
 
-        if ready.contains(&core.sink.fd()) {
-            core.sink
-                .read()
-                .map_err(|e| format!("the compositor went away: {e}"))?;
+        if ready.contains(&core.sink.fd())
+            && let Err(e) = core.sink.read()
+        {
+            return session_over(e);
         }
         if pads.notify_fd().is_some_and(|fd| ready.contains(&fd)) {
             pads.drain_notify();
@@ -166,7 +178,9 @@ fn daemon() -> Result<(), String> {
             loop {
                 match ev.read(&mut buf) {
                     Ok(0) => {
-                        return Err("Hyprland closed its event socket".into());
+                        // Hyprland is exiting: the session is over, not a fault.
+                        tracing::info!("stopping: Hyprland closed its event socket");
+                        return Ok(());
                     }
                     Ok(n) => focus_moved |= hypr::focus_event(&String::from_utf8_lossy(&buf[..n])),
                     Err(_) => break,

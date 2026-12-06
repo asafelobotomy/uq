@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.80] - 2026-12-06
+
+Logging out no longer leaves a problem behind in Settings › Problems.
+
+### Fixed
+
+- **Controller support no longer "fails" at every logout.** When Hyprland closed, uqpad logged PAD-001 ("Controller support stopped") as an error and exited with a failure, so systemd marked it failed and Settings › Problems listed it after each logout or shutdown. The compositor hanging up is the session ending: uqpad now stops quietly with an info line and exit 0. A broken connection while the session runs is still PAD-001.
+
 ## [0.3.79] - 2026-12-06
 
 The keyboard starts where you type in popups and dialogs, and F12 opens kyko's drop-down reliably.

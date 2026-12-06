@@ -286,7 +286,7 @@ fix = "Run `systemctl --user restart uqlip`. Hyprland must support the data-cont
 id = "PAD-001"
 severity = "error"
 title = "Controller support stopped"
-means = "uqpad couldn't start or lost the compositor, so game controllers don't drive the desktop and the on-screen keyboard can't type. systemd starts it again."
+means = "uqpad couldn't start or its connection to the compositor failed while the session was running (it stops quietly when you log out), so game controllers don't drive the desktop and the on-screen keyboard can't type. systemd starts it again."
 fix = "Run `systemctl --user restart uqpad`. The message says what was missing; Hyprland must support the virtual-keyboard and virtual-pointer protocols."
 
 [[code]]
