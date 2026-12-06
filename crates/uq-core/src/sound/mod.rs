@@ -2,12 +2,14 @@
 //! person's choices, finding the file a sound name plays, and playing it.
 
 mod custom;
+mod desktop;
 mod events;
 mod play;
 mod settings;
 mod theme;
 
 pub use custom::{SILENCE, custom_theme_files, write_custom_theme};
+pub use desktop::{gsettings_commands, sounds_on, sync_kdeglobals, with_kde_sounds};
 pub use events::{EVENTS, Event, Group, event};
 pub use play::{PlayError, play_file, volume_factor};
 pub use settings::{

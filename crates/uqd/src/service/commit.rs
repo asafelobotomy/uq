@@ -75,6 +75,9 @@ impl Desktop {
         if old.settings.shell.clock_24h != self.state.settings.shell.clock_24h {
             sync_login_clock(self.state.settings.shell.clock_24h);
         }
+        if old.settings.sounds != self.state.settings.sounds {
+            self.sync_sounds();
+        }
         // A schedule tick keeps the last entry ids, so it never moves the undo target.
         // A hotplug switch is automatic, like a schedule flip: never journalled, no restore point.
         if matches!(origin, Origin::Schedule | Origin::Hotplug) {
@@ -326,6 +329,8 @@ impl Desktop {
                     if let Err(e) = self.sys.apply(&theme) {
                         tracing::warn!("[THEME-003] system settings: {e}");
                     }
+                    // Event sounds follow uQ's choice in every app (`sounds.rs`).
+                    self.sync_sounds();
                     // Every Qt and GTK app follows the theme without a manual step: create
                     // the per-app config files that are missing (never replacing one the user
                     // wrote), then write the look into them. Kvantum is used when installed

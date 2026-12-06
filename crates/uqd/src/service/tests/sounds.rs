@@ -1,0 +1,58 @@
+//! Event sounds: a `sounds.*` change writes uq-custom and points GTK and KDE at it.
+
+use super::*;
+use serde_json::json;
+
+#[tokio::test]
+async fn a_sound_change_writes_the_custom_theme_and_gsettings() {
+    let mut r = rig();
+    r.desktop
+        .set_setting("sounds.pack", json!("retro"), Origin::Settings)
+        .await
+        .unwrap();
+    let data = &r.desktop.paths().startup.data_home;
+    let index = fs::read_to_string(data.join("sounds/uq-custom/index.theme")).unwrap();
+    assert!(index.contains("Inherits=uq-retro,freedesktop"), "{index}");
+    assert_eq!(
+        r.sys
+            .read("org.gnome.desktop.sound", "theme-name")
+            .as_deref(),
+        Some("uq-custom")
+    );
+    assert_eq!(
+        r.sys
+            .read("org.gnome.desktop.sound", "event-sounds")
+            .as_deref(),
+        Some("true")
+    );
+    let kde = uq_core::kdeglobals::conf_path(r.desktop.paths());
+    assert!(
+        fs::read_to_string(kde)
+            .unwrap()
+            .contains("[Sounds]\nTheme=uq-custom")
+    );
+    r.desktop
+        .set_setting("sounds.enabled", json!(false), Origin::Settings)
+        .await
+        .unwrap();
+    assert_eq!(
+        r.sys
+            .read("org.gnome.desktop.sound", "event-sounds")
+            .as_deref(),
+        Some("false")
+    );
+}
+
+#[tokio::test]
+async fn other_settings_leave_sounds_alone() {
+    let mut r = rig();
+    r.desktop
+        .set_setting("night.enabled", json!(true), Origin::Settings)
+        .await
+        .unwrap();
+    assert!(
+        r.sys
+            .read("org.gnome.desktop.sound", "theme-name")
+            .is_none()
+    );
+}
