@@ -13,6 +13,7 @@ All notable changes to uQ are listed here. The format follows
   - The Status island's dropdowns (network, sound, Bluetooth, battery) opened with the keyboard on the popup itself, so Up/Down, Space and Enter did nothing until Tab. They now start on the first control, and move to the first network or VPN when it shows up a moment later. The media popup starts on Play/Pause.
   - Settings: the Wi-Fi password dialog now starts in the password field, the "Type ERASE" box of Factory Restore in its field, a new shortcut of your own at its name, and "Fix this app" (when uQ couldn't tell the app) on the app list.
   - The password prompt for admin rights puts the keyboard back in the password field after you pick another account, and when a second request follows the first.
+- F12 could open kyko's drop-down and close it again at once when uQ's own shortcuts hadn't been written yet (the fallback F12 in base.lua): kyko didn't recognise that bind as uQ's and added a second F12 of its own. The fallback now carries the name kyko looks for.
 - New live checks on Hyprland for what earlier ones didn't open: the desktop's right-click menu, the screenshot area picker and kyko's F12 drop-down (keys go to them and never to the window behind, Esc or F12 closes them, and the window has the keyboard again), and the lock screen (typing reaches its field at once, a wrong password keeps the field ready, the right one unlocks for real through PAM, and the keyboard goes back to the window).
 
 ## [0.3.74] - 2026-12-05
