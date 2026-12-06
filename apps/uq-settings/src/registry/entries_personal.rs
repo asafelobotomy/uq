@@ -39,7 +39,19 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
         "Cursor size",
         &["mouse", "pointer", "bigger cursor"],
     ),
-    entry("icon-theme", "Icon theme", &["icons", "symbols"]),
+    entry(
+        "icon-theme",
+        "Icon theme",
+        &[
+            "icons",
+            "symbols",
+            "icon pack",
+            "papirus",
+            "breeze",
+            "tango",
+            "cc0",
+        ],
+    ),
     entry(
         "theme-apps",
         "Theme other apps",
