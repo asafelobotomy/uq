@@ -38,23 +38,36 @@ async fn set_theme_writes_files_and_emits() {
 async fn shell_restarts_only_when_its_icon_theme_changes() {
     use std::sync::atomic::Ordering::SeqCst;
     let mut r = rig();
+    // uQ Ring is installed with folders for Dracula dark and Gruvbox dark, not Forest.
+    let icons = r.desktop.paths().startup.data_dirs[0].join("icons");
+    for name in ["uQ-Ring", "uQ-Ring-dracula-dark", "uQ-Ring-gruvbox-dark"] {
+        fs::create_dir_all(icons.join(name)).unwrap();
+        fs::write(
+            icons.join(name).join("index.theme"),
+            "[Icon Theme]\nName=x\n",
+        )
+        .unwrap();
+    }
     // First render: no shell.env yet, so the running shell is left alone.
     r.desktop
         .set_theme("dracula", Variant::Dark, Origin::Settings)
         .await
         .unwrap();
     let env = fs::read_to_string(r.desktop.paths().theme_dir.join("shell.env")).unwrap();
-    assert!(env.contains("QS_ICON_THEME=\"Papirus-Dark\""), "{env}");
+    assert!(
+        env.contains("QS_ICON_THEME=\"uQ-Ring-dracula-dark\""),
+        "{env}"
+    );
     assert_eq!(r.sys.shell_restarts.load(SeqCst), 0);
-    // Another dark theme: same icons, no restart.
+    // Another theme: its own icon folder, so the shell restarts to pick it up.
     r.desktop
         .set_theme("gruvbox", Variant::Dark, Origin::Settings)
         .await
         .unwrap();
-    assert_eq!(r.sys.shell_restarts.load(SeqCst), 0);
-    // Light: Papirus-Light, so the shell restarts to pick it up.
+    assert_eq!(r.sys.shell_restarts.load(SeqCst), 1);
+    // The same theme again: same icons, no restart.
     r.desktop
-        .set_theme("gruvbox", Variant::Light, Origin::Settings)
+        .set_theme("gruvbox", Variant::Dark, Origin::Settings)
         .await
         .unwrap();
     assert_eq!(r.sys.shell_restarts.load(SeqCst), 1);
@@ -70,6 +83,15 @@ async fn qt6ct_icon_theme_follows_the_theme_while_hyprland_runs() {
         p.theme_dir.join("qt6ct/colors/uq.conf").display()
     );
     uq_core::atomic::atomic_write(&conf, &ours).unwrap();
+    let icons = p.startup.data_dirs[0].join("icons");
+    for name in ["uQ-Ring", "uQ-Ring-gruvbox-dark", "uQ-Ring-gruvbox-light"] {
+        fs::create_dir_all(icons.join(name)).unwrap();
+        fs::write(
+            icons.join(name).join("index.theme"),
+            "[Icon Theme]\nName=x\n",
+        )
+        .unwrap();
+    }
     r.desktop
         .set_theme("gruvbox", Variant::Dark, Origin::Settings)
         .await
@@ -77,14 +99,17 @@ async fn qt6ct_icon_theme_follows_the_theme_while_hyprland_runs() {
     assert!(
         fs::read_to_string(&conf)
             .unwrap()
-            .contains("icon_theme=Papirus-Dark\n")
+            .contains("icon_theme=uQ-Ring-gruvbox-dark\n")
     );
     r.desktop
         .set_theme("gruvbox", Variant::Light, Origin::Settings)
         .await
         .unwrap();
     let body = fs::read_to_string(&conf).unwrap();
-    assert!(body.contains("icon_theme=Papirus-Light\n"), "{body}");
+    assert!(
+        body.contains("icon_theme=uQ-Ring-gruvbox-light\n"),
+        "{body}"
+    );
     assert_eq!(body.matches("icon_theme=").count(), 1, "{body}");
 
     // Without Hyprland (a uqd left running in another desktop) the file isn't touched.
@@ -263,6 +288,15 @@ async fn the_terminal_chosen_in_settings_reaches_kde_and_gtk_apps() {
 #[tokio::test]
 async fn kdeglobals_carries_uqs_look_and_follows_the_theme() {
     let mut r = rig();
+    let icons = r.desktop.paths().startup.data_dirs[0].join("icons");
+    for name in ["uQ-Ring", "uQ-Ring-gruvbox-dark", "uQ-Ring-gruvbox-light"] {
+        fs::create_dir_all(icons.join(name)).unwrap();
+        fs::write(
+            icons.join(name).join("index.theme"),
+            "[Icon Theme]\nName=x\n",
+        )
+        .unwrap();
+    }
     r.desktop
         .set_theme("gruvbox", Variant::Dark, Origin::Settings)
         .await
@@ -270,7 +304,10 @@ async fn kdeglobals_carries_uqs_look_and_follows_the_theme() {
     let conf = uq_core::kdeglobals::conf_path(r.desktop.paths());
     let body = fs::read_to_string(&conf).unwrap();
     assert!(body.contains("ColorScheme=uQ"), "{body}");
-    assert!(body.contains("[Icons]\nTheme=Papirus-Dark"), "{body}");
+    assert!(
+        body.contains("[Icons]\nTheme=uQ-Ring-gruvbox-dark\n"),
+        "{body}"
+    );
     assert!(body.contains("widgetStyle="), "{body}");
     assert!(body.contains("[Colors:View]"), "{body}");
     r.desktop
@@ -278,7 +315,7 @@ async fn kdeglobals_carries_uqs_look_and_follows_the_theme() {
         .await
         .unwrap();
     let body = fs::read_to_string(&conf).unwrap();
-    assert!(body.contains("Theme=Papirus-Light"), "{body}");
+    assert!(body.contains("Theme=uQ-Ring-gruvbox-light\n"), "{body}");
     assert_eq!(body.matches("[Icons]").count(), 1, "{body}");
 }
 

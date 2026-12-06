@@ -288,7 +288,7 @@ mod tests {
         let get = |key: &str| cmds.iter().find(|c| c[1] == key).map(|c| c[2].clone());
         assert!(cmds.iter().all(|c| c[0] == "org.gnome.desktop.interface"));
         assert_eq!(get("color-scheme").as_deref(), Some("prefer-dark"));
-        assert_eq!(get("icon-theme").as_deref(), Some("Papirus-Dark"));
+        assert_eq!(get("icon-theme").as_deref(), Some("uQ-Ring"));
         assert_eq!(
             get("cursor-theme").as_deref(),
             Some("Bibata-Modern-Classic")
