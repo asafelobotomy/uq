@@ -145,6 +145,11 @@ ShellRoot {
             }
             return "";
         }
+        // The objectName (or type) of the item with the keyboard in the open bar popup.
+        function focused(): string {
+            var p = BarLayout.activePopup, f = p ? p.contentItem.Window.activeFocusItem : null;
+            return f ? (f.objectName !== "" ? f.objectName : String(f).replace(/[_(].*/, "")) : "";
+        }
         function clock(): string { return Qt.formatTime(new Date(2026, 0, 1, 15, 4), ShellPrefs.clockFormat(Settings.values.shell)); }
     }
 }
@@ -222,6 +227,10 @@ for b in netButton audioButton btButton batteryButton; do
     [ -n "$(at $b)" ] || { [ $b = netButton ] && check "$b is not on the bar"; echo "note: no $b here"; continue; }
     tap $b
     expect "$b opens its dropdown" "closed popup"
+    # The keyboard starts on a control in the dropdown, not on its card (keys did nothing).
+    sleep 0.3; f=$(ipc focused)
+    case "$f" in ""|UqCard) check "$b: the keyboard is on '${f:-nothing}', not a control in the dropdown" ;;
+        *) echo "ok: $b: the keyboard starts on $f" ;; esac
     [ -n "$(at dropSettings)" ] || check "$b: the dropdown has no Settings link"
     still "2-$b"
     esc

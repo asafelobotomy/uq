@@ -116,6 +116,8 @@ Kirigami.Dialog {
         dialog.choosing = true;
         dialog.windowText = String(windowText || "");
         chooser.currentIndex = -1;
+        // The keyboard starts on the app list: choosing the app is the first thing to do.
+        Qt.callLater(() => chooser.forceActiveFocus());
     }
     /// The app at `index` of the chooser was chosen; an app that has a fix already loads it.
     function chooseApp(index) {

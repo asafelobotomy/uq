@@ -36,6 +36,12 @@ Kirigami.Dialog {
     title: "Password needed"
     standardButtons: Kirigami.Dialog.Cancel
     preferredWidth: Kirigami.Units.gridUnit * 24
+    // The keyboard starts in the first password field, so the password can be typed at once.
+    onOpened: {
+        const first = secretFields.itemAt(0);
+        if (first)
+            first.field.forceActiveFocus();
+    }
     onClosed: {
         for (let i = 0; i < secretFields.count; i++)
             secretFields.itemAt(i).field.wipe();

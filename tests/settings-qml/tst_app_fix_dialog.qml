@@ -80,6 +80,13 @@ Item {
             compare(d.appId, "steam.desktop");
         }
 
+        function test_choosing_starts_on_the_app_list() {
+            const d = make();
+            d.startChoosing("");
+            tryVerify(() => d.opened);
+            tryVerify(() => control(d, "appChooser").activeFocus, 1000, "the app list has the keyboard");
+        }
+
         function test_scale_steps() {
             const d = make();
             // The catalogue is copied when the dialog opens, so open it first.

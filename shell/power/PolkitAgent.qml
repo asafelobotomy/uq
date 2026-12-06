@@ -80,7 +80,12 @@ PanelWindow {
         if (shown)
             Qt.callLater(field.forceActiveFocus);
     }
-    onFlowChanged: field.clear()
+    // A new request while the dialog stays up (the next one queued) starts at the field too.
+    onFlowChanged: {
+        field.clear();
+        if (shown)
+            Qt.callLater(field.forceActiveFocus);
+    }
 
     // Qualified: this file is itself named PolkitAgent.
     Polkit.PolkitAgent {
@@ -155,6 +160,8 @@ PanelWindow {
                                 field.clear();
                                 root.flow.selectedIdentity = modelData;
                             }
+                            // The password for the chosen account is what comes next.
+                            field.forceActiveFocus();
                         }
 
                         UqText {
