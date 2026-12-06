@@ -7,6 +7,11 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Windows (NTFS) drives open with the kernel's new NTFS driver.** Linux 7.1 added a new built-in NTFS driver, and Arch builds it. uQ now asks the disk service to try it before the older ntfs3 driver, for every file manager. The difference matters for a drive Windows left hibernated or with Fast Startup on: the new driver opens it read-only, so nothing Windows still holds is lost, while ntfs3 opened it for writing. On kernels without the new driver, ntfs3 is used as before. Tested on Arch's 7.3 kernel with real NTFS, exFAT and FAT images.
+- uQ now suggests `ntfsprogs`, `exfatprogs` and `dosfstools` (format, rename and check NTFS, exFAT and FAT32 drives) and `udisks2`. Arch moved mkfs.ntfs and ntfsfix out of `ntfs-3g` into `ntfsprogs`.
+
 ## [0.3.74] - 2026-12-05
 
 The mouse works in popups again.
