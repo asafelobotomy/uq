@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import "../brightness"
+import "../core"
 import "../logic/quick.js" as Q
 
 // The volume, mic and brightness keys, routed from Hyprland global shortcuts (base.lua binds
@@ -42,6 +43,9 @@ Scope {
         a.volume = next;
         if (unmute)
             a.muted = false;
+        // The click that says how loud it is now (once per 80 ms of key-repeat).
+        if (!a.muted || unmute)
+            Sounds.play("audio-volume-change", 80);
     }
 
     function toggleMute(node) {

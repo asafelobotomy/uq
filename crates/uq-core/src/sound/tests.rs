@@ -203,7 +203,7 @@ fn settings_keys_validate() {
     s.apply("sounds.groups", &json!({"alerts": true, "windows": true}))
         .unwrap();
     assert_eq!(s.groups.len(), 1);
-    assert_eq!(s.apply("sounds.nope", &json!(1)).unwrap(), false);
+    assert!(!s.apply("sounds.nope", &json!(1)).unwrap());
 }
 
 #[test]

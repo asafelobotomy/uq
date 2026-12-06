@@ -7,6 +7,17 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+uQ has event sounds: six free sound packs, a Sounds tab in Settings and a low-battery warning.
+
+### Added
+
+- **Sound packs.** Six packs ship with uQ, all CC0 (free for anyone): uQ (the default; soft pings and pops), Chime (tuned marimba and glockenspiel notes), Calm (water drops, wind chimes, wood), Desk (paper, latches, a typewriter bell), Retro (8-bit blips and coins) and Signal (synthetic beeps). Each has a sound for every standard event name, so GTK and other apps that play sounds use the pack too. Where each sound comes from is in /usr/share/licenses/uq/SOUNDS.md.
+- **Settings › Sound › Sounds.** One switch for all event sounds, how loud they are, the pack (with a Listen button for each), and nine groups (notifications, alerts, log in and lock, devices and power, desktop feedback, windows, downloads, terminal, buttons) that each turn on or off. Every event can play the pack's sound, no sound, another pack's sound or a sound file of your own. Window and button sounds start off.
+- **Sounds in the desktop.** The volume keys click, screenshots have a shutter, recordings start and stop with a sound, and logging in, logging out, locking, unlocking, waking from sleep and plugging the charger in or out each play their sound.
+- **Low-battery warning.** At 10% and again at 5% on battery, a notification says how much is left and about how long, with its sound. Each warns once per discharge.
+- `uqctl sound play|file|list`: play an event sound as Settings says, show which file it would play, or list everything.
+
+
 ## [0.3.80] - 2026-12-06
 
 Logging out no longer leaves a problem behind in Settings › Problems.

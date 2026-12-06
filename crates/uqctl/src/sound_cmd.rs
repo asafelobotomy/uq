@@ -51,6 +51,37 @@ pub(crate) fn play_event(paths: &Paths, name: &str) -> Result<Option<PathBuf>, S
     Ok(Some(file))
 }
 
+/// Play `name` once in this session (the login sound): a restarted shell asks again and hears
+/// nothing. The session is Hyprland's instance, else logind's session id; the marker lives in the
+/// runtime folder, which logind empties when the person's last session ends.
+pub(crate) fn play_once(paths: &Paths, name: &str) -> Result<Option<PathBuf>, String> {
+    if !sound::valid_sound_name(name) {
+        return Err(format!("{name:?} isn't a sound name"));
+    }
+    let session = std::env::var("HYPRLAND_INSTANCE_SIGNATURE")
+        .or_else(|_| std::env::var("XDG_SESSION_ID"))
+        .unwrap_or_default();
+    let session: String = session
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .take(80)
+        .collect();
+    let Some(rt) = std::env::var_os("XDG_RUNTIME_DIR") else {
+        return Ok(None);
+    };
+    let marker = PathBuf::from(rt).join(format!("uq-sound-{name}-{session}"));
+    // create_new: only the first asker in this session gets to play it.
+    match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&marker)
+    {
+        Ok(_) => play_event(paths, name),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(None),
+        Err(e) => Err(format!("{}: {e}", marker.display())),
+    }
+}
+
 fn list(paths: &Paths) -> Value {
     sound::catalog(&settings(paths), &Themes::from_paths(&paths.startup))
 }
