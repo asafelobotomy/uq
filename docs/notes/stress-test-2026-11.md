@@ -82,7 +82,7 @@ recommendations.
 - **Fix:** record the note in `checkNote()` after the `fresh` check, through a new pure helper
   `Work.withNote` (capped at 50). Tested in `tst_work.qml::test_with_note`.
 
-### 2. Bridge: unfiltered `NameOwnerChanged` streams on the uqd connection — medium, fixed (two of three)
+### 2. Bridge: unfiltered `NameOwnerChanged` streams on the uqd connection — medium, fixed
 
 - **Where:** `crates/uqctl/src/bridge/uqd.rs` (`subscribe_unbounded`) and
   `crates/uqctl/src/bridge/notifowner.rs` (`watch`).
@@ -96,9 +96,12 @@ recommendations.
   1–8 after (noisy).
 - **Fix:** `receive_name_owner_changed_with_args(&[(0, NAME)])`, the pattern the Settings app
   already uses.
-- **Still open:** `bridge/widgets.rs:514` (`owner_loop`) does the same on the widgets' own
-  connections. Its set of watched names changes at run time, so it needs one filtered stream per
-  name, or draining on a separate task. Left as a recommendation.
+- **Widgets and Settings pages (fixed in #332):** the widgets' `owner_loop` did the same on
+  their own connections, and so did the Settings app's plugin pages. Both now keep one filtered
+  stream per watched name (`reconcile_owner_watches` / `watch_name` in `bridge/widgets/subs.rs`,
+  `Owners::follow` in `apps/uq-settings/src/plugins.rs`) and stop a name's watch when nothing
+  waits for it. Tested in `bridge/widgets/owner_tests.rs` and `plugins/owner_tests.rs`; the
+  first also checks that no unfiltered `receive_name_owner_changed()` is left in the workspace.
 
 ### 3. Bridge: `ProcessUsage` baselines wiped by the other screen's call — medium (wrong numbers), fixed
 
@@ -266,8 +269,8 @@ recommendations.
 - **An extra round trip per widget call.** `bridge/widgets.rs:727` calls `activatable()`
   (`ListActivatableNames`) before every `WidgetCall` and `WidgetGet`. Cache it per bus for
   about 30 s.
-- **No size cap on weather, geocode and ipinfo bodies.** `bridge/net.rs:137` reads them whole.
-  Use `feeds::get_capped`.
+- **Fixed (#332): no size cap on weather, geocode and ipinfo bodies.** `bridge/net.rs:137` read
+  them whole. They now go through `feeds::get_capped` (256 KiB, like stocks and news).
 - **"Lock before sleep" can stay off.** In `bridge/logind.rs:214-267`, one failed system-bus
   connect or the end of the `PrepareForSleep` stream turns it off until the bridge restarts. Add
   a reconnect loop with backoff.
