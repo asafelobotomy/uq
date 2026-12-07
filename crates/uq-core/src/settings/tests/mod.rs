@@ -46,10 +46,21 @@ fn pinned_validation() {
     s.apply("pinned", json!(["firefox.desktop", "a", "firefox.desktop"]))
         .unwrap();
     assert_eq!(s.pinned, ["firefox.desktop", "a"]);
+    s.apply("pinned", json!(["x.desktop", "x"])).unwrap();
+    assert_eq!(s.pinned, ["x.desktop"], "x and x.desktop dedupe");
     let long = "a".repeat(129);
     assert!(s.apply("pinned", json!([long])).is_err());
     let ok = format!("{}.desktop", "a".repeat(128));
     assert!(s.apply("pinned", json!([ok])).is_ok());
+}
+
+#[test]
+fn round2_drops_signed_zero() {
+    assert_eq!(round2(-0.001), 0.0);
+    assert!(!round2(-0.001).is_sign_negative());
+    assert_eq!(round2(-0.004), 0.0);
+    assert!(!round2(-0.004).is_sign_negative());
+    assert_eq!(round2(1.234), 1.23);
 }
 
 #[test]
@@ -241,180 +252,4 @@ fn validated_keeps_mouse_and_rejects_bad_files() {
     assert_eq!(old.mouse, MouseSettings::default());
 }
 
-#[test]
-fn section_round_trip() {
-    let mut s = Settings::default();
-    s.set_section(
-        "appearance",
-        json!({"cursor_theme": "Adwaita", "kvantum": false}),
-    )
-    .unwrap();
-    s.set_section(
-        "wallpaper",
-        json!({"outputs": {"*": {"image": "/a.png", "fit": "tile"}}}),
-    )
-    .unwrap();
-    let a = s.section("appearance").unwrap();
-    assert_eq!(
-        a,
-        json!({"cursor_theme": "Adwaita", "kvantum": false, "theme_apps": true})
-    );
-    let w = s.section("wallpaper").unwrap();
-    let mut t = Settings::default();
-    t.set_section("appearance", a).unwrap();
-    t.set_section("wallpaper", w).unwrap();
-    assert_eq!(t, s);
-    assert_eq!(s.validated().0, s);
-    assert!(renders_section("appearance") && !renders_section("wallpaper"));
-    assert!(renders_section("look") && renders_section("layouts"));
-    assert_eq!(
-        SECTION_DOMAINS,
-        [
-            "appearance",
-            "wallpaper",
-            "look",
-            "layouts",
-            "shell",
-            "monitors",
-            "input",
-            "rules",
-            "env",
-            "compat",
-            "autostart",
-            "keybinds",
-            "integration_rules"
-        ]
-    );
-    assert!(!renders_section("monitors") && renders_section("input"));
-    assert!(renders_section("rules") && renders_section("env") && renders_section("compat"));
-    assert!(!renders_section("autostart"));
-    assert!(renders_section("keybinds"));
-}
-
-#[test]
-fn unknown_domain_rejected() {
-    let mut s = Settings::default();
-    assert!(s.set_section("bogus", json!({})).is_err());
-    assert!(s.section("bogus").is_err());
-}
-
-#[test]
-fn invalid_section_leaves_settings_unchanged() {
-    let mut s = Settings::default();
-    s.set_section("appearance", json!({"ui_font": "Inter"}))
-        .unwrap();
-    let before = s.clone();
-    assert!(
-        s.set_section("appearance", json!({"ui_font": "Inter", "font_size": 5}))
-            .is_err()
-    );
-    assert!(
-        s.set_section("wallpaper", json!({"outputs": {"*": {"image": "x"}}}))
-            .is_err()
-    );
-    assert_eq!(s, before);
-}
-
-#[test]
-fn look_section_round_trip() {
-    let mut s = Settings::default();
-    s.set_section(
-        "look",
-        json!({"gaps_in": 4, "blur": true, "blur_passes": 2, "animation_speed": 1.5}),
-    )
-    .unwrap();
-    let l = s.section("look").unwrap();
-    assert_eq!(
-        l,
-        json!({"gaps_in": 4, "blur": true, "blur_passes": 2, "animation_speed": 1.5})
-    );
-    let mut t = Settings::default();
-    t.set_section("look", l).unwrap();
-    assert_eq!(t, s);
-    assert_eq!(s.validated().0, s);
-    // An empty write clears every override.
-    s.set_section("look", json!({})).unwrap();
-    assert_eq!(s.look, Look::default());
-}
-
-#[test]
-fn unknown_look_field_rejected() {
-    let mut s = Settings::default();
-    s.set_section("look", json!({"gaps_in": 4})).unwrap();
-    let before = s.clone();
-    assert!(
-        s.set_section("look", json!({"gaps_in": 5, "bogus": 1}))
-            .is_err()
-    );
-    assert_eq!(s, before);
-    let bad = Settings {
-        look: Look {
-            blur_passes: Some(9),
-            ..Look::default()
-        },
-        pinned: vec!["a.desktop".into()],
-        ..Settings::default()
-    };
-    let (fixed, errors) = bad.validated();
-    assert_eq!(errors.len(), 1, "{errors:?}");
-    assert_eq!((fixed.look, fixed.pinned), (Look::default(), bad.pinned));
-}
-
-#[test]
-fn span_only_on_all_displays() {
-    let mut s = Settings::default();
-    s.set_section(
-        "wallpaper",
-        json!({"outputs": {"*": {"image": "/a.png", "fit": "span"}}}),
-    )
-    .unwrap();
-    let e = s
-        .set_section(
-            "wallpaper",
-            json!({"outputs": {"*": {"fit": "span"}, "DP-1": {"fit": "span"}}}),
-        )
-        .unwrap_err()
-        .to_string();
-    assert!(e.contains("Span works only for All displays"), "{e}");
-    assert!(e.contains("wallpaper.outputs.DP-1.fit"), "{e}");
-    // The refused write left the stored section alone.
-    assert_eq!(s.wallpaper.outputs.len(), 1);
-    // A made-up fit is still refused, and the message names span.
-    let e = s
-        .set_section("wallpaper", json!({"outputs": {"*": {"fit": "wide"}}}))
-        .unwrap_err()
-        .to_string();
-    assert!(e.contains("span"), "{e}");
-}
-
-#[test]
-fn span_round_trips() {
-    let mut s = Settings::default();
-    s.set_section(
-        "wallpaper",
-        json!({"outputs": {"*": {"image": "/a.png", "fit": "span"}}}),
-    )
-    .unwrap();
-    assert_eq!(s.wallpaper.outputs["*"].fit, crate::settings::Fit::Span);
-    let w = s.section("wallpaper").unwrap();
-    assert_eq!(w["outputs"]["*"]["fit"], "span");
-    let mut t = Settings::default();
-    t.set_section("wallpaper", w).unwrap();
-    assert_eq!(t, s);
-}
-
-#[test]
-fn older_values_still_load() {
-    use crate::settings::Fit;
-    for (text, want) in [
-        ("span", Fit::Span),
-        ("tile", Fit::Tile),
-        ("fit", Fit::Fit),
-        ("center", Fit::Center),
-        ("fill", Fit::Fill),
-        ("from-a-newer-uqd", Fit::Fill),
-    ] {
-        let fit: Fit = serde_json::from_value(json!(text)).unwrap();
-        assert_eq!(fit, want, "{text}");
-    }
-}
+mod sections;

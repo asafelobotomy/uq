@@ -178,7 +178,7 @@ pub(crate) async fn run(cmd: Cmd) -> Result<(), String> {
         } => set_setting(&proxy, settings_cmd::idle_setting(stage, &value)?).await?,
         Cmd::Notif {
             cmd: NotifCmd::Backend { name },
-        } => set_setting(&proxy, settings_cmd::notif_backend_setting(&name)).await?,
+        } => set_setting(&proxy, settings_cmd::notif_backend_setting(name)).await?,
         Cmd::Privacy { key, state } => {
             set_setting(&proxy, settings_cmd::privacy_setting(key, state)).await?
         }

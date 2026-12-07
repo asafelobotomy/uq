@@ -40,6 +40,7 @@ pub enum IdleStage {
 #[derive(Subcommand, Debug, PartialEq)]
 pub enum IdleCmd {
     /// e.g. `uqctl idle set lock 300` or `uqctl idle set screen-off off`.
+    #[command(allow_negative_numbers = true)]
     Set {
         stage: IdleStage,
         /// Seconds, or `off`.
@@ -47,10 +48,22 @@ pub enum IdleCmd {
     },
 }
 
+/// Who owns org.freedesktop.Notifications; matches `uq_core::settings::NotifBackend`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+#[value(rename_all = "lowercase")]
+pub enum NotifBackendChoice {
+    Auto,
+    Notifi,
+    Builtin,
+    Swaync,
+    Mako,
+    Dunst,
+}
+
 #[derive(Subcommand, Debug, PartialEq)]
 pub enum NotifCmd {
-    /// Choose who owns org.freedesktop.Notifications (e.g. `shell`, `none`).
-    Backend { name: String },
+    /// Choose who owns org.freedesktop.Notifications (auto, notifi, builtin, swaync, mako, dunst).
+    Backend { name: NotifBackendChoice },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -169,13 +182,26 @@ pub fn mouse_lines(settings: &Value) -> Vec<String> {
     ]
 }
 
-pub fn notif_backend_setting(name: &str) -> Setting {
-    ("notif.backend", json!(name))
+pub fn notif_backend_setting(name: NotifBackendChoice) -> Setting {
+    let s = match name {
+        NotifBackendChoice::Auto => "auto",
+        NotifBackendChoice::Notifi => "notifi",
+        NotifBackendChoice::Builtin => "builtin",
+        NotifBackendChoice::Swaync => "swaync",
+        NotifBackendChoice::Mako => "mako",
+        NotifBackendChoice::Dunst => "dunst",
+    };
+    ("notif.backend", json!(s))
 }
 
-/// The new `pinned` list after adding, or `None` when `id` is already there.
+/// The new `pinned` list after adding, or `None` when `id` is already there (`x` and
+/// `x.desktop` count as the same).
 pub fn pinned_with(current: &[String], id: &str) -> Option<Vec<String>> {
-    if current.iter().any(|p| p == id) {
+    let key = uq_core::settings::pinned_key(id);
+    if current
+        .iter()
+        .any(|p| uq_core::settings::pinned_key(p) == key)
+    {
         return None;
     }
     let mut next = current.to_vec();
@@ -183,12 +209,20 @@ pub fn pinned_with(current: &[String], id: &str) -> Option<Vec<String>> {
     Some(next)
 }
 
-/// The new `pinned` list after removing, or `None` when `id` is not pinned.
+/// The new `pinned` list after removing, or `None` when `id` is not pinned (`x` removes
+/// `x.desktop` too).
 pub fn pinned_without(current: &[String], id: &str) -> Option<Vec<String>> {
+    let key = uq_core::settings::pinned_key(id);
     current
         .iter()
-        .any(|p| p == id)
-        .then(|| current.iter().filter(|p| *p != id).cloned().collect())
+        .any(|p| uq_core::settings::pinned_key(p) == key)
+        .then(|| {
+            current
+                .iter()
+                .filter(|p| uq_core::settings::pinned_key(p) != key)
+                .cloned()
+                .collect()
+        })
 }
 
 /// The pinned ids in a `GetSettings` JSON object.
