@@ -178,6 +178,9 @@ end
         );
     }
     s.push_str("local function run()\n");
+    if let Action::Minimise { address, .. } = action {
+        s.push_str(&clear_uq_ws_lua(address));
+    }
     for stmt in action.to_lua() {
         step(&mut s, &stmt);
     }

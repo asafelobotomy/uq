@@ -206,6 +206,16 @@ pub async fn fix_for(link: &Link, id: &str) -> Option<AppFix> {
     fix_in(v, id)
 }
 
+/// How long a launch that worked waits for uqd to count it (the call itself allows 20 s).
+pub const RECORD_WAIT: Duration = Duration::from_secs(2);
+
+/// Count a launch in uqd's history. Best effort: uqd down, failing or slower than
+/// [`RECORD_WAIT`] is ignored, so a launch that worked never fails or stalls on it.
+pub async fn record_launch(link: &Link, id: &str) {
+    let args = [Value::String(id.to_string())];
+    let _ = tokio::time::timeout(RECORD_WAIT, link.call("RecordLaunch", &args)).await;
+}
+
 /// The fix for `id` in a `compat` section (read leniently, as uqd loads its state).
 pub fn fix_in(section: Value, id: &str) -> Option<AppFix> {
     let compat: Compat = serde_json::from_value(section).ok()?;
@@ -264,10 +274,7 @@ pub async fn launch(
     };
     dispatch(&HyprSocket::from_env(), &plan).await?;
     if let Some(id) = &plan.record {
-        // Counting is best effort: a launch that worked must not fail because uqd is down.
-        let _ = link
-            .call("RecordLaunch", &[Value::String(id.clone())])
-            .await;
+        record_launch(link, id).await;
     }
     Ok(match plan.tabs {
         Some(h) => serde_json::json!({ "tabs": h }),

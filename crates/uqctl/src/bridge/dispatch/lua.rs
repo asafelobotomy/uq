@@ -38,6 +38,23 @@ pub(crate) fn tag_lua(address: &str, tag: &str) -> String {
     )
 }
 
+/// Remove every `uq_ws_<n>` tag (Hyprland may list them with a trailing `*`) on `address`.
+pub(crate) fn clear_uq_ws_lua(address: &str) -> String {
+    let win = lua_string(&format!("address:{address}"));
+    format!(
+        "  do local ok, w = pcall(hl.get_window, {win})\n    \
+         if ok and w and type(w.tags) == \"table\" then\n      \
+         for _, t in ipairs(w.tags) do\n        \
+         local name = tostring(t):match(\"^uq_ws_%d+\")\n        \
+         if name then\n          \
+         local m = fail(hl.dispatch(hl.dsp.window.tag({{ tag = \"-\" .. name, window = {win} }})))\n          \
+         if m then return m end\n        \
+         end\n      \
+         end\n    \
+         end\n  end\n"
+    )
+}
+
 /// The whole action as one Lua chunk for one `eval`: run the steps in order and stop at the
 /// first one Hyprland rejects. With `keep_pointer` (and for ColumnWidth) the pointer never
 /// moves: Hyprland's warp to the focused window is switched off (`cursor:no_warps`) just for
@@ -94,6 +111,8 @@ impl Action {
                 ))]
             }
             Action::Move { address, workspace } => vec![move_lua(address, workspace)],
+            // Clear every existing uq_ws_* first: a stale tag from an earlier minimise would
+            // restore to the wrong workspace. The clear runs in `script` (needs get_window).
             Action::Minimise { address, from_ws } => vec![
                 tag_lua(address, &format!("+uq_ws_{from_ws}")),
                 move_lua(address, &WsTarget::Special("minimized".into())),

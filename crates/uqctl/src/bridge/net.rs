@@ -112,21 +112,26 @@ use super::feeds::kind;
 pub struct IpGate {
     pub vpn_active: bool,
     pub last: Option<Instant>,
+    /// When [`Self::should_lookup`] refused because of the 60 s gap, when to try again.
+    pub retry_at: Option<Instant>,
 }
 
 const IP_MIN_GAP: Duration = Duration::from_secs(60);
 
 impl IpGate {
     /// True only with the setting on, a VPN active and 60 s since the last lookup that ran.
+    /// When the gap blocks it, sets [`Self::retry_at`] to `last + 60s` so the caller can wait.
     pub fn should_lookup(&mut self, enabled: bool, now: Instant) -> bool {
+        self.retry_at = None;
         if !enabled || !self.vpn_active {
             return false;
         }
-        if self
-            .last
-            .is_some_and(|t| now.saturating_duration_since(t) < IP_MIN_GAP)
-        {
-            return false;
+        if let Some(t) = self.last {
+            let ready = t + IP_MIN_GAP;
+            if now < ready {
+                self.retry_at = Some(ready);
+                return false;
+            }
         }
         self.last = Some(now);
         true
@@ -376,17 +381,28 @@ impl Net {
         let me = self.clone();
         st.pending = Some(tokio::spawn(async move {
             tokio::select! { _ = me.stop.cancelled() => return, _ = tokio::time::sleep(me.settle) => {} }
-            let enabled = me
-                .settings
-                .borrow()
-                .as_ref()
-                .is_some_and(|s| s.privacy.public_ip_lookup);
-            let allowed = {
-                let mut st = me.ip.lock().await;
-                st.gate.should_lookup(enabled, Instant::now())
-            };
-            if !allowed {
-                return;
+            loop {
+                let enabled = me
+                    .settings
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|s| s.privacy.public_ip_lookup);
+                let (allowed, retry_at) = {
+                    let mut st = me.ip.lock().await;
+                    if !st.gate.vpn_active {
+                        return;
+                    }
+                    let allowed = st.gate.should_lookup(enabled, Instant::now());
+                    (allowed, st.gate.retry_at)
+                };
+                if allowed {
+                    break;
+                }
+                let Some(at) = retry_at else {
+                    return;
+                };
+                let wait = at.saturating_duration_since(Instant::now());
+                tokio::select! { _ = me.stop.cancelled() => return, _ = tokio::time::sleep(wait) => {} }
             }
             let got = tokio::select! { _ = me.stop.cancelled() => return, r = me.client.public_country() => r };
             match got {

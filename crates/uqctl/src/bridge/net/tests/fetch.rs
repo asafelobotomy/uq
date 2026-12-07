@@ -118,11 +118,16 @@ fn ip_gate() {
     let t0 = Instant::now();
     let mut g = IpGate::default();
     assert!(!g.should_lookup(true, t0), "no VPN");
+    assert!(g.retry_at.is_none());
     g.vpn_active = true;
     assert!(!g.should_lookup(false, t0), "setting off");
+    assert!(g.retry_at.is_none());
     assert!(g.should_lookup(true, t0));
+    assert!(g.retry_at.is_none());
     assert!(!g.should_lookup(true, t0 + Duration::from_secs(59)));
+    assert_eq!(g.retry_at, Some(t0 + Duration::from_secs(60)));
     assert!(g.should_lookup(true, t0 + Duration::from_secs(60)));
+    assert!(g.retry_at.is_none());
 }
 
 #[tokio::test]

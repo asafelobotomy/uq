@@ -19,8 +19,13 @@ pub(crate) async fn watch_notif_owner(
 }
 
 /// Owns stdout: writes each message as one line. A reply too large for one line is replaced by
-/// an error for the same id; an over-long event can only be dropped.
-pub(crate) async fn write_loop<W: AsyncWrite + Unpin>(mut w: W, mut rx: mpsc::Receiver<Outbound>) {
+/// an error for the same id; an over-long event can only be dropped. On a write error, cancels
+/// `stop` so the reader does not wait for stdin EOF.
+pub(crate) async fn write_loop<W: AsyncWrite + Unpin>(
+    mut w: W,
+    mut rx: mpsc::Receiver<Outbound>,
+    stop: CancellationToken,
+) {
     while let Some(msg) = rx.recv().await {
         let mut line = encode(&msg);
         if line.len() > MAX_LINE + 1 {
@@ -39,6 +44,7 @@ pub(crate) async fn write_loop<W: AsyncWrite + Unpin>(mut w: W, mut rx: mpsc::Re
         }
         if w.write_all(&line).await.is_err() || w.flush().await.is_err() {
             eprintln!("uqctl bridge: stdout closed");
+            stop.cancel();
             break;
         }
     }
@@ -94,7 +100,10 @@ where
     W: AsyncWrite + Unpin + Send + 'static,
 {
     let (out_tx, out_rx) = mpsc::channel::<Outbound>(256);
-    let writer = tokio::spawn(write_loop(stdout, out_rx));
+    // Background tasks hold sender clones, so shutdown is by cancellation, not by sender drop.
+    // Created before the writer so a closed stdout can cancel it and end the session.
+    let stop = CancellationToken::new();
+    let mut writer = tokio::spawn(write_loop(stdout, out_rx, stop.clone()));
     let (in_tx, mut in_rx) = mpsc::channel(64);
     let reader = tokio::spawn(read_lines(stdin, in_tx));
 
@@ -121,8 +130,6 @@ where
     };
     let _ = out_tx.send(hello).await;
 
-    // Background tasks hold sender clones, so shutdown is by cancellation, not by sender drop.
-    let stop = CancellationToken::new();
     let watcher = tokio::spawn({
         let (link, tx, stop) = (link.clone(), out_tx.clone(), stop.clone());
         async move { link.watch(tx, stop).await }
@@ -236,7 +243,18 @@ where
     let slots = Arc::new(Semaphore::new(MAX_IN_FLIGHT));
     let mut requests = tokio::task::JoinSet::new();
     let mut shell_seen = false;
-    while let Some(item) = in_rx.recv().await {
+    let mut writer_done = false;
+    loop {
+        let item = tokio::select! {
+            item = in_rx.recv() => item,
+            _ = stop.cancelled() => None,
+            r = &mut writer, if !writer_done => {
+                writer_done = true;
+                let _ = r;
+                None
+            }
+        };
+        let Some(item) = item else { break };
         match item {
             Ok(Inbound::Request { id, call, args }) => {
                 if !shell_seen {
@@ -245,8 +263,17 @@ where
                     let link = link.clone();
                     requests.spawn(async move { link.shell_ready().await });
                 }
-                let Ok(permit) = slots.clone().acquire_owned().await else {
-                    break;
+                let permit = match slots.clone().try_acquire_owned() {
+                    Ok(p) => p,
+                    Err(_) => {
+                        let _ = out_tx
+                            .send(Outbound::Err {
+                                id,
+                                err: "busy".into(),
+                            })
+                            .await;
+                        continue;
+                    }
                 };
                 let (services, tx) = (services.clone(), out_tx.clone());
                 requests.spawn(async move {
@@ -309,7 +336,7 @@ where
     drop(logind);
     reader.abort();
     drop(out_tx);
-    if tokio::time::timeout(DRAIN, writer).await.is_err() {
+    if !writer_done && tokio::time::timeout(DRAIN, writer).await.is_err() {
         eprintln!("uqctl bridge: output did not drain in time");
     }
     ExitCode::SUCCESS

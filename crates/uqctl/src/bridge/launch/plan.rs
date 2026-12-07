@@ -2,6 +2,29 @@
 
 use super::*;
 
+/// Most arguments a Launch `argv` may carry.
+pub(crate) const MAX_ARGV: usize = 256;
+/// Most bytes across every Launch `argv` string (not counting separators).
+pub(crate) const MAX_ARGV_BYTES: usize = 64 * 1024;
+
+/// Refuse an over-long `argv` or one that contains NUL (which would break the shell quoting).
+pub(crate) fn check_argv(argv: &[String]) -> Result<(), String> {
+    if argv.len() > MAX_ARGV {
+        return Err(format!("argv has more than {MAX_ARGV} arguments"));
+    }
+    let mut total = 0usize;
+    for a in argv {
+        if a.contains('\0') {
+            return Err("argv must not contain NUL".into());
+        }
+        total = total.saturating_add(a.len());
+        if total > MAX_ARGV_BYTES {
+            return Err(format!("argv is over {MAX_ARGV_BYTES} bytes"));
+        }
+    }
+    Ok(())
+}
+
 /// A launch ready to send: the shell command and the id to record, if it was a desktop entry.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Plan {
@@ -162,6 +185,7 @@ pub fn plan(
             .map(|a| a.as_str().map(str::to_string))
             .collect::<Option<_>>()
             .ok_or("argv must be an array of strings")?;
+        check_argv(&argv)?;
         let first = argv
             .first()
             .filter(|a| !a.is_empty())

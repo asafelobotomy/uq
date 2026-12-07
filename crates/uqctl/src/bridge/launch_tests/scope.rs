@@ -125,12 +125,26 @@ fn argv_and_run_id_and_junk() {
         json!({"argv":[1]}),
         json!({}),
         json!("x"),
+        json!({"argv":["ok", "a\0b"]}),
     ] {
         assert!(
             plan(Some(&bad), &d, 0, &RunState::default(), None, None).is_err(),
             "{bad}"
         );
     }
+    let many: Vec<String> = (0..257).map(|i| format!("a{i}")).collect();
+    assert!(
+        plan(
+            Some(&json!({"argv": many})),
+            &d,
+            0,
+            &RunState::default(),
+            None,
+            None
+        )
+        .is_err(),
+        "argv over 256 args"
+    );
     assert!(plan(None, &d, 0, &RunState::default(), None, None).is_err());
 }
 

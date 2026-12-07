@@ -26,6 +26,14 @@ All notable changes to uQ are listed here. The format follows
 - **Easier to read in more themes.** The login screen's clock sits on a soft backing so it stays readable on any wallpaper; the "Click a window to choose it" hint is on a card, so it is readable in light themes; the power menu's "now" button text contrasts with its colour in every theme; and the fallback area picker for screenshots (slurp) uses the theme's colours.
 - **Small corners and small text no longer go wrong with tiny theme values.** Window tabs and arrows in the bar use the theme's control corner size, which never goes below zero, and the launcher's small text never drops below one pixel.
 - **Settings:** drop-down boxes put their padding on the correct side in right-to-left languages, and controls drawn by Kvantum change colour with the theme without restarting Settings.
+- **The shell's helper (`uqctl bridge`) no longer hangs on when the shell has gone.** If it can't write to the shell any more, it stops at once instead of waiting for its input to close.
+- **A flood of requests gets a quick "busy" answer instead of a stall.** When 64 calls are already waiting, the next one is refused straight away with the error `busy`, so the shell isn't left waiting on it.
+- **uqd's events keep arriving after a hiccup.** If the helper's subscription to uqd's signals ends while uqd is still running, it subscribes again. A settings change with broken JSON is skipped instead of reaching the shell as an empty value.
+- **Launching an app never waits long on uqd.** Counting the launch for the app menu now gives up after 2 seconds instead of 20. A launch with more than 256 arguments, over 64 KiB of arguments or a NUL character in them is refused.
+- **Public IP lookups that were too soon run later instead of not at all.** A lookup asked for within 60 seconds of the last one now waits out the gap.
+- **Weather, place search and the public IP lookup read at most 256 KiB** from the server, like stocks and news.
+- **Widgets and Settings pages that wait for an app's bus name no longer wake on every app that joins or leaves the bus.** Each name is followed on its own, and a name nothing waits for any more stops being followed.
+- **Restoring a minimised window goes back to the right workspace** after it was minimised more than once: the old workspace mark is cleared each time.
 
 ## [0.3.85] - 2026-12-06
 
