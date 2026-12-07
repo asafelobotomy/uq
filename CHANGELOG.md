@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- **serde_json 1.0.157** (RUSTSEC-2026-0649, RUSTSEC-2026-0650): a `RawValue` read from a `Map` is checked to be valid JSON, and nested `RawValue` input can no longer overflow the stack.
+
 ## [0.3.85] - 2026-12-06
 
 uQ 0.3.84's icons and wallpapers, now released.
