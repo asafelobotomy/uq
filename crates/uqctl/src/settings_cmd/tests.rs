@@ -54,8 +54,21 @@ fn parses_every_new_subcommand() {
         Cmd::Idle { cmd: IdleCmd::Set { stage: IdleStage::LockedScreenOff, ref value } } if value == "off"
     ));
     assert!(matches!(
-        parse(&["notif", "backend", "shell"]),
-        Cmd::Notif { cmd: NotifCmd::Backend { ref name } } if name == "shell"
+        parse(&["notif", "backend", "mako"]),
+        Cmd::Notif {
+            cmd: NotifCmd::Backend {
+                name: NotifBackendChoice::Mako
+            }
+        }
+    ));
+    assert!(matches!(
+        parse(&["idle", "set", "lock", "-5"]),
+        Cmd::Idle {
+            cmd: IdleCmd::Set {
+                stage: IdleStage::Lock,
+                ref value
+            }
+        } if value == "-5"
     ));
     assert!(matches!(
         parse(&["privacy", "public-ip", "on"]),
@@ -86,6 +99,8 @@ fn rejects_bad_arguments() {
         &["privacy", "public-ip", "maybe"],
         &["pin", "add"],
         &["weather", "set"],
+        &["notif", "backend", "shell"],
+        &["notif", "backend", "none"],
     ] {
         let mut v = vec!["uqctl"];
         v.extend_from_slice(bad);
@@ -136,8 +151,12 @@ fn privacy_and_notif_settings() {
         ("privacy.record_launches", json!(false))
     );
     assert_eq!(
-        notif_backend_setting("shell"),
-        ("notif.backend", json!("shell"))
+        notif_backend_setting(NotifBackendChoice::Builtin),
+        ("notif.backend", json!("builtin"))
+    );
+    assert_eq!(
+        notif_backend_setting(NotifBackendChoice::Auto),
+        ("notif.backend", json!("auto"))
     );
 }
 
@@ -242,7 +261,12 @@ fn pin_list_edits() {
     let cur = vec!["a".to_string(), "b".to_string()];
     assert_eq!(pinned_with(&cur, "c").unwrap(), ["a", "b", "c"]);
     assert_eq!(pinned_with(&cur, "a"), None);
+    assert_eq!(pinned_with(&["x.desktop".into()], "x"), None);
     assert_eq!(pinned_without(&cur, "a").unwrap(), ["b"]);
+    assert_eq!(
+        pinned_without(&["x.desktop".into()], "x").unwrap(),
+        [] as [String; 0]
+    );
     assert_eq!(pinned_without(&cur, "z"), None);
     assert_eq!(
         pinned_of(&json!({"pinned": ["x", "y"], "idle": {}})),

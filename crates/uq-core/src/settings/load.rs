@@ -2,7 +2,8 @@
 //! repair of settings that came from a hand-edited or newer `state.toml`.
 
 use super::{
-    IdleTimings, MAX_PINNED, SETTING_KEYS, SettingError, Settings, invalid, valid_pinned_id,
+    IdleTimings, MAX_PINNED, SETTING_KEYS, SettingError, Settings, invalid, pinned_key,
+    valid_pinned_id,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -74,7 +75,7 @@ impl Settings {
                 .iter()
                 .filter(|id| valid_pinned_id(id))
                 .fold(Vec::new(), |mut acc, id| {
-                    if !acc.contains(id) {
+                    if !acc.iter().any(|e| pinned_key(e) == pinned_key(id)) {
                         acc.push(id.clone());
                     }
                     acc

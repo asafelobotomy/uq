@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pinning `firefox` and `firefox.desktop` no longer pins the app twice.** `uqctl pin add` and `pin remove` treat the two names as the same app, and a saved list that has both keeps one.
+- **`uqctl notif backend` only accepts names that work:** auto, notifi, builtin, swaync, mako or dunst. Anything else (such as `shell` or `none`) is refused with the list.
+- **`uqctl idle set lock -5` explains what's wrong** instead of failing to read the command line.
+- **Launch counts are saved again if a save fails after clearing them**, and an app already at the highest count no longer causes a save.
+- A latitude or longitude that rounds to zero is saved as `0`, not `-0`.
+
 ## [0.3.85] - 2026-12-06
 
 uQ 0.3.84's icons and wallpapers, now released.
