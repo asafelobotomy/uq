@@ -88,11 +88,11 @@ jobs:
           cat "dist/uq-$VERSION.tar.gz.sha256"
 
       - name: Install the package dependencies
-        # From .SRCINFO, so this list cannot drift from the PKGBUILD. uq-hyprland-pin is built below;
-        # cargo is provided by rust, installed above.
+        # From .SRCINFO, so this list cannot drift from the PKGBUILD. uq-hyprland-pin and uq-icons
+        # (an AUR package) are built below; cargo is provided by rust, installed above.
         run: |
           mapfile -t deps < <(sed -n -E 's/^\t(make|check)?depends = //p' packaging/uq/.SRCINFO \
-            | sed -E 's/[<>=].*//' | grep -vx -e uq-hyprland-pin -e cargo | sort -u)
+            | sed -E 's/[<>=].*//' | grep -vx -e uq-hyprland-pin -e uq-icons -e cargo | sort -u)
           pacman -S --noconfirm --needed "${deps[@]}" ttf-dejavu
 
       # makepkg refuses to run as root.
@@ -104,8 +104,14 @@ jobs:
         run: |
           su builder -c "set -e; cd '$GITHUB_WORKSPACE'
             PKGDEST='$GITHUB_WORKSPACE/dist' scripts/build-local-pkg.sh --package uq-hyprland-pin --nodeps --noconfirm"
-      - name: Install uq-hyprland-pin (uq depends on it)
-        run: pacman -U --noconfirm dist/uq-hyprland-pin-*.pkg.tar.zst
+      - name: Build uq-icons from the source tarball
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          su builder -c "set -e; cd '$GITHUB_WORKSPACE'
+            PKGDEST='$GITHUB_WORKSPACE/icons' scripts/build-local-pkg.sh --package uq-icons --tarball 'dist/uq-$VERSION.tar.gz' --noconfirm"
+      - name: Install uq-hyprland-pin and uq-icons (uq depends on them)
+        run: pacman -U --noconfirm dist/uq-hyprland-pin-*.pkg.tar.zst icons/uq-icons-*.pkg.tar.zst
 
       - name: Build uq from the source tarball (with check())
         env:
