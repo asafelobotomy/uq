@@ -32,8 +32,12 @@ QQC2.ComboBox {
         text: combo.currentText
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
-        leftPadding: Kirigami.Units.smallSpacing
-        rightPadding: combo.indicator ? combo.indicator.width + Kirigami.Units.smallSpacing : 0
+        horizontalAlignment: Text.AlignLeft
+        // Indicator sits on the trailing edge; flip padding when the layout is mirrored (RTL).
+        readonly property int indicatorPad: combo.indicator
+            ? combo.indicator.width + Kirigami.Units.smallSpacing : 0
+        leftPadding: combo.mirrored ? indicatorPad : Kirigami.Units.smallSpacing
+        rightPadding: combo.mirrored ? Kirigami.Units.smallSpacing : indicatorPad
     }
     // The KDE style's popup is a Menu as wide as its widest row. Keep it at least as wide as the
     // box, so short choices don't sit in a sliver, and let a long choice widen it up to a cap.

@@ -121,7 +121,7 @@ RowLayout {
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
-                        font.pixelSize: Theme.fontSize - 1
+                        font.pixelSize: Math.max(1, Theme.fontSize - 1)
                         text: String(cell.modelData.name || "")
                         color: cell.ink
                     }

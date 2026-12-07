@@ -227,9 +227,10 @@ pub fn emit_generated_with_apps(
         "        rounding = {},",
         look.rounding.unwrap_or(ui.radius)
     );
-    look::emit_decoration_extras(&mut out, look);
+    look::emit_decoration_extras(&mut out, look, theme);
     extras::emit_screen_shader(&mut out, startup);
     let _ = writeln!(out, "    }},");
+    look::emit_group(&mut out, theme);
     look::emit_option_tables(&mut out, look, lo);
     input::emit_input(
         &mut out,

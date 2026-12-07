@@ -39,16 +39,23 @@ QQC2.ComboBox {
             source: combo.iconOf(combo.current)
             implicitWidth: Kirigami.Units.iconSizes.small
             implicitHeight: Kirigami.Units.iconSizes.small
-            Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.leftMargin: combo.mirrored ? 0 : Kirigami.Units.smallSpacing
+            Layout.rightMargin: combo.mirrored ? Kirigami.Units.smallSpacing : 0
             Accessible.ignored: true
         }
         UqLabel {
+            // Indicator sits on the trailing edge; flip margins when mirrored (RTL).
+            readonly property int indicatorPad: combo.indicator
+                ? combo.indicator.width + Kirigami.Units.smallSpacing : 0
+            readonly property int leadPad: combo.current && combo.iconOf(combo.current) !== ""
+                ? 0 : Kirigami.Units.smallSpacing
             text: combo.current ? String(combo.current.text) : ""
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignLeft
             Layout.fillWidth: true
-            Layout.leftMargin: combo.current && combo.iconOf(combo.current) !== "" ? 0 : Kirigami.Units.smallSpacing
-            Layout.rightMargin: combo.indicator ? combo.indicator.width + Kirigami.Units.smallSpacing : 0
+            Layout.leftMargin: combo.mirrored ? indicatorPad : leadPad
+            Layout.rightMargin: combo.mirrored ? leadPad : indicatorPad
         }
     }
     popup.width: Math.max(combo.width, Math.min(popup.implicitWidth, Kirigami.Units.gridUnit * 30))

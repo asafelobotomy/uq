@@ -43,7 +43,7 @@ RowLayout {
         visible: root.fit.mode === "compact"
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Theme.radius - 2
+        radius: Theme.radiusControl
         hovered: compactMouse.containsMouse
         Accessible.role: Accessible.Button
         Accessible.name: root.ordered.length + " windows open; list them"
@@ -114,7 +114,7 @@ RowLayout {
         visible: root.fit.mode === "scroll"
         Layout.preferredWidth: root.metrics.chip
         Layout.fillHeight: true
-        radius: Theme.radius - 2
+        radius: Theme.radiusControl
         hovered: moreMouse.containsMouse
         Accessible.role: Accessible.Button
         Accessible.name: (root.ordered.length - root.fit.shown) + " more windows"

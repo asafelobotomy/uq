@@ -3,6 +3,7 @@
 
 use super::lua_string;
 use crate::settings::{LayoutOptions, Look, round2};
+use crate::theme::{Theme, Variant};
 use std::fmt::Write as _;
 
 /// The bezier curves base.lua used to define: name and the two control points.
@@ -45,8 +46,18 @@ fn num(x: f64) -> String {
     format!("{x}")
 }
 
-/// `decoration` keys that follow `rounding` (blur and shadow); each table only when set.
-pub(super) fn emit_decoration_extras(out: &mut String, look: &Look) {
+/// Shadow colour for `decoration.shadow`: soft on light themes, the usual near-black on dark
+/// (base.lua's fixed `0xee1a1a1a` is heavy on a light desktop).
+fn shadow_rgba(variant: Variant) -> String {
+    match variant {
+        Variant::Light => "rgba(00000066)".into(),
+        Variant::Dark => "rgba(1a1a1aee)".into(),
+    }
+}
+
+/// `decoration` keys that follow `rounding` (blur and shadow). The shadow colour always comes
+/// from the theme variant; `enabled` only when `look.shadow` is set.
+pub(super) fn emit_decoration_extras(out: &mut String, look: &Look, theme: &Theme) {
     let mut blur = Vec::new();
     if let Some(b) = look.blur {
         blur.push(format!("enabled = {b}"));
@@ -60,9 +71,15 @@ pub(super) fn emit_decoration_extras(out: &mut String, look: &Look) {
     if !blur.is_empty() {
         let _ = writeln!(out, "        blur = {{ {} }},", blur.join(", "));
     }
+    let mut shadow = Vec::new();
     if let Some(s) = look.shadow {
-        let _ = writeln!(out, "        shadow = {{ enabled = {s} }},");
+        shadow.push(format!("enabled = {s}"));
     }
+    shadow.push(format!(
+        "color = {}",
+        lua_string(&shadow_rgba(theme.variant))
+    ));
+    let _ = writeln!(out, "        shadow = {{ {} }},", shadow.join(", "));
     if let Some(d) = look.dim_inactive {
         let _ = writeln!(out, "        dim_inactive = {d},");
     }
@@ -73,6 +90,74 @@ pub(super) fn emit_decoration_extras(out: &mut String, look: &Look) {
     if look.wobble == Some(true) {
         let _ = writeln!(out, "        wobble = {{ enabled = true }},");
     }
+}
+
+/// `group` and `groupbar` colours from the theme (Hyprland defaults otherwise ignore uQ tokens).
+pub(super) fn emit_group(out: &mut String, theme: &Theme) {
+    let c = &theme.colors;
+    let _ = writeln!(out, "    group = {{");
+    let _ = writeln!(out, "        col = {{");
+    let _ = writeln!(
+        out,
+        "            border_active = {},",
+        lua_string(&c.accent.rgba(0xff))
+    );
+    let _ = writeln!(
+        out,
+        "            border_inactive = {},",
+        lua_string(&c.border.rgba(0xaa))
+    );
+    let _ = writeln!(
+        out,
+        "            border_locked_active = {},",
+        lua_string(&c.warning.rgba(0xff))
+    );
+    let _ = writeln!(
+        out,
+        "            border_locked_inactive = {},",
+        lua_string(&c.border.rgba(0xaa))
+    );
+    let _ = writeln!(out, "        }},");
+    let _ = writeln!(out, "        groupbar = {{");
+    let _ = writeln!(out, "            col = {{");
+    let _ = writeln!(
+        out,
+        "                active = {},",
+        lua_string(&c.accent.rgba(0xff))
+    );
+    let _ = writeln!(
+        out,
+        "                inactive = {},",
+        lua_string(&c.surface.rgba(0xff))
+    );
+    let _ = writeln!(
+        out,
+        "                locked_active = {},",
+        lua_string(&c.warning.rgba(0xff))
+    );
+    let _ = writeln!(
+        out,
+        "                locked_inactive = {},",
+        lua_string(&c.surface_alt.rgba(0xff))
+    );
+    let _ = writeln!(out, "            }},");
+    let _ = writeln!(
+        out,
+        "            font_family = {},",
+        lua_string(&theme.fonts.ui)
+    );
+    let _ = writeln!(
+        out,
+        "            text_color = {},",
+        lua_string(&c.accent_text.rgba(0xff))
+    );
+    let _ = writeln!(
+        out,
+        "            text_color_inactive = {},",
+        lua_string(&c.text_muted.rgba(0xff))
+    );
+    let _ = writeln!(out, "        }},");
+    let _ = writeln!(out, "    }},");
 }
 
 /// The `animations`, `dwindle`, `master` and `scrolling` tables of `hl.config`.

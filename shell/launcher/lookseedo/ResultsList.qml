@@ -61,7 +61,7 @@ Flickable {
                     topPadding: sec.index > 0 ? Theme.gapIn : 0
                     text: sec.modelData.top ? "Top hit" : sec.modelData.providerName
                     color: Theme.textMuted
-                    font.pixelSize: Theme.fontSize - 1
+                    font.pixelSize: Math.max(1, Theme.fontSize - 1)
                 }
 
                 Repeater {
@@ -110,7 +110,7 @@ Flickable {
                                     text: String((row.isApp ? row.modelData.comment
                                                             : row.modelData.subtitle) || "")
                                     color: row.inkMuted
-                                    font.pixelSize: Theme.fontSize - 1
+                                    font.pixelSize: Math.max(1, Theme.fontSize - 1)
                                 }
                             }
                             // The top hit names where it came from; other rows sit
@@ -120,7 +120,7 @@ Flickable {
                                 Layout.maximumWidth: root.width * 0.3
                                 text: String(sec.modelData.providerName || "")
                                 color: row.inkMuted
-                                font.pixelSize: Theme.fontSize - 1
+                                font.pixelSize: Math.max(1, Theme.fontSize - 1)
                             }
                         }
                         MouseArea {

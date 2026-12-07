@@ -32,7 +32,7 @@ ColumnLayout {
             leftPadding: Theme.gapIn
             text: root.editPins ? "Pinned: choose a square to change" : "Pinned"
             color: Theme.textMuted
-            font.pixelSize: Theme.fontSize - 1
+            font.pixelSize: Math.max(1, Theme.fontSize - 1)
         }
         UqPick {
             id: editButton
@@ -48,7 +48,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: root.editPins ? "Done" : "Edit"
                 color: Theme.accent
-                font.pixelSize: Theme.fontSize - 1
+                font.pixelSize: Math.max(1, Theme.fontSize - 1)
             }
             MouseArea {
                 id: editMouse
@@ -98,7 +98,7 @@ ColumnLayout {
                     anchors.margins: Theme.gapIn
                     horizontalAlignment: Text.AlignHCenter
                     text: sq.filled ? String(sq.modelData.entry.name) : ""
-                    font.pixelSize: Theme.fontSize - 1
+                    font.pixelSize: Math.max(1, Theme.fontSize - 1)
                 }
                 UqText {
                     visible: !sq.filled

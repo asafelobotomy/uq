@@ -91,6 +91,12 @@ fn emits_border_colours_gaps_and_rounding() {
     assert!(out.contains("gaps_out = 12"), "{out}");
     assert!(out.contains("border_size = 2"), "{out}");
     assert!(out.contains("rounding = 10"), "{out}");
+    assert!(out.contains(r#"border_active = "rgba(d79921ff)""#), "{out}");
+    assert!(out.contains("groupbar"), "{out}");
+    assert!(
+        out.contains(r#"shadow = { color = "rgba(1a1a1aee)" },"#),
+        "{out}"
+    );
 }
 
 #[test]
