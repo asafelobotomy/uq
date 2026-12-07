@@ -46,7 +46,7 @@ Rectangle {
     readonly property string name: win.title || win.cls
     Layout.preferredWidth: tabW
     Layout.fillHeight: true
-    radius: Theme.radius - 2
+    radius: Theme.radiusControl
     color: win.focused ? Theme.surfaceAlt : (pillHover.hovered ? Theme.hoverFill : "transparent")
     border.color: win.focused ? Theme.accent : "transparent"
     border.width: win.focused ? 1 : 0

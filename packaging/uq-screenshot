@@ -102,7 +102,18 @@ region)
     have "$slurp" || fail "the area picker needs the uQ shell (or slurp)."
     errf=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/uq-shot.XXXXXX") || fail "no room for the capture."
     trap 'rm -f "$errf"' EXIT
-    geo=$("$slurp" -d 2>"$errf") && [ -n "$geo" ] || {
+    # Theme colours from tokens.json when present (slurp's defaults ignore the theme).
+    slurp_args=(-d)
+    tokens=${XDG_STATE_HOME:-$HOME/.local/state}/uq/theme/tokens.json
+    if [ -f "$tokens" ] && have jq; then
+        bg=$(jq -r '.colors.bg // empty' "$tokens" 2>/dev/null)
+        accent=$(jq -r '.colors.accent // empty' "$tokens" 2>/dev/null)
+        surface=$(jq -r '.colors.surface // empty' "$tokens" 2>/dev/null)
+        if [ -n "$bg" ] && [ -n "$accent" ]; then
+            slurp_args+=(-b "${bg}66" -c "${accent}ff" -s "${accent}44" -B "${surface:-$bg}ee")
+        fi
+    fi
+    geo=$("$slurp" "${slurp_args[@]}" 2>"$errf") && [ -n "$geo" ] || {
         # Esc (slurp says "selection cancelled") is not an error; anything else is.
         if [ ! -s "$errf" ] || grep -qi cancel "$errf"; then exit 0; fi
         fail "the area picker failed: $(head -n 1 "$errf")"

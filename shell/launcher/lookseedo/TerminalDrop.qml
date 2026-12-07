@@ -59,7 +59,7 @@ Rectangle {
                 Layout.fillWidth: true
                 text: root.termName
                 color: Theme.textMuted
-                font.pixelSize: Theme.fontSize - 1
+                font.pixelSize: Math.max(1, Theme.fontSize - 1)
             }
         }
     }
@@ -82,6 +82,6 @@ Rectangle {
         visible: root.termState === "sending"
         text: "Opening…"
         color: Theme.textMuted
-        font.pixelSize: Theme.fontSize - 1
+        font.pixelSize: Math.max(1, Theme.fontSize - 1)
     }
 }

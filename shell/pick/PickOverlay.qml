@@ -81,12 +81,23 @@ Scope {
                 Accessible.name: "Choose a window"
                 Keys.onEscapePressed: root.apply(P.escape(root.pick))
 
-                UqText {
+                // Hint on a surface card: Theme.text on a dark scrim fails in light themes.
+                Rectangle {
                     anchors.centerIn: parent
-                    text: "Click a window to choose it. Press Esc to cancel."
-                    color: Theme.text
-                    font.bold: true
-                    font.pixelSize: Theme.fontSize + 4
+                    width: hint.implicitWidth + Theme.gapOut * 4
+                    height: hint.implicitHeight + Theme.gapOut * 2
+                    radius: Theme.radius
+                    color: Theme.surface
+                    border.color: Theme.border
+                    border.width: Theme.borderWidth
+                    UqText {
+                        id: hint
+                        anchors.centerIn: parent
+                        text: "Click a window to choose it. Press Esc to cancel."
+                        color: Theme.text
+                        font.bold: true
+                        font.pixelSize: Theme.fontSize + 4
+                    }
                 }
 
                 MouseArea {

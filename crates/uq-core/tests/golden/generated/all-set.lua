@@ -14,10 +14,29 @@ hl.config({
     decoration = {
         rounding = 14,
         blur = { enabled = true, size = 6, passes = 3 },
-        shadow = { enabled = false },
+        shadow = { enabled = false, color = "rgba(1a1a1aee)" },
         dim_inactive = true,
         dim_strength = 0.25,
         wobble = { enabled = true },
+    },
+    group = {
+        col = {
+            border_active = "rgba(8ab4f8ff)",
+            border_inactive = "rgba(5a5a5daa)",
+            border_locked_active = "rgba(fdd663ff)",
+            border_locked_inactive = "rgba(5a5a5daa)",
+        },
+        groupbar = {
+            col = {
+                active = "rgba(8ab4f8ff)",
+                inactive = "rgba(2b2b2eff)",
+                locked_active = "rgba(fdd663ff)",
+                locked_inactive = "rgba(353538ff)",
+            },
+            font_family = "Inter",
+            text_color = "rgba(1f1f22ff)",
+            text_color_inactive = "rgba(a9a9acff)",
+        },
     },
     animations = { enabled = true },
     dwindle = { preserve_split = true, smart_split = false, force_split = 2 },

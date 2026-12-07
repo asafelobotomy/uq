@@ -67,14 +67,12 @@ fn unset_look_uses_theme_tokens() {
     ] {
         assert!(out.contains(want), "{want}\n{out}");
     }
-    for no in [
-        "blur",
-        "shadow",
-        "layout =",
-        "dwindle",
-        "master",
-        "scrolling",
-    ] {
+    // Shadow colour is always themed; enabled/blur stay off until look sets them.
+    assert!(
+        out.contains(r#"shadow = { color = "rgba(1a1a1aee)" },"#),
+        "{out}"
+    );
+    for no in ["blur", "layout =", "dwindle", "master", "scrolling"] {
         assert!(!out.contains(no), "{no}\n{out}");
     }
     let s = Settings {
@@ -113,7 +111,10 @@ fn blur_table_only_with_set_keys() {
         out.contains("blur = { enabled = false, size = 8, passes = 3 },"),
         "{out}"
     );
-    assert!(out.contains("shadow = { enabled = true },"), "{out}");
+    assert!(
+        out.contains(r#"shadow = { enabled = true, color = "rgba(1a1a1aee)" },"#),
+        "{out}"
+    );
     assert!(out.contains("animations = { enabled = false },"), "{out}");
 }
 

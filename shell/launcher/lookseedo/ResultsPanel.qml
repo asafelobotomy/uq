@@ -131,7 +131,7 @@ Rectangle {
                 : (root.homeShown ? "Alt+1 to 5 open a pinned app   = maths   > terminal   : emoji"
                 : "= maths   > terminal   : emoji   Tab next group")))
             color: Theme.textMuted
-            font.pixelSize: Theme.fontSize - 1
+            font.pixelSize: Math.max(1, Theme.fontSize - 1)
         }
     }
 

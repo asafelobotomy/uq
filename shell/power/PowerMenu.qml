@@ -280,7 +280,8 @@ PanelWindow {
                             id: nowText
                             anchors.centerIn: parent
                             text: P.nowLabel(root.confirm ? root.confirm.action : "")
-                            color: Theme.accentText
+                            // Theme.bg contrasts on Theme.warning; accentText does not in every theme.
+                            color: Theme.bg
                         }
                         MouseArea {
                             anchors.fill: parent

@@ -23,7 +23,7 @@ UqPick {
     signal pressed()
     Layout.preferredWidth: root.metrics.arrow
     Layout.fillHeight: true
-    radius: Theme.radius - 2
+    radius: Theme.radiusControl
     opacity: can ? 1 : 0.35
     hovered: arrowMouse.containsMouse
     usable: can

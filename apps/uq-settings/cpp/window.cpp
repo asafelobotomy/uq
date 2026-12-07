@@ -15,6 +15,8 @@
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QString>
+#include <QStyle>
+#include <QStyleFactory>
 
 namespace {
 QString toQString(rust::Str s)
@@ -117,6 +119,14 @@ void uqs_apply_look(const UqsLook &look)
         if (look.point_size > 0)
             font.setPointSize(look.point_size);
         QApplication::setFont(font);
+    }
+
+    // Kvantum caches its kvconfig/svg colours: rebuild the style after a palette update so a
+    // theme change is seen without restarting Settings.
+    if (QStyle *cur = QApplication::style();
+        cur && QString::compare(cur->name(), QStringLiteral("kvantum"), Qt::CaseInsensitive) == 0) {
+        if (QStyle *next = QStyleFactory::create(QStringLiteral("kvantum")))
+            QApplication::setStyle(next);
     }
 }
 

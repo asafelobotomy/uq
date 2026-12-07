@@ -320,11 +320,23 @@ ShellRoot {
                 source: "file://" + G.WALLPAPER_PATH
             }
 
-            Clock {
+            // Theme.bg scrim (~40%) behind the clock so Theme.text stays readable on any wallpaper.
+            Item {
                 visible: !win.isMain
                 anchors.centerIn: parent
-                date: clock.date
-                h24: root.config.clock24
+                width: otherClock.implicitWidth + Theme.gapOut * 4
+                height: otherClock.implicitHeight + Theme.gapOut * 2
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.radius
+                    color: Theme.seeThrough(Theme.bg, 0.4)
+                }
+                Clock {
+                    id: otherClock
+                    anchors.centerIn: parent
+                    date: clock.date
+                    h24: root.config.clock24
+                }
             }
 
             Loader {

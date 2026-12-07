@@ -22,6 +22,10 @@ All notable changes to uQ are listed here. The format follows
 - **`uqctl idle set lock -5` explains what's wrong** instead of failing to read the command line.
 - **Launch counts are saved again if a save fails after clearing them**, and an app already at the highest count no longer causes a save.
 - A latitude or longitude that rounds to zero is saved as `0`, not `-0`.
+- **Grouped windows and shadows follow the theme.** Window groups' borders and tab bar use the theme's accent, border, surface and warning colours and its interface font, instead of Hyprland's defaults. Window shadows are lighter in light themes.
+- **Easier to read in more themes.** The login screen's clock sits on a soft backing so it stays readable on any wallpaper; the "Click a window to choose it" hint is on a card, so it is readable in light themes; the power menu's "now" button text contrasts with its colour in every theme; and the fallback area picker for screenshots (slurp) uses the theme's colours.
+- **Small corners and small text no longer go wrong with tiny theme values.** Window tabs and arrows in the bar use the theme's control corner size, which never goes below zero, and the launcher's small text never drops below one pixel.
+- **Settings:** drop-down boxes put their padding on the correct side in right-to-left languages, and controls drawn by Kvantum change colour with the theme without restarting Settings.
 
 ## [0.3.85] - 2026-12-06
 

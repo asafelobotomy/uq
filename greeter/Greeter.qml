@@ -112,13 +112,25 @@ FocusScope {
     }
     Keys.onEscapePressed: cancel()
 
-    Clock {
-        id: clockView
+    // Theme.bg scrim (~40%) behind the clock so Theme.text stays readable on any wallpaper.
+    Item {
+        id: clockBox
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: Math.max(Theme.gapOut * 2, parent.height * 0.08)
-        date: greeter.date
-        h24: greeter.clock24
+        width: clockView.implicitWidth + Theme.gapOut * 4
+        height: clockView.implicitHeight + Theme.gapOut * 2
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius
+            color: Theme.seeThrough(Theme.bg, 0.4)
+        }
+        Clock {
+            id: clockView
+            anchors.centerIn: parent
+            date: greeter.date
+            h24: greeter.clock24
+        }
     }
 
     AuthCard {
