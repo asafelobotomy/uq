@@ -70,8 +70,15 @@ async fn record_launch_opt_out() {
 async fn launch_count_capped() {
     let mut r = rig();
     r.desktop.state.launch_counts.insert("a".into(), 10_000);
+    drain(&mut r.events);
     r.desktop.record_launch("a.desktop");
     assert_eq!(counts(&r).get("a"), Some(&10_000));
+    assert!(drain(&mut r.events).is_empty(), "at cap: no emit");
+    assert_eq!(
+        r.desktop.launch_flush_due(Instant::now()),
+        None,
+        "at cap: nothing dirty to flush"
+    );
 }
 
 #[tokio::test]

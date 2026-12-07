@@ -70,7 +70,10 @@ impl Desktop {
             return;
         }
         let n = counts.entry(id.to_string()).or_insert(0);
-        *n = (*n + 1).min(MAX_LAUNCH_COUNT);
+        if *n >= MAX_LAUNCH_COUNT {
+            return;
+        }
+        *n += 1;
         self.launch_dirty = true;
         self.flush_launch_counts_at(now);
         let _ = self
@@ -120,6 +123,8 @@ impl Desktop {
 
     pub fn clear_launch_counts(&mut self) {
         self.state.launch_counts.clear();
+        // Mark dirty before the write so a failure is retried (save only clears dirty on success).
+        self.launch_dirty = true;
         self.save_launch_counts(Instant::now());
         let _ = self
             .events
@@ -139,6 +144,7 @@ impl Desktop {
         }
         self.state.launch_counts = merged;
         if self.state.launch_counts != before {
+            self.launch_dirty = true;
             self.save_launch_counts(Instant::now());
             let _ = self
                 .events

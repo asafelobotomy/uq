@@ -243,6 +243,11 @@ pub fn valid_pinned_id(s: &str) -> bool {
     base(s) || s.strip_suffix(".desktop").is_some_and(base)
 }
 
+/// The key used to dedupe pinned ids: `x` and `x.desktop` are the same app.
+pub fn pinned_key(id: &str) -> &str {
+    id.strip_suffix(".desktop").unwrap_or(id)
+}
+
 fn as_ranged_f64(key: &str, v: &Value, lo: f64, hi: f64) -> Result<f64, SettingError> {
     let n = v
         .as_f64()
@@ -255,7 +260,8 @@ fn as_ranged_f64(key: &str, v: &Value, lo: f64, hi: f64) -> Result<f64, SettingE
 }
 
 pub fn round2(x: f64) -> f64 {
-    (x * 100.0).round() / 100.0
+    // `+ 0.0` turns -0.0 into 0.0 so JSON and Lua never print a signed zero.
+    (x * 100.0).round() / 100.0 + 0.0
 }
 
 impl Settings {
@@ -332,7 +338,7 @@ impl Settings {
                     if !valid_pinned_id(id) {
                         return Err(invalid(key, format!("invalid desktop id {id:?}")));
                     }
-                    if !out.iter().any(|e| e == id) {
+                    if !out.iter().any(|e| pinned_key(e) == pinned_key(id)) {
                         out.push(id.to_string());
                     }
                 }
