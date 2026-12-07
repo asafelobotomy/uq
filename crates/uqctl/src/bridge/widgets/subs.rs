@@ -284,48 +284,64 @@ impl Widgets {
         }
     }
 
-    /// Start following `NameOwnerChanged` on `bus`, once.
-    pub(crate) fn ensure_watch(self: &Arc<Self>, bus: Bus) {
-        if !lock(&self.inner).watching.insert(bus) {
-            return;
-        }
-        let me = self.clone();
-        tokio::spawn(async move {
-            let stop = me.stop.clone();
-            tokio::select! {
-                _ = stop.cancelled() => {}
-                _ = me.owner_loop(bus) => {}
+    /// One filtered `NameOwnerChanged` stream per tracked name; drop watches for names gone
+    /// from `owners` (a rescan that removed a widget).
+    pub(crate) fn reconcile_owner_watches(self: &Arc<Self>) {
+        let want: HashSet<(Bus, String)> = lock(&self.inner).owners.keys().cloned().collect();
+        let start: Vec<(Bus, String)> = {
+            let mut inner = lock(&self.inner);
+            inner.owner_watches.retain(|k, h| {
+                let keep = want.contains(k);
+                if !keep {
+                    h.abort();
+                }
+                keep
+            });
+            want.into_iter()
+                .filter(|k| !inner.owner_watches.contains_key(k))
+                .collect()
+        };
+        for (bus, name) in start {
+            let me = self.clone();
+            let stop = self.stop.clone();
+            let watched = name.clone();
+            let task = tokio::spawn(async move {
+                tokio::select! {
+                    _ = stop.cancelled() => {}
+                    _ = me.watch_name(bus, watched) => {}
+                }
+            });
+            let mut inner = lock(&self.inner);
+            if let Some(old) = inner.owner_watches.insert((bus, name), task.abort_handle()) {
+                old.abort();
             }
-        });
+        }
     }
 
-    pub(crate) async fn owner_loop(self: Arc<Self>, bus: Bus) {
+    /// Follow one well-known name on `bus` until the watch is aborted or the bridge stops.
+    pub(crate) async fn watch_name(self: Arc<Self>, bus: Bus, name: String) {
         loop {
             if let Some(conn) = self.conn(bus).get().await
                 && let Ok(proxy) = DBusProxy::new(&conn).await
-                && let Ok(mut changes) = proxy.receive_name_owner_changed().await
+                && let Ok(mut changes) = proxy
+                    .receive_name_owner_changed_with_args(&[(0, name.as_str())])
+                    .await
             {
                 // Subscribed first, so a change in between is not lost.
-                let names: Vec<String> = lock(&self.inner)
-                    .owners
-                    .keys()
-                    .filter(|(b, _)| *b == bus)
-                    .map(|(_, n)| n.clone())
-                    .collect();
-                for n in names {
-                    let owner = owner_of(&proxy, &n).await;
-                    if let Some(slot) = lock(&self.inner).owners.get_mut(&(bus, n)) {
-                        *slot = owner;
-                    }
+                let owner = owner_of(&proxy, &name).await;
+                if let Some(slot) = lock(&self.inner).owners.get_mut(&(bus, name.clone())) {
+                    *slot = owner;
                 }
                 self.changed().await;
                 while let Some(sig) = changes.next().await {
                     let Ok(args) = sig.args() else { continue };
-                    let key = (bus, args.name().to_string());
+                    if args.name().as_str() != name {
+                        continue;
+                    }
                     let owner = args.new_owner().as_ref().map(|o| o.to_string());
                     let hit = {
                         let mut inner = lock(&self.inner);
-                        match inner.owners.get_mut(&key) {
+                        match inner.owners.get_mut(&(bus, name.clone())) {
                             Some(slot) if *slot != owner => {
                                 *slot = owner;
                                 true

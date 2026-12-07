@@ -179,12 +179,14 @@ fn placed_terminal_run_floats_without_taking_focus() {
 #[test]
 fn docked_kitty_listens_for_tabs_and_a_tab_goes_through_its_socket() {
     let rt = tempfile::tempdir().unwrap();
-    let d = Dirs::new(None, vec![]).with_runtime(Some(rt.path().into()));
     let mut runs = RunState::default();
     run_item("> make", 5, &mut runs).unwrap();
-    // Docked: kitty (the fallback) listens on a socket of its own, and the handle comes back.
+    // Docked: kitty listens on a socket of its own, and the handle comes back. Pass kitty as the
+    // terminal so a machine with kyko installed still exercises this path.
+    let (_t, apps) = dirs_with(&[("kitty.desktop", "[Desktop Entry]\nExec=kitty\n")]);
+    let d = apps.with_runtime(Some(rt.path().into()));
     let dock = json!({"run_id": "run-5", "terminal": true, "dock": true});
-    let p = plan(Some(&dock), &d, 0xab, &runs, None, None).unwrap();
+    let p = plan(Some(&dock), &d, 0xab, &runs, Some("kitty.desktop"), None).unwrap();
     assert_eq!(p.tabs.as_deref(), Some("kitty-000000ab"));
     let sock = rt.path().join("uq-lookseedo-kitty-000000ab.sock");
     assert!(
@@ -197,13 +199,21 @@ fn docked_kitty_listens_for_tabs_and_a_tab_goes_through_its_socket() {
     );
     // Not docked, or no runtime folder: no socket and no handle.
     let plain = json!({"run_id": "run-5", "terminal": true});
-    let p = plan(Some(&plain), &d, 0xab, &runs, None, None).unwrap();
+    let p = plan(Some(&plain), &d, 0xab, &runs, Some("kitty.desktop"), None).unwrap();
     assert!(
         p.tabs.is_none() && !p.command.contains("listen-on"),
         "{}",
         p.command
     );
-    let p = plan(Some(&dock), &Dirs::new(None, vec![]), 1, &runs, None, None).unwrap();
+    let p = plan(
+        Some(&dock),
+        &Dirs::new(None, vec![]),
+        1,
+        &runs,
+        Some("kitty.desktop"),
+        None,
+    )
+    .unwrap();
     assert!(p.tabs.is_none(), "{}", p.command);
 
     // A tab: refused while the socket isn't there (the terminal closed), then kitty's client.

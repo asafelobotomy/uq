@@ -217,8 +217,9 @@ struct Inner {
     in_flight: HashMap<String, usize>,
     /// `WidgetProps` / `WidgetSignal` subscriptions, per widget.
     subs: HashMap<String, (SubKey, AbortHandle)>,
-    /// Owner watches started, per bus.
-    watching: HashSet<Bus>,
+    /// Filtered `NameOwnerChanged` watch per tracked name (one stream each, so other traffic on
+    /// the shared connection cannot fill an unfiltered queue).
+    owner_watches: HashMap<(Bus, String), AbortHandle>,
     /// Whether any of the widget's slots is on screen (`WidgetShown`), per widget; a widget the
     /// shell hasn't mentioned counts as shown. While it isn't, its property subscription is
     /// dropped: no `WidgetProps` (signals still go through).
@@ -307,6 +308,9 @@ impl Widgets {
         for (_, (_, h)) in inner.subs.drain() {
             h.abort();
         }
+        for (_, h) in inner.owner_watches.drain() {
+            h.abort();
+        }
     }
 
     /// Read the directory again, learn the owners of any new names, and tell the shell.
@@ -358,7 +362,6 @@ impl Widgets {
             if mine.is_empty() {
                 continue;
             }
-            self.ensure_watch(bus);
             for n in &mine {
                 lock(&self.inner).owners.insert((bus, n.clone()), None);
             }
@@ -371,6 +374,7 @@ impl Widgets {
                 }
             }
         }
+        self.reconcile_owner_watches();
         self.changed().await;
     }
 
@@ -427,5 +431,7 @@ pub(crate) async fn activatable(conn: &zbus::Connection, name: &str) -> bool {
         .is_ok_and(|names| names.iter().any(|n| n.as_str() == name))
 }
 
+#[cfg(test)]
+mod owner_tests;
 #[cfg(test)]
 mod tests;

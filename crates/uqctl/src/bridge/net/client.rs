@@ -40,17 +40,18 @@ impl NetClient {
         url: &str,
         query: &[(&str, &str)],
     ) -> Result<T, NetError> {
-        let resp = self
+        // Same cap as stocks/news feed bodies.
+        const CAP: usize = 256 * 1024;
+        let full = self
             .http
             .get(url)
             .query(query)
-            .send()
-            .await
+            .build()
             .map_err(|e| NetError::Request(kind(&e)))?;
-        if !resp.status().is_success() {
-            return Err(NetError::Request("status"));
-        }
-        resp.json().await.map_err(|e| NetError::Request(kind(&e)))
+        let body = super::super::feeds::get_capped(&self.http, full.url().as_str(), CAP, false)
+            .await
+            .map_err(NetError::Request)?;
+        serde_json::from_slice(&body).map_err(|_| NetError::Request("decode"))
     }
 
     /// Up to five matches for a city name, coordinates rounded to 2 dp.

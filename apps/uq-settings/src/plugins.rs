@@ -227,21 +227,17 @@ pub fn watch(handle: &tokio::runtime::Handle, post: impl Fn(Vec<PluginPage>) + S
     });
 }
 
-/// The session and system bus connections used to check `requires.bus_name`, each with a task
-/// that pings on a `NameOwnerChanged` for one of the names pages wait for.
+/// The session and system bus connections used to check `requires.bus_name`, each with a
+/// filtered `NameOwnerChanged` watch per name pages wait for.
 #[derive(Default)]
 struct Owners {
     session: Option<Option<zbus::Connection>>,
     system: Option<Option<zbus::Connection>>,
-    wanted: std::sync::Arc<Mutex<Vec<String>>>,
+    watches: std::collections::HashMap<(Bus, String), tokio::task::AbortHandle>,
 }
 
 impl Owners {
-    async fn conn(
-        &mut self,
-        bus: Bus,
-        ping: &tokio::sync::mpsc::Sender<()>,
-    ) -> Option<zbus::Connection> {
+    async fn conn(&mut self, bus: Bus) -> Option<zbus::Connection> {
         let slot = match bus {
             Bus::Session => &mut self.session,
             Bus::System => &mut self.system,
@@ -259,24 +255,35 @@ impl Owners {
                     eprintln!("uq-settings: plugin pages can't watch the {bus:?} bus: {e}")
                 })
                 .ok();
-            if let Some(c) = &conn {
-                follow_owner_changes(c.clone(), ping.clone(), self.wanted.clone()).await;
-            }
             *slot = Some(conn);
         }
         slot.clone().flatten()
     }
 
-    /// Connect (once) to each bus a page waits on.
+    /// Connect (once) to each bus a page waits on, and keep one filtered owner watch per name.
     async fn follow(&mut self, found: &[Found], ping: &tokio::sync::mpsc::Sender<()>) {
-        *self.wanted.lock().unwrap_or_else(|e| e.into_inner()) = found
+        let want: std::collections::HashSet<(Bus, String)> = found
             .iter()
             .filter_map(|f| f.waits_for())
-            .map(|(n, _)| n)
+            .map(|(n, b)| (b, n))
             .collect();
-        for f in found {
-            if let Some((_, bus)) = f.waits_for() {
-                self.conn(bus, ping).await;
+        // A watch whose stream ended (the bus went away) is started again below.
+        self.watches.retain(|k, h| {
+            let keep = want.contains(k) && !h.is_finished();
+            if !keep {
+                h.abort();
+            }
+            keep
+        });
+        for (bus, name) in want {
+            if self.watches.contains_key(&(bus, name.clone())) {
+                continue;
+            }
+            let Some(conn) = self.conn(bus).await else {
+                continue;
+            };
+            if let Some(h) = watch_name(conn, name.clone(), ping.clone()).await {
+                self.watches.insert((bus, name), h);
             }
         }
     }
@@ -314,33 +321,29 @@ async fn has_owner(conn: &zbus::Connection, name: &str) -> bool {
     )
 }
 
-async fn follow_owner_changes(
+/// One filtered `NameOwnerChanged` stream for `name`, drained on its own task.
+async fn watch_name(
     conn: zbus::Connection,
+    name: String,
     ping: tokio::sync::mpsc::Sender<()>,
-    wanted: std::sync::Arc<Mutex<Vec<String>>>,
-) {
+) -> Option<tokio::task::AbortHandle> {
     use futures_util::StreamExt;
-    let Ok(dbus) = zbus::fdo::DBusProxy::new(&conn).await else {
-        return;
-    };
-    let Ok(mut stream) = dbus.receive_name_owner_changed().await else {
-        return;
-    };
-    tokio::spawn(async move {
+    let dbus = zbus::fdo::DBusProxy::new(&conn).await.ok()?;
+    let mut stream = dbus
+        .receive_name_owner_changed_with_args(&[(0, name.as_str())])
+        .await
+        .ok()?;
+    let task = tokio::spawn(async move {
         while let Some(sig) = stream.next().await {
-            let relevant = sig.args().is_ok_and(|a| {
-                wanted
-                    .lock()
-                    .unwrap_or_else(|e| e.into_inner())
-                    .iter()
-                    .any(|w| w == a.name().as_str())
-            });
-            // A full channel already holds a ping: the rescan will see this change too.
-            if relevant && ping.try_send(()).is_err() && ping.is_closed() {
+            if sig.args().is_ok_and(|a| a.name().as_str() == name)
+                && ping.try_send(()).is_err()
+                && ping.is_closed()
+            {
                 return;
             }
         }
     });
+    Some(task.abort_handle())
 }
 
 fn absolute(dir: &Path) -> PathBuf {
@@ -361,5 +364,7 @@ pub fn file_url(path: &Path) -> String {
     url
 }
 
+#[cfg(test)]
+mod owner_tests;
 #[cfg(test)]
 mod tests;

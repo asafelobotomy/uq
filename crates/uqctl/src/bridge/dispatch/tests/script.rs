@@ -85,6 +85,10 @@ fn one_script_per_action() {
     assert!(!s.contains("get_cursor_pos"));
     // Steps keep their order.
     let s = script(&Action::from_call("minimise", &json!({"address": A, "from_ws": 4})).unwrap());
+    assert!(
+        s.find("^uq_ws_%d+").unwrap() < s.find("+uq_ws_4").unwrap(),
+        "stale uq_ws_* tags are cleared before the new one is set"
+    );
     assert!(s.find("uq_ws_4").unwrap() < s.find("special:minimized").unwrap());
     // Restore ends by focusing the window, with the pointer kept still: the column policy
     // would otherwise focus it to size it and give focus back to the window before.

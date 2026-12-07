@@ -1,5 +1,8 @@
 use super::*;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, duplex};
+pub(super) mod fake_uqd;
+mod launch_record;
+mod session;
 
 /// Nothing listens here, so the bridge starts with uqd down and never touches a real bus.
 const NO_BUS: &str = "unix:path=/tmp/uq-no-such-bus";
@@ -228,7 +231,8 @@ async fn calls_while_uqd_down_and_oversize_reply() {
     // A reply over MAX_LINE becomes an error for the same id.
     let (w, r) = duplex(1 << 20);
     let (tx, rx) = mpsc::channel(4);
-    let writer = tokio::spawn(write_loop(w, rx));
+    let stop = CancellationToken::new();
+    let writer = tokio::spawn(write_loop(w, rx, stop));
     tx.send(Outbound::Ok {
         id: 3,
         ok: json!("x".repeat(MAX_LINE)),

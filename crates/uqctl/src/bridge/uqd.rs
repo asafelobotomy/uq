@@ -58,6 +58,19 @@ async fn subscribe(addr: Option<&str>) -> Option<(Connection, Subs)> {
         .flatten()
 }
 
+async fn signals_stream(conn: &Connection) -> Option<MessageStream> {
+    let rule = MatchRule::builder()
+        .msg_type(Type::Signal)
+        .sender(NAME)
+        .path(PATH)
+        .interface(IFACE)
+        .build()
+        .ok()?;
+    MessageStream::for_match_rule(rule, conn, std::num::NonZeroUsize::new(64))
+        .await
+        .ok()
+}
+
 async fn subscribe_unbounded(addr: Option<&str>) -> Option<(Connection, Subs)> {
     let conn = connect(addr).await.ok()?;
     let owner = DBusProxy::new(&conn)
@@ -68,16 +81,7 @@ async fn subscribe_unbounded(addr: Option<&str>) -> Option<(Connection, Subs)> {
         .receive_name_owner_changed_with_args(&[(0, NAME)])
         .await
         .ok()?;
-    let rule = MatchRule::builder()
-        .msg_type(Type::Signal)
-        .sender(NAME)
-        .path(PATH)
-        .interface(IFACE)
-        .build()
-        .ok()?;
-    let signals = MessageStream::for_match_rule(rule, &conn, std::num::NonZeroUsize::new(64))
-        .await
-        .ok()?;
+    let signals = signals_stream(&conn).await?;
     Some((conn, Subs { owner, signals }))
 }
 
@@ -220,12 +224,7 @@ impl Link {
                 };
                 if let Some(Subs { owner: o, signals }) = subs {
                     owner = Some(o);
-                    listener = Some(tokio::spawn(forward(
-                        signals,
-                        tx.clone(),
-                        stop.clone(),
-                        self.settings.clone(),
-                    )));
+                    listener = Some(self.spawn_forwarder(signals, &tx, &stop));
                 }
             }
             tokio::select! {
@@ -240,6 +239,28 @@ impl Link {
                     {
                         let up = has_owner(&conn).await;
                         if self.set_up(up) && !self.state_changed(&tx, up).await {
+                            break 'outer;
+                        }
+                    }
+                }
+                // The signal forwarder ended while the owner stream is still up: resubscribe.
+                r = async {
+                    match listener.as_mut() {
+                        Some(h) => h.await,
+                        None => std::future::pending().await,
+                    }
+                }, if listener.is_some() => {
+                    listener = None;
+                    let _ = r;
+                    if stop.is_cancelled() {
+                        break 'outer;
+                    }
+                    listener = self.restart_forwarder(&tx, &stop).await;
+                    if listener.is_none() {
+                        // No connection to resubscribe on: drop the owner stream and reconnect.
+                        owner = None;
+                        *self.conn.lock().await = None;
+                        if self.set_up(false) && !self.state_changed(&tx, false).await {
                             break 'outer;
                         }
                     }
@@ -269,6 +290,32 @@ impl Link {
         if let Some(l) = listener {
             l.abort();
         }
+    }
+
+    fn spawn_forwarder(
+        &self,
+        signals: MessageStream,
+        tx: &mpsc::Sender<Outbound>,
+        stop: &CancellationToken,
+    ) -> tokio::task::JoinHandle<()> {
+        tokio::spawn(forward(
+            signals,
+            tx.clone(),
+            stop.clone(),
+            self.settings.clone(),
+        ))
+    }
+
+    /// Subscribe to uqd's signals again on the current connection; None when there is no
+    /// connection or the bus refuses the match rule.
+    async fn restart_forwarder(
+        &self,
+        tx: &mpsc::Sender<Outbound>,
+        stop: &CancellationToken,
+    ) -> Option<tokio::task::JoinHandle<()>> {
+        let conn = self.connection().await?;
+        let signals = signals_stream(&conn).await?;
+        Some(self.spawn_forwarder(signals, tx, stop))
     }
 }
 
@@ -317,10 +364,20 @@ async fn forward(
                 .deserialize::<(String, String)>()
                 .map(|(w, l)| json!({"workspace": w, "layout": l})),
             "ConfigError" => body.deserialize::<String>().map(|m| json!({"message": m})),
-            "SettingsChanged" => body.deserialize::<String>().map(|j| parse_json(&j)),
-            "SectionChanged" => body
-                .deserialize::<(String, String)>()
-                .map(|(d, j)| json!({"domain": d, "value": parse_json(&j)})),
+            "SettingsChanged" => match body.deserialize::<String>() {
+                Ok(j) => match parse_json(&j) {
+                    Some(v) => Ok(v),
+                    None => continue,
+                },
+                Err(e) => Err(e),
+            },
+            "SectionChanged" => match body.deserialize::<(String, String)>() {
+                Ok((d, j)) => match parse_json(&j) {
+                    Some(v) => Ok(json!({"domain": d, "value": v})),
+                    None => continue,
+                },
+                Err(e) => Err(e),
+            },
             "LaunchCountsChanged" => body.deserialize::<HashMap<String, u32>>().map(|c| json!(c)),
             "ProfileChanged" => body.deserialize::<String>().map(|id| json!({"id": id})),
             // No arguments: the shell asks `ListOutputs` again.
@@ -352,12 +409,21 @@ async fn forward(
     }
 }
 
-fn parse_json(s: &str) -> Value {
-    serde_json::from_str(s).unwrap_or(Value::Null)
+/// Parse JSON from a uqd signal body. Bad JSON is logged and skipped (never forwarded as Null).
+fn parse_json(s: &str) -> Option<Value> {
+    match serde_json::from_str(s) {
+        Ok(v) => Some(v),
+        Err(e) => {
+            eprintln!("uqctl bridge: bad signal JSON: {e}");
+            None
+        }
+    }
 }
 
 /// The origin uqd's history records for the shell's writes.
 const ORIGIN: &str = "shell";
 
+#[cfg(test)]
+mod signal_tests;
 #[cfg(test)]
 mod tests;
