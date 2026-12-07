@@ -249,6 +249,11 @@ TestCase {
         compare(Edges.wheelSteps(100, 40), { steps: 1, acc: 20 });
         compare(Edges.wheelSteps(0, 250), { steps: 2, acc: 10 });
         compare(Edges.wheelSteps(undefined, NaN), { steps: 0, acc: 0 });
+        var n = 0;
+        compare(Edges.runWheelSteps(0, 250, function () { n++; }), 10);
+        compare(n, 2);
+        compare(Edges.runWheelSteps(0, 40, function () { n++; }), 40);
+        compare(n, 2);
     }
 
     function test_tab_top() {

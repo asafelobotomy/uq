@@ -271,6 +271,14 @@ function wheelSteps(acc, delta) {
     return { steps: steps, acc: total - steps * NOTCH };
 }
 
+// Run `fn` once per whole notch; returns the leftover acc for the next event.
+function runWheelSteps(acc, delta, fn) {
+    var r = wheelSteps(acc, delta);
+    for (var i = 0; i < r.steps; i++)
+        fn();
+    return r.acc;
+}
+
 // Where the tab's top goes: centred on the pointer, kept inside [0, span - tabH].
 function tabTop(pointerY, tabH, span) {
     var t = pointerY - tabH / 2;

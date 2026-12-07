@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../core"
 import "../logic/net.js" as Net
+import "../logic/vpnretry.js" as Retry
 
 // The VPN the status island shows: NetworkManager's active VPN connection (nmcli) or Tailscale's
 // exit node. One copy for every screen's bar, so the tools run once rather than once per screen,
@@ -13,7 +14,8 @@ import "../logic/net.js" as Net
 // connections are read again after one. Only while the monitor can't run is nmcli polled. Tailscale
 // has no such stream, so `tailscale status` is polled: every 10 s while tailscaled answers, every
 // minute while it doesn't (not running, logged out), and after any network change. A missing tool
-// is tried again after 5 minutes.
+// is tried again after 5 minutes. An error answer keeps the last VPN for a short grace with a
+// couple of quick retries (Retry), then clears it.
 Singleton {
     id: root
 
@@ -38,6 +40,8 @@ Singleton {
     property double tsFailedAt: 0
     // When tailscale last answered with an error (tailscaled not running): polled slower then.
     property double tsDownAt: 0
+    property var nmStreak: Retry.ok()
+    property var tsStreak: Retry.ok()
     property double tsLastRun: 0
     property var lastSent: null         // identity string last sent, null = nothing sent
     readonly property string vpnId: Net.vpnIdentity(vpnConn, exitNode)
@@ -135,6 +139,23 @@ Singleton {
 
     // A failed start (missing tool) emits runningChanged(false) without started(); a non-zero
     // exit is an ordinary result. Only the failed start is cached for 5 minutes by pollNetwork().
+    // A non-zero exit is handled by Retry: a brief nmcli failure doesn't send vpn_active=false.
+    property Timer nmGrace: Timer {
+        interval: 500
+        onTriggered: {
+            if (nm.gotExit && !nm.gotOut) {
+                nm.gotOut = true;
+                nm.conclude();
+            }
+        }
+    }
+    property Timer nmQuickRetry: Timer {
+        interval: Retry.QUICK_MS
+        onTriggered: {
+            if (!root.nm.running)
+                root.nm.running = true;
+        }
+    }
     property Process nm: Process {
         id: nm
         property bool didStart: false
@@ -142,16 +163,27 @@ Singleton {
         property bool gotOut: false
         property int exitCode: 0
         property string outText: ""
-        // Exit code and stdout arrive in either order; decide once both are in.
+        // Exit code and stdout arrive in either order; decide once both are in (or grace after exit).
         function conclude() {
             if (!gotExit || !gotOut)
                 return;
             gotExit = false;
             gotOut = false;
+            root.nmGrace.stop();
             var res = Net.finishRun(exitCode, outText);
             root.nmFailedAt = 0;
-            // Non-zero exit (NetworkManager not ready, restarting): no VPN until the next look.
-            root.vpnConn = res.ok ? Net.vpnName(Net.parseNmcliActive(res.text)) : null;
+            if (res.ok) {
+                root.nmStreak = Retry.ok();
+                root.nmQuickRetry.stop();
+                root.vpnConn = Net.vpnName(Net.parseNmcliActive(res.text));
+                return;
+            }
+            var r = Retry.failed(root.nmStreak, Date.now(), !!root.vpnConn);
+            root.nmStreak = r.streak;
+            if (r.clear)
+                root.vpnConn = null;
+            if (r.retry)
+                root.nmQuickRetry.restart();
         }
         command: ["nmcli", "-t", "-f", "NAME,TYPE", "con", "show", "--active"]
         stdout: StdioCollector {
@@ -161,11 +193,14 @@ Singleton {
                 nm.conclude();
             }
         }
-        onStarted: { didStart = true; gotExit = false; gotOut = false; }
+        onStarted: { didStart = true; gotExit = false; gotOut = false; outText = ""; }
         onExited: function (code) {
             exitCode = code;
             gotExit = true;
+            var waiting = !gotOut;
             conclude();
+            if (waiting)
+                root.nmGrace.restart();
         }
         onRunningChanged: {
             if (running)
@@ -175,6 +210,22 @@ Singleton {
                 root.vpnConn = null;
             }
             didStart = false;
+        }
+    }
+    property Timer tsGrace: Timer {
+        interval: 500
+        onTriggered: {
+            if (ts.gotExit && !ts.gotOut) {
+                ts.gotOut = true;
+                ts.conclude();
+            }
+        }
+    }
+    property Timer tsQuickRetry: Timer {
+        interval: Retry.QUICK_MS
+        onTriggered: {
+            if (!root.ts.running && Net.retryDue(root.tsFailedAt, Date.now(), root.retryMs))
+                root.ts.running = true;
         }
     }
     property Process ts: Process {
@@ -189,13 +240,28 @@ Singleton {
                 return;
             gotExit = false;
             gotOut = false;
+            root.tsGrace.stop();
             var res = Net.finishRun(exitCode, outText);
             root.tsFailedAt = 0;
-            // Non-zero exit (tailscaled not running, logged out): looked at again in a minute.
-            root.tsDownAt = res.ok ? 0 : Date.now();
-            var parsed = res.ok ? Net.parseTailscale(res.text) : null;
-            root.exitNode = parsed ? parsed.exitNode : null;
-            root.tsDetails = parsed && parsed.exitNode ? parsed : null;
+            if (res.ok) {
+                root.tsDownAt = 0;
+                root.tsStreak = Retry.ok();
+                root.tsQuickRetry.stop();
+                var parsed = Net.parseTailscale(res.text);
+                root.exitNode = parsed ? parsed.exitNode : null;
+                root.tsDetails = parsed && parsed.exitNode ? parsed : null;
+                return;
+            }
+            // Polled once a minute (tsDownAt) after the quick retries.
+            root.tsDownAt = Date.now();
+            var r = Retry.failed(root.tsStreak, Date.now(), !!root.exitNode);
+            root.tsStreak = r.streak;
+            if (r.clear) {
+                root.exitNode = null;
+                root.tsDetails = null;
+            }
+            if (r.retry)
+                root.tsQuickRetry.restart();
         }
         command: ["tailscale", "status", "--json"]
         stdout: StdioCollector {
@@ -205,11 +271,14 @@ Singleton {
                 ts.conclude();
             }
         }
-        onStarted: { didStart = true; gotExit = false; gotOut = false; }
+        onStarted: { didStart = true; gotExit = false; gotOut = false; outText = ""; }
         onExited: function (code) {
             exitCode = code;
             gotExit = true;
+            var waiting = !gotOut;
             conclude();
+            if (waiting)
+                root.tsGrace.restart();
         }
         onRunningChanged: {
             if (running)

@@ -7,7 +7,6 @@ import "../core"
 import "../services"
 import "../logic/barparts.js" as Parts
 import "../logic/dock.js" as Dock
-import "../logic/minimise.js" as Min
 import "../logic/quick.js" as Q
 import "../logic/quickui.js" as U
 import "islands"
@@ -134,36 +133,18 @@ Island {
                 root.layouts = m;
         }).catch(function () {});
     }
-    function toplevelFor(address) {
-        var vals = Hyprland.toplevels.values;
-        for (var i = 0; i < vals.length; i++)
-            if (hexAddr(vals[i].address) === address)
-                return vals[i];
-        return null;
-    }
+    // dockShown is only pinned apps with no window open (launchers), so activate only launches.
     function activate(entry) {
-        if (!entry.running) {
-            var lid = Dock.launchId(entry);
-            if (lid !== null)
-                Bridge.call("Launch", [{ desktop_id: lid }]);
-        } else if (entry.minimisedOnly) {
-            var addr = entry.windows[0];
-            var t = toplevelFor(addr);
-            var ws = t && t.lastIpcObject ? Min.wsFromTags(t.lastIpcObject.tags) : null;
-            if (ws === null)
-                ws = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1;
-            Bridge.call("Dispatch", ["restore", { address: addr, to_ws: ws }]);
-        } else {
-            var cur = Hyprland.activeToplevel ? [hexAddr(Hyprland.activeToplevel.address)] : [];
-            var next = Dock.nextWindow(entry, cur);
-            if (next)
-                Bridge.call("Dispatch", ["focus_window", { address: next }]);
-        }
+        var lid = Dock.launchId(entry);
+        if (lid !== null)
+            Bridge.call("Launch", [{ desktop_id: lid }])
+                .catch(function (e) { console.warn("uq[LAUNCH-001]", e); });
     }
     function togglePin(entry) {
         var pins = Dock.togglePin(Settings.values.pinned || [], entry.id, Settings.loaded);
         if (pins !== null)
-            Bridge.call("SetSetting", ["pinned", pins]);
+            Bridge.call("SetSetting", ["pinned", pins])
+                .catch(function (e) { console.warn("uq[QUICK-001]", e); });
     }
 
     Component.onCompleted: { rebuildDock(); refreshLayouts(); }
@@ -279,6 +260,7 @@ Island {
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: Bridge.call("Dispatch", ["focus_workspace", { id: modelData.id }])
+                        .catch(function (e) { console.warn("uq[WIN-001]", e); })
                 }
             }
         }
@@ -309,17 +291,8 @@ Island {
                     implicitSize: root.iconSize
                     backer.sourceSize.width: root.iconSize * root.dpr
                     backer.sourceSize.height: root.iconSize * root.dpr
-                    opacity: dockItem.modelData.minimisedOnly ? 0.5 : 1
                     source: Quickshell.iconPath(dockItem.modelData.icon, true)
                         || Quickshell.iconPath("application-x-executable", true)
-                }
-                // running indicator
-                Rectangle {
-                    visible: dockItem.modelData.running
-                    width: 10; height: 2; radius: 1
-                    color: Theme.accent
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
                 }
                 MouseArea {
                     id: dockMouse

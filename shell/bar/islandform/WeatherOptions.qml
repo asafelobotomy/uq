@@ -48,7 +48,8 @@ ColumnLayout {
             onActivated: {
                 var loc = Weather.locationArg(modelData);
                 if (loc !== null)
-                    Bridge.call("SetSetting", ["weather_location", loc]);
+                    Bridge.call("SetSetting", ["weather_location", loc])
+                        .catch(function (e) { console.warn("uq[QUICK-001]", e); });
                 pop.results = [];
                 cityInput.clear();
             }
