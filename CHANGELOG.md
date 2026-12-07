@@ -40,6 +40,8 @@ All notable changes to uQ are listed here. The format follows
 - **The shell reads its settings again if uqd wasn't ready at login**, waiting a little longer each time, instead of running with defaults (and refusing pin changes) until something else changed a setting.
 - **When `uqctl bridge` is too busy to take a request, the shell treats it as a failed request** and logs it once (`SHELL-003`), not once per request. Failed launches, window actions and setting changes from the bar are now logged instead of passing silently.
 - The island editor's weather city search drops a lookup still in flight when you switch to another island.
+- **A mistake in a hand-edited `state.toml` costs only that setting.** A value of the wrong kind or out of range (say `temperature = "warm"` under `[night]`) now loads as its default on its own, with a `STATE-002` line in the log; the other settings in the same table are kept. Before, the whole table (all of Night light, or all of the idle timings) went back to its defaults.
+- **Launch counts of Flatpak apps and apps in subfolders survive a restart.** uqd's startup tidy-up also looks in Flatpak's app folders when the session doesn't list them, and finds entries such as `kde4/app.desktop`. It also trims a hand-edited list to the 2048 most-used apps.
 
 ## [0.3.85] - 2026-12-06
 

@@ -97,16 +97,29 @@ fn suspend_while_plugged_in_comes_after_the_screen_stages() {
 }
 
 #[test]
-fn a_hand_edited_file_keeps_good_groups_and_resets_bad_ones() {
+fn a_hand_edited_file_resets_only_the_bad_keys() {
     let mut s = Settings::default();
     s.night.enabled = true;
     s.night.temperature = 99;
     s.a11y.zoom = 3.0;
     s.pointer.hide_after = Some(9999);
+    s.pointer.hide_while_typing = true;
     let (out, errors) = s.validated();
-    assert_eq!(out.night, NightLight::default());
+    assert_eq!(
+        out.night,
+        NightLight {
+            enabled: true,
+            ..NightLight::default()
+        }
+    );
     assert_eq!(out.a11y.zoom, 3.0);
-    assert_eq!(out.pointer, PointerSettings::default());
+    assert_eq!(
+        out.pointer,
+        PointerSettings {
+            hide_while_typing: true,
+            ..PointerSettings::default()
+        }
+    );
     assert_eq!(errors.len(), 2, "{errors:?}");
 }
 

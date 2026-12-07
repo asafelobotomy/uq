@@ -124,6 +124,23 @@ async fn prune_drops_uninstalled() {
 }
 
 #[tokio::test]
+async fn prune_holds_hand_edited_counts_to_the_limits() {
+    let mut r = rig();
+    let mut counts_on_disk: BTreeMap<String, u32> =
+        (0..2050).map(|i| (format!("app{i:04}"), 10 + i)).collect();
+    counts_on_disk.insert("bad id".into(), 500);
+    counts_on_disk.insert("huge".into(), u32::MAX);
+    r.desktop.state.launch_counts = counts_on_disk;
+    r.desktop.prune_launch_counts(&|_| true);
+    let c = counts(&r);
+    assert_eq!(c.len(), 2048, "the most-launched 2048 apps are kept");
+    assert!(!c.contains_key("bad id"));
+    assert_eq!(c.get("huge"), Some(&10_000), "a count is capped");
+    assert!(!c.contains_key("app0000") && !c.contains_key("app0002"));
+    assert!(c.contains_key("app0003") && c.contains_key("app2049"));
+}
+
+#[tokio::test]
 async fn one_count_per_app_with_or_without_the_suffix() {
     let mut r = rig();
     // The shell sends `foo`; `uqctl launch foo.desktop` (a Settings page's Open button) the file name.
@@ -162,4 +179,48 @@ fn desktop_file_lookup() {
     // Telegram's id ends in .desktop; its file is org.telegram.desktop.desktop.
     fs::write(apps.join("org.telegram.desktop.desktop"), "").unwrap();
     assert!(desktop_file_installed("org.telegram.desktop", &dirs));
+    // An entry in a subfolder has the folder in its id, joined with `-`.
+    fs::create_dir_all(apps.join("kde4")).unwrap();
+    fs::write(apps.join("kde4/old-app.desktop"), "").unwrap();
+    assert!(desktop_file_installed("kde4-old-app", &dirs));
+    assert!(desktop_file_installed("kde4-old-app.desktop", &dirs));
+    assert!(!desktop_file_installed("kde4-other", &dirs));
+}
+
+#[test]
+fn data_dirs_always_include_flatpak_exports() {
+    let env = |vars: &'static [(&'static str, &'static str)]| {
+        move |k: &str| {
+            vars.iter()
+                .find(|(n, _)| *n == k)
+                .map(|(_, v)| v.to_string())
+        }
+    };
+    let p = |s: &str| PathBuf::from(s);
+    assert_eq!(
+        xdg_data_dirs_from(env(&[("HOME", "/home/u")])),
+        [
+            p("/home/u/.local/share"),
+            p("/usr/local/share"),
+            p("/usr/share"),
+            p("/home/u/.local/share/flatpak/exports/share"),
+            p("/var/lib/flatpak/exports/share"),
+        ]
+    );
+    assert_eq!(
+        xdg_data_dirs_from(env(&[
+            ("XDG_DATA_HOME", "/d"),
+            (
+                "XDG_DATA_DIRS",
+                "/d/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/share"
+            ),
+        ])),
+        [
+            p("/d"),
+            p("/d/flatpak/exports/share"),
+            p("/var/lib/flatpak/exports/share"),
+            p("/usr/share"),
+        ],
+        "listed folders are not added twice"
+    );
 }
