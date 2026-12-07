@@ -144,8 +144,9 @@ pub enum SettingError {
     Invalid { key: String, reason: String },
 }
 
-/// Every domain loads leniently (a wrong-typed or newer value costs only that domain, or that
-/// field where the domain is lenient per field), so a bad value never fails the whole file.
+/// Every domain loads leniently (a wrong-typed or newer value costs only that field in the flat
+/// groups and the domains that are lenient per field, else that domain), so a bad value never
+/// fails the whole file.
 /// [`Settings::validated`] then repairs values that parse but break a rule, per domain.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -154,13 +155,13 @@ pub struct Settings {
     pub pinned: Vec<String>,
     #[serde(deserialize_with = "lenient")]
     pub weather_location: Option<Location>,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub idle: IdleTimings,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub notif: NotifSettings,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub privacy: PrivacySettings,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub mouse: MouseSettings,
     #[serde(deserialize_with = "lenient")]
     pub appearance: Appearance,
@@ -180,16 +181,16 @@ pub struct Settings {
     /// `mouse` above, not stored here.
     #[serde(deserialize_with = "lenient")]
     pub input: InputSettings,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub ui: UiSettings,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub night: NightLight,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub a11y: A11y,
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub pointer: PointerSettings,
     /// Event sounds: the pack, loudness and per-group and per-event choices (`[sounds]`).
-    #[serde(deserialize_with = "lenient")]
+    #[serde(deserialize_with = "load::lenient_fields")]
     pub sounds: crate::sound::SoundSettings,
 }
 

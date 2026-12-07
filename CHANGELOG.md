@@ -14,6 +14,8 @@ All notable changes to uQ are listed here. The format follows
 - **`uqctl idle set lock -5` explains what's wrong** instead of failing to read the command line.
 - **Launch counts are saved again if a save fails after clearing them**, and an app already at the highest count no longer causes a save.
 - A latitude or longitude that rounds to zero is saved as `0`, not `-0`.
+- **A mistake in a hand-edited `state.toml` costs only that setting.** A value of the wrong kind or out of range (say `temperature = "warm"` under `[night]`) now loads as its default on its own, with a `STATE-002` line in the log; the other settings in the same table are kept. Before, the whole table (all of Night light, or all of the idle timings) went back to its defaults.
+- **Launch counts of Flatpak apps and apps in subfolders survive a restart.** uqd's startup tidy-up also looks in Flatpak's app folders when the session doesn't list them, and finds entries such as `kde4/app.desktop`. It also trims a hand-edited list to the 2048 most-used apps.
 
 ## [0.3.85] - 2026-12-06
 

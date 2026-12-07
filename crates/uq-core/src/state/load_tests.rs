@@ -110,7 +110,12 @@ fn bad_domain_falls_back_alone() {
     }
     let (s, _d) =
         load_with("[mouse]\nscroll_factor = 50.0\nleft_handed = true\n[idle]\nlock = 250\n");
-    assert_eq!(s.settings.mouse, crate::settings::MouseSettings::default());
+    let mouse = crate::settings::MouseSettings::default();
+    assert_eq!(s.settings.mouse.scroll_factor, mouse.scroll_factor);
+    assert!(
+        s.settings.mouse.left_handed,
+        "the good key beside it is kept"
+    );
     assert_eq!(
         s.settings.idle.lock,
         Some(250),
@@ -125,10 +130,29 @@ fn wrong_typed_phase2_values_keep_state() {
         "[notif]\nbackend = 4\n",
         "[privacy]\nrecord_launches = \"no\"\n",
         "weather_location = 3\n",
+        "night = 5\n",
     ] {
         let (s, _d) = load_with(extra);
         assert_kept(&s, extra);
     }
+    // A wrong-typed key costs only itself; its neighbours in the table load.
+    let (s, _d) = load_with(
+        "[night]\nenabled = true\ntemperature = \"warm\"\n\
+         [privacy]\nrecord_launches = \"no\"\npublic_ip_lookup = true\n\
+         [idle]\ndim = \"soon\"\nlock = 250\n",
+    );
+    let d = crate::settings::Settings::default();
+    assert!(s.settings.night.enabled);
+    assert_eq!(s.settings.night.temperature, d.night.temperature);
+    assert!(s.settings.privacy.public_ip_lookup);
+    assert_eq!(
+        s.settings.privacy.record_launches,
+        d.privacy.record_launches
+    );
+    assert_eq!(
+        (s.settings.idle.dim, s.settings.idle.lock),
+        (d.idle.dim, Some(250))
+    );
 }
 
 #[test]
