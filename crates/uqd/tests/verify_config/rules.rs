@@ -2,15 +2,19 @@
 
 use super::*;
 
-/// Window rules from apps (Phase 4 §3.3): romforge's packaged rule, plus one with several
-/// patterns and a hostile title, as uqd renders them.
-pub(crate) fn app_rules() -> Vec<WindowRule> {
+/// Rules from apps (Phase 4 §3.3): romforge's packaged rule with its workspace look, plus one
+/// with several patterns and a hostile title, as uqd renders them.
+pub(crate) fn app_rules() -> uq_core::lua::AppExtras {
     let text = r#"
 [[window_rule]]
 id = "romforge.emulators"
 class = ["^(retroarch|duckstation-qt|PPSSPPSDL|dolphin-emu|pcsx2-qt|rpcs3|azahar)$"]
 workspace = "name:game"
 fullscreen = true
+[window_rule.workspace_look]
+layout = "master"
+gaps = 0
+animations = false
 
 [[window_rule]]
 id = "romforge.tools"
@@ -19,11 +23,14 @@ title = "\"]] hl.exec_cmd(\"x\") --"
 workspace = 7
 float = true
 "#;
-    uq_core::integration::rules::parse_rules(text, "romforge")
-        .unwrap()
-        .iter()
-        .flat_map(|r| r.window_rules())
-        .collect()
+    let apps = uq_core::integration::rules::parse_rules(text, "romforge").unwrap();
+    let (window, workspace, layouts) =
+        uq_core::integration::rules::extras_for(&apps, &BTreeMap::new(), &[]);
+    uq_core::lua::AppExtras {
+        window,
+        workspace,
+        layouts,
+    }
 }
 
 /// F19: each hostile rule is exactly one call, and the payload never runs as code.
@@ -103,7 +110,9 @@ pub(crate) fn app_rules_run_as_one_call_each() {
     let mock = dir.path().join("mock.lua");
     std::fs::write(&mock, self::mock()).unwrap();
     let apps = app_rules();
-    assert_eq!(apps.len(), 3);
+    // Three packaged window rules and the look's no_anim rule.
+    assert_eq!(apps.window.len(), 4);
+    assert_eq!(apps.workspace.len(), 1);
     let gen_ = emit_generated_with_apps(
         t,
         &layouts(),
@@ -126,11 +135,11 @@ pub(crate) fn app_rules_run_as_one_call_each() {
         String::from_utf8_lossy(&out.stderr)
     );
     let count = |name: &str| text.lines().filter(|l| *l == name).count();
-    // Three from the rendered config and the Esc hook's modal tag, the rest from base.lua
+    // Four from the rendered config and the Esc hook's modal tag, the rest from base.lua
     // (password prompts, uqportal).
     assert_eq!(
         count("hl.window_rule"),
-        rules().window.len() + 3 + 1 + base_rules("hl.window_rule("),
+        rules().window.len() + 4 + 1 + base_rules("hl.window_rule("),
         "{text}"
     );
     assert!(!text.contains("hl.exec_cmd:x"), "{text}");

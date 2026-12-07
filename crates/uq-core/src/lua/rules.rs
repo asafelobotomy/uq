@@ -205,10 +205,28 @@ pub(super) fn emit_window_block(rules: &[WindowRule]) -> String {
     block("Window rules", &lines)
 }
 
-/// The `-- Rules from apps` block: packaged rules the person turned on, already turned into
-/// window rules (`integration::rules::AppRule::window_rules`). Same calls as the person's own.
-pub(super) fn emit_app_block(rules: &[WindowRule]) -> String {
-    let lines: Vec<String> = rules.iter().map(emit_window_rule).collect();
+/// Window and workspace extras from apps for the Rules from apps block (Phase 4 §3.3), as
+/// `integration::rules::extras_for` derives them: one workspace rule per selector, and
+/// `layouts` keyed by those same selectors.
+#[derive(Debug, Clone, Default)]
+pub struct AppExtras {
+    pub window: Vec<WindowRule>,
+    pub workspace: Vec<WorkspaceRule>,
+    pub layouts: BTreeMap<String, Layout>,
+}
+
+/// The `-- Rules from apps` block: derived workspace looks (layout, gaps) then window rules
+/// (packaged matches plus no-anim). Same call shapes as the person's own.
+pub(super) fn emit_app_block(apps: &AppExtras) -> String {
+    let mut lines: Vec<String> = apps
+        .workspace
+        .iter()
+        .map(|r| {
+            let sel = workspace_selector(&r.workspace);
+            workspace_call(&sel, apps.layouts.get(&sel).copied(), Some(r))
+        })
+        .collect();
+    lines.extend(apps.window.iter().map(emit_window_rule));
     block("Rules from apps", &lines)
 }
 

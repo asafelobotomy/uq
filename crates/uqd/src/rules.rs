@@ -5,9 +5,11 @@
 use crate::compositor::Compositor;
 use crate::service::{Desktop, DesktopError};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use uq_core::integration::rules::{self as app_rules, AppRule};
+use uq_core::lua::{AppExtras, Layout};
 use uq_core::profile;
-use uq_core::rules::{self, WindowInfo, WindowRule};
+use uq_core::rules::{self, WindowInfo};
 use uq_core::state::State;
 
 impl Desktop {
@@ -59,16 +61,39 @@ impl Desktop {
 /// (the app was removed, or its file no longer passes the checks) is left out of
 /// `generated.lua` and kept in the list, so the rule is back on when the app is.
 impl Desktop {
-    /// The window rules from apps that `st` turns on and that are installed, ready to render.
-    pub(crate) fn app_rules_for(&self, st: &State) -> Vec<WindowRule> {
+    /// Enabled, installed app rules for `st` (empty when none are on).
+    pub(crate) fn enabled_app_rules(&self, st: &State) -> Vec<AppRule> {
         if st.integration_rules.enabled.is_empty() {
             return Vec::new();
         }
         let installed = app_rules::installed(&self.paths.integrations_dir);
         app_rules::enabled_rules(&installed, &st.integration_rules)
-            .iter()
-            .flat_map(AppRule::window_rules)
-            .collect()
+    }
+
+    /// Rules from apps for `generated.lua`: window rules plus derived workspace looks. The
+    /// person's `layouts` and `rules.workspace` still win for those selectors.
+    pub(crate) fn app_extras_for(&self, st: &State) -> AppExtras {
+        let apps = self.enabled_app_rules(st);
+        if apps.is_empty() {
+            return AppExtras::default();
+        }
+        let (window, workspace, layouts) =
+            app_rules::extras_for(&apps, &st.layouts, &st.rules.workspace);
+        AppExtras {
+            window,
+            workspace,
+            layouts,
+        }
+    }
+
+    /// `state.layouts` with the layouts the installed config got from apps filling selectors
+    /// the person has not set. From memory: the integrations folder is read only at render.
+    pub(crate) fn effective_layouts(&self) -> BTreeMap<String, Layout> {
+        let mut layouts = self.state.layouts.clone();
+        for (ws, layout) in &self.app_layouts {
+            layouts.entry(ws.clone()).or_insert(*layout);
+        }
+        layouts
     }
 
     /// Every id `next` turns on that `self.state` doesn't must name a valid installed rule. Ids

@@ -82,7 +82,10 @@ workspace = "name:game"
 fullscreen = true
 "#;
     let app = parse_rules(text, "romforge").unwrap().remove(0);
-    let app_rules = app.window_rules();
+    let apps = crate::lua::AppExtras {
+        window: app.window_rules(),
+        ..Default::default()
+    };
     let rules = Rules {
         window: vec![pavucontrol()],
         workspace: vec![WorkspaceRule {
@@ -100,7 +103,7 @@ fullscreen = true
         &theme(),
         &Default::default(),
         &rules,
-        &app_rules,
+        &apps,
         &crate::keybinds::Keybinds::default(),
         &Settings::default(),
         &StartupRender::default(),
@@ -135,12 +138,87 @@ fullscreen = true
             &theme(),
             &Default::default(),
             &rules,
-            &[],
+            &crate::lua::AppExtras::default(),
             &crate::keybinds::Keybinds::default(),
             &Settings::default(),
             &StartupRender::default(),
         )
     );
+}
+
+#[test]
+fn workspace_look_lands_in_rules_from_apps() {
+    use crate::integration::rules::{extras_for, parse_rules};
+    use crate::lua::{AppExtras, Layout};
+    let text = r#"
+[[window_rule]]
+id = "romforge.emulators"
+class = ["^retroarch$"]
+workspace = "name:game"
+fullscreen = true
+[window_rule.workspace_look]
+layout = "master"
+gaps = 0
+animations = false
+
+[[window_rule]]
+id = "romforge.more"
+class = ["^mgba$"]
+workspace = "name:game"
+fullscreen = true
+[window_rule.workspace_look]
+layout = "dwindle"
+gaps = 4
+animations = false
+"#;
+    let apps = parse_rules(text, "romforge").unwrap();
+    let (window, workspace, layouts) = extras_for(&apps, &BTreeMap::new(), &[]);
+    assert_eq!(layouts.get("name:game"), Some(&Layout::Master));
+    // emit_app_block relies on this: every derived layout has its workspace rule.
+    let selectors: Vec<_> = workspace.iter().map(|w| w.workspace.as_str()).collect();
+    assert_eq!(
+        layouts.keys().map(String::as_str).collect::<Vec<_>>(),
+        selectors
+    );
+    assert_eq!(workspace.len(), 1);
+    assert_eq!(workspace[0].gaps_in, Some(0));
+    assert_eq!(
+        window
+            .iter()
+            .filter(|w| w.effects.no_anim == Some(true))
+            .count(),
+        1
+    );
+    let out = crate::lua::emit_generated_with_apps(
+        &theme(),
+        &Default::default(),
+        &Rules::default(),
+        &AppExtras {
+            window,
+            workspace,
+            layouts,
+        },
+        &crate::keybinds::Keybinds::default(),
+        &Settings::default(),
+        &StartupRender::default(),
+    );
+    let apps_at = out.find("\n-- Rules from apps\n").expect("app block");
+    let block = &out[apps_at..];
+    assert!(
+        block.contains(
+            r#"hl.workspace_rule({ workspace = "name:game", layout = "master", gaps_in = 0, gaps_out = 0 })"#
+        ),
+        "{block}"
+    );
+    assert!(
+        block.contains(r#"no_anim = true"#) && block.contains(r#"workspace = "name:game""#),
+        "{block}"
+    );
+    // Person's layout for that selector skips the derived look.
+    let person = BTreeMap::from([("name:game".into(), Layout::Scrolling)]);
+    let (window, workspace, layouts) = extras_for(&apps, &person, &[]);
+    assert!(workspace.is_empty() && layouts.is_empty());
+    assert!(window.iter().all(|w| w.effects.no_anim.is_none()));
 }
 
 #[test]

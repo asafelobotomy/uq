@@ -40,6 +40,109 @@ fn every_key_parses() {
     assert_eq!(r.title.as_deref(), Some("^T$"));
     assert_eq!(r.workspace.as_deref(), Some("3"));
     assert_eq!((r.fullscreen, r.float), (Some(false), Some(true)));
+    assert_eq!(r.workspace_look, None);
+}
+
+/// The shape romforge ships: two rules on one workspace, single-quoted patterns, a
+/// `[window_rule.workspace_look]` table after each rule, comments between them.
+#[test]
+fn romforge_style_file_with_two_looks_parses() {
+    use crate::lua::Layout;
+    let text = r#"
+# Installed by romforge's package.
+[[window_rule]]
+id = "romforge.emulators"
+class = [
+  '^(retroarch|duckstation-qt|PPSSPPSDL|dolphin-emu|pcsx2-qt|rpcs3|azahar)$',
+  '^(org\.libretro\.RetroArch|com\.libretro\.RetroArch|org\.azahar_emu\.Azahar)$',
+]
+workspace = "name:game"
+fullscreen = true
+
+# Master layout, no gaps, animations off on the game workspace.
+[window_rule.workspace_look]
+layout = "master"
+gaps = 0
+animations = false
+
+[[window_rule]]
+id = "romforge.more-emulators"
+name = "More emulators open full screen"
+class = ['^(mgba-qt|mGBA|io\.mgba\.mGBA|melonDS|xemu|mame|scummvm)$']
+workspace = "name:game"
+fullscreen = true
+
+[window_rule.workspace_look]
+layout = "master"
+gaps = 0
+animations = false
+"#;
+    let rules = parse_rules(text, "romforge").unwrap();
+    assert_eq!(rules.len(), 2);
+    let want = WorkspaceLook {
+        layout: Some(Layout::Master),
+        gaps: Some(0),
+        animations: Some(false),
+    };
+    for r in &rules {
+        assert_eq!(r.workspace.as_deref(), Some("name:game"), "{}", r.id);
+        assert_eq!(r.workspace_look.as_ref(), Some(&want), "{}", r.id);
+    }
+    assert_eq!(rules[0].class.len(), 2);
+    let (layouts, workspace, no_anim) = derive(&rules, &Default::default(), &[]);
+    assert_eq!(layouts.len(), 1);
+    assert_eq!((workspace.len(), no_anim.len()), (1, 1));
+}
+
+#[test]
+fn workspace_look_parses_and_needs_workspace() {
+    use crate::lua::Layout;
+    let text = one("workspace = \"name:game\"\nfullscreen = true\n\
+         [window_rule.workspace_look]\nlayout = \"master\"\ngaps = 0\nanimations = false\n");
+    let r = &parse_rules(&text, "romforge").unwrap()[0];
+    let look = r.workspace_look.as_ref().unwrap();
+    assert_eq!(look.layout, Some(Layout::Master));
+    assert_eq!(look.gaps, Some(0));
+    assert_eq!(look.animations, Some(false));
+    let j = r.to_json();
+    let effects = j["effects_text"].as_array().unwrap();
+    assert!(
+        effects.iter().any(|e| e == "master layout")
+            && effects.iter().any(|e| e == "No gaps")
+            && effects.iter().any(|e| e == "No animations"),
+        "{j}"
+    );
+    // Empty table is fine: defaults apply at render.
+    let empty = one("workspace = \"name:game\"\n[window_rule.workspace_look]\n");
+    assert_eq!(
+        parse_rules(&empty, "romforge").unwrap()[0].workspace_look,
+        Some(WorkspaceLook {
+            layout: None,
+            gaps: None,
+            animations: None,
+        })
+    );
+    let e = err(&one(
+        "fullscreen = true\n[window_rule.workspace_look]\ngaps = 0\n",
+    ));
+    assert!(e.contains("workspace_look needs workspace"), "{e}");
+    for bad in [
+        "layout = \"spiral\"",
+        "gaps = -1",
+        "gaps = 101",
+        "unknown = true",
+    ] {
+        let e = err(&one(&format!(
+            "workspace = \"name:game\"\n[window_rule.workspace_look]\n{bad}\n"
+        )));
+        assert!(
+            e.contains("workspace_look")
+                || e.contains("layout")
+                || e.contains("gaps")
+                || e.contains("unknown"),
+            "{bad}: {e}"
+        );
+    }
 }
 
 #[test]

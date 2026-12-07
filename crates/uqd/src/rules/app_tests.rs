@@ -15,6 +15,10 @@ name = "Emulators open full screen on the game workspace"
 class = ["^(retroarch|duckstation-qt|PPSSPPSDL|dolphin-emu|pcsx2-qt|rpcs3|azahar)$"]
 workspace = "name:game"
 fullscreen = true
+[window_rule.workspace_look]
+layout = "master"
+gaps = 0
+animations = false
 "#;
 
 struct Rig {
@@ -108,6 +112,20 @@ async fn turning_on_renders_verifies_and_journals() {
         "{g}"
     );
     assert!(
+        g.contains(
+            r#"hl.workspace_rule({ workspace = "name:game", layout = "master", gaps_in = 0, gaps_out = 0 })"#
+        ),
+        "{g}"
+    );
+    assert!(
+        g.contains(r#"no_anim = true"#) && g.contains(r#"match = { workspace = "name:game" }"#),
+        "{g}"
+    );
+    assert_eq!(
+        r.desktop.get_layouts().get("name:game"),
+        Some(&uq_core::lua::Layout::Master)
+    );
+    assert!(
         !g.contains("Emulators open"),
         "the name never reaches the file"
     );
@@ -115,6 +133,15 @@ async fn turning_on_renders_verifies_and_journals() {
     assert_eq!(
         r.desktop.list_integration_rules()["rules"][0]["enabled"],
         true
+    );
+    let effects = &r.desktop.list_integration_rules()["rules"][0]["effects_text"];
+    assert!(
+        effects
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e == "master layout"),
+        "{effects}"
     );
     let h = r.desktop.history(10);
     assert_eq!(h[0].domain, "integration_rules");
@@ -202,4 +229,55 @@ async fn a_removed_file_drops_the_rule_and_keeps_the_id() {
     assert!(!generated(&r).contains("romforge"));
     let v = r.desktop.explain("integration_rules").await.unwrap();
     assert_eq!(v["romforge.emulators"]["source"], "uq", "{v}");
+}
+
+#[tokio::test]
+async fn get_layouts_follows_the_installed_config_not_the_folder() {
+    use uq_core::lua::Layout;
+    let mut r = rig();
+    let file = install(&r, "romforge", ROMFORGE);
+    let mut events = r.desktop.subscribe();
+    turn_on(&mut r, &["romforge.emulators"]).await.unwrap();
+    let mut announced = None;
+    while let Ok(e) = events.try_recv() {
+        if let crate::service::Event::LayoutChanged { workspace, layout } = e {
+            announced = Some((workspace, layout));
+        }
+    }
+    assert_eq!(announced, Some(("name:game".into(), Layout::Master)));
+    // A uqd started on this state reads the folder once, at start.
+    let again = Desktop::new(
+        r.desktop.paths().clone(),
+        r.comp.clone(),
+        Arc::new(FakeSystem::default()),
+    )
+    .unwrap();
+    assert_eq!(again.get_layouts().get("name:game"), Some(&Layout::Master));
+    // GetLayouts answers from what was rendered: removing the file changes nothing until
+    // the next render, which drops the look along with the rule.
+    std::fs::remove_file(&file).unwrap();
+    assert_eq!(
+        r.desktop.get_layouts().get("name:game"),
+        Some(&Layout::Master)
+    );
+    r.desktop.reapply("look").await.unwrap();
+    assert_eq!(r.desktop.get_layouts().get("name:game"), None);
+}
+
+#[tokio::test]
+async fn the_persons_layout_wins_over_an_apps_look() {
+    use uq_core::lua::Layout;
+    let mut r = rig();
+    install(&r, "romforge", ROMFORGE);
+    r.desktop
+        .set_layout("name:game", "scrolling", Origin::Settings)
+        .await
+        .unwrap();
+    turn_on(&mut r, &["romforge.emulators"]).await.unwrap();
+    assert_eq!(
+        r.desktop.get_layouts().get("name:game"),
+        Some(&Layout::Scrolling)
+    );
+    let g = generated(&r);
+    assert!(!g.contains("no_anim"), "{g}");
 }
