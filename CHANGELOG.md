@@ -34,6 +34,12 @@ All notable changes to uQ are listed here. The format follows
 - **Weather, place search and the public IP lookup read at most 256 KiB** from the server, like stocks and news.
 - **Widgets and Settings pages that wait for an app's bus name no longer wake on every app that joins or leaves the bus.** Each name is followed on its own, and a name nothing waits for any more stops being followed.
 - **Restoring a minimised window goes back to the right workspace** after it was minimised more than once: the old workspace mark is cleared each time.
+- **The VPN shown on the bar survives a brief NetworkManager or Tailscale hiccup, and clears when one lasts.** The shell asks again twice, two seconds apart, keeping the VPN on screen meanwhile. If the error lasts past about ten seconds it shows no VPN and goes back to its normal checks, instead of running `nmcli` or `tailscale` every two seconds for as long as the error lasts.
+- **One turn of the mouse wheel is one step** on the bar's media and volume buttons. A smooth-scrolling mouse or touchpad no longer skips several tracks or jumps the volume.
+- **A pinned app is the same app with or without `.desktop` in its name.** An app pinned as `firefox.desktop` no longer stays in the app menu island while it's open, and its window menu shows it as pinned. Apps whose own name ends in `.desktop` (Telegram) still launch from their pin.
+- **The shell reads its settings again if uqd wasn't ready at login**, waiting a little longer each time, instead of running with defaults (and refusing pin changes) until something else changed a setting.
+- **When `uqctl bridge` is too busy to take a request, the shell treats it as a failed request** and logs it once (`SHELL-003`), not once per request. Failed launches, window actions and setting changes from the bar are now logged instead of passing silently.
+- The island editor's weather city search drops a lookup still in flight when you switch to another island.
 
 ## [0.3.85] - 2026-12-06
 

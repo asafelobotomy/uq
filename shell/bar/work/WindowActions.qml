@@ -50,28 +50,33 @@ QtObject {
             var args = { address: w.address, to_ws: ws };
             if (last !== null)
                 args.after = last;
-            Bridge.call("Dispatch", ["restore", args]);
+            Bridge.call("Dispatch", ["restore", args])
+                .catch(function (e) { console.warn("uq[WIN-001] restore: " + e); });
             // Its dialogs come back with it, after it.
             kids.forEach(function (c) {
-                Bridge.call("Dispatch", ["restore", { address: c, to_ws: ws }]).catch(function () {});
+                Bridge.call("Dispatch", ["restore", { address: c, to_ws: ws }])
+                    .catch(function (e) { console.warn("uq[WIN-001] restore dialog: " + e); });
             });
         } else if (!w.focused) {
             // The pointer stays put; a window out of view (a scrolled-away column) is brought
             // into view by the focus itself.
-            Bridge.call("Dispatch", ["focus_window", { address: w.address, keep_pointer: true }]);
+            Bridge.call("Dispatch", ["focus_window", { address: w.address, keep_pointer: true }])
+                .catch(function (e) { console.warn("uq[WIN-001]", e); });
         }
     }
 
     function act(w, name, args) {
         var d = Work.buildDispatch(name, { addr: w.address, ws: root.wsId }, args);
         if (d !== null)
-            Bridge.call("Dispatch", d);
+            Bridge.call("Dispatch", d)
+                .catch(function (e) { console.warn("uq[WIN-001]", e); });
         // Minimised or moved to another workspace, its dialogs go with it.
         if (name === "minimise" || name === "move")
             (w.children || []).forEach(function (c) {
                 var dc = Work.buildDispatch(name, { addr: c, ws: root.wsId }, args);
                 if (dc !== null)
-                    Bridge.call("Dispatch", dc);
+                    Bridge.call("Dispatch", dc)
+                        .catch(function (e) { console.warn("uq[WIN-001]", e); });
             });
     }
 
@@ -112,10 +117,11 @@ QtObject {
     function togglePin(w) {
         var pins = Dock.togglePin(Settings.values.pinned || [], root.appOf(w.cls).id, Settings.loaded);
         if (pins !== null)
-            Bridge.call("SetSetting", ["pinned", pins]);
+            Bridge.call("SetSetting", ["pinned", pins])
+                .catch(function (e) { console.warn("uq[QUICK-001]", e); });
     }
 
     function isPinned(w) {
-        return (Settings.values.pinned || []).indexOf(root.appOf(w.cls).id) >= 0;
+        return Dock.isPinned(Settings.values.pinned, root.appOf(w.cls).id);
     }
 }

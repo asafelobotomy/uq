@@ -38,10 +38,8 @@ TestCase {
         compare(JSON.stringify(e[0].windows), '["0x1","0x3"]');
         compare(e[1].id, "Alacritty");
     }
-    function test_minimised_only_flag() {
-        var e = Dock.entries([], [tl("0x1", "firefox", true), tl("0x2", "code", true), tl("0x3", "code", false)], lookup);
-        compare(e[0].minimisedOnly, true);
-        compare(e[1].minimisedOnly, false);
+    function test_minimised_windows_count_as_running() {
+        var e = Dock.entries([], [tl("0x1", "firefox", true)], lookup);
         compare(e[0].running, true);
     }
     function test_unknown_class_gets_class_id() {
@@ -53,18 +51,6 @@ TestCase {
     }
     function test_duplicate_pins_collapsed() {
         compare(Dock.entries(["code", "code"], [], lookup).length, 1);
-    }
-    function test_next_window_cycles() {
-        var e = Dock.entries([], [tl("0xa", "code"), tl("0xb", "code"), tl("0xc", "code")], lookup)[0];
-        compare(Dock.nextWindow(e, ["0xa"]), "0xb");
-        compare(Dock.nextWindow(e, ["0xb"]), "0xc");
-        compare(Dock.nextWindow(e, ["0xc"]), "0xa");
-        compare(Dock.nextWindow(e, ["0xzz"]), "0xa");
-        compare(Dock.nextWindow(e, []), "0xa");
-    }
-    function test_next_window_prefers_visible() {
-        var e = Dock.entries([], [tl("0xa", "code"), tl("0xb", "code", true), tl("0xc", "code")], lookup)[0];
-        compare(Dock.nextWindow(e, ["0xa"]), "0xc");
     }
 
     function test_class_entries_not_pinnable_or_launchable() {
@@ -80,6 +66,36 @@ TestCase {
         compare(JSON.stringify(Dock.togglePin(["a"], "b", true)), '["a","b"]');
         compare(JSON.stringify(Dock.togglePin(["a", "b"], "a", true)), '["b"]');
         compare(JSON.stringify(Dock.togglePin(["a", "a", "b"], "c", true)), '["a","b","c"]');
+    }
+    function test_same_app() {
+        verify(Dock.sameApp("firefox.desktop", "firefox"));
+        verify(Dock.sameApp("firefox", "firefox.desktop"));
+        verify(Dock.sameApp("firefox", "firefox"));
+        verify(Dock.sameApp("org.telegram.desktop", "org.telegram.desktop.desktop"));
+        verify(!Dock.sameApp("firefox", "code"));
+    }
+    function test_pins_match_with_or_without_suffix() {
+        // A pin with .desktop and a running app without it are one entry, still launched as pinned.
+        var e = Dock.entries(["firefox.desktop"], [tl("0x1", "firefox")], lookup);
+        compare(e.length, 1);
+        compare(e[0].id, "firefox.desktop");
+        compare(e[0].pinned, true);
+        compare(e[0].running, true);
+        verify(Dock.isPinned(["firefox.desktop"], "firefox"));
+        verify(Dock.isPinned(["firefox"], "firefox.desktop"));
+        verify(!Dock.isPinned(["firefox"], "code"));
+        verify(!Dock.isPinned(undefined, "code"));
+        compare(JSON.stringify(Dock.togglePin(["firefox.desktop"], "firefox", true)), '[]');
+        compare(JSON.stringify(Dock.togglePin(["a.desktop", "a"], "b", true)), '["a.desktop","b"]');
+    }
+    function test_ids_ending_in_desktop_kept_whole() {
+        // Quickshell's id for org.telegram.desktop.desktop is "org.telegram.desktop": stripping it
+        // would pin (and launch) "org.telegram", which has no file.
+        var tg = function (cls) { return cls === "tg" ? "org.telegram.desktop" : null; };
+        compare(JSON.stringify(Dock.togglePin([], "org.telegram.desktop", true)), '["org.telegram.desktop"]');
+        var e = Dock.entries(["org.telegram.desktop"], [], tg);
+        compare(Dock.launchId(e[0]), "org.telegram.desktop");
+        compare(Dock.entries(["org.telegram.desktop.desktop"], [tl("0x1", "tg")], tg).length, 1);
     }
     function test_toggle_pin_requires_loaded() {
         compare(Dock.togglePin(["a"], "b", false), null);

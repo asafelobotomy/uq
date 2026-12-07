@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Widgets
 import Quickshell.Bluetooth
 import Quickshell.Networking
@@ -13,6 +12,7 @@ import "../core"
 import "../services"
 import "../widgets"
 import "../logic/barparts.js" as Parts
+import "../logic/edges.js" as Edges
 import "../logic/net.js" as Net
 import "../logic/tray.js" as Tray
 import "../notif"
@@ -90,6 +90,7 @@ Island {
         return ps.length > 0 ? ps[0] : null;
     }
     readonly property bool playing: player !== null && player.isPlaying
+    property var wheelAcc: ({ media: 0, volume: 0 })
 
     // --- network ---
     readonly property var netDevice: {
@@ -310,7 +311,7 @@ Island {
             name: root.player ? (root.playing ? "Playing: " : "Paused: ") + String(root.player.trackTitle || "") : "Media"
             onClicked: root.toggleDrop(mediaItem, mediaDrop)
             onMiddleClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying()
-            onWheeled: if (root.player && root.player.canGoNext) root.player.next()
+            onWheeled: (d) => { root.wheelAcc.media = Edges.runWheelSteps(root.wheelAcc.media, d, () => { if (root.player && root.player.canGoNext) root.player.next(); }); }
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
@@ -382,10 +383,7 @@ Island {
                 : Math.round(root.sinkAudio.volume * 100) + "%") : "no output")
             onClicked: root.toggleDrop(audioItem, soundDrop)
             onMiddleClicked: if (root.sinkAudio) root.sinkAudio.muted = !root.sinkAudio.muted
-            onWheeled: function (delta) {
-                if (root.sinkAudio)
-                    root.sinkAudio.volume = Net.stepVolume(root.sinkAudio.volume, delta);
-            }
+            onWheeled: (d) => { root.wheelAcc.volume = Edges.runWheelSteps(root.wheelAcc.volume, d, () => { if (root.sinkAudio) root.sinkAudio.volume = Net.stepVolume(root.sinkAudio.volume, d); }); }
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
@@ -432,7 +430,7 @@ Island {
             readonly property bool open: Surfaces.open === "quicksettings" && Surfaces.anchor === quickButton
             Layout.preferredWidth: root.cell
             Layout.preferredHeight: root.cell
-            radius: Theme.radius - 2
+            radius: Theme.radiusControl
             selected: open
             hovered: quickMouse.containsMouse
             rest: Theme.surfaceAlt

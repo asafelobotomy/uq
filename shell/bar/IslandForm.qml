@@ -79,11 +79,15 @@ Item {
         focusFirst.restart();
     }
     // Forget what was typed for the island shown before (searches, errors).
+    // Stop a pending geocode and bump queryGen so a late reply is ignored.
     function reset() {
         addError = "";
         fontQuery = "";
         results = [];
         geoError = "";
+        debounce.stop();
+        queryGen++;
+        pendingQuery = "";
     }
 
     // Edits from here may move the island: follow it.

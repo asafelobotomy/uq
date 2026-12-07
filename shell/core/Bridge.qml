@@ -53,7 +53,11 @@ QtObject {
     property int restartDelay: 0
     property int stableMs: 60000
     property int nextId: 1
-    property var pending: ({})
+    // Null-prototype map: a plain {} would treat inherited names (toString, …) as pending ids.
+    property var pending: Object.create(null)
+    // The bridge answers "busy" while its request slots are full: logged once until a call
+    // gets through again.
+    property bool busy: false
 
     function reset() {
         restartTimer.stop();
@@ -63,6 +67,7 @@ QtObject {
         processWanted = true;
         connected = false;
         uqdUp = false;
+        locked = false;
         sharing = false;
         weather = null;
         publicIp = null;
@@ -71,6 +76,8 @@ QtObject {
         sysmon = null;
         worldClock = null;
         notifOwner = ({ known: false, owner: null, name: "", self: false });
+        configError = "";
+        busy = false;
         failPending("reset");
     }
 
@@ -98,7 +105,7 @@ QtObject {
 
     function failPending(msg) {
         var p = pending;
-        pending = ({});
+        pending = Object.create(null);
         for (var id in p)
             p[id]._reject(msg);
     }
@@ -152,13 +159,17 @@ QtObject {
             return;
         if (typeof m.event === "string") {
             handleEvent(m.event, m.data === undefined ? null : m.data);
-        } else if (m.id !== undefined && pending[m.id]) {
+        } else if (m.id !== undefined && Object.prototype.hasOwnProperty.call(pending, m.id)) {
             var h = pending[m.id];
             var p = pending;
             delete p[m.id];
             pending = p;
-            if (m.err !== undefined)
-                h._reject(String(m.err));
+            var err = m.err === undefined ? undefined : String(m.err);
+            if (err === "busy" && !busy)
+                console.warn("uq[SHELL-003] bridge busy: refusing calls until one finishes");
+            busy = err === "busy";
+            if (err !== undefined)
+                h._reject(err);
             else
                 h._resolve(m.ok === undefined ? null : m.ok);
         }

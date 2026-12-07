@@ -3,14 +3,31 @@
 // Merged dock model: pinned apps in pin order, then running unpinned apps in first-seen order.
 // toplevels: [{address, cls, title, workspace, minimised, monitor}]
 // lookup(cls) -> desktop id | null; unknown classes become "class:<cls>".
+//
+// Pins may be written with or without ".desktop" ("x.desktop" from older settings, "x" from
+// Quickshell), so ids are compared with sameApp but kept as written: an id that itself ends in
+// ".desktop" (Quickshell's "org.telegram.desktop" for org.telegram.desktop.desktop) must not
+// lose it, or Launch can't find its file.
+function sameApp(a, b) {
+    var x = String(a), y = String(b);
+    return x === y || x + ".desktop" === y || y + ".desktop" === x;
+}
+function indexOfApp(ids, id) {
+    for (var i = 0; i < ids.length; i++)
+        if (sameApp(ids[i], id))
+            return i;
+    return -1;
+}
+
 function entries(pinned, toplevels, lookup) {
-    var out = [], byId = {};
+    var out = [];
     function get(id, isPinned) {
-        if (!byId[id]) {
-            byId[id] = { id: id, pinned: isPinned, windows: [], visible: [], running: false, minimisedOnly: false };
-            out.push(byId[id]);
-        }
-        return byId[id];
+        var i = indexOfApp(out.map(function (e) { return e.id; }), id);
+        if (i >= 0)
+            return out[i];
+        var e = { id: id, pinned: isPinned, windows: [], running: false };
+        out.push(e);
+        return e;
     }
     (pinned || []).forEach(function (id) { get(String(id), true); });
     (toplevels || []).forEach(function (t) {
@@ -18,30 +35,10 @@ function entries(pinned, toplevels, lookup) {
         if (cls === "")
             return;
         var id = lookup(cls) || ("class:" + cls);
-        var e = get(id, false);
-        e.windows.push(t.address);
-        if (!t.minimised)
-            e.visible.push(t.address);
+        get(String(id), false).windows.push(t.address);
     });
-    out.forEach(function (e) {
-        e.running = e.windows.length > 0;
-        e.minimisedOnly = e.running && e.visible.length === 0;
-    });
+    out.forEach(function (e) { e.running = e.windows.length > 0; });
     return out;
-}
-
-// The window after the focused one (focusOrder[0..] = most recently focused first), wrapping.
-// Minimised windows are skipped unless every window is minimised.
-function nextWindow(entry, focusOrder) {
-    var list = entry.visible && entry.visible.length ? entry.visible : entry.windows;
-    if (!list || list.length === 0)
-        return null;
-    for (var i = 0; i < (focusOrder || []).length; i++) {
-        var idx = list.indexOf(focusOrder[i]);
-        if (idx >= 0)
-            return list[(idx + 1) % list.length];
-    }
-    return list[0];
 }
 
 var MAX_PINS = 32;
@@ -57,17 +54,22 @@ function canPin(entry) {
 function launchId(entry) {
     return canPin(entry) ? String(entry.id) : null;
 }
+// Whether `id` is in `pins`, with or without ".desktop".
+function isPinned(pins, id) {
+    return indexOfApp(pins || [], id) >= 0;
+}
 // New pin list after toggling `id`, or null when the change must not be made (settings not
-// loaded yet, unpinnable id, or the list is full). Result is de-duplicated.
+// loaded yet, unpinnable id, or the list is full). Result is de-duplicated by sameApp, keeping
+// the first spelling of each.
 function togglePin(pins, id, loaded) {
     if (!loaded || !Array.isArray(pins) || isClassId(id))
         return null;
     var out = [];
     pins.forEach(function (p) {
-        if (out.indexOf(p) < 0)
+        if (indexOfApp(out, p) < 0)
             out.push(p);
     });
-    var i = out.indexOf(id);
+    var i = indexOfApp(out, id);
     if (i >= 0) {
         out.splice(i, 1);
         return out;

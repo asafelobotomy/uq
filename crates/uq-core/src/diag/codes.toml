@@ -341,6 +341,13 @@ means = "uqctl couldn't be started, so the brightness slider and keys are hidden
 fix = "Reinstall uq (`uqctl brightness` should print the screen's brightness)."
 
 [[code]]
+id = "SHELL-003"
+severity = "warn"
+title = "The shell's requests were turned away as busy"
+means = "Too many of the shell's requests to uQ were waiting at once, so `uqctl bridge` refused new ones until some finished. The refused actions didn't happen. Logged once per busy spell."
+fix = "Try the action again. If it keeps happening, report it with `uqctl report`."
+
+[[code]]
 id = "WIN-001"
 severity = "warn"
 title = "A window action failed"
