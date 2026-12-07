@@ -23,10 +23,14 @@ inferred from how the tool behaves and still needs checking in a real session.
 
 The Settings fixes are done in the working tree (not committed yet): **F1, F4, F5, F15, F16, F21,
 F22, F24**, plus the Settings side of F6 and F12. uqd renders `kde/uq.colors`, and Settings loads
-it with the theme's icons and font, at start and on every `ThemeChanged`. One part is still open:
-controls drawn by Kvantum keep their colours until Settings restarts. F23 is done for UqComboBox
-(MenuItem rows with the template rows' inset); the RTL padding is left. Everything else is still
-open.
+it with the theme's icons and font, at start and on every `ThemeChanged`. F23 is done for UqComboBox
+(MenuItem rows with the template rows' inset).
+
+Fixed in #334: **F8, F9, F20, F29, F31** (the last `radius - 2` site, in `StatusIsland.qml`, came
+with the shell QML changes), the RTL padding of **F23**, the slurp part of **F30**, and the last
+part of **F1**: Settings recreates the Kvantum style after a palette update, so Kvantum-drawn
+controls follow a theme change without a restart. Still open from those: satty's config (F30).
+Everything else is still open.
 
 ## The short version
 
@@ -187,7 +191,7 @@ is a second source of truth. See F28 for the greeter.
 
 ## 2. Settings app (`apps/uq-settings/`)
 
-### F1 (High): Kirigami colours are Breeze Light, not uQ
+### F1 (High): Kirigami colours are Breeze Light, not uQ (Kvantum live switch fixed in #334)
 - **Where:** `apps/uq-settings/src/main.rs:149-152` forces `org.kde.desktop`. With that style
   Kirigami colours come from KColorScheme, which reads `kdeglobals`. uQ never writes one (none
   exists on this machine) and never sets `KDE_COLOR_SCHEME_PATH`.
@@ -230,7 +234,7 @@ is a second source of truth. See F28 for the greeter.
   `popup.width: Math.max(combo.width, <content width>)` capped at the window. Or override `popup`
   with a themed `QQC2.Popup` whose width is under our control.
 
-### F23 (Medium): popup rows are list rows, not menu rows
+### F23 (Medium): popup rows are list rows, not menu rows (RTL padding fixed in #334)
 - `UqComboBox.qml:38` uses `QQC2.ItemDelegate` inside the style's Menu popup, so rows get list-row
   padding and hover instead of menu-item padding and hover. Use `QQC2.MenuItem` as the KDE style's
   own ComboBox does, which also fixes the hover colour.
@@ -313,12 +317,12 @@ surface, border, radius and UqText.
   Separately, let the icon override name a family ("Papirus") so that uqd picks `-Dark`/`-Light`
   from the variant.
 
-### F9 (High in light themes): window-pick hint unreadable
+### F9 (High in light themes): window-pick hint unreadable (fixed in #334)
 - `shell/pick/PickOverlay.qml:77` scrim `Qt.rgba(0,0,0,0.35)` with the hint at `:83-89` in
   `Theme.text`. In light themes that is dark text on a darkened screen. Put the hint on a
   `Theme.surface` card with border and radius.
 
-### F8 (High): greeter clock on the bare wallpaper
+### F8 (High): greeter clock on the bare wallpaper (fixed in #334)
 - `greeter/Greeter.qml:114` and `greeter/shell.qml:282` place `auth/Clock.qml` (Theme.text and
   textMuted, `:14-25`) directly on the wallpaper, with no card, scrim or shadow. It is unreadable on
   a bright wallpaper with a dark theme, or the reverse. Add a `Theme.bg` scrim at about 40%, or a
@@ -337,7 +341,7 @@ surface, border, radius and UqText.
   Also add `*_text` tokens (`warning_text`, `error_text`) so that filled status chips don't borrow
   `accent_text`.
 
-### F20 (Medium): PowerMenu "now" button
+### F20 (Medium): PowerMenu "now" button (fixed in #334)
 - `shell/power/PowerMenu.qml:264,280` puts `Theme.accentText` on `Theme.warning`: 3.33:1 in
   Gruvbox light. Use a `warning_text` token (F10), or `Theme.bg`.
 
@@ -393,7 +397,7 @@ surface, border, radius and UqText.
 - **Fix:** export the theme's cursor and icon theme in the greeter session, and set the selection
   colours to `Theme.accent`/`accentText` in UqInput.
 
-### F31, F32, shell part (Low)
+### F31, F32, shell part (Low; F31 fixed in #334)
 - `Theme.radius - 2` (about 40 sites) and `- 4` (`NotifCard:66`, `Centre:167,207`) go negative
   when a theme sets radius 0 to 3, which `tokens.js:52` allows. Add a `radiusInner` token, or
   `Math.max(0, …)`.
@@ -416,14 +420,14 @@ surface, border, radius and UqText.
 |---|---|---|
 | **noti-fi** (notification backend) | Its own Quickshell/Kirigami QML. It reads `tokens.json` ("auto"), but the `rules.json` written by `notify takeover` has an explicit `theme`, which wins (VM run N7, `docs/notes/vm-live-check-results.md:284-298`) | **No** (F11) |
 | **satty** (Print) | GTK 4 + libadwaita, so `gtk-4.0/gtk.css` colours and portal `color-scheme` | Dark/light yes (needs portal-gtk, F13). New colours only on next launch, which is fine for a short-lived tool. Annotation font and palette are satty's defaults (F30) |
-| **slurp** (fallback area picker) | slurp's built-in colours | No (F30) |
+| **slurp** (fallback area picker) | `-b`/`-c`/`-s`/`-B` from `tokens.json` | Yes (F30, fixed in #334) |
 | **kitty** (SUPER+Return, `base.lua:10`) | `include …/terminal/kitty.conf` from `--apps` | Colours yes, after `--apps`. Running windows keep the old colours (F25). The font isn't set from `fonts.mono` |
 | **foot / alacritty** | `include` / `import` stubs | Same as kitty. Alacritty may live-reload imports, but the theme dir is swapped atomically, so the watch can go stale *(verify)* |
 | **Dolphin** (file manager), **Kate** | Qt Widgets via qt6ct + Kvantum | Palette and icons yes (after `--apps`). KColorScheme parts are Breeze Light (F1), fonts no (F12), live switch no (F6) |
 | **Portals** | xdg-desktop-portal-hyprland, plus portal-gtk if installed | File choosers come from portal-gtk = GTK 3 (F3). The settings portal isn't guaranteed (F13) |
-| **Greeter** | uQ QML with pre-rendered tokens per theme | Colours yes. Cursor and icons no (F28). Clock contrast (F8) |
+| **Greeter** | uQ QML with pre-rendered tokens per theme | Colours yes. Cursor and icons no (F28). Clock on a scrim (F8, fixed in #334) |
 | **hyprlock** (recovery bind only) | Its own defaults | No. It is a fallback, so low priority |
-| **Hyprland** | `generated.lua`: borders, rounding, gaps, cursor | Mostly. See F29 |
+| **Hyprland** | `generated.lua`: borders, rounding, gaps, cursor, group colours, shadow colour | Yes (F29, fixed in #334) |
 
 ### F11 (High): noti-fi never shows uQ's colours
 - The cause is upstream: the `theme` block in noti-fi's takeover `rules.json` overrides its own
@@ -441,7 +445,7 @@ surface, border, radius and UqText.
   terminals switch themselves on dark/light. GTK: libadwaita picks up dark/light live from the
   portal, but not the new accent and surface colours.
 
-### F30 (Low): satty and slurp
+### F30 (Low): satty and slurp (slurp fixed in #334)
 - `packaging/uq-screenshot:76-79` passes no colours. Render `~/.config/satty/config.toml`
   (`[font] family = fonts.ui`, `[color-palette] palette = [accent, error, success, warning, text]`)
   as another `--apps` consumer. Pass `-b`, `-c`, `-s` and `-B` to slurp, built from the tokens in
@@ -449,7 +453,7 @@ surface, border, radius and UqText.
 - (Not theming, noted in passing: `uq-screenshot` calls `jq` (`:53,58`), which isn't in the
   PKGBUILD depends.)
 
-### F29 (Low): Hyprland
+### F29 (Low): Hyprland (fixed in #334)
 - `crates/uq-core/src/lua/mod.rs:172-183` themes `col.active_border` and `inactive_border` only.
   Grouped windows use Hyprland's default `group.col.*` and `groupbar` colours and font. The shadow
   is a fixed `0xee1a1a1a` (`config/hypr/base.lua:77`), which is heavy in light themes.
