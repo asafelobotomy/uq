@@ -183,11 +183,12 @@ impl Desktop {
                 .unwrap_or_default(),
             ..startup_render(next, main_scale, self.dev_session)
         };
+        let apps = self.app_extras_for(next);
         let generated = emit_generated_with_apps(
             &theme,
             &next.layouts,
             &next.rules,
-            &self.app_rules_for(next),
+            &apps,
             &next.keybinds,
             &next.settings,
             &startup,
@@ -231,6 +232,7 @@ impl Desktop {
             path,
             theme,
             main_scale,
+            app_layouts: apps.layouts,
         })
     }
 
@@ -286,6 +288,7 @@ impl Desktop {
             })
             .and_then(|()| {
                 self.main_scale = c.main_scale;
+                self.app_layouts = c.app_layouts.clone();
                 self.persist(next, origin)
             });
         if let Err(e) = committed {

@@ -20,6 +20,10 @@
 //! workspace = "name:game"          # "name:<A-Za-z0-9 _->{1,32}", or a number 1-100
 //! fullscreen = true
 //! float = false
+//! [window_rule.workspace_look]    # only with workspace: derived at render, not stored
+//! layout = "master"                # Layout::ALL; missing → master
+//! gaps = 0                         # 0–100 for gaps_in and gaps_out; missing → 0
+//! animations = false               # false/missing → no_anim on that workspace
 //! ```
 //!
 //! At least one of `workspace`, `fullscreen` and `float` must be set. A file has at most 16
@@ -41,7 +45,9 @@ use crate::rules::{
 };
 use crate::settings::{SettingError, check_known, invalid as setting_invalid};
 mod switches;
+mod workspace_look;
 pub use switches::*;
+pub use workspace_look::{WorkspaceLook, derive, extras_for, look_text};
 
 /// The file an integration folder may hold.
 pub const RULES_FILE: &str = "rules.toml";
@@ -88,6 +94,8 @@ pub struct AppRule {
     pub workspace: Option<String>,
     pub fullscreen: Option<bool>,
     pub float: Option<bool>,
+    /// Look for `workspace` when the rule is on: layout, gaps, animations. Derived at render.
+    pub workspace_look: Option<WorkspaceLook>,
 }
 
 #[derive(Deserialize)]
@@ -109,6 +117,7 @@ struct RawRule {
     workspace: Option<toml::Value>,
     fullscreen: Option<bool>,
     float: Option<bool>,
+    workspace_look: Option<workspace_look::RawWorkspaceLook>,
 }
 
 /// A workspace a packaged rule may send windows to, as Hyprland's selector.
@@ -183,6 +192,16 @@ fn check_rule(r: RawRule, at: &str, integration: &str) -> Result<AppRule, String
             "{at}: set at least one of workspace, fullscreen and float"
         ));
     }
+    let workspace_look = match r.workspace_look {
+        None => None,
+        Some(_) if workspace.is_none() => {
+            return Err(format!("{at}: workspace_look needs workspace to be set"));
+        }
+        Some(raw) => Some(workspace_look::from_raw(
+            raw,
+            &format!("{at}: workspace_look"),
+        )?),
+    };
     Ok(AppRule {
         id: r.id,
         integration: integration.to_string(),
@@ -192,6 +211,7 @@ fn check_rule(r: RawRule, at: &str, integration: &str) -> Result<AppRule, String
         workspace,
         fullscreen: r.fullscreen,
         float: r.float,
+        workspace_look,
     })
 }
 
@@ -375,6 +395,10 @@ impl AppRule {
             .collect::<BTreeSet<_>>()
             .into_iter()
             .collect();
+        let mut effects = effects_text(&self.effects());
+        if let Some(look) = &self.workspace_look {
+            effects.extend(look_text(look));
+        }
         json!({
             "id": self.id,
             "integration": self.integration,
@@ -384,8 +408,9 @@ impl AppRule {
             "workspace": self.workspace,
             "fullscreen": self.fullscreen,
             "float": self.float,
+            "workspace_look": self.workspace_look,
             "matches_text": matches,
-            "effects_text": effects_text(&self.effects()),
+            "effects_text": effects,
         })
     }
 }

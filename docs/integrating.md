@@ -419,6 +419,13 @@ title = "^.*$"                              # optional: one window title pattern
 workspace = "name:game"                     # optional: "name:<name>" or a number 1-100
 fullscreen = true                           # optional
 float = false                               # optional
+
+# Optional, only with workspace: how that workspace looks while the rule is on.
+# Each key optional. Defaults: master, gaps 0, animations off.
+[window_rule.workspace_look]
+layout = "master"                           # dwindle, master, scrolling, monocle, grid or columns
+gaps = 0                                    # 0–100 for gaps_in and gaps_out
+animations = false                          # false → no_anim for windows on that workspace
 ```
 
 - `id` is required and must start with the folder name and a dot; the rest is
@@ -429,6 +436,19 @@ float = false                               # optional
   back-references are refused because Hyprland can't use them. Each pattern becomes its own
   Hyprland rule with the same effects.
 - `workspace` names are letters, digits, spaces, `_` and `-`, up to 32, after `name:`.
+- `[window_rule.workspace_look]` belongs to the `[[window_rule]]` above it (TOML's sub-table
+  rule), so write it after that rule's own keys, once per rule that wants it. It needs
+  `workspace`, and every key in it is optional; an empty table means master, no gaps and no
+  animations. `animations = true` leaves the workspace's animations as they are.
+- While a rule with a look is on, uqd adds one `hl.workspace_rule` (layout, `gaps_in`,
+  `gaps_out`) and one `no_anim` window rule for that workspace to the Rules from apps block.
+  Nothing is written into the user's own layouts or workspace rules. Several rules on the same
+  workspace share one look: the first rule's layout and gaps, and no animations if any of them
+  turns them off. A layout or workspace rule the user set for that workspace wins, and the look
+  is left out entirely. The workspace's layout shows in the shell like one the user chose.
+- `workspace_look` needs a uQ newer than 0.3.85. Older versions refuse unknown keys, so they
+  refuse the whole file (Settings lists it under problems) and leave every rule in it out of the
+  config until uQ is updated. Ship the table only in a package that requires the newer uQ.
 - At least one of `workspace`, `fullscreen` and `float` is set. A file holds at most 16 rules
   and 64 KiB. Unknown keys, wrong types and bad patterns refuse the whole file.
 - uqd reads the file at every change it renders. When the user turns a rule on, uqd checks it
@@ -438,9 +458,6 @@ float = false                               # optional
 - A rule that is on but whose file was removed, or no longer passes the checks, is left out of
   the config at the next change. Its id stays on, so it applies again when the package is back;
   Settings lists it as not installed.
-- Nothing else changes when a rule is turned on. If the rule wants a workspace to look a certain
-  way (say, no gaps for games), say so in your README; the user sets that on the Look and Window
-  rules pages.
 
 Checklist:
 

@@ -86,7 +86,9 @@ impl Desktop {
         next: State,
         origin: Origin,
     ) -> Result<(), DesktopError> {
-        let before = (domain == "layouts").then(|| self.state.layouts.clone());
+        // Layouts and rules from apps both affect the shell's effective layout map.
+        let before =
+            matches!(domain, "layouts" | "integration_rules").then(|| self.effective_layouts());
         if renders_section(domain) || domain == "monitors" {
             let res = self.commit(next, change_for(domain), origin).await;
             self.note_section_commit(domain, &res);
@@ -103,9 +105,8 @@ impl Desktop {
                 .layout_options
                 .default
                 .unwrap_or(uq_core::lua::Layout::Dwindle);
-            let mut changed: Vec<_> = self
-                .state
-                .layouts
+            let after = self.effective_layouts();
+            let mut changed: Vec<_> = after
                 .iter()
                 .filter(|(ws, l)| before.get(*ws) != Some(*l))
                 .map(|(ws, l)| (ws.clone(), *l))
@@ -113,7 +114,7 @@ impl Desktop {
             changed.extend(
                 before
                     .keys()
-                    .filter(|ws| !self.state.layouts.contains_key(*ws))
+                    .filter(|ws| !after.contains_key(*ws))
                     .map(|ws| (ws.clone(), fallback)),
             );
             for (workspace, layout) in changed {

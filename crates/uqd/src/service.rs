@@ -147,6 +147,9 @@ pub struct Desktop {
     pub(crate) dev_session: bool,
     /// The main screen's scale the installed config was rendered with (R13).
     pub(crate) main_scale: Option<f64>,
+    /// Layouts the installed config got from apps' workspace looks, so `GetLayouts` needs no
+    /// read of the integrations folder.
+    pub(crate) app_layouts: BTreeMap<String, Layout>,
     /// The night light's driver and what it was last told (`crate::night`).
     pub(crate) night: crate::night::NightState,
     /// What the file sync last found (`crate::startup`).
@@ -186,6 +189,8 @@ pub(crate) struct Candidate {
     pub(crate) theme: uq_core::theme::Theme,
     /// The main screen's scale `generated` was rendered with (F4).
     pub(crate) main_scale: Option<f64>,
+    /// Layouts `generated` got from apps' workspace looks.
+    pub(crate) app_layouts: BTreeMap<String, Layout>,
 }
 
 impl Desktop {
@@ -227,6 +232,7 @@ impl Desktop {
             active,
             dev_session: false,
             main_scale: None,
+            app_layouts: BTreeMap::new(),
             night: Default::default(),
             files: FileReport::default(),
             user_themes: Vec::new(),
@@ -250,6 +256,7 @@ impl Desktop {
             );
             desktop.state.theme = State::default().theme;
         }
+        desktop.app_layouts = desktop.app_extras_for(&desktop.state).layouts;
         Ok(desktop)
     }
 
@@ -328,7 +335,7 @@ impl Desktop {
     }
 
     pub fn get_layouts(&self) -> BTreeMap<String, Layout> {
-        self.state.layouts.clone()
+        self.effective_layouts()
     }
 
     pub fn schedule(&self) -> &Schedule {
