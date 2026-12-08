@@ -99,7 +99,7 @@ mod tests {
         let w = Where {
             app_dirs: vec![apps],
             user_list: cfg.join("mimeapps.list"),
-            overrides: desktop_files(&cfg, "Hyprland"),
+            overrides: desktop_files(&cfg, "uQ:Hyprland"),
             done: d.path().join("state").join(DONE_FILE),
         };
         let set = run(&w);

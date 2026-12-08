@@ -160,6 +160,8 @@ hl.config({
         session_lock_xray          = false,
         key_press_enables_dpms     = true,
         mouse_move_enables_dpms    = true,
+        -- uq-session sets XDG_CURRENT_DESKTOP=uQ:Hyprland, which Hyprland would warn about.
+        disable_xdg_env_checks     = true,
     },
 })
 

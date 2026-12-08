@@ -46,6 +46,13 @@ if ! grep -qF "$marker" "$main_lua" 2>/dev/null; then
     fi
 fi
 
+# uQ first, so xdg-desktop-portal reads uq-portals.conf before Hyprland's file. Login managers
+# set this from uq.desktop's DesktopNames; greetd and uQ's own login screen don't.
+case ":${XDG_CURRENT_DESKTOP:-}:" in
+*:uQ:*) ;;
+*) export XDG_CURRENT_DESKTOP=uQ:Hyprland ;;
+esac
+
 if command -v start-hyprland >/dev/null 2>&1; then
     exec start-hyprland
 fi

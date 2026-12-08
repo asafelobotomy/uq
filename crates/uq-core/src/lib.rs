@@ -28,6 +28,7 @@ pub mod lua;
 pub mod mimeapps;
 pub mod night;
 pub mod paths;
+pub mod portals_conf;
 pub mod profile;
 pub mod qt6ct;
 pub mod reclaim;

@@ -175,6 +175,8 @@ package() {
   install -Dm644 packaging/dbus/org.uq.Settings1.service "$pkgdir/usr/share/dbus-1/services/org.uq.Settings1.service"
   # uqd's Background portal backend: apps asking to start at login or run in the background.
   install -Dm644 packaging/portal/uqd.portal "$pkgdir/usr/share/xdg-desktop-portal/portals/uqd.portal"
+  # Which backend serves each portal in a uQ session (XDG_CURRENT_DESKTOP=uQ:Hyprland).
+  install -Dm644 packaging/portal/uq-portals.conf "$pkgdir/usr/share/xdg-desktop-portal/uq-portals.conf"
   install -Dm644 packaging/dbus/org.freedesktop.impl.portal.desktop.uqd.service \
     "$pkgdir/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.uqd.service"
   # uq-settings-helper: uQ's only root-side code. D-Bus-activated on the system bus, hardened

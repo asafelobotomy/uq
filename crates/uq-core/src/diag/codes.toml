@@ -222,6 +222,12 @@ title = "Apps can't ask to start at login"
 means = "uqd couldn't offer its Background portal backend, so Flatpak apps (and apps that ask through the portal) can't turn on their own Start at login or run in the background."
 fix = "Restart uqd with `systemctl --user restart uqd`. If another program holds the name org.freedesktop.impl.portal.desktop.uqd, close it."
 
+[[code]]
+id = "START-007"
+severity = "warn"
+title = "Your own portal settings replace uQ's"
+means = "~/.config/xdg-desktop-portal/hyprland-portals.conf is a file of your own, and xdg-desktop-portal reads it instead of uQ's routing (/usr/share/xdg-desktop-portal/uq-portals.conf). File pickers, notifications from Flatpak apps and apps asking to start at login may go to other programs than uQ's."
+fix = "If you didn't mean to replace uQ's routing, delete the file and log out and back in. To change one thing, copy uQ's file to ~/.config/xdg-desktop-portal/uq-portals.conf and edit that."
 # ---- INTEG: other apps' integrations -------------------------------------------------------------
 [[code]]
 id = "INTEG-001"
