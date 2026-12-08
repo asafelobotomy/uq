@@ -261,7 +261,10 @@ impl Desktop {
         let chosen = self.state.settings.shell.terminal.as_deref();
         let previous = previous.or(chosen);
         let dirs = self.paths.startup.app_dirs();
-        if let Err(e) = uq_core::terminal_pref::apply(&self.paths, &dirs, chosen, previous) {
+        let kde_default = self.state.settings.appearance.theme_apps;
+        if let Err(e) =
+            uq_core::terminal_pref::apply(&self.paths, &dirs, chosen, previous, kde_default)
+        {
             tracing::warn!("[THEME-003] terminal for other apps: {e}");
         }
     }
