@@ -30,6 +30,7 @@ pub mod night;
 pub mod paths;
 pub mod profile;
 pub mod qt6ct;
+pub mod qtstyle;
 pub mod reclaim;
 pub mod render;
 pub mod rules;

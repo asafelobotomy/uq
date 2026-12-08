@@ -183,6 +183,8 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
   `# uq-theme=<id>-<variant>` line so the content always changes. That makes qt6ct reload its
   palette, icons and fonts. Kvantum apps still need a restart: Settings should re-apply its palette
   itself (see F1) or show "Reopen to finish applying".
+- *(With the Qt app style set to uQ, the Kvantum part is gone: `native/uq-qstyle` watches
+  `tokens.json` and redraws open windows with the new palette and radius.)*
 
 ### F13 (Medium): no settings portal is guaranteed
 - **Where:** `packaging/uq/PKGBUILD:14-16` has no `xdg-desktop-portal-gtk` (or `-gnome`).
@@ -196,6 +198,8 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
   session's `XDG_CURRENT_DESKTOP`.
 
 ### F14 (Medium): dark variants inherit light Kvantum bases
+*(Avoided with Appearance's Qt app style set to uQ: `native/uq-qstyle` draws every part from the
+tokens, with no SVG base.)*
 - **Where:** `crates/uq-core/src/render.rs:51,76-80` picks the first of KvGnome, KvAdapta, KvArc and
   KvFlat whatever the variant. `templates/kvantum.kvconfig.j2:3` inherits it. Dark siblings
   (KvAdaptaDark, KvArcDark) are installed here.

@@ -119,6 +119,25 @@ jobs:
           git diff --exit-code -- native/uq-theme
           native/uq-theme/check-uq-theme.sh "$(head -n1 native/uq-theme/uq_theme.rs | grep -oE '[0-9.]+$')" native/uq-theme/uq_theme.rs native/uq-theme/uqtheme.h native/uq-theme/uqtheme.cpp
 
+  native-uq-qstyle:
+    # native/uq-qstyle: uQ's Qt Widgets style plugin. Its palette for every shipped theme (and the
+    # contrast of what it draws), the plugin loading by name, following a theme change live, and
+    # what it draws (offscreen).
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container: archlinux:latest
+    steps:
+      - name: Install Qt and CMake
+        run: pacman -Syu --noconfirm --needed qt6-base cmake gcc make
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test
+        run: |
+          cmake -S native/uq-qstyle -B /tmp/uqqstyle-build -DUQ_QSTYLE_TESTS=ON
+          cmake --build /tmp/uqqstyle-build
+          ctest --test-dir /tmp/uqqstyle-build --output-on-failure
+
   native-uq-diag:
     # native/uq-diag: the log format and crash records the Qt and Rust apps vendor (uq-core and
     # uqlip use the Rust file in place). Their tests (a real crash's record included), and

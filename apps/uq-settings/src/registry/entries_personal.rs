@@ -68,6 +68,11 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
         &["kvantum", "qt", "widgets", "style"],
     ),
     entry(
+        "qt-style",
+        "Qt app style",
+        &["kvantum", "qt", "widgets", "style", "uq"],
+    ),
+    entry(
         "theme-new",
         "New theme from this one",
         &["custom", "create", "colours", "colors", "edit", "make"],

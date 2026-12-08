@@ -28,9 +28,12 @@ fn rig() -> Rig {
     std::fs::write(kv.join("KvGnome/KvGnome.kvconfig"), "").unwrap();
     let comp = Arc::new(FakeCompositor::running());
     let sys = Arc::new(FakeSystem::default());
+    let plugin = dir.path().join("libuqstyle.so");
+    std::fs::write(&plugin, "").unwrap();
     let desktop = Desktop::new(paths, comp.clone(), sys.clone())
         .unwrap()
-        .with_kvantum_dir(kv);
+        .with_kvantum_dir(kv)
+        .with_uq_style_plugin(plugin);
     let events = desktop.subscribe();
     Rig {
         _dir: dir,

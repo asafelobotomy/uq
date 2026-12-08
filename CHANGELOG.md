@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **uQ's own Qt style, to try beside Kvantum.** Appearance → Theme → **Qt app style** can now be **uQ** instead of Kvantum. It draws Qt apps (Dolphin, Kate, qBittorrent and others) with the theme's colours and corner radius: accent default buttons, check boxes and selected rows, rounded menus and fields, and outlines that keep at least 3:1 contrast in every shipped theme. Open apps follow a theme change at once, without a restart. The style is a Qt plugin in the uq package (`native/uq-qstyle`); qt6ct, kdeglobals and `uqctl setup --apps` name it when it is chosen. Kvantum stays the default for now.
+
 ### Changed
 
 - **Releases open their own checksum PR.** After a stable release is published, the release workflow opens "packaging: uq X.Y.Z checksum", which puts the release tarball's checksum into `packaging/uq/` (`scripts/release-checksum.sh`), instead of that being a manual follow-up.

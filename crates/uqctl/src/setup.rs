@@ -19,6 +19,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use uq_core::paths::Paths;
+use uq_core::qtstyle::{QtStyle, UQ_STYLE_PLUGIN};
 use uq_core::render::kvantum_base;
 use uq_core::stub::{
     StubOutcome, consumer_files, install_consumers, install_stub, kvantum_link, stub_contents,
@@ -65,7 +66,7 @@ pub fn current_uid() -> Option<u32> {
 pub fn run_setup(
     paths: &Paths,
     apps: bool,
-    kvantum: bool,
+    style: QtStyle,
     uid: Option<u32>,
 ) -> Result<Report, SetupError> {
     if uid == Some(0) {
@@ -78,7 +79,7 @@ pub fn run_setup(
         .map_err(|e| SetupError::Io(format!("{}: {e}", paths.main_lua.display())))?;
     let apps = if apps {
         Some(
-            install_consumers(paths, kvantum)
+            install_consumers(paths, style)
                 .map_err(|e| SetupError::Io(format!("app theme files: {e}")))?,
         )
     } else {
@@ -134,7 +135,7 @@ fn describe(e: &SetupError) -> (u8, &'static str, String) {
     }
 }
 
-fn print_human(paths: &Paths, r: &Report, kvantum: bool) {
+fn print_human(paths: &Paths, r: &Report, style: QtStyle) {
     match r.hypr {
         StubOutcome::Installed => {
             println!("uQ config in place at {}", r.main_lua.display());
@@ -156,7 +157,7 @@ fn print_human(paths: &Paths, r: &Report, kvantum: bool) {
         );
         return;
     };
-    let lines: HashMap<PathBuf, String> = consumer_files(paths, kvantum).into_iter().collect();
+    let lines: HashMap<PathBuf, String> = consumer_files(paths, style).into_iter().collect();
     for (path, outcome) in apps {
         match outcome {
             StubOutcome::Installed => println!("themed: {}", path.display()),
@@ -172,25 +173,40 @@ fn print_human(paths: &Paths, r: &Report, kvantum: bool) {
                         .map(|l| l.trim_end().replace('\n', "\n  "))
                         .unwrap_or_default()
                 );
-                if kvantum && path.ends_with("qt6ct/qt6ct.conf") {
-                    println!("  (set style=kvantum to use it)");
+                if style != QtStyle::Fusion && path.ends_with("qt6ct/qt6ct.conf") {
+                    println!("  (set style={} to use it)", style.name());
                 }
             }
         }
     }
 }
 
+/// The Qt style uqd gives apps with the saved settings (the defaults without a state file).
+fn qt_style(paths: &Paths, kvantum_dir: &Path, uq_plugin: &Path) -> QtStyle {
+    let appearance = std::fs::read_to_string(&paths.state_file)
+        .ok()
+        .and_then(|src| uq_core::state::State::parse_strict(&src).ok())
+        .map(|st| st.settings.appearance)
+        .unwrap_or_default();
+    let kvantum = appearance.qt_style == QtStyle::Kvantum && kvantum_base(kvantum_dir).is_some();
+    QtStyle::resolve(&appearance, kvantum, uq_plugin)
+}
+
 /// `uqctl setup [--apps] [--json | --quiet]`. `--quiet` prints nothing on success (errors still
 /// reach stderr), for `uq-session`, which runs it at every login that lacks the stub.
 pub fn main(apps: bool, as_json: bool, quiet: bool) -> ExitCode {
     let paths = Paths::from_env();
-    let kvantum = kvantum_base(Path::new("/usr/share/Kvantum")).is_some();
-    match run_setup(&paths, apps, kvantum, current_uid()) {
+    let style = qt_style(
+        &paths,
+        Path::new("/usr/share/Kvantum"),
+        Path::new(UQ_STYLE_PLUGIN),
+    );
+    match run_setup(&paths, apps, style, current_uid()) {
         Ok(r) => {
             if as_json {
                 println!("{}", report_json(&r));
             } else if !quiet {
-                print_human(&paths, &r, kvantum);
+                print_human(&paths, &r, style);
             } else if r.exit_code() == EXIT_KEPT_USER_CONFIG {
                 eprintln!(
                     "uqctl: {} is your own file and was kept; uQ is not set up in it",
@@ -226,7 +242,7 @@ mod tests {
     fn fresh_user_gets_the_stub_and_exit_0() {
         let dir = tempfile::tempdir().unwrap();
         let p = with_base(dir.path());
-        let r = run_setup(&p, false, false, Some(1000)).unwrap();
+        let r = run_setup(&p, false, QtStyle::Fusion, Some(1000)).unwrap();
         assert_eq!(r.hypr, StubOutcome::Installed);
         assert_eq!(r.exit_code(), EXIT_OK);
         assert_eq!(fs::read_to_string(&p.main_lua).unwrap(), stub_contents(&p));
@@ -237,12 +253,12 @@ mod tests {
     fn second_run_changes_nothing_and_still_exits_0() {
         let dir = tempfile::tempdir().unwrap();
         let p = with_base(dir.path());
-        run_setup(&p, true, false, Some(1000)).unwrap();
-        let before: Vec<_> = consumer_files(&p, false)
+        run_setup(&p, true, QtStyle::Fusion, Some(1000)).unwrap();
+        let before: Vec<_> = consumer_files(&p, QtStyle::Fusion)
             .into_iter()
             .map(|(f, _)| fs::read_to_string(f).unwrap())
             .collect();
-        let r = run_setup(&p, true, false, Some(1000)).unwrap();
+        let r = run_setup(&p, true, QtStyle::Fusion, Some(1000)).unwrap();
         assert_eq!(r.exit_code(), EXIT_OK);
         assert!(
             r.apps
@@ -250,7 +266,7 @@ mod tests {
                 .iter()
                 .all(|(_, o)| *o == StubOutcome::Installed)
         );
-        let after: Vec<_> = consumer_files(&p, false)
+        let after: Vec<_> = consumer_files(&p, QtStyle::Fusion)
             .into_iter()
             .map(|(f, _)| fs::read_to_string(f).unwrap())
             .collect();
@@ -263,7 +279,7 @@ mod tests {
         let p = with_base(dir.path());
         fs::create_dir_all(&p.hypr_dir).unwrap();
         fs::write(&p.main_lua, "-- mine\n").unwrap();
-        let r = run_setup(&p, false, false, Some(1000)).unwrap();
+        let r = run_setup(&p, false, QtStyle::Fusion, Some(1000)).unwrap();
         assert_eq!(r.exit_code(), EXIT_KEPT_USER_CONFIG);
         assert_eq!(fs::read_to_string(&p.main_lua).unwrap(), "-- mine\n");
         assert_eq!(report_json(&r)["hyprland_lua"]["outcome"], "kept_user_file");
@@ -273,13 +289,13 @@ mod tests {
     fn kept_app_files_do_not_change_the_exit_code() {
         let dir = tempfile::tempdir().unwrap();
         let p = with_base(dir.path());
-        let (kitty, _) = consumer_files(&p, false)
+        let (kitty, _) = consumer_files(&p, QtStyle::Fusion)
             .into_iter()
             .find(|(f, _)| f.ends_with("kitty/kitty.conf"))
             .unwrap();
         fs::create_dir_all(kitty.parent().unwrap()).unwrap();
         fs::write(&kitty, "font_size 12\n").unwrap();
-        let r = run_setup(&p, true, false, Some(1000)).unwrap();
+        let r = run_setup(&p, true, QtStyle::Fusion, Some(1000)).unwrap();
         assert_eq!(r.exit_code(), EXIT_OK);
         assert_eq!(fs::read_to_string(&kitty).unwrap(), "font_size 12\n");
     }
@@ -294,7 +310,7 @@ mod tests {
             .to_path_buf();
         fs::create_dir_all(kvdir.join("uq")).unwrap();
         fs::write(kvdir.join("kvantum.kvconfig"), "[General]\ntheme=KvArc\n").unwrap();
-        let r = run_setup(&p, true, true, Some(1000)).unwrap();
+        let r = run_setup(&p, true, QtStyle::Kvantum, Some(1000)).unwrap();
         assert_eq!(r.exit_code(), EXIT_OK);
         assert_eq!(
             fs::read_to_string(kvdir.join("kvantum.kvconfig")).unwrap(),
@@ -311,7 +327,10 @@ mod tests {
     fn root_is_refused_with_exit_2_and_writes_nothing() {
         let dir = tempfile::tempdir().unwrap();
         let p = with_base(dir.path());
-        assert_eq!(run_setup(&p, true, false, Some(0)), Err(SetupError::Root));
+        assert_eq!(
+            run_setup(&p, true, QtStyle::Fusion, Some(0)),
+            Err(SetupError::Root)
+        );
         assert!(!p.main_lua.exists());
         assert_eq!(error_json(&SetupError::Root)["exit"], EXIT_ROOT);
     }
@@ -321,7 +340,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let p = Paths::under(dir.path());
         assert_eq!(
-            run_setup(&p, false, false, Some(1000)),
+            run_setup(&p, false, QtStyle::Fusion, Some(1000)),
             Err(SetupError::MissingBase(p.base_lua.clone()))
         );
         assert!(!p.main_lua.exists());
@@ -335,14 +354,36 @@ mod tests {
     fn json_report_shape() {
         let dir = tempfile::tempdir().unwrap();
         let p = with_base(dir.path());
-        let v = report_json(&run_setup(&p, true, false, Some(1000)).unwrap());
+        let v = report_json(&run_setup(&p, true, QtStyle::Fusion, Some(1000)).unwrap());
         assert_eq!(v["exit"], 0);
         assert_eq!(v["hyprland_lua"]["outcome"], "installed");
         assert_eq!(
             v["apps"].as_array().unwrap().len(),
-            consumer_files(&p, false).len()
+            consumer_files(&p, QtStyle::Fusion).len()
         );
-        let v = report_json(&run_setup(&p, false, false, Some(1000)).unwrap());
+        let v = report_json(&run_setup(&p, false, QtStyle::Fusion, Some(1000)).unwrap());
         assert!(v["apps"].is_null());
+    }
+}
+
+#[cfg(test)]
+mod style_tests {
+    use super::*;
+
+    #[test]
+    fn setup_names_the_style_from_the_saved_settings() {
+        let d = tempfile::tempdir().unwrap();
+        let p = Paths::under(d.path());
+        let plugin = d.path().join("libuqstyle.so");
+        std::fs::write(&plugin, "").unwrap();
+        let no_kvantum = d.path().join("no-kvantum");
+        assert_eq!(qt_style(&p, &no_kvantum, &plugin), QtStyle::Fusion);
+        std::fs::create_dir_all(p.state_file.parent().unwrap()).unwrap();
+        std::fs::write(&p.state_file, "[appearance]\nqt_style = \"uq\"\n").unwrap();
+        assert_eq!(qt_style(&p, &no_kvantum, &plugin), QtStyle::Uq);
+        assert_eq!(
+            qt_style(&p, &no_kvantum, &d.path().join("missing.so")),
+            QtStyle::Fusion
+        );
     }
 }

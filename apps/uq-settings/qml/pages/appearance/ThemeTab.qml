@@ -238,5 +238,36 @@ SettingsTab {
                 }
             }
         }
+        SettingRow {
+            settingId: "qt-style"
+            iconName: "preferences-desktop-theme-applications"
+            label: "Qt app style"
+            help: "Kvantum draws Qt apps with a theme uQ makes for it. uQ's own style follows a theme change at once, without reopening apps."
+            highlight: App.highlight
+            enabled: page.ready && page.appearance.kvantum !== false
+            Layout.fillWidth: true
+            RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+                QQC2.ButtonGroup {
+                    id: qtStyleGroup
+                }
+                ChoiceButton {
+                    objectName: "qtStyleKvantum"
+                    label: "Kvantum"
+                    checkable: true
+                    checked: page.appearance.qt_style !== "uq"
+                    QQC2.ButtonGroup.group: qtStyleGroup
+                    onClicked: page.field("qt_style", "kvantum")
+                }
+                ChoiceButton {
+                    objectName: "qtStyleUq"
+                    label: "uQ"
+                    checkable: true
+                    checked: page.appearance.qt_style === "uq"
+                    QQC2.ButtonGroup.group: qtStyleGroup
+                    onClicked: page.field("qt_style", "uq")
+                }
+            }
+        }
     }
 }

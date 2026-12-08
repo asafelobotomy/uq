@@ -1,6 +1,7 @@
 //! The `appearance` section: font, cursor and icon overrides (`None` = use the theme).
 
 use super::{SettingError, invalid};
+use crate::qtstyle::QtStyle;
 use serde::{Deserialize, Serialize};
 
 const MAX_FONT_CHARS: usize = 100;
@@ -22,7 +23,10 @@ pub struct Appearance {
     pub cursor_size: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub icon_theme: Option<String>,
+    /// Qt apps take uQ's look: through the `qt_style` style, or Fusion when off.
     pub kvantum: bool,
+    /// The Qt Widgets style apps get while `kvantum` is on (see [`QtStyle::resolve`]).
+    pub qt_style: QtStyle,
     /// uQ keeps other apps' look in step with the theme (qt6ct, kdeglobals, Kvantum, GTK css,
     /// Flatpak): it writes its colours, fonts, icons and style into those files even when they
     /// were changed elsewhere (qt6ct's or KDE's settings app), keeping a copy first. Off leaves
@@ -40,6 +44,7 @@ impl Default for Appearance {
             cursor_size: None,
             icon_theme: None,
             kvantum: true,
+            qt_style: QtStyle::default(),
             theme_apps: true,
         }
     }
@@ -92,7 +97,7 @@ pub(super) fn ranged(key: &str, v: Option<u8>, lo: u8, hi: u8) -> Result<(), Set
 
 impl Appearance {
     /// Every key the API accepts.
-    pub const FIELDS: [&str; 8] = [
+    pub const FIELDS: [&str; 9] = [
         "ui_font",
         "mono_font",
         "font_size",
@@ -100,6 +105,7 @@ impl Appearance {
         "cursor_size",
         "icon_theme",
         "kvantum",
+        "qt_style",
         "theme_apps",
     ];
 
@@ -134,9 +140,23 @@ mod tests {
             (None, None, None, None, None, None)
         );
         assert!(a.kvantum);
+        assert_eq!(a.qt_style, QtStyle::Kvantum);
         assert!(a.theme_apps);
         let a: Appearance = serde_json::from_value(json!({})).unwrap();
         assert_eq!(a, Appearance::default());
+    }
+
+    #[test]
+    fn qt_style_names_a_known_style() {
+        let mut s = Settings::default();
+        s.set_section("appearance", json!({"qt_style": "uq"}))
+            .unwrap();
+        assert_eq!(s.appearance.qt_style, QtStyle::Uq);
+        assert!(
+            s.set_section("appearance", json!({"qt_style": "breeze"}))
+                .is_err()
+        );
+        assert_eq!(s.appearance.qt_style, QtStyle::Uq);
     }
 
     #[test]
