@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Releases open their own checksum PR.** After a stable release is published, the release workflow opens "packaging: uq X.Y.Z checksum", which puts the release tarball's checksum into `packaging/uq/` (`scripts/release-checksum.sh`), instead of that being a manual follow-up.
+
 ### Fixed
 
 - **Window moves only take workspaces Hyprland can have.** The shell's helper refuses a workspace id above 4294967295 (Hyprland's highest), and a bare number sent as a special workspace's name (`"3"`) is refused instead of moving the window to a special workspace called 3; `special:3` still works.

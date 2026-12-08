@@ -121,5 +121,26 @@ cs=$root/scripts/changelog-section.sh
 # The real changelog has the current version or an Unreleased section.
 "$cs" "$cv" >/dev/null 2>&1 || "$cs" Unreleased >/dev/null 2>&1 || bad "CHANGELOG.md has neither [$cv] nor [Unreleased]"
 
+# 5. release-checksum.sh set, on a copy (it edits the packaging/uq next to it).
+rm -rf "$tmp/c"
+mkdir -p "$tmp/c/scripts" "$tmp/c/packaging"
+cp "$root/scripts/release-checksum.sh" "$tmp/c/scripts/"
+cp -r "$root/packaging/uq" "$tmp/c/packaging/"
+rc=$tmp/c/scripts/release-checksum.sh
+sum=$(printf 'a%.0s' $(seq 64))
+out=$("$rc" set "$cv" "$sum" 2>&1) || bad "release-checksum set $cv failed: $out"
+[ "$out" = changed ] || bad "release-checksum set: printed '$out', want changed"
+grep -qx "sha256sums=('$sum')" "$tmp/c/packaging/uq/PKGBUILD" || bad "release-checksum set: PKGBUILD not updated"
+grep -qx "	sha256sums = $sum" "$tmp/c/packaging/uq/.SRCINFO" || bad "release-checksum set: .SRCINFO not updated"
+[ "$("$rc" set "$cv" "$sum" 2>&1)" = unchanged ] || bad "release-checksum set: a second run changed something"
+if [ "$have_makepkg" = 1 ]; then
+    [ "$(cd "$tmp/c/packaging/uq" && makepkg --printsrcinfo 2>/dev/null)" = "$(cat "$tmp/c/packaging/uq/.SRCINFO")" ] \
+        || bad "release-checksum set: .SRCINFO differs from makepkg --printsrcinfo"
+fi
+pb=$(cat "$tmp/c/packaging/uq/PKGBUILD")
+"$rc" set 99.0.0 "$(printf 'b%.0s' $(seq 64))" >/dev/null 2>&1 && bad "release-checksum set accepted another version than pkgver"
+"$rc" set "$cv" "not-a-sum" >/dev/null 2>&1 && bad "release-checksum set accepted a malformed sum"
+[ "$pb" = "$(cat "$tmp/c/packaging/uq/PKGBUILD")" ] || bad "a refused release-checksum set still changed the PKGBUILD"
+
 [ "$fail" = 0 ] && echo "version ok"
 exit "$fail"

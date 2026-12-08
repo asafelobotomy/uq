@@ -58,7 +58,7 @@ The full recipe and gate are in `docs/releasing.md`; follow it. What is easy to 
 - A release candidate's `pkgver` has no dash: `1.0.0-rc.1` is `1.0.0rc1`.
 - Move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD` first: the GitHub Release notes are that section.
 - Commit `release: vX.Y.Z`, merge to `main`, then tag by hand: `git tag -a vX.Y.Z -m "uQ X.Y.Z"` and push the tag. `release.yml` fails before publishing if the tag and `Cargo.toml` disagree.
-- The AUR push is manual, to `ssh://aur@aur.archlinux.org/uq.git`. The package builds from the release asset `uq-X.Y.Z.tar.gz`, not GitHub's `/archive/` tarball, so `sha256sums` can only be filled in after the release is published. The run's `aur` artifact has the finished `PKGBUILD` and `.SRCINFO`. Commit the same two files back to `packaging/uq/` so the repo mirrors the AUR.
+- The AUR push is manual, to `ssh://aur@aur.archlinux.org/uq.git`. The package builds from the release asset `uq-X.Y.Z.tar.gz`, not GitHub's `/archive/` tarball, so `sha256sums` can only be filled in after the release is published. The run's `aur` artifact has the finished `PKGBUILD` and `.SRCINFO`. For a stable release the run's `checksum` job opens the PR "packaging: uq X.Y.Z checksum" that puts the same checksum into `packaging/uq/`, so the repo mirrors the AUR (`scripts/release-checksum.sh`); merge it.
 - `uq-hyprland-pin` (`packaging/uq-hyprland-pin/`) has its own `pkgver`: the lowest Hyprland allowed. Push it to the AUR only when the pin changes.
 
 ## Gotchas
