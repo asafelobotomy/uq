@@ -12,6 +12,10 @@ All notable changes to uQ are listed here. The format follows
 - **Window moves only take workspaces Hyprland can have.** The shell's helper refuses a workspace id above 4294967295 (Hyprland's highest), and a bare number sent as a special workspace's name (`"3"`) is refused instead of moving the window to a special workspace called 3; `special:3` still works.
 - **Pins match the dock's way:** `org.telegram.desktop` and `org.telegram.desktop.desktop` count as the same pin in `uqctl pin` and in saved settings, as they already did in the dock. The id is kept as written.
 
+### Documentation
+
+- **The theming review is up to date.** `docs/notes/theming-review.md` now records that F2, F3, F6 and F12 were fixed in #109, F11 in noti-fi 0.27.2, and that satty's half of F30 no longer applies because screenshots are marked up in uQview; it also says why GTK 3's `settings.ini` is left alone.
+
 ## [0.3.86] - 2026-12-08
 
 Apps' window rules can set how their workspace looks, and the shell copes better when things go wrong.
