@@ -166,7 +166,8 @@ pub(crate) enum Cmd {
     Launch {
         #[arg(required_unless_present = "terminal")]
         id: Option<String>,
-        /// Start the chosen terminal (else kyko, then kitty).
+        /// Start the chosen terminal (else the first installed of kyko, kitty, foot, alacritty,
+        /// ghostty, konsole and xterm).
         #[arg(long, conflicts_with = "id")]
         terminal: bool,
     },

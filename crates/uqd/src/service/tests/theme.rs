@@ -180,14 +180,8 @@ async fn apps_files_another_app_rewrote_are_themed_again_unless_switched_off() {
 
 #[tokio::test]
 async fn kde_terminal_is_named_while_hyprland_runs_and_never_replaced() {
-    let installed = |bin: &str| {
-        std::env::var_os("PATH")
-            .is_some_and(|ps| std::env::split_paths(&ps).any(|d| d.join(bin).is_file()))
-    };
-    // kyko where it is installed, else kitty, else nothing.
-    let wanted = uq_core::kdeglobals::TERMINAL_APPS
-        .into_iter()
-        .find(|t| installed(t));
+    // The first installed fallback terminal, else nothing.
+    let wanted = uq_core::terminals::first_on_path().map(|t| t.bin);
     let mut r = rig();
     r.desktop.startup().await;
     let conf = uq_core::kdeglobals::conf_path(r.desktop.paths());

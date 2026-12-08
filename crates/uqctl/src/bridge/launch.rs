@@ -16,6 +16,7 @@ use uq_core::compat::{AppFix, Compat};
 pub use uq_core::desktop_entry::random_suffix;
 use uq_core::lua::lua_string;
 use uq_core::settings::{provider_enabled, valid_pinned_id};
+use uq_core::terminals;
 use uqd::compositor::CompositorError;
 use uqd::hypr::HyprSocket;
 mod plan;
@@ -138,13 +139,12 @@ fn tabs_socket(runtime: &Path, h: &str) -> PathBuf {
     runtime.join(format!("uq-lookseedo-{h}.sock"))
 }
 
-/// The terminal a launch falls back to: the first of uQ's terminals that is installed (kyko,
-/// else kitty), and kitty when neither is found, so the launch still says what it wanted.
+/// The terminal a launch falls back to: the first installed of `terminals::FALLBACKS`, and kyko
+/// when none is, so the launch still says what it wanted.
 pub(crate) fn fallback_terminal() -> &'static str {
-    uq_core::kdeglobals::TERMINAL_APPS
-        .into_iter()
-        .find(|t| binary_exists(t))
-        .unwrap_or("kitty")
+    terminals::first(|t| binary_exists(t.bin))
+        .unwrap_or(terminals::FALLBACKS[0])
+        .bin
 }
 
 /// The argv that runs a command in a terminal: the chosen terminal's own `Exec` (field codes

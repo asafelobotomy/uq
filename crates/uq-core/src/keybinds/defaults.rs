@@ -46,11 +46,11 @@ impl Group {
 
 /// The terminal shortcut's command: the terminal chosen in Settings › Default apps, started by
 /// `uqctl launch --terminal` the way the launcher starts apps (its own scope in `app.slice`, its
-/// fix from Apps and scaling). Should that fail (no uqctl, no Hyprland socket), kyko, or kitty
-/// when kyko is not installed, in a scope of its own in `app.slice`, so a scheduler sees it as an
-/// app rather than part of Hyprland; `$$` is the shell Hyprland runs it in, unique while the
-/// scope lives. config/hypr/base.lua repeats it.
-pub const TERMINAL: &str = "uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'command -v kyko >/dev/null && exec kyko; exec kitty'";
+/// fix from Apps and scaling). Should that fail (no uqctl, no Hyprland socket), the first
+/// installed of `terminals::FALLBACKS`, in a scope of its own in `app.slice`, so a scheduler sees
+/// it as an app rather than part of Hyprland; `$$` is the shell Hyprland runs it in, unique while
+/// the scope lives. config/hypr/base.lua repeats it.
+pub const TERMINAL: &str = "uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'for t in kyko kitty foot alacritty ghostty konsole xterm; do command -v $t >/dev/null && exec $t; done'";
 
 /// The drop-down terminal's key: `kyko toggle` asks the drop-down over D-Bus, and D-Bus starts
 /// it (kyko.service, in its own unit) the first time. kyko sees this bind and doesn't add its

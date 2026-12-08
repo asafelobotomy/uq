@@ -47,7 +47,6 @@ pkgbase = uq
 	depends = kio-admin
 	optdepends = qt6ct: Qt apps follow the uQ theme where plasma-integration is not installed
 	optdepends = kyko: default terminal (SUPER+Return)
-	optdepends = kitty: terminal used where kyko is not installed
 	optdepends = bibata-cursor-theme: cursor theme used by every uQ theme
 	optdepends = wireplumber: volume keys and the Sound settings page
 	optdepends = networkmanager: network status in the shell and the Network settings page

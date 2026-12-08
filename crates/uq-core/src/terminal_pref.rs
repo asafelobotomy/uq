@@ -8,7 +8,7 @@
 //!   first entry of `~/.config/xdg-terminals.list`.
 //!
 //! A chosen terminal is written into both and replaces what was there. With no choice (uQ's
-//! default: kyko, else kitty) uQ's default terminal is named only where nothing names one, as
+//! default: the first installed of `terminals::FALLBACKS`) uQ's default terminal is named only where nothing names one, as
 //! before; and going back to the default takes out the terminal uQ wrote for the old choice,
 //! leaving one the user set elsewhere alone.
 
@@ -142,11 +142,8 @@ pub fn apply(
                 changed |= edit(&list, |s| list_without(s, old))?;
             }
             changed |= kdeglobals::ensure_terminal(p)?;
-            let default = kdeglobals::TERMINAL_APPS
-                .into_iter()
-                .map(|t| format!("{t}.desktop"))
-                .find(|id| find(dirs, id).is_some());
-            if let Some(id) = default {
+            let default = crate::terminals::first(|t| find(dirs, t.desktop_id).is_some());
+            if let Some(id) = default.map(|t| t.desktop_id) {
                 changed |= edit(&list, |s| {
                     if s.lines().any(|l| list_entry(l).is_some()) {
                         None

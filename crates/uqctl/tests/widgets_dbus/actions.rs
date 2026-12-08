@@ -1,6 +1,7 @@
 //! App actions.
 
 use super::*;
+use std::os::unix::fs::PermissionsExt;
 
 #[tokio::test]
 async fn app_actions_are_listed_and_launched_by_the_bridge() {
@@ -19,8 +20,13 @@ async fn app_actions_are_listed_and_launched_by_the_bridge() {
     );
     let mut hypr = FakeHypr::start();
     let (_data, data) = data_dirs();
+    // Only xterm, the last fallback terminal, is installed: the host's terminals don't count.
+    let bin = root.path().join("bin");
+    put(&bin.join("xterm"), "");
+    std::fs::set_permissions(bin.join("xterm"), std::fs::Permissions::from_mode(0o755)).unwrap();
     let mut env = hypr.env();
     env.extend(data);
+    env.push(("PATH", bin.into()));
     let env_refs: Vec<(&str, &std::ffi::OsStr)> =
         env.iter().map(|(k, v)| (*k, v.as_os_str())).collect();
     let mut b = Bridge::start_with_root(&bus, &env_refs, r);
@@ -77,7 +83,7 @@ async fn app_actions_are_listed_and_launched_by_the_bridge() {
     }
     assert!(hypr.next(Duration::from_millis(300)).await.is_none());
 
-    // A terminal action, installed while running, uses the chosen terminal (none set: kitty).
+    // A terminal action, installed while running, uses the chosen terminal (none set: the first installed fallback).
     put(
         &actions.join("rm.appaction"),
         "[App Action]\nName=Uninstall…\nExec=/usr/bin/true rm %d\nTerminal=true\n",
@@ -96,7 +102,7 @@ async fn app_actions_are_listed_and_launched_by_the_bridge() {
     assert_eq!(ok["ok"], Value::Null, "{ok}");
     let sent = hypr.next(Duration::from_secs(5)).await.expect("a dispatch");
     assert!(
-        sent.contains("-- 'kitty' '-e' '/usr/bin/true' 'rm' 'org.test.App.desktop'"),
+        sent.contains("-- 'xterm' '-e' '/usr/bin/true' 'rm' 'org.test.App.desktop'"),
         "{sent}"
     );
 }

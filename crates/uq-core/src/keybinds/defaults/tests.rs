@@ -17,9 +17,12 @@ fn the_terminal_runs_in_its_own_app_scope() {
         "{TERMINAL}"
     );
     assert!(TERMINAL.contains(" --slice=app.slice "), "{TERMINAL}");
-    // kyko, and kitty where kyko is not installed.
+    // Else the first installed fallback terminal, kyko first.
     assert!(
-        TERMINAL.ends_with(" -- sh -c 'command -v kyko >/dev/null && exec kyko; exec kitty'"),
+        TERMINAL.ends_with(&format!(
+            " -- sh -c '{}'",
+            crate::terminals::shell_fallback()
+        )),
         "{TERMINAL}"
     );
     assert!(base_lua().contains(&format!("local terminal = \"{TERMINAL}\"")));

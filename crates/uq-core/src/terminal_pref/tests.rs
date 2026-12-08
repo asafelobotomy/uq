@@ -122,3 +122,19 @@ fn a_choice_no_longer_installed_changes_nothing_it_named() {
     assert!(!read(&kdeglobals::conf_path(&p)).contains("gone"));
     assert!(!read(&list_path(&p)).contains("gone"));
 }
+
+#[test]
+fn the_default_names_the_first_installed_fallback_by_its_desktop_id() {
+    let (_t, p, dirs) = setup();
+    assert!(apply(&p, &dirs, None, None).unwrap());
+    assert_eq!(read(&list_path(&p)), "foot.desktop\n");
+
+    let (_t, p, dirs) = setup();
+    std::fs::write(
+        dirs[0].join("org.kyko.Kyko.desktop"),
+        "[Desktop Entry]\nType=Application\nName=kyko\nExec=kyko\n",
+    )
+    .unwrap();
+    apply(&p, &dirs, None, None).unwrap();
+    assert_eq!(read(&list_path(&p)), "org.kyko.Kyko.desktop\n");
+}

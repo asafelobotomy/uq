@@ -8,9 +8,9 @@
 -- Adapted from Hyprland's example config (BSD-3-Clause, Copyright (c) 2022-2026, vaxerski).
 
 -- The terminal chosen in Settings › Default apps, started as the launcher starts apps
--- (keybinds/defaults.rs TERMINAL); should uqctl fail, kyko, or kitty where kyko is not installed,
--- in a scope of its own in app.slice.
-local terminal = "uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'command -v kyko >/dev/null && exec kyko; exec kitty'"
+-- (keybinds/defaults.rs TERMINAL); should uqctl fail, the first installed of uQ's fallback
+-- terminals (terminals.rs FALLBACKS), in a scope of its own in app.slice.
+local terminal = "uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'for t in kyko kitty foot alacritty ghostty konsole xterm; do command -v $t >/dev/null && exec $t; done'"
 local mainMod  = "SUPER"
 
 ------------------
