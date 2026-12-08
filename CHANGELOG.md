@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.86] - 2026-12-08
+
+Apps' window rules can set how their workspace looks, and the shell copes better when things go wrong.
+
 ### Added
 
 - **Rules from apps can set how their workspace looks.** An app's window rule may ask for a layout, gaps and no animations on the workspace it sends windows to (a `[window_rule.workspace_look]` table; see docs/integrating.md). romforge uses it so the game workspace is full-screen master, with no gaps and no animations, while its rule is on. Turning the rule off takes the look away again, and a layout or workspace rule you set yourself for that workspace always wins. The shell's layout name follows it.
