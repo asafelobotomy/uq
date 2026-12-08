@@ -12,8 +12,6 @@ pkgbase = uq
 	makedepends = cargo
 	makedepends = qt6-base
 	makedepends = qt6-declarative
-	makedepends = kcolorscheme
-	makedepends = kconfig
 	depends = uq-hyprland-pin>=0.56.2
 	depends = dbus
 	depends = glib2
@@ -30,8 +28,6 @@ pkgbase = uq
 	depends = qt6-declarative
 	depends = kvantum
 	depends = polkit
-	depends = kcolorscheme
-	depends = kconfig
 	depends = plasma-integration
 	depends = papirus-icon-theme
 	depends = uq-icons
