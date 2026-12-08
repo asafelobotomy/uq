@@ -10,6 +10,7 @@ All notable changes to uQ are listed here. The format follows
 ### Added
 
 - **uQ's own Qt style, to try beside Kvantum.** Appearance → Theme → **Qt app style** can now be **uQ** instead of Kvantum. It draws Qt apps (Dolphin, Kate, qBittorrent and others) with the theme's colours and corner radius: accent default buttons, check boxes and selected rows, rounded menus and fields, and outlines that keep at least 3:1 contrast in every shipped theme. Open apps follow a theme change at once, without a restart. The style is a Qt plugin in the uq package (`native/uq-qstyle`); qt6ct, kdeglobals and `uqctl setup --apps` name it when it is chosen. Kvantum stays the default for now.
+- **Apps follow uQ's accent colour and Reduce motion.** uqd now serves the Settings portal: Firefox, Chromium, Electron, libadwaita and Flatpak apps read dark or light, the theme's accent colour, Reduce motion and high contrast from uQ, along with GNOME's interface, accessibility, window and privacy settings, and hear about a change at once. Before, the GTK backend gave them only dark or light and contrast.
 
 ### Changed
 

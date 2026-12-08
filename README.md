@@ -445,11 +445,18 @@ turning one off writes `no` to the portal's permission store, so the app is clos
 time it runs with no window and can't turn on its own start at login. Background services
 started by `systemctl --user enable` are on the **Services** tab.
 
+**The look in other apps.** Firefox, Chromium, Electron apps, libadwaita and Flatpak apps read
+the desktop's look through the Settings portal, which uqd serves: dark or light from the theme,
+the theme's accent colour, Reduce motion (Settings › Accessibility), high contrast, and GNOME's
+interface, accessibility, window-button and privacy settings (uqd sets the theme's fonts, icons
+and cursor there). Apps that listen get a change as soon as the theme or the setting changes.
+The GTK backend answers anything uqd doesn't.
+
 **Which program answers each portal.** The session runs with `XDG_CURRENT_DESKTOP=uQ:Hyprland`
 (`uq-session` sets it when the login screen doesn't), so xdg-desktop-portal reads uQ's
 `/usr/share/xdg-desktop-portal/uq-portals.conf` before Hyprland's own file. It sends the file
 picker and "Open with" to uQportal (the GTK dialogs where uQportal isn't installed), Background
-to uqd, Secret to GNOME Keyring, screenshots, screen sharing and global shortcuts to Hyprland's
+and Settings to uqd, Secret to GNOME Keyring, screenshots, screen sharing and global shortcuts to Hyprland's
 backend, and the rest to the GTK backend. To change a route, copy the file to
 `~/.config/xdg-desktop-portal/uq-portals.conf`, edit the copy, and log in again. A
 `~/.config/xdg-desktop-portal/hyprland-portals.conf` would hide uQ's file, so at login uqd

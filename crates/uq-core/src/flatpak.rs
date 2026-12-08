@@ -5,8 +5,9 @@
 //! override; uqd keeps uQ's entries in the user's global one (`~/.local/share/flatpak/overrides/
 //! global`, the file `flatpak override --user` writes). Only the read-only `filesystems` entries
 //! uQ needs are added: anything else in the file, and any access the user granted or denied
-//! themselves, is kept; so is the Qt platform theme ([`ENV`]) unless the user set one. Colour scheme (dark or light) reaches Flatpak and Electron apps through
-//! the settings portal (xdg-desktop-portal-gtk reads the gsettings uqd sets).
+//! themselves, is kept; so is the Qt platform theme ([`ENV`]) unless the user set one. Dark or light, the accent
+//! colour and Reduce motion reach Flatpak and Electron apps through the Settings portal, which
+//! uqd serves itself (`uqd/src/settings_portal.rs`).
 
 use crate::atomic::atomic_write;
 use crate::paths::Paths;
