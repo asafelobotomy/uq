@@ -31,7 +31,7 @@ fn golden_all_variants() {
     let bless = std::env::var_os("UQ_BLESS").is_some();
     let mut mismatches = Vec::new();
     for t in registry().iter() {
-        let out = render(t, &repo().join("templates"), None).unwrap();
+        let out = render(t, &repo().join("templates")).unwrap();
         let names: Vec<_> = out
             .0
             .keys()
@@ -71,7 +71,7 @@ fn prerendered_tokens_equal_uqd_render() {
         let pre = fs::read_to_string(out.path().join(&name).join("tokens.json")).unwrap();
         // uqd's render_candidate: the theme with the (default) appearance applied.
         let theme = t.with_appearance(&uq_core::settings::Appearance::default());
-        let uqd = render(&theme, &repo().join("templates"), None).unwrap();
+        let uqd = render(&theme, &repo().join("templates")).unwrap();
         assert_eq!(pre, uqd.0[Path::new("tokens.json")], "{name}");
         let gold = fs::read_to_string(golden.join(&name).join("tokens.json")).unwrap();
         assert_eq!(pre, gold, "{name}");
@@ -85,7 +85,7 @@ fn prerendered_tokens_equal_uqd_render() {
 fn tokens_json_round_trips() {
     let reg = registry();
     let t = reg.get("graphite", Variant::Dark).unwrap();
-    let out = render(t, &repo().join("templates"), None).unwrap();
+    let out = render(t, &repo().join("templates")).unwrap();
     let v: serde_json::Value = serde_json::from_str(&out.0[Path::new("tokens.json")]).unwrap();
     assert_eq!(v["colors"]["accent"], t.colors.accent.hex());
     assert_eq!(v["variant"], "dark");
@@ -97,7 +97,7 @@ fn tokens_json_round_trips() {
 fn foot_uses_bare_hex() {
     let reg = registry();
     let t = reg.get("gruvbox", Variant::Dark).unwrap();
-    let out = render(t, &repo().join("templates"), None).unwrap();
+    let out = render(t, &repo().join("templates")).unwrap();
     assert!(out.0[Path::new("terminal/foot.ini")].contains("background=282828"));
 }
 
@@ -106,7 +106,7 @@ fn missing_template_is_an_error() {
     let reg = registry();
     let t = reg.get("gruvbox", Variant::Dark).unwrap();
     let empty = tempfile::tempdir().unwrap();
-    assert!(render(t, empty.path(), None).is_err());
+    assert!(render(t, empty.path()).is_err());
 }
 
 fn files(pairs: &[(&str, &str)]) -> RenderedFiles {

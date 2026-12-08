@@ -146,18 +146,13 @@ impl Desktop {
             .with_appearance(&next.settings.appearance)
             .follow_icons(&self.paths.startup.icon_dirs());
         // Windows' corners set on the Look page are every app's corners too: the shell, uQ's
-        // apps (tokens.json), Qt (Kvantum) and GTK all draw with the radius Hyprland rounds to.
+        // apps (tokens.json), Qt (uQ's style) and GTK all draw with the radius Hyprland rounds to.
         if let Some(r) = next.settings.look.rounding {
             theme.ui.radius = r;
         }
-        let base = if self.qt_style(&next.settings) == QtStyle::Kvantum {
-            kvantum_base(Path::new(&self.kvantum_dir))
-        } else {
-            None
-        };
         // tokens.json carries Reduce motion, so uQ's native apps follow it too.
         let motion = Motion::new(next.settings.ui.reduce_motion);
-        let files = render_with(&theme, &self.paths.templates_dir, base, motion)
+        let files = render_with(&theme, &self.paths.templates_dir, motion)
             .map_err(|e| DesktopError::Io(e.to_string()))?;
         // One read of the screens serves the main scale, the plan and the default monitor,
         // and only when one of them is in use (no read otherwise, as before).
@@ -380,11 +375,7 @@ impl Desktop {
 
     /// The Qt style other apps get with `settings` ([`QtStyle::resolve`]).
     pub(crate) fn qt_style(&self, settings: &uq_core::settings::Settings) -> QtStyle {
-        let a = &settings.appearance;
-        let kvantum = a.kvantum
-            && a.qt_style == QtStyle::Kvantum
-            && kvantum_base(Path::new(&self.kvantum_dir)).is_some();
-        QtStyle::resolve(a, kvantum, &self.uq_style_plugin)
+        QtStyle::resolve(&settings.appearance, &self.uq_style_plugin)
     }
 
     /// Report the outcome of a live-apply call; the change is already persisted either way.
@@ -395,6 +386,14 @@ impl Desktop {
     pub(crate) fn theme_apps(&self, theme: &uq_core::theme::Theme, style: QtStyle) {
         if let Err(e) = uq_core::stub::install_consumers(&self.paths, style) {
             tracing::warn!("[THEME-003] app theme files: {e}");
+        }
+        match uq_core::stub::retire_kvantum(&self.paths) {
+            Ok(changed) => {
+                for f in changed {
+                    tracing::info!("{} was uQ's Kvantum setup; took it back out", f.display());
+                }
+            }
+            Err(e) => tracing::warn!("[THEME-003] Kvantum's config: {e}"),
         }
         match uq_core::reclaim::reclaim(&self.paths, style) {
             Ok(changed) => {

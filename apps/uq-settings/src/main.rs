@@ -181,7 +181,7 @@ fn main() -> ExitCode {
     }
 
     cxx_qt::init_qml_module!("org.uq.settings");
-    // The Controls style (the KDE desktop style, which Kvantum themes, else Fusion) is chosen in
+    // The Controls style (the KDE desktop style, drawn by uQ's Qt style, else Fusion) is chosen in
     // cpp/window.cpp, where the QML import paths are known.
     match window::ffi::uqs_run(
         env!("CARGO_PKG_VERSION"),

@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Qt apps draw with uQ's own style, and Kvantum is gone.** Dolphin, Kate, qBittorrent and other Qt Widgets apps now use uQ's style by default: qt6ct and kdeglobals name `uq`, and open windows follow a theme change at once. uQ no longer writes a Kvantum theme or depends on the `kvantum` package. On update, a qt6ct.conf or kdeglobals that named Kvantum moves to uQ's style, and the `~/.config/Kvantum` config and link uQ made are taken back (a kvantum.kvconfig of your own comes back from its `.before-uq` copy). Appearance → Theme → **Qt app style** chooses between uQ and Qt's plain Fusion; the old "Style Qt apps to match" switch is gone.
+
 ### Added
 
 - **uQ's own Qt style, to try beside Kvantum.** Appearance → Theme → **Qt app style** can now be **uQ** instead of Kvantum. It draws Qt apps (Dolphin, Kate, qBittorrent and others) with the theme's colours and corner radius: accent default buttons, check boxes and selected rows, rounded menus and fields, and outlines that keep at least 3:1 contrast in every shipped theme. Open apps follow a theme change at once, without a restart. The style is a Qt plugin in the uq package (`native/uq-qstyle`); qt6ct, kdeglobals and `uqctl setup --apps` name it when it is chosen. Kvantum stays the default for now.

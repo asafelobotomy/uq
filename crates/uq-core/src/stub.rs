@@ -118,8 +118,7 @@ pub fn install_stub(p: &Paths) -> std::io::Result<StubOutcome> {
 pub fn consumer_files(p: &Paths, style: QtStyle) -> Vec<(std::path::PathBuf, String)> {
     let cfg = p.hypr_dir.parent().expect("hypr dir has a parent");
     let theme = p.theme_dir.to_string_lossy();
-    let qt_style = style.name();
-    let mut files = vec![
+    vec![
         (
             cfg.join("gtk-3.0/gtk.css"),
             format!("@import url(\"file://{theme}/gtk-3.0/gtk.css\");\n"),
@@ -128,12 +127,7 @@ pub fn consumer_files(p: &Paths, style: QtStyle) -> Vec<(std::path::PathBuf, Str
             cfg.join("gtk-4.0/gtk.css"),
             format!("@import url(\"file://{theme}/gtk-4.0/gtk.css\");\n"),
         ),
-        (
-            cfg.join("qt6ct/qt6ct.conf"),
-            format!(
-                "[Appearance]\ncolor_scheme_path={theme}/qt6ct/colors/uq.conf\ncustom_palette=true\nstyle={qt_style}\n"
-            ),
-        ),
+        (cfg.join("qt6ct/qt6ct.conf"), qt6ct_stub(p, style.name())),
         (
             cfg.join("kitty/kitty.conf"),
             format!("include {theme}/terminal/kitty.conf\n"),
@@ -146,70 +140,66 @@ pub fn consumer_files(p: &Paths, style: QtStyle) -> Vec<(std::path::PathBuf, Str
             cfg.join("alacritty/alacritty.toml"),
             format!("[general]\nimport = [\"{theme}/terminal/alacritty.toml\"]\n"),
         ),
-    ];
-    if style == QtStyle::Kvantum {
-        files.push((
-            cfg.join("Kvantum/kvantum.kvconfig"),
-            "[General]\ntheme=uq\n".to_string(),
-        ));
-    }
-    files
+    ]
 }
 
-/// The qt6ct.conf uQ creates for `style`, byte for byte (0.2 wrote the Fusion one).
-fn qt6ct_stub(p: &Paths, style: QtStyle) -> String {
-    consumer_files(p, style)
-        .into_iter()
-        .find(|(f, _)| f.ends_with("qt6ct/qt6ct.conf"))
-        .expect("qt6ct is a consumer")
-        .1
+/// The qt6ct.conf uQ creates for the Qt style `name`, byte for byte (0.2 wrote the Fusion one,
+/// 0.3 the `kvantum` one).
+fn qt6ct_stub(p: &Paths, name: &str) -> String {
+    let theme = p.theme_dir.to_string_lossy();
+    format!(
+        "[Appearance]\ncolor_scheme_path={theme}/qt6ct/colors/uq.conf\ncustom_palette=true\nstyle={name}\n"
+    )
 }
 
 /// `existing` is the qt6ct.conf uQ created for another style, untouched since.
 fn is_other_style_stub(p: &Paths, existing: &str, style: QtStyle) -> bool {
-    [QtStyle::Kvantum, QtStyle::Uq, QtStyle::Fusion]
+    ["kvantum", "uq", "Fusion"]
         .into_iter()
-        .any(|s| s != style && existing == qt6ct_stub(p, s))
+        .any(|s| s != style.name() && existing == qt6ct_stub(p, s))
 }
 
-/// `~/.config/Kvantum/uq`, the link Kvantum looks the uQ theme up through.
-pub fn kvantum_link(p: &Paths) -> std::path::PathBuf {
-    p.hypr_dir
+/// The `~/.config/Kvantum/kvantum.kvconfig` uQ created while it themed Qt apps through Kvantum.
+const KVANTUM_STUB: &str = "[General]\ntheme=uq\n";
+
+/// Undo what uQ set up for Kvantum, which it no longer themes: the `~/.config/Kvantum/uq` link
+/// into the rendered theme (which has no `Kvantum/` folder any more), and the kvantum.kvconfig
+/// naming that theme. The user's own kvconfig comes back from the copy taken when uQ wrote over
+/// it; one only uQ wrote is removed. Anything else there is the user's and stays. Returns what
+/// changed.
+pub fn retire_kvantum(p: &Paths) -> std::io::Result<Vec<std::path::PathBuf>> {
+    let dir = p
+        .hypr_dir
         .parent()
         .expect("hypr dir has a parent")
-        .join("Kvantum/uq")
-}
-
-/// Link `~/.config/Kvantum/uq` to the rendered theme. Any existing entry (even a dangling link)
-/// is left alone; a link already pointing at our target counts as installed.
-fn install_kvantum_link(p: &Paths) -> std::io::Result<(std::path::PathBuf, StubOutcome)> {
-    let link = kvantum_link(p);
-    let target = p.theme_dir.join("Kvantum/uq");
-    let outcome = match std::fs::symlink_metadata(&link) {
-        Ok(meta) => {
-            if meta.file_type().is_symlink() && std::fs::read_link(&link)? == target {
-                StubOutcome::Installed
-            } else {
-                StubOutcome::AlreadyPresent
-            }
-        }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            if let Some(parent) = link.parent() {
-                std::fs::create_dir_all(parent)?;
-            }
-            std::os::unix::fs::symlink(&target, &link)?;
-            StubOutcome::Installed
-        }
-        Err(e) => return Err(e),
-    };
-    Ok((link, outcome))
+        .join("Kvantum");
+    let mut changed = Vec::new();
+    let link = dir.join("uq");
+    if std::fs::symlink_metadata(&link).is_ok_and(|m| m.file_type().is_symlink())
+        && std::fs::read_link(&link)? == p.theme_dir.join("Kvantum/uq")
+    {
+        std::fs::remove_file(&link)?;
+        changed.push(link);
+    }
+    let conf = dir.join("kvantum.kvconfig");
+    let theirs = dir.join("kvantum.kvconfig.before-uq");
+    let names_ours =
+        std::fs::read_to_string(&conf).is_ok_and(|t| t.lines().any(|l| l.trim() == "theme=uq"));
+    if names_ours && theirs.is_file() {
+        std::fs::rename(&theirs, &conf)?;
+        changed.push(conf);
+    } else if std::fs::read_to_string(&conf).is_ok_and(|t| t == KVANTUM_STUB) {
+        std::fs::remove_file(&conf)?;
+        changed.push(conf);
+    }
+    Ok(changed)
 }
 
 /// Create each consumer config that doesn't exist. An existing file counts as `Installed` if it
 /// already references uQ's theme directory (and, for qt6ct with a style other than Fusion,
 /// names `style`); otherwise it is left alone (`AlreadyPresent`). The one exception is a
-/// qt6ct.conf uQ created for another style and nobody changed since, which is rewritten for
-/// `style`. With Kvantum, also links `~/.config/Kvantum/uq` (reported last).
+/// qt6ct.conf uQ created for another style (Kvantum included) and nobody changed since, which is
+/// rewritten for `style`.
 pub fn install_consumers(
     p: &Paths,
     style: QtStyle,
@@ -218,7 +208,6 @@ pub fn install_consumers(
     let style_line = format!("style={}", style.name());
     let mut out = Vec::new();
     for (path, content) in consumer_files(p, style) {
-        let is_kvconfig = path.ends_with("Kvantum/kvantum.kvconfig");
         let is_qt6ct = path.ends_with("qt6ct/qt6ct.conf");
         let marker = content
             .lines()
@@ -226,9 +215,7 @@ pub fn install_consumers(
             .unwrap_or_default()
             .to_string();
         let is_ours = |existing: &str| {
-            if is_kvconfig {
-                existing.lines().any(|l| l.trim() == "theme=uq")
-            } else if is_qt6ct && style != QtStyle::Fusion {
+            if is_qt6ct && style != QtStyle::Fusion {
                 existing.contains(&marker) && existing.lines().any(|l| l.trim() == style_line)
             } else {
                 !marker.is_empty() && existing.contains(&marker)
@@ -253,9 +240,6 @@ pub fn install_consumers(
             }
         };
         out.push((path, outcome));
-    }
-    if style == QtStyle::Kvantum {
-        out.push(install_kvantum_link(p)?);
     }
     Ok(out)
 }

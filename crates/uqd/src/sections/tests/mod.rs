@@ -23,16 +23,12 @@ fn rig() -> Rig {
     let mut paths = Paths::under(dir.path());
     paths.themes_dir = repo.join("themes");
     paths.templates_dir = repo.join("templates");
-    let kv = dir.path().join("kvantum");
-    std::fs::create_dir_all(kv.join("KvGnome")).unwrap();
-    std::fs::write(kv.join("KvGnome/KvGnome.kvconfig"), "").unwrap();
     let comp = Arc::new(FakeCompositor::running());
     let sys = Arc::new(FakeSystem::default());
     let plugin = dir.path().join("libuqstyle.so");
     std::fs::write(&plugin, "").unwrap();
     let desktop = Desktop::new(paths, comp.clone(), sys.clone())
         .unwrap()
-        .with_kvantum_dir(kv)
         .with_uq_style_plugin(plugin);
     let events = desktop.subscribe();
     Rig {
@@ -46,10 +42,6 @@ fn rig() -> Rig {
 
 fn drain(rx: &mut broadcast::Receiver<Event>) -> Vec<Event> {
     std::iter::from_fn(|| rx.try_recv().ok()).collect()
-}
-
-fn kvconfig(r: &Rig) -> PathBuf {
-    r.desktop.paths().theme_dir.join("Kvantum/uq/uq.kvconfig")
 }
 
 fn generated(r: &Rig) -> String {

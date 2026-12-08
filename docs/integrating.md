@@ -106,8 +106,8 @@ watch on the file is lost after the first change.
 - **Paths, install folders and bus names**: take them from `native/uq-consts/` rather than
   writing them out. [`native/README.md`](../native/README.md) covers vendoring and the one CI check
   (`check-uq-native.sh`) for every kit.
-- **Qt and GTK apps** that use the desktop's own theme need nothing: `uqctl setup --apps` points GTK, qt6ct and Kvantum at uQ's
-  theme.
+- **Qt and GTK apps** that use the desktop's own theme need nothing: `uqctl setup --apps` points GTK and qt6ct at uQ's
+  theme, and Qt Widgets apps draw with uQ's style (`native/uq-qstyle`).
 - **QML in a settings page or widget** gets the tokens as `ctx.theme` / `ctx.Theme`.
 
 Checklist:

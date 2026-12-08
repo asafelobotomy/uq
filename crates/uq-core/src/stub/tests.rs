@@ -183,30 +183,8 @@ fn existing_uq_stub_counts_as_installed() {
 }
 
 #[test]
-fn kvantum_files_only_with_base() {
-    let p = Paths::under(Path::new("/r"));
-    let has = |k| {
-        consumer_files(&p, k)
-            .iter()
-            .any(|(f, _)| f.ends_with("Kvantum/kvantum.kvconfig"))
-    };
-    assert!(!has(QtStyle::Fusion));
-    assert!(has(QtStyle::Kvantum));
-    let (_, content) = consumer_files(&p, QtStyle::Kvantum)
-        .into_iter()
-        .find(|(f, _)| f.ends_with("Kvantum/kvantum.kvconfig"))
-        .unwrap();
-    assert_eq!(content, "[General]\ntheme=uq\n");
-}
-
-#[test]
 fn qt6ct_style_follows_the_chosen_style() {
     let p = Paths::under(Path::new("/r"));
-    let has = |k| {
-        consumer_files(&p, k)
-            .iter()
-            .any(|(f, _)| f.ends_with("Kvantum/kvantum.kvconfig"))
-    };
     let qt = |k| {
         consumer_files(&p, k)
             .into_iter()
@@ -214,159 +192,122 @@ fn qt6ct_style_follows_the_chosen_style() {
             .unwrap()
             .1
     };
-    assert!(qt(QtStyle::Kvantum).contains("style=kvantum\n"));
     assert!(qt(QtStyle::Uq).contains("style=uq\n"));
     assert!(qt(QtStyle::Fusion).contains("style=Fusion\n"));
-    assert!(!has(QtStyle::Uq));
-}
-
-#[test]
-fn kvantum_symlink_created_once_and_existing_kept() {
-    let dir = tempfile::tempdir().unwrap();
-    let p = Paths::under(dir.path());
-    let link = kvantum_link(&p);
-    let target = p.theme_dir.join("Kvantum/uq");
-
-    let r = install_consumers(&p, QtStyle::Kvantum).unwrap();
-    assert_eq!(r.last().unwrap(), &(link.clone(), StubOutcome::Installed));
-    assert_eq!(fs::read_link(&link).unwrap(), target);
-    let r = install_consumers(&p, QtStyle::Kvantum).unwrap();
-    assert_eq!(r.last().unwrap().1, StubOutcome::Installed);
     assert!(
-        install_consumers(&p, QtStyle::Fusion)
-            .unwrap()
+        consumer_files(&p, QtStyle::Uq)
             .iter()
-            .all(|(f, _)| *f != link)
-    );
-
-    // A real directory, a foreign link and a dangling link are all left alone.
-    fs::remove_file(&link).unwrap();
-    fs::create_dir(&link).unwrap();
-    assert_eq!(
-        install_consumers(&p, QtStyle::Kvantum)
-            .unwrap()
-            .last()
-            .unwrap()
-            .1,
-        StubOutcome::AlreadyPresent
-    );
-    assert!(link.is_dir() && !link.is_symlink());
-    fs::remove_dir(&link).unwrap();
-    std::os::unix::fs::symlink("/nonexistent/elsewhere", &link).unwrap();
-    assert_eq!(
-        install_consumers(&p, QtStyle::Kvantum)
-            .unwrap()
-            .last()
-            .unwrap()
-            .1,
-        StubOutcome::AlreadyPresent
-    );
-    assert_eq!(
-        fs::read_link(&link).unwrap(),
-        Path::new("/nonexistent/elsewhere")
+            .all(|(f, _)| !f.to_string_lossy().contains("Kvantum"))
     );
 }
 
-#[test]
-fn existing_foreign_kvantum_config_is_kept() {
-    let dir = tempfile::tempdir().unwrap();
-    let p = Paths::under(dir.path());
-    let kv = p
-        .hypr_dir
-        .parent()
-        .unwrap()
-        .join("Kvantum/kvantum.kvconfig");
-    fs::create_dir_all(kv.parent().unwrap()).unwrap();
-    fs::write(&kv, "[General]\ntheme=KvArc\n").unwrap();
-    let r = install_consumers(&p, QtStyle::Kvantum).unwrap();
-    assert_eq!(
-        r.iter().find(|(f, _)| *f == kv).unwrap().1,
-        StubOutcome::AlreadyPresent
-    );
-    assert_eq!(fs::read_to_string(&kv).unwrap(), "[General]\ntheme=KvArc\n");
-    fs::write(&kv, "[General]\ntheme=uq\n").unwrap();
-    let r = install_consumers(&p, QtStyle::Kvantum).unwrap();
-    assert_eq!(
-        r.iter().find(|(f, _)| *f == kv).unwrap().1,
-        StubOutcome::Installed
-    );
-}
-
-#[test]
-fn old_fusion_qt6ct_moves_to_kvantum() {
-    let dir = tempfile::tempdir().unwrap();
-    let p = Paths::under(dir.path());
-    let qt = |k| {
-        consumer_files(&p, k)
-            .into_iter()
-            .find(|(f, _)| f.ends_with("qt6ct/qt6ct.conf"))
-            .unwrap()
-    };
-    let (path, fusion) = qt(QtStyle::Fusion);
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(&path, &fusion).unwrap();
-    // Without a Kvantum base the 0.2 file is already right.
-    let r = install_consumers(&p, QtStyle::Fusion).unwrap();
-    assert_eq!(
-        r.iter().find(|(f, _)| *f == path).unwrap().1,
-        StubOutcome::Installed
-    );
-    assert_eq!(fs::read_to_string(&path).unwrap(), fusion);
-    // With one, the untouched 0.2 template is rewritten to use Kvantum.
-    let r = install_consumers(&p, QtStyle::Kvantum).unwrap();
-    assert_eq!(
-        r.iter().find(|(f, _)| *f == path).unwrap().1,
-        StubOutcome::Installed
-    );
-    assert_eq!(fs::read_to_string(&path).unwrap(), qt(QtStyle::Kvantum).1);
-}
-
-#[test]
-fn edited_fusion_qt6ct_is_kept() {
-    let dir = tempfile::tempdir().unwrap();
-    let p = Paths::under(dir.path());
-    let (path, fusion) = consumer_files(&p, QtStyle::Fusion)
+fn qt6ct(p: &Paths, style: QtStyle) -> (std::path::PathBuf, String) {
+    consumer_files(p, style)
         .into_iter()
         .find(|(f, _)| f.ends_with("qt6ct/qt6ct.conf"))
-        .unwrap();
-    let edited = format!("{fusion}icon_theme=Papirus\n");
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(&path, &edited).unwrap();
-    let r = install_consumers(&p, QtStyle::Kvantum).unwrap();
-    assert_eq!(
-        r.iter().find(|(f, _)| *f == path).unwrap().1,
-        StubOutcome::AlreadyPresent,
-        "a Fusion file the user changed is not a Kvantum install"
-    );
-    assert_eq!(fs::read_to_string(&path).unwrap(), edited);
+        .unwrap()
 }
 
 #[test]
-fn untouched_kvantum_qt6ct_moves_to_uqs_style() {
+fn untouched_older_qt6ct_moves_to_uqs_style() {
     let dir = tempfile::tempdir().unwrap();
     let p = Paths::under(dir.path());
-    let qt = |k| {
-        consumer_files(&p, k)
-            .into_iter()
-            .find(|(f, _)| f.ends_with("qt6ct/qt6ct.conf"))
-            .unwrap()
-    };
-    let (path, kvantum) = qt(QtStyle::Kvantum);
+    let (path, fusion) = qt6ct(&p, QtStyle::Fusion);
+    // What 0.2 (Fusion) and 0.3 (Kvantum) wrote, untouched since.
+    for old in [
+        fusion.clone(),
+        fusion.replace("style=Fusion", "style=kvantum"),
+    ] {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, &old).unwrap();
+        let r = install_consumers(&p, QtStyle::Uq).unwrap();
+        assert_eq!(
+            r.iter().find(|(f, _)| *f == path).unwrap().1,
+            StubOutcome::Installed
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), qt6ct(&p, QtStyle::Uq).1);
+    }
+}
+
+#[test]
+fn edited_qt6ct_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = Paths::under(dir.path());
+    let (path, fusion) = qt6ct(&p, QtStyle::Fusion);
+    let kvantum = fusion.replace("style=Fusion", "style=kvantum");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(&path, &kvantum).unwrap();
-    let r = install_consumers(&p, QtStyle::Uq).unwrap();
+    for edited in [
+        format!("{fusion}icon_theme=Papirus\n"),
+        format!("{kvantum}icon_theme=Papirus\n"),
+    ] {
+        fs::write(&path, &edited).unwrap();
+        let r = install_consumers(&p, QtStyle::Uq).unwrap();
+        assert_eq!(
+            r.iter().find(|(f, _)| *f == path).unwrap().1,
+            StubOutcome::AlreadyPresent,
+            "a file the user changed is left to reclaim"
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), edited);
+    }
+}
+
+#[test]
+fn kvantum_setup_is_retired() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = Paths::under(dir.path());
+    let kvdir = p.hypr_dir.parent().unwrap().join("Kvantum");
+    let link = kvdir.join("uq");
+    let conf = kvdir.join("kvantum.kvconfig");
+    fs::create_dir_all(&kvdir).unwrap();
+    std::os::unix::fs::symlink(p.theme_dir.join("Kvantum/uq"), &link).unwrap();
+    fs::write(&conf, "[General]\ntheme=uq\n").unwrap();
     assert_eq!(
-        r.iter().find(|(f, _)| *f == path).unwrap().1,
-        StubOutcome::Installed
+        retire_kvantum(&p).unwrap(),
+        vec![link.clone(), conf.clone()]
     );
-    assert_eq!(fs::read_to_string(&path).unwrap(), qt(QtStyle::Uq).1);
-    assert!(!kvantum_link(&p).exists(), "no Kvantum link for uQ's style");
-    // A file someone changed stays theirs.
-    let edited = format!("{kvantum}icon_theme=Papirus\n");
-    fs::write(&path, &edited).unwrap();
-    let r = install_consumers(&p, QtStyle::Uq).unwrap();
+    assert!(fs::symlink_metadata(&link).is_err() && !conf.exists());
+    assert!(retire_kvantum(&p).unwrap().is_empty(), "second run");
+
+    // The user's own kvconfig comes back from the copy uQ took when it wrote over it.
+    fs::write(&conf, "[General]\ntheme=uq\n#mine\n").unwrap();
+    fs::write(
+        kvdir.join("kvantum.kvconfig.before-uq"),
+        "[General]\ntheme=KvArc\n",
+    )
+    .unwrap();
+    assert_eq!(retire_kvantum(&p).unwrap(), vec![conf.clone()]);
     assert_eq!(
-        r.iter().find(|(f, _)| *f == path).unwrap().1,
-        StubOutcome::AlreadyPresent
+        fs::read_to_string(&conf).unwrap(),
+        "[General]\ntheme=KvArc\n"
+    );
+    assert!(!kvdir.join("kvantum.kvconfig.before-uq").exists());
+}
+
+#[test]
+fn others_kvantum_setup_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = Paths::under(dir.path());
+    let kvdir = p.hypr_dir.parent().unwrap().join("Kvantum");
+    let link = kvdir.join("uq");
+    let conf = kvdir.join("kvantum.kvconfig");
+    fs::create_dir_all(&kvdir).unwrap();
+    std::os::unix::fs::symlink("/elsewhere/uq", &link).unwrap();
+    fs::write(&conf, "[General]\ntheme=KvArc\n").unwrap();
+    assert!(retire_kvantum(&p).unwrap().is_empty());
+    fs::remove_file(&link).unwrap();
+    fs::create_dir(&link).unwrap();
+    fs::write(&conf, "[General]\ntheme=uq\n#edited\n").unwrap();
+    assert!(retire_kvantum(&p).unwrap().is_empty());
+    assert!(link.is_dir());
+    assert_eq!(
+        fs::read_to_string(&conf).unwrap(),
+        "[General]\ntheme=uq\n#edited\n"
+    );
+    // Nothing there at all.
+    let empty = tempfile::tempdir().unwrap();
+    assert!(
+        retire_kvantum(&Paths::under(empty.path()))
+            .unwrap()
+            .is_empty()
     );
 }

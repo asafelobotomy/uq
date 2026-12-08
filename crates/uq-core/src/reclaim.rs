@@ -5,8 +5,8 @@
 //! else saved one of them: opening the qt6ct app and pressing OK writes Fusion, its own colour
 //! scheme and DejaVu fonts into `qt6ct.conf`, and from then on every Qt app that goes through
 //! qt6ct (qBittorrent, for one) drew grey Fusion widgets. With the setting on, uqd puts uQ's keys
-//! back into those files: its colour scheme, palette and widget style in `qt6ct.conf`, `theme=uq`
-//! in Kvantum's config and the theme import at the top of GTK's `gtk.css`. Everything else in
+//! back into those files: its colour scheme, palette and widget style in `qt6ct.conf` and the
+//! theme import at the top of GTK's `gtk.css`. Everything else in
 //! the file (qt6ct's interface options, the user's own GTK rules after the import) is kept, and
 //! the file as it was is copied next to it first (see [`backup`]).
 
@@ -55,12 +55,6 @@ pub fn qt6ct_conf(existing: &str, theme_dir: &Path, style: &str) -> Option<Strin
     (new != existing).then_some(new)
 }
 
-/// `existing` (Kvantum's `kvantum.kvconfig`) with `theme=uq` in `[General]`, or `None`.
-pub fn kvconfig(existing: &str) -> Option<String> {
-    (!has_key(existing, "General", "theme", "uq"))
-        .then(|| qt6ct::set_key(existing, "General", "theme", "uq"))
-}
-
 /// `existing` (a `gtk.css`) with `import` (uQ's `@import` line) first, or `None` when it is
 /// there already. The user's own rules stay below it, so they still win over uQ's.
 pub fn gtk_css(existing: &str, import: &str) -> Option<String> {
@@ -99,7 +93,6 @@ fn has_key(text: &str, section: &str, key: &str, value: &str) -> bool {
 pub fn reclaim(p: &Paths, style: QtStyle) -> io::Result<Vec<PathBuf>> {
     let cfg = p.hypr_dir.parent().expect("hypr dir has a parent");
     let theme = p.theme_dir.to_string_lossy().into_owned();
-    let kvantum = style == QtStyle::Kvantum;
     let style = style.name();
     let mut changed = Vec::new();
     let mut fix =
@@ -125,9 +118,6 @@ pub fn reclaim(p: &Paths, style: QtStyle) -> io::Result<Vec<PathBuf>> {
         &|s| qt6ct_conf(s, &theme_dir, style),
         &|s| qt6ct::is_ours(s, &theme_dir),
     )?;
-    if kvantum {
-        fix(cfg.join("Kvantum/kvantum.kvconfig"), &kvconfig, &|_| false)?;
-    }
     for gtk in ["gtk-3.0", "gtk-4.0"] {
         let import = format!("@import url(\"file://{theme}/{gtk}/gtk.css\");");
         fix(
@@ -152,11 +142,11 @@ mod tests {
 
     #[test]
     fn qt6ct_apps_file_gets_uqs_scheme_and_style_back() {
-        let new = qt6ct_conf(QT6CT_APP, Path::new(DIR), "kvantum").unwrap();
+        let new = qt6ct_conf(QT6CT_APP, Path::new(DIR), "uq").unwrap();
         assert!(qt6ct::is_ours(&new, Path::new(DIR)), "{new}");
         assert_eq!(new.matches("color_scheme_path=").count(), 1, "{new}");
         assert_eq!(new.matches("style=").count(), 1, "{new}");
-        assert!(new.contains("style=kvantum\n"), "{new}");
+        assert!(new.contains("style=uq\n"), "{new}");
         assert!(new.contains("custom_palette=true\n"), "{new}");
         // Everything else is kept.
         assert!(new.contains("standard_dialogs=gtk3\n"), "{new}");
@@ -164,24 +154,21 @@ mod tests {
             new.contains("[Interface]\nactivate_item_on_single_click=1\n"),
             "{new}"
         );
-        assert_eq!(
-            qt6ct_conf(&new, Path::new(DIR), "kvantum"),
-            None,
-            "second pass"
-        );
-        // The style follows Kvantum's switch.
+        assert_eq!(qt6ct_conf(&new, Path::new(DIR), "uq"), None, "second pass");
+        // The style follows Settings' choice.
         let fusion = qt6ct_conf(&new, Path::new(DIR), "Fusion").unwrap();
-        assert!(fusion.contains("style=Fusion\n") && !fusion.contains("style=kvantum"));
+        assert!(fusion.contains("style=Fusion\n") && !fusion.contains("style=uq"));
+        // A 0.3 file naming Kvantum moves to uQ's style.
+        let kv = qt6ct_conf(
+            &fusion.replace("style=Fusion", "style=kvantum"),
+            Path::new(DIR),
+            "uq",
+        );
+        assert!(kv.unwrap().contains("style=uq\n"));
     }
 
     #[test]
-    fn kvconfig_and_gtk_css() {
-        assert_eq!(kvconfig("[General]\ntheme=uq\n"), None);
-        assert_eq!(
-            kvconfig("[General]\ntheme=KvArcDark\n").unwrap(),
-            "[General]\ntheme=uq\n"
-        );
-        assert_eq!(kvconfig("").unwrap(), "[General]\ntheme=uq\n");
+    fn gtk_css_import_goes_first() {
         let imp = "@import url(\"file:///t/gtk-3.0/gtk.css\");";
         assert_eq!(gtk_css(&format!("{imp}\n"), imp), None);
         assert_eq!(
@@ -199,12 +186,14 @@ mod tests {
         let qt = cfg.join("qt6ct/qt6ct.conf");
         fs::create_dir_all(qt.parent().unwrap()).unwrap();
         fs::write(&qt, QT6CT_APP).unwrap();
+        // Kvantum's config is no longer uQ's business.
         let kv = cfg.join("Kvantum/kvantum.kvconfig");
         fs::create_dir_all(kv.parent().unwrap()).unwrap();
         fs::write(&kv, "[General]\ntheme=KvGnomeDark\n").unwrap();
 
-        let changed = reclaim(&p, QtStyle::Kvantum).unwrap();
-        assert_eq!(changed, vec![qt.clone(), kv.clone()]);
+        let changed = reclaim(&p, QtStyle::Uq).unwrap();
+        assert_eq!(changed, vec![qt.clone()]);
+        assert!(fs::read_to_string(&qt).unwrap().contains("style=uq\n"));
         assert!(qt6ct::is_ours(
             &fs::read_to_string(&qt).unwrap(),
             &p.theme_dir
@@ -213,16 +202,15 @@ mod tests {
             fs::read_to_string(qt.with_file_name("qt6ct.conf.before-uq")).unwrap(),
             QT6CT_APP
         );
-        assert_eq!(fs::read_to_string(&kv).unwrap(), "[General]\ntheme=uq\n");
-        assert!(kv.with_file_name("kvantum.kvconfig.before-uq").exists());
-        assert!(
-            reclaim(&p, QtStyle::Kvantum).unwrap().is_empty(),
-            "second run"
+        assert_eq!(
+            fs::read_to_string(&kv).unwrap(),
+            "[General]\ntheme=KvGnomeDark\n"
         );
+        assert!(reclaim(&p, QtStyle::Uq).unwrap().is_empty(), "second run");
 
         // Saved over again: the first copy stays, the newest goes to .last.
         fs::write(&qt, QT6CT_APP.replace("darker", "airy")).unwrap();
-        reclaim(&p, QtStyle::Kvantum).unwrap();
+        reclaim(&p, QtStyle::Uq).unwrap();
         assert_eq!(
             fs::read_to_string(qt.with_file_name("qt6ct.conf.before-uq")).unwrap(),
             QT6CT_APP
@@ -238,7 +226,7 @@ mod tests {
     fn reclaim_leaves_missing_files_alone() {
         let d = tempfile::tempdir().unwrap();
         let p = Paths::under(d.path());
-        assert!(reclaim(&p, QtStyle::Kvantum).unwrap().is_empty());
+        assert!(reclaim(&p, QtStyle::Uq).unwrap().is_empty());
         assert!(!p.hypr_dir.parent().unwrap().join("qt6ct").exists());
     }
 }

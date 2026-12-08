@@ -16,8 +16,6 @@ pub enum RenderError {
         name: String,
         source: std::io::Error,
     },
-    #[error("unknown Kvantum base {0:?}")]
-    BadKvantumBase(String),
     #[error("template {name}: {message}")]
     Template { name: String, message: String },
     #[error("{path}: {source}")]
@@ -70,9 +68,6 @@ fn rgb(s: String) -> Result<String, minijinja::Error> {
     Ok(format!("{},{},{}", channel(0)?, channel(2)?, channel(4)?))
 }
 
-/// Kvantum bases uQ's theme can inherit from, in preference order.
-pub const KVANTUM_BASES: [&str; 4] = ["KvGnome", "KvAdapta", "KvArc", "KvFlat"];
-
 /// The environment file uQ's own Quickshell units (`uq-shell`, `uq-lock`) load through
 /// `EnvironmentFile=`, relative to the theme directory.
 pub const SHELL_ENV: &str = "shell.env";
@@ -90,21 +85,6 @@ pub fn shell_env(theme: &Theme) -> String {
         out.push_str(&format!("QS_ICON_THEME=\"{name}\"\n"));
     }
     out
-}
-
-/// Templates and output paths of the Kvantum theme, rendered only when Kvantum is installed (a
-/// base theme exists). The config sets the metrics; the SVG is uQ's own flat artwork, drawn from
-/// the theme's colours. Without it Kvantum falls back to its built-in grey bevel.
-const KVANTUM_TARGETS: [(&str, &str); 2] = [
-    ("kvantum.kvconfig.j2", "Kvantum/uq/uq.kvconfig"),
-    ("kvantum.svg.j2", "Kvantum/uq/uq.svg"),
-];
-
-/// The first of [`KVANTUM_BASES`] installed under `dir` (`dir/<name>/<name>.kvconfig`).
-pub fn kvantum_base(dir: &Path) -> Option<&'static str> {
-    KVANTUM_BASES
-        .into_iter()
-        .find(|n| dir.join(n).join(format!("{n}.kvconfig")).is_file())
 }
 
 /// `tokens.json`'s `motion` block: uQ's shell speeds (uq-consts' `[motion]`), all 0 when the user
@@ -139,26 +119,16 @@ struct Tokens<'a> {
 }
 
 /// [`render_with`] with motion on (the default settings).
-pub fn render(
-    theme: &Theme,
-    templates_dir: &Path,
-    kvantum_base: Option<&'static str>,
-) -> Result<RenderedFiles, RenderError> {
-    render_with(theme, templates_dir, kvantum_base, Motion::new(false))
+pub fn render(theme: &Theme, templates_dir: &Path) -> Result<RenderedFiles, RenderError> {
+    render_with(theme, templates_dir, Motion::new(false))
 }
 
 /// Render every target for `theme`, with `motion` in `tokens.json`.
 pub fn render_with(
     theme: &Theme,
     templates_dir: &Path,
-    kvantum_base: Option<&'static str>,
     motion: Motion,
 ) -> Result<RenderedFiles, RenderError> {
-    if let Some(b) = kvantum_base
-        && !KVANTUM_BASES.contains(&b)
-    {
-        return Err(RenderError::BadKvantumBase(b.to_string()));
-    }
     let mut env = Environment::new();
     env.set_undefined_behavior(UndefinedBehavior::Strict);
     env.set_syntax(
@@ -171,10 +141,9 @@ pub fn render_with(
     env.add_filter("argb", argb);
     env.add_filter("rgb", rgb);
     let tokens = Tokens { theme, motion };
-    let ctx = context! { theme => minijinja::Value::from(minijinja::value::Serde(theme)), tokens => minijinja::Value::from(minijinja::value::Serde(&tokens)), variant => theme.variant.as_str(), is_dark => theme.variant == crate::theme::Variant::Dark, base => kvantum_base };
+    let ctx = context! { theme => minijinja::Value::from(minijinja::value::Serde(theme)), tokens => minijinja::Value::from(minijinja::value::Serde(&tokens)), variant => theme.variant.as_str(), is_dark => theme.variant == crate::theme::Variant::Dark };
     let mut out = BTreeMap::new();
-    let extra = kvantum_base.into_iter().flat_map(|_| KVANTUM_TARGETS);
-    for (name, rel) in TARGETS.into_iter().chain(extra) {
+    for (name, rel) in TARGETS {
         let src = std::fs::read_to_string(templates_dir.join(name)).map_err(|source| {
             RenderError::Read {
                 name: name.to_string(),
@@ -202,7 +171,7 @@ pub fn prerender_tokens(
 ) -> Result<Vec<PathBuf>, RenderError> {
     let mut written = Vec::new();
     for theme in themes.iter() {
-        let files = render(theme, templates_dir, None)?;
+        let files = render(theme, templates_dir)?;
         let body = &files.0[Path::new("tokens.json")];
         let dir = out.join(format!("{}-{}", theme.id, theme.variant));
         let path = dir.join("tokens.json");
@@ -232,34 +201,8 @@ mod tests {
     }
 
     #[test]
-    fn kvantum_rendered_only_with_base() {
-        let none = render(&theme(), &templates(), None).unwrap();
-        assert!(!none.0.contains_key(Path::new("Kvantum/uq/uq.kvconfig")));
-        let some = render(&theme(), &templates(), Some("KvArc")).unwrap();
-        let body = &some.0[Path::new("Kvantum/uq/uq.kvconfig")];
-        assert!(body.contains("[%General]\nauthor=uQ"), "{body}");
-        assert!(body.contains("[GeneralColors]"), "{body}");
-        assert!(body.contains("window.color=#282828"), "{body}");
-        assert!(body.contains("highlight.color=#d79921"), "{body}");
-        assert!(body.contains("disabled.text.color=#bdae93"), "{body}");
-        // The artwork carries the theme's accent, and every frame the config names exists in it.
-        let svg = &some.0[Path::new("Kvantum/uq/uq.svg")];
-        assert!(svg.contains("#d79921"), "{svg}");
-        for id in [
-            "button-normal-topleft",
-            "button-default",
-            "lineedit-focused-left",
-            "checkbox-checked-normal",
-            "tab-toggled",
-            "menuitem-pressed",
-        ] {
-            assert!(svg.contains(&format!("id=\"{id}")), "{id} missing");
-        }
-    }
-
-    #[test]
     fn kde_colour_scheme_maps_the_tokens() {
-        let files = render(&theme(), &templates(), None).unwrap();
+        let files = render(&theme(), &templates()).unwrap();
         let body = &files.0[Path::new("kde/uq.colors")];
         // #282828 bg, #d79921 accent (the fixture).
         assert!(
@@ -295,7 +238,7 @@ mod tests {
     fn shell_env_names_the_icon_theme() {
         let mut t = theme();
         t.icons.theme = "Papirus-Dark".into();
-        let files = render(&t, &templates(), None).unwrap();
+        let files = render(&t, &templates()).unwrap();
         assert_eq!(
             files.0[Path::new(SHELL_ENV)],
             "# Written by uqd from the theme's icons; edits are replaced.\nQS_ICON_THEME=\"Papirus-Dark\"\n"
@@ -311,24 +254,5 @@ mod tests {
             assert!(!env.contains("QS_ICON_THEME"), "{bad:?}: {env}");
             assert_eq!(env.lines().count(), 1, "{env}");
         }
-    }
-
-    #[test]
-    fn kvantum_base_outside_list_is_rejected() {
-        let err = render(&theme(), &templates(), Some("Evil\n[x]")).unwrap_err();
-        assert!(matches!(err, RenderError::BadKvantumBase(_)), "{err:?}");
-    }
-
-    #[test]
-    fn kvantum_base_order() {
-        let d = tempfile::tempdir().unwrap();
-        assert_eq!(kvantum_base(d.path()), None);
-        for n in ["KvFlat", "KvArc"] {
-            std::fs::create_dir(d.path().join(n)).unwrap();
-            std::fs::write(d.path().join(n).join(format!("{n}.kvconfig")), "").unwrap();
-        }
-        // A directory without its .kvconfig doesn't count.
-        std::fs::create_dir(d.path().join("KvGnome")).unwrap();
-        assert_eq!(kvantum_base(d.path()), Some("KvArc"));
     }
 }

@@ -146,7 +146,7 @@ fn variant_toml_round_trips() {
 fn hostile_names_never_leave_template_comments() {
     let templates = repo().join("templates");
     let comment_files = |t: &Theme| {
-        let out = crate::render::render(t, &templates, Some("KvGnome")).unwrap();
+        let out = crate::render::render(t, &templates).unwrap();
         out.0
             .into_iter()
             .filter(|(p, _)| p.extension().is_some_and(|e| e != "json"))

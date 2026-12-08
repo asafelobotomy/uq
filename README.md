@@ -51,7 +51,7 @@ ends.
 In a uQ session, **Settings › Appearance › Other apps › Theme other apps** (on by default) keeps
 Qt, KDE, GTK, libadwaita and Flatpak apps on uQ's colours, fonts, icons, widget style and corner
 radius. At every login and theme change uqd creates the missing files and puts its own keys back
-into `qt6ct.conf`, `kdeglobals`, Kvantum's config and GTK's `gtk.css` if another app rewrote them
+into `qt6ct.conf`, `kdeglobals` and GTK's `gtk.css` if another app rewrote them
 (the qt6ct app, KDE's colour settings), keeping a copy of the file as it was next to it
 (`.before-uq`, then `.before-uq.last`). Switch it off to leave those files alone.
 
@@ -136,7 +136,7 @@ restarts the lock surface (`uq-lock.service`, else `hyprlock`) if it ever dies.
 ### Settings
 
 `uqctl settings` (or **Settings…** at the bottom of quick settings) opens `uq-settings`: Appearance
-(fonts, cursor, icons, Kvantum for Qt apps) and Wallpaper (per monitor, slideshow, fallback
+(fonts, cursor, icons, uQ's or Qt's own style for Qt apps) and Wallpaper (per monitor, slideshow, fallback
 colour), Look and layouts (gaps, borders, rounding, blur, shadow, dimming of unfocused windows,
 wobbly windows, animations with their speed and style, default layout, per-workspace rules,
 dwindle/master/scrolling options) and Shell (islands on or off,
@@ -151,7 +151,7 @@ Animations, monitor lines and keyboard layouts now come from `generated.lua`, so
 `hl.animation` or `hl.monitor` line in `user.lua` still wins. A display change applies at once
 and asks to be kept; if you don't keep it within 15 seconds, the old layout comes back. `uqctl settings look` (or `wallpaper`, `shell`,
 ...) opens a page directly, and a second call raises the same window. Run `uqctl setup --apps`
-once to hook Qt apps up to the uQ Kvantum theme. Other packages can add a page under Apps by
+once to hook Qt apps up to uQ's Qt style (`native/uq-qstyle`). Other packages can add a page under Apps by
 installing `/usr/share/uq/settings/pages/<id>/page.toml` with a QML file. Settings are also
 available over D-Bus as `GetSection` / `SetSection` on `uqd`. Every write method there
 (`SetSection`, `SetSetting`, `SetTheme`, `SetLayout`, `SetSchedule`) takes a last `origin` string

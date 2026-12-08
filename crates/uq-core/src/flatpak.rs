@@ -30,12 +30,12 @@ fn fs_entry(path: &Path, home: Option<&Path>) -> String {
 }
 
 /// The read-only `filesystems` entries uQ's theme needs: the GTK css (which imports the rendered
-/// theme), kdeglobals, Kvantum's config and the folder that holds the rendered theme. The folder
+/// theme), kdeglobals and the folder that holds the rendered theme. The folder
 /// above `theme/`, not `theme/` itself: uqd swaps in a new `theme/` on every change
 /// ([`crate::atomic::atomic_replace_dir`]), and a Flatpak app granted `theme/` keeps seeing the
 /// old, deleted one until it restarts.
 pub fn wanted_entries(p: &Paths, home: Option<&Path>) -> Vec<String> {
-    let mut v: Vec<String> = ["gtk-3.0", "gtk-4.0", "Kvantum", "kdeglobals"]
+    let mut v: Vec<String> = ["gtk-3.0", "gtk-4.0", "kdeglobals"]
         .iter()
         .map(|f| format!("xdg-config/{f}:ro"))
         .collect();
@@ -43,10 +43,14 @@ pub fn wanted_entries(p: &Paths, home: Option<&Path>) -> Vec<String> {
     v
 }
 
-/// Entries older uQ versions added and that now do harm: `theme/` itself (see
-/// [`wanted_entries`]). Only the exact text uQ wrote is taken out.
+/// Entries older uQ versions added and that now do harm or nothing: `theme/` itself (see
+/// [`wanted_entries`]) and Kvantum's config, which uQ no longer themes. Only the exact text uQ
+/// wrote is taken out.
 pub fn retired_entries(p: &Paths, home: Option<&Path>) -> Vec<String> {
-    vec![fs_entry(&p.theme_dir, home)]
+    vec![
+        fs_entry(&p.theme_dir, home),
+        "xdg-config/Kvantum:ro".to_string(),
+    ]
 }
 
 /// The path an entry grants, without its `:ro`/`:rw`/`:create` suffix or a leading `!`.
@@ -267,6 +271,18 @@ mod tests {
                 .contains("uq/theme:rw;"),
             "a grant the user wrote themselves is kept"
         );
+    }
+
+    #[test]
+    fn kvantums_config_is_no_longer_granted() {
+        let p = Paths::under(Path::new("/home/a"));
+        let home = Some(Path::new("/home/a"));
+        let wanted = wanted_entries(&p, home);
+        assert!(wanted.iter().all(|e| !e.contains("Kvantum")), "{wanted:?}");
+        let old = "[Context]\nfilesystems=xdg-config/Kvantum:ro;xdg-config/Kvantum/x:ro;\n";
+        let new = with_entries(old, &wanted, &retired_entries(&p, home)).unwrap();
+        assert!(!new.contains("xdg-config/Kvantum:ro"), "{new}");
+        assert!(new.contains("xdg-config/Kvantum/x:ro"), "{new}");
     }
 
     #[test]
