@@ -452,11 +452,12 @@ interface, accessibility, window-button and privacy settings (uqd sets the theme
 and cursor there). Apps that listen get a change as soon as the theme or the setting changes.
 The GTK backend answers anything uqd doesn't.
 
-**Notifications from Flatpak apps.** Apps that send notifications through the portal (most Flatpak and
-snap apps) reach uqd, which passes them to the notification server the way the GTK backend did: no app name, and a `desktop-entry`
-hint with the app's ID, so the server shows the app's name and icon. Buttons, a click on the
-notification, urgency and icons (including an icon the app sends as a file) come through;
-a click or a button runs the app's action, or starts the app through D-Bus when it isn't running.
+**Notifications from Flatpak apps.** Apps that send notifications through the portal (most
+Flatpak and snap apps) reach uqd, which passes them to the notification server the way the GTK
+backend did: no app name, and a `desktop-entry` hint with the app's ID, so the server shows the
+app's name and icon. Buttons, a click on the notification, urgency and icons (including an icon
+the app sends as a file) come through; a click or a button runs the app's action, or starts the
+app through D-Bus when it isn't running.
 
 **Which program answers each portal.** The session runs with `XDG_CURRENT_DESKTOP=uQ:Hyprland`
 (`uq-session` sets it when the login screen doesn't), so xdg-desktop-portal reads uQ's
