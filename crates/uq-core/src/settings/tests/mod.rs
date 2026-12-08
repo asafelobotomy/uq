@@ -243,8 +243,11 @@ fn validated_keeps_mouse_and_rejects_bad_files() {
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(
         fixed.mouse,
-        MouseSettings::default(),
-        "the bad domain resets"
+        MouseSettings {
+            scroll_factor: MouseSettings::default().scroll_factor,
+            ..s.mouse.clone()
+        },
+        "only the bad key resets"
     );
     assert_eq!(fixed.pinned, ["a.desktop"], "other domains are kept");
     // A state file from before mouse settings existed loads with the defaults.

@@ -5,7 +5,7 @@ use super::{
     IdleTimings, MAX_PINNED, SETTING_KEYS, SettingError, Settings, invalid, pinned_key,
     valid_pinned_id,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// Load-time leniency: a value that doesn't parse as `T` (wrong type, out of the type's range,
@@ -16,6 +16,35 @@ where
     T: serde::de::DeserializeOwned + Default,
 {
     Ok(T::deserialize(Value::deserialize(d)?).unwrap_or_default())
+}
+
+/// Per-field load leniency for a flat settings table: a field that doesn't parse as its type
+/// loads as its default, with a log line, and the table's other fields are kept.
+pub(super) fn lenient_fields<'de, D, T>(d: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned + Serialize + Default,
+{
+    let v = Value::deserialize(d)?;
+    if let Ok(t) = T::deserialize(&v) {
+        return Ok(t);
+    }
+    let (Value::Object(input), Ok(Value::Object(mut kept))) =
+        (v, serde_json::to_value(T::default()))
+    else {
+        tracing::warn!("[STATE-002] state: a settings table is not a table; it uses its defaults");
+        return Ok(T::default());
+    };
+    for (k, val) in input {
+        let mut next = kept.clone();
+        next.insert(k.clone(), val.clone());
+        if T::deserialize(&Value::Object(next.clone())).is_ok() {
+            kept = next;
+        } else {
+            tracing::warn!("[STATE-002] state: dropping {k} = {val}; it uses its default");
+        }
+    }
+    Ok(T::deserialize(Value::Object(kept)).unwrap_or_default())
 }
 
 /// Pins load entry by entry: non-strings are dropped here, invalid ids in `validated`.
@@ -51,13 +80,21 @@ pub(crate) fn check_kept(
 }
 
 impl Settings {
-    /// Re-validate settings that came from outside (a hand-edited file), per domain: each
-    /// Phase 2 group is replayed through [`Settings::apply`] from a blank idle table, so the
-    /// result is normalised (de-duplicated, rounded) and holds every §2.4 invariant. A domain
-    /// that breaks a rule falls back to its default alone; everything else is kept. Invalid,
-    /// duplicate and surplus pins are dropped one by one. Returns what was repaired.
+    /// Re-validate settings that came from outside (a hand-edited file): each Phase 2 group is
+    /// replayed key by key through [`Settings::apply`] from a blank idle table, so the result is
+    /// normalised (de-duplicated, rounded) and holds every §2.4 invariant. A key that breaks a
+    /// rule takes its default alone; only when the default doesn't fit either (idle ordering)
+    /// does its group fall back whole. Other domains are checked whole. Invalid, duplicate and
+    /// surplus pins are dropped one by one. Returns what was repaired.
     pub fn validated(&self) -> (Settings, Vec<SettingError>) {
         let json = serde_json::to_value(self).expect("settings serialise");
+        let defaults = serde_json::to_value(Settings::default()).expect("settings serialise");
+        let lookup = |root: &Value, key: &str| {
+            key.split('.')
+                .try_fold(root, |v, part| v.get(part))
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
         let mut errors = Vec::new();
         let mut out = Settings {
             idle: IdleTimings {
@@ -103,17 +140,14 @@ impl Settings {
                 .iter()
                 .filter(|k| k.split('.').next() == Some(group))
                 .try_for_each(|key| {
-                    let value = key
-                        .split('.')
-                        .try_fold(&json, |v, part| v.get(part))
-                        .cloned()
-                        .unwrap_or(Value::Null);
-                    next.apply(key, value)
+                    next.apply(key, lookup(&json, key)).or_else(|e| {
+                        errors.push(e);
+                        next.apply(key, lookup(&defaults, key))
+                    })
                 });
             match replay {
                 Ok(()) => out = next,
-                Err(e) => {
-                    errors.push(e);
+                Err(_) => {
                     let d = Settings::default();
                     match group {
                         "weather_location" => out.weather_location = d.weather_location,
