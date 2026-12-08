@@ -5,6 +5,7 @@
 use crate::bridge::net::GeoHit;
 use clap::{Subcommand, ValueEnum};
 use serde_json::{Value, json};
+use uq_core::settings::same_pinned;
 
 #[derive(Subcommand, Debug, PartialEq)]
 pub enum PinCmd {
@@ -197,11 +198,7 @@ pub fn notif_backend_setting(name: NotifBackendChoice) -> Setting {
 /// The new `pinned` list after adding, or `None` when `id` is already there (`x` and
 /// `x.desktop` count as the same).
 pub fn pinned_with(current: &[String], id: &str) -> Option<Vec<String>> {
-    let key = uq_core::settings::pinned_key(id);
-    if current
-        .iter()
-        .any(|p| uq_core::settings::pinned_key(p) == key)
-    {
+    if current.iter().any(|p| same_pinned(p, id)) {
         return None;
     }
     let mut next = current.to_vec();
@@ -212,17 +209,13 @@ pub fn pinned_with(current: &[String], id: &str) -> Option<Vec<String>> {
 /// The new `pinned` list after removing, or `None` when `id` is not pinned (`x` removes
 /// `x.desktop` too).
 pub fn pinned_without(current: &[String], id: &str) -> Option<Vec<String>> {
-    let key = uq_core::settings::pinned_key(id);
-    current
-        .iter()
-        .any(|p| uq_core::settings::pinned_key(p) == key)
-        .then(|| {
-            current
-                .iter()
-                .filter(|p| uq_core::settings::pinned_key(p) != key)
-                .cloned()
-                .collect()
-        })
+    current.iter().any(|p| same_pinned(p, id)).then(|| {
+        current
+            .iter()
+            .filter(|p| !same_pinned(p, id))
+            .cloned()
+            .collect()
+    })
 }
 
 /// The pinned ids in a `GetSettings` JSON object.

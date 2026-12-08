@@ -26,18 +26,29 @@ pub(crate) fn int_in(o: &Value, key: &str, lo: i64, hi: i64) -> Result<i64, Stri
     }
 }
 
+/// The highest workspace id Hyprland takes: it reads ids as `uint32_t` (`CWorkspaceFilter`).
+pub(crate) const MAX_WS_ID: i64 = u32::MAX as i64;
+
 /// A real workspace id; special workspaces (negative ids) are not addressed this way.
 pub(crate) fn ws_id(o: &Value, key: &str) -> Result<i64, String> {
-    match o.get(key).and_then(Value::as_i64) {
-        Some(n) if n >= 1 => Ok(n),
-        _ => Err(format!("{key} must be a workspace id of 1 or more")),
-    }
+    int_in(o, key, 1, MAX_WS_ID)
+        .map_err(|_| format!("{key} must be a workspace id from 1 to {MAX_WS_ID}"))
 }
 
 pub(crate) fn ws_target(o: &Value) -> Result<WsTarget, String> {
     match o.get("workspace") {
         Some(Value::String(s)) => {
-            let name = s.strip_prefix("special:").unwrap_or(s);
+            let name = match s.strip_prefix("special:") {
+                Some(name) => name,
+                // A bare "3" would move the window to a special workspace called 3, not to
+                // workspace 3.
+                None if s.bytes().all(|b| b.is_ascii_digit()) => {
+                    return Err(format!(
+                        "workspace {s:?} is a number: send it as one, or as \"special:{s}\""
+                    ));
+                }
+                None => s.as_str(),
+            };
             if valid_special(name) {
                 Ok(WsTarget::Special(name.to_string()))
             } else {
