@@ -91,5 +91,26 @@ jobs:
           cd uq-at && cargo build -j 2 -p uqctl --locked
       - name: The apps' latest releases
         run: compat/clone.sh family/latest latest
+      # An app whose min.uq is newer than this uQ refuses it (its uq-compat conflict), so only
+      # the newer uQs check its files.
       - name: Their integration files load in that uQ
-        run: scripts/check-companion-pages.sh uq-at/target/debug/uqctl $(ls -d family/latest/*/uq | grep -v '^family/latest/uq/uq$')
+        env:
+          REF: ${{ steps.ref.outputs.ref }}
+        run: |
+          dirs=$(python3 - <<'EOF'
+          import os, pathlib, sys, tomllib
+          ref = os.environ["REF"]
+          ver = lambda v: tuple(map(int, v.lstrip("v").split(".")))
+          m = tomllib.load(open("compat/family.toml", "rb"))
+          too_new = {p["repo"].split("/")[1] for p in m["package"].values()
+                     if ref != "main" and "uq" in p.get("min", {}) and ver(p["min"]["uq"]) > ver(ref)}
+          for d in sorted(pathlib.Path("family/latest").glob("*/uq")):
+              if d.parent.name == "uq":
+                  continue
+              if d.parent.name in too_new:
+                  print(f"skip: {d} needs a newer uQ than {ref}", file=sys.stderr)
+                  continue
+              print(d)
+          EOF
+          )
+          scripts/check-companion-pages.sh uq-at/target/debug/uqctl $dirs
