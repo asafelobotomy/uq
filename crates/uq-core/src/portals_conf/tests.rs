@@ -59,7 +59,7 @@ fn the_persons_lines_go_over_uqs_routing() {
     };
     assert!(text.starts_with(MOVED_MARK));
     assert!(text.ends_with(
-        "org.freedesktop.impl.portal.Notification=gtk\n\
+        "org.freedesktop.impl.portal.Notification=uqd\n\
          # KDE's dialog for screenshots\n\
          org.freedesktop.impl.portal.Screenshot=kde\n\
          org.freedesktop.impl.portal.Secret=kwallet\n"

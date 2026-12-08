@@ -14,6 +14,7 @@ mod keybinds;
 mod monitors;
 mod native_defaults;
 pub mod night;
+pub mod notification_portal;
 pub mod notify;
 mod one_keyring;
 mod outputs;

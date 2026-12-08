@@ -236,6 +236,13 @@ title = "Apps can't read uQ's look through the portal"
 means = "uqd couldn't offer its Settings portal backend, so Firefox, Chromium, Electron, libadwaita and Flatpak apps read dark or light from the GTK backend only, without uQ's accent colour or Reduce motion."
 fix = "Restart uqd with `systemctl --user restart uqd`. If it keeps happening, report it with `uqctl report`."
 
+[[code]]
+id = "START-009"
+severity = "warn"
+title = "Notifications from Flatpak apps don't show"
+means = "uqd couldn't offer its Notification portal backend, so notifications Flatpak apps send through the portal are lost."
+fix = "Restart uqd with `systemctl --user restart uqd`. If another program holds the name org.freedesktop.impl.portal.desktop.uqd, close it."
+
 # ---- INTEG: other apps' integrations -------------------------------------------------------------
 [[code]]
 id = "INTEG-001"

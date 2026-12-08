@@ -132,6 +132,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The desktop's look for apps, through the Settings portal (settings_portal.rs).
     if !dev {
         uqd::settings_portal::serve(&conn, shared.clone(), "gsettings".into()).await;
+        // Notifications from Flatpak apps (notification_portal.rs).
+        let runtime =
+            std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, Into::into);
+        uqd::notification_portal::serve(&conn, runtime.join("uqd-portal-icons")).await;
     }
     // Apps asking to start at login or run in the background go through the Background portal,
     // which xdg-desktop-portal only offers with a backend (background.rs). Last: it takes the
