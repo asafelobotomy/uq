@@ -216,22 +216,22 @@ fn main() {
     ])
     .cpp_file("cpp/window.cpp")
     // The wheel only scrolls: never changes a combo box, slider, spin box or tab (native/uq-wheel).
-    .cpp_file("../../native/uq-wheel/uqwheel_quick.cpp");
-    println!("cargo:rerun-if-changed=../../native/uq-wheel/uqwheel_quick.cpp");
-    println!("cargo:rerun-if-changed=../../native/uq-wheel/uqwheel.h");
-    // KColorScheme and KSharedConfig (cpp/window.cpp): Kirigami's colours come from a KDE colour
-    // scheme. Both ship with kcolorscheme and kconfig, which qqc2-desktop-style already needs.
-    let kf6 = std::env::var("UQ_KF6_INCLUDE").unwrap_or_else(|_| "/usr/include/KF6".into());
-    println!("cargo:rerun-if-env-changed=UQ_KF6_INCLUDE");
-    println!("cargo:rustc-link-lib=dylib=KF6ColorScheme");
-    println!("cargo:rustc-link-lib=dylib=KF6ConfigCore");
+    .cpp_file("../../native/uq-wheel/uqwheel_quick.cpp")
+    // The palette from uQ's KDE colour scheme, without linking KF6 (native/uq-theme).
+    .cpp_file("../../native/uq-theme/uqkdetheme.cpp");
+    for f in [
+        "uq-wheel/uqwheel_quick.cpp",
+        "uq-wheel/uqwheel.h",
+        "uq-theme/uqkdetheme.cpp",
+        "uq-theme/uqkdetheme.h",
+    ] {
+        println!("cargo:rerun-if-changed=../../native/{f}");
+    }
     // SAFETY: only adds include paths and a warning flag; GCC 16 warns about Qt's own headers.
     let builder = unsafe {
         builder.cc_builder(|cc| {
-            for dir in ["KColorScheme", "KConfig", "KConfigCore"] {
-                cc.include(format!("{kf6}/{dir}"));
-            }
             cc.include("../../native/uq-wheel");
+            cc.include("../../native/uq-theme");
             cc.flag_if_supported("-Wno-sfinae-incomplete");
         })
     };
