@@ -115,6 +115,7 @@ aur = ["romforge", "romforge-bin"]
 # romforge-bin's PKGBUILD is written by the release workflow.
 pkgbuild = ["packaging/aur/PKGBUILD", ".github/workflows/release.yml"]
 needs = { uq-api = 3, uq-diag = 1, uq-desktop = 1, oyst-scan = 1 }
+min = { uq = "0.3.86" }
 
 [package.scale_tail]
 repo = "asafelobotomy/scale_tail"
