@@ -96,7 +96,8 @@ Daily, and on every change to `compat/`:
 - the AUR: every package's conflicts can be met by the AUR's own versions, and which packages are
   behind their release (said, not failed: the AUR is pushed by hand);
 - every app's integration files at its latest release load in `uqctl` from uQ at the floor
-  (`uq-api`'s first level), at uQ's latest release and at main.
+  (`uq-api`'s first level), at uQ's latest release and at main. An app whose `min.uq` is above the
+  floor is checked only at the newer two, since it refuses the floor's uQ.
 
 ## When you change a contract
 
