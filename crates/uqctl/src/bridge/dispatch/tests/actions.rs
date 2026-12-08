@@ -214,6 +214,31 @@ fn special_name_validated() {
 }
 
 #[test]
+fn an_all_digit_special_name_needs_its_prefix() {
+    let e = Action::from_call("move", &json!({"address": A, "workspace": "3"})).unwrap_err();
+    assert!(e.contains("is a number"), "{e}");
+    assert_eq!(
+        Action::from_call("move", &json!({"address": A, "workspace": "special:3"})).unwrap(),
+        Action::Move {
+            address: A.into(),
+            workspace: WsTarget::Special("3".into()),
+        }
+    );
+}
+
+#[test]
+fn workspace_ids_stop_at_hyprlands_limit() {
+    let max = u32::MAX as i64;
+    assert!(Action::from_call("focus_workspace", &json!({"id": max})).is_ok());
+    for bad in [max + 1, i64::MAX, -1] {
+        let e = Action::from_call("focus_workspace", &json!({"id": bad})).unwrap_err();
+        assert!(e.contains("from 1 to 4294967295"), "{bad}: {e}");
+        assert!(Action::from_call("move", &json!({"address": A, "workspace": bad})).is_err());
+    }
+    assert!(Action::from_call("focus_workspace", &json!({"id": u64::MAX})).is_err());
+}
+
+#[test]
 fn bad_numbers_rejected() {
     assert!(Action::from_call("focus_workspace", &json!({"id": 0})).is_err());
     assert!(Action::from_call("focus_workspace", &json!({"id": "3"})).is_err());

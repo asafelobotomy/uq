@@ -48,10 +48,34 @@ fn pinned_validation() {
     assert_eq!(s.pinned, ["firefox.desktop", "a"]);
     s.apply("pinned", json!(["x.desktop", "x"])).unwrap();
     assert_eq!(s.pinned, ["x.desktop"], "x and x.desktop dedupe");
+    s.apply(
+        "pinned",
+        json!(["org.telegram.desktop.desktop", "org.telegram.desktop"]),
+    )
+    .unwrap();
+    assert_eq!(
+        s.pinned,
+        ["org.telegram.desktop.desktop"],
+        "kept as written"
+    );
     let long = "a".repeat(129);
     assert!(s.apply("pinned", json!([long])).is_err());
     let ok = format!("{}.desktop", "a".repeat(128));
     assert!(s.apply("pinned", json!([ok])).is_ok());
+}
+
+#[test]
+fn pinned_ids_match_with_or_without_one_desktop_suffix() {
+    assert!(same_pinned("x", "x"));
+    assert!(same_pinned("x", "x.desktop"));
+    assert!(same_pinned("x.desktop", "x"));
+    assert!(same_pinned(
+        "org.telegram.desktop.desktop",
+        "org.telegram.desktop"
+    ));
+    assert!(!same_pinned("x.desktop.desktop", "x"));
+    assert!(!same_pinned("x", "y.desktop"));
+    assert!(!same_pinned("xdesktop", "x"));
 }
 
 #[test]

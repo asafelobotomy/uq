@@ -244,9 +244,11 @@ pub fn valid_pinned_id(s: &str) -> bool {
     base(s) || s.strip_suffix(".desktop").is_some_and(base)
 }
 
-/// The key used to dedupe pinned ids: `x` and `x.desktop` are the same app.
-pub fn pinned_key(id: &str) -> &str {
-    id.strip_suffix(".desktop").unwrap_or(id)
+/// Whether two pinned ids name the same app: `x` and `x.desktop` do, as in the shell's dock
+/// (`dock.js` `sameApp`). Only one `.desktop` is added, so Quickshell's `org.telegram.desktop`
+/// (for `org.telegram.desktop.desktop`) matches that file and not `org.telegram`.
+pub fn same_pinned(a: &str, b: &str) -> bool {
+    a == b || a.strip_suffix(".desktop") == Some(b) || b.strip_suffix(".desktop") == Some(a)
 }
 
 fn as_ranged_f64(key: &str, v: &Value, lo: f64, hi: f64) -> Result<f64, SettingError> {
@@ -339,7 +341,7 @@ impl Settings {
                     if !valid_pinned_id(id) {
                         return Err(invalid(key, format!("invalid desktop id {id:?}")));
                     }
-                    if !out.iter().any(|e| pinned_key(e) == pinned_key(id)) {
+                    if !out.iter().any(|e| same_pinned(e, id)) {
                         out.push(id.to_string());
                     }
                 }

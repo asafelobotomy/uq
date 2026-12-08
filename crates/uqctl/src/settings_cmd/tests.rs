@@ -268,6 +268,12 @@ fn pin_list_edits() {
         [] as [String; 0]
     );
     assert_eq!(pinned_without(&cur, "z"), None);
+    let telegram = vec!["org.telegram.desktop.desktop".to_string()];
+    assert_eq!(pinned_with(&telegram, "org.telegram.desktop"), None);
+    assert_eq!(
+        pinned_without(&telegram, "org.telegram.desktop").unwrap(),
+        [] as [String; 0]
+    );
     assert_eq!(
         pinned_of(&json!({"pinned": ["x", "y"], "idle": {}})),
         ["x", "y"]

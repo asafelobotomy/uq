@@ -36,8 +36,10 @@ and LJ on the same VM: all three PASS.
 - **LJ:** no password and no relayed PAM conversation in uq-shell's or uq-lock's own output. The
   remaining lines were pam_unix and pam_faillock's own syslog entries, which every login writes;
   the check now reads only `_TRANSPORT=stdout`.
-- **Still open: N7.** noti-fi's list keeps the same colours after `uqctl theme set`; that's for the
-  noti-fi repo.
+- **N7 fixed in noti-fi 0.27.2** ([noti-fi#78](https://github.com/asafelobotomy/noti-fi/pull/78)):
+  0.19.0 stopped writing the stock colours into `rules.json`, and `notify serve` now removes
+  the ones an older takeover wrote (a colour someone chose is kept), so uQ's tokens show through
+  and follow `uqctl theme set`.
 
 ## How to run
 
@@ -175,7 +177,7 @@ Evidence for each row is in `evidence/<ID>.txt` and screenshots `<ID>-*.png` in 
 | N4 | OSD on the focused monitor | **FAIL** | On each focused monitor the volume key showed uQ's own OSD (`uq-osd` on that monitor), never noti-fi's: follows from N2 |
 | N5 | Unplugging a monitor | PASS | Popup and OSD on HEADLESS-3, output removed: notifd still active, popups/OSD and its layers moved to Virtual-1 |
 | N6 | Centre from SUPER+N / island | **FAIL** | noti-fi's `center` stayed false after SUPER+N twice and after a left click on the island: follows from N2 |
-| N7 | Theme tokens | **FAIL** | noti-fi's list kept its colours through `rosewood light` and `dracula dark` while uQ's bar re-themed (below) |
+| N7 | Theme tokens | **FAIL** (fixed in noti-fi 0.27.2) | noti-fi's list kept its colours through `rosewood light` and `dracula dark` while uQ's bar re-themed (below) |
 | N8 | Sharing hides summaries | N/A | See N/A reasons |
 | N9 | Nothing above the lock | PASS | `loginctl lock-session`, `notify-send`, volume key: the popup area of the screenshot is flat lock background (standard deviation 0) |
 | Q1 | Wi-Fi scans only while the panel is open | PASS (re-run) | `RequestScan` calls to NetworkManager on the system bus: 0 in 30 s closed, 8 in 30 s open, 0 in 30 s after closing. The final run's first version of this check counted NetworkManager's LastScan, which also changes on its own scans; it was replaced |
@@ -281,7 +283,7 @@ Evidence for each row is in `evidence/<ID>.txt` and screenshots `<ID>-*.png` in 
   or start the service and then restart the shell), or noti-fi should start it. Report to noti-fi
   and/or correct the step. I didn't change the checklist, because this is not specific to a VM.
 
-### N7: noti-fi's colours don't follow uQ's theme
+### N7: noti-fi's colours don't follow uQ's theme (fixed in noti-fi 0.27.2)
 
 - **Expected:** within about 2 s of `uqctl theme set rosewood light` and `dracula dark`, noti-fi's
   popups and list change colour.
