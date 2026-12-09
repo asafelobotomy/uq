@@ -373,7 +373,7 @@ mod tests {
             ("cursor_theme", json!("Adwaita")),
             ("cursor_size", json!(32)),
             ("icon_theme", json!("Papirus")),
-            ("qt_style", json!("fusion")),
+            ("qt_style", json!("uq")),
             ("theme_apps", json!(false)),
         ] {
             writes.push((
