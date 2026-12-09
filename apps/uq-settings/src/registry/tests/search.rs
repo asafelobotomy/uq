@@ -21,7 +21,7 @@ fn provenance_rows_name_registry_settings() {
 #[test]
 fn theme_entries_on_appearance_page() {
     let page = find("appearance").unwrap();
-    assert_eq!(page.settings.len(), 14);
+    assert_eq!(page.settings.len(), 15);
     for (id, label) in [
         ("theme-new", "New theme from this one"),
         ("theme-import", "Import a theme"),
