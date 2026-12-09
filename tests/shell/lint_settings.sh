@@ -61,7 +61,7 @@ bad jargon_ok_blank_reason Case.qml 'Item {\n  UqLabel { text: "uqd" } // jargon
 good jargon_ok 'Item {\n  UqLabel { text: "Restart uqd" } // jargon-ok: test\n}\n'
 good jargon_in_comment 'Item {\n  // uqd is the service\n}\n'
 good jargon_identifier 'Item {\n  objectName: "uqdDown"\n  visible: App.uqdUp\n}\n'
-good jargon_allowed_words 'Item {\n  UqLabel { text: "Style Qt apps with Kvantum" }\n}\n'
+good jargon_allowed_words 'Item {\n  UqLabel { text: "Style Qt apps with Fusion" }\n}\n'
 good plain_words 'Item {\n  UqLabel { text: "Start the uQ desktop service" }\n}\n'
 printf 'Item {\n  UqLabel { text: "uqd" }\n}\n' > "$qml/components/AdvancedDetails.qml"
 if ! out=$(run); then echo "FAIL (AdvancedDetails.qml must be exempt): $out"; fail=1; fi

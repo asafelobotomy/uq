@@ -133,7 +133,7 @@ fn look(icons: &str) -> Look<'_> {
         ui_font: "Inter",
         mono_font: "JetBrains Mono",
         size: 11,
-        style: "kvantum",
+        style: "uq",
     }
 }
 
@@ -148,7 +148,7 @@ fn look_sets_icons_style_and_fonts_and_keeps_the_rest() {
     .unwrap();
     assert!(new.contains("TerminalApplication=kitty"), "{new}");
     assert!(new.contains("[Icons]\nTheme=Papirus-Dark"), "{new}");
-    assert!(new.contains("[KDE]\nwidgetStyle=kvantum"), "{new}");
+    assert!(new.contains("[KDE]\nwidgetStyle=uq"), "{new}");
     assert!(
         new.contains("font=Inter,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"),
         "{new}"
@@ -166,14 +166,20 @@ fn look_sets_icons_style_and_fonts_and_keeps_the_rest() {
 }
 
 #[test]
-fn look_names_uqs_style_and_ignores_unknown_ones() {
-    let uq = Look {
-        style: "uq",
+fn look_names_fusion_and_ignores_unknown_ones() {
+    let fusion = Look {
+        style: "Fusion",
         ..look("Papirus-Dark")
     };
     let a = with_look("", SCHEME, &look("Papirus-Dark"), false).unwrap();
-    let b = with_look(&a, SCHEME, &uq, false).unwrap();
-    assert!(b.contains("[KDE]\nwidgetStyle=uq\n"), "{b}");
+    let b = with_look(&a, SCHEME, &fusion, false).unwrap();
+    assert!(b.contains("[KDE]\nwidgetStyle=Fusion\n"), "{b}");
+    // Kvantum is no longer one uQ names.
+    let kvantum = Look {
+        style: "kvantum",
+        ..look("Papirus-Dark")
+    };
+    assert_eq!(with_look(&b, SCHEME, &kvantum, false), None);
     let odd = Look {
         style: "Breeze\nx=y",
         ..look("Papirus-Dark")
@@ -211,7 +217,7 @@ fn reclaim_replaces_another_scheme_and_keeps_the_rest() {
     assert!(new.contains("ColorScheme=uQ"), "{new}");
     assert!(new.contains("TerminalApplication=kitty"), "{new}");
     assert!(new.contains("SingleClick=false"), "{new}");
-    assert!(new.contains("widgetStyle=kvantum"), "{new}");
+    assert!(new.contains("widgetStyle=uq"), "{new}");
     assert_eq!(
         with_look(&new, SCHEME, &look("Papirus-Dark"), true),
         None,

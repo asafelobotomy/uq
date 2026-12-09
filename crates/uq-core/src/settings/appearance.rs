@@ -23,11 +23,10 @@ pub struct Appearance {
     pub cursor_size: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub icon_theme: Option<String>,
-    /// Qt apps take uQ's look: through the `qt_style` style, or Fusion when off.
-    pub kvantum: bool,
-    /// The Qt Widgets style apps get while `kvantum` is on (see [`QtStyle::resolve`]).
+    /// The Qt Widgets style apps get (see [`QtStyle::resolve`]). The `kvantum` switch of older
+    /// versions is dropped on load: everyone moves to uQ's style.
     pub qt_style: QtStyle,
-    /// uQ keeps other apps' look in step with the theme (qt6ct, kdeglobals, Kvantum, GTK css,
+    /// uQ keeps other apps' look in step with the theme (qt6ct, kdeglobals, GTK css,
     /// Flatpak): it writes its colours, fonts, icons and style into those files even when they
     /// were changed elsewhere (qt6ct's or KDE's settings app), keeping a copy first. Off leaves
     /// every app's own settings alone.
@@ -43,7 +42,6 @@ impl Default for Appearance {
             cursor_theme: None,
             cursor_size: None,
             icon_theme: None,
-            kvantum: true,
             qt_style: QtStyle::default(),
             theme_apps: true,
         }
@@ -97,14 +95,13 @@ pub(super) fn ranged(key: &str, v: Option<u8>, lo: u8, hi: u8) -> Result<(), Set
 
 impl Appearance {
     /// Every key the API accepts.
-    pub const FIELDS: [&str; 9] = [
+    pub const FIELDS: [&str; 8] = [
         "ui_font",
         "mono_font",
         "font_size",
         "cursor_theme",
         "cursor_size",
         "icon_theme",
-        "kvantum",
         "qt_style",
         "theme_apps",
     ];
@@ -126,7 +123,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn defaults_are_unset_and_kvantum_on() {
+    fn defaults_are_unset_and_uqs_qt_style() {
         let a = Appearance::default();
         assert_eq!(
             (
@@ -139,24 +136,39 @@ mod tests {
             ),
             (None, None, None, None, None, None)
         );
-        assert!(a.kvantum);
-        assert_eq!(a.qt_style, QtStyle::Kvantum);
+        assert_eq!(a.qt_style, QtStyle::Uq);
         assert!(a.theme_apps);
         let a: Appearance = serde_json::from_value(json!({})).unwrap();
         assert_eq!(a, Appearance::default());
     }
 
     #[test]
+    fn kvantum_settings_load_as_uqs_style() {
+        for old in [
+            json!({"kvantum": false}),
+            json!({"kvantum": true, "qt_style": "kvantum"}),
+        ] {
+            let a: Appearance = serde_json::from_value(old.clone()).unwrap();
+            assert_eq!(a, Appearance::default(), "{old}");
+        }
+        let mut s = Settings::default();
+        assert!(
+            s.set_section("appearance", json!({"kvantum": true}))
+                .is_err()
+        );
+    }
+
+    #[test]
     fn qt_style_names_a_known_style() {
         let mut s = Settings::default();
-        s.set_section("appearance", json!({"qt_style": "uq"}))
+        s.set_section("appearance", json!({"qt_style": "fusion"}))
             .unwrap();
-        assert_eq!(s.appearance.qt_style, QtStyle::Uq);
+        assert_eq!(s.appearance.qt_style, QtStyle::Fusion);
         assert!(
             s.set_section("appearance", json!({"qt_style": "breeze"}))
                 .is_err()
         );
-        assert_eq!(s.appearance.qt_style, QtStyle::Uq);
+        assert_eq!(s.appearance.qt_style, QtStyle::Fusion);
     }
 
     #[test]

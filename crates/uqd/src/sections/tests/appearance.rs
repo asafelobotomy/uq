@@ -16,7 +16,6 @@ async fn set_appearance_renders_overrides_and_sets_cursor() {
     let tokens = std::fs::read_to_string(r.desktop.paths().theme_dir.join("tokens.json")).unwrap();
     assert!(tokens.contains("Cantarell"), "{tokens}");
     assert!(r.comp.calls().contains(&"setcursor Adwaita 32".to_string()));
-    assert!(kvconfig(&r).is_file());
     assert_eq!(
         State::load(&r.desktop.paths().state_file)
             .settings
@@ -48,40 +47,70 @@ async fn appearance_commit_survives_gsettings_failure() {
 }
 
 #[tokio::test]
-async fn kvantum_off_removes_the_kvconfig() {
-    let mut r = rig();
-    r.desktop
-        .set_section("appearance", "{}", Origin::Settings)
-        .await
-        .unwrap();
-    assert!(kvconfig(&r).is_file());
-    r.desktop
-        .set_section("appearance", r#"{"kvantum":false}"#, Origin::Settings)
-        .await
-        .unwrap();
-    assert!(!kvconfig(&r).exists());
-}
-
-#[tokio::test]
-async fn uqs_qt_style_replaces_kvantum_in_every_apps_config() {
+async fn qt_apps_get_uqs_style_and_fusion_when_chosen() {
     let mut r = rig();
     r.desktop.startup().await;
     let p = r.desktop.paths().clone();
     let qt6ct = uq_core::qt6ct::conf_path(&p);
+    let kdeglobals = uq_core::kdeglobals::conf_path(&p);
+    let qt = std::fs::read_to_string(&qt6ct).unwrap();
+    assert!(qt.contains("style=uq\n"), "{qt}");
+    let kde = std::fs::read_to_string(&kdeglobals).unwrap();
+    assert!(kde.contains("widgetStyle=uq\n"), "{kde}");
     assert!(
-        std::fs::read_to_string(&qt6ct)
-            .unwrap()
-            .contains("style=kvantum\n")
+        !p.theme_dir.join("Kvantum").exists(),
+        "no Kvantum theme is rendered"
     );
     r.desktop
-        .set_section("appearance", r#"{"qt_style":"uq"}"#, Origin::Settings)
+        .set_section("appearance", r#"{"qt_style":"fusion"}"#, Origin::Settings)
         .await
         .unwrap();
-    assert!(!kvconfig(&r).exists(), "no Kvantum theme is rendered");
+    let qt = std::fs::read_to_string(&qt6ct).unwrap();
+    assert!(
+        qt.contains("style=Fusion\n") && !qt.contains("style=uq"),
+        "{qt}"
+    );
+    let kde = std::fs::read_to_string(&kdeglobals).unwrap();
+    assert!(kde.contains("widgetStyle=Fusion\n"), "{kde}");
+}
+
+#[tokio::test]
+async fn a_kvantum_setup_from_before_moves_to_uqs_style() {
+    let mut r = rig();
+    let p = r.desktop.paths().clone();
+    let cfg = p.hypr_dir.parent().unwrap().to_path_buf();
+    let qt6ct = uq_core::qt6ct::conf_path(&p);
+    let kdeglobals = uq_core::kdeglobals::conf_path(&p);
+    let scheme = p.theme_dir.join("qt6ct/colors/uq.conf");
+    // What uqd 0.3 left: qt6ct and kdeglobals naming Kvantum, its config and link.
+    std::fs::create_dir_all(qt6ct.parent().unwrap()).unwrap();
+    std::fs::write(
+        &qt6ct,
+        format!(
+            "[Appearance]\ncolor_scheme_path={}\ncustom_palette=true\nstyle=kvantum\nicon_theme=Papirus\n",
+            scheme.display()
+        ),
+    )
+    .unwrap();
+    std::fs::write(&kdeglobals, "[KDE]\nwidgetStyle=kvantum\n").unwrap();
+    std::fs::create_dir_all(cfg.join("Kvantum")).unwrap();
+    std::fs::write(
+        cfg.join("Kvantum/kvantum.kvconfig"),
+        "[General]\ntheme=uq\n",
+    )
+    .unwrap();
+    std::os::unix::fs::symlink(p.theme_dir.join("Kvantum/uq"), cfg.join("Kvantum/uq")).unwrap();
+    r.desktop.startup().await;
     let qt = std::fs::read_to_string(&qt6ct).unwrap();
     assert!(qt.contains("style=uq\n") && !qt.contains("kvantum"), "{qt}");
-    let kde = std::fs::read_to_string(uq_core::kdeglobals::conf_path(&p)).unwrap();
-    assert!(kde.contains("widgetStyle=uq\n"), "{kde}");
+    assert!(qt.contains("icon_theme="), "{qt}");
+    let kde = std::fs::read_to_string(&kdeglobals).unwrap();
+    assert!(
+        kde.contains("widgetStyle=uq\n") && !kde.contains("kvantum"),
+        "{kde}"
+    );
+    assert!(!cfg.join("Kvantum/kvantum.kvconfig").exists());
+    assert!(std::fs::symlink_metadata(cfg.join("Kvantum/uq")).is_err());
 }
 
 #[tokio::test]

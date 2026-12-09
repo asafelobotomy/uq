@@ -7,7 +7,7 @@
 struct UqsLook;
 
 // Create the QApplication (a widgets app: qqc2-desktop-style draws through a QStyle, which is how
-// Kvantum themes the controls), apply `look`, load `url` and run the event loop. Returns the exit
+// uQ's Qt style draws the controls), apply `look`, load `url` and run the event loop. Returns the exit
 // code, or -1 when QML created no window (Qt Quick or Kirigami missing).
 int uqs_run(rust::Str version, rust::Str url, const UqsLook &look);
 // Apply a theme's look to the running app: the KDE colour scheme (Kirigami's colours and the

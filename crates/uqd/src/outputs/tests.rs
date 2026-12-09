@@ -27,12 +27,7 @@ async fn rig() -> Rig {
     paths.templates_dir = repo.join("templates");
     let comp = Arc::new(FakeCompositor::running());
     *comp.monitors_json.lock().unwrap() = FIXTURE.into();
-    let kv = dir.path().join("kvantum");
-    std::fs::create_dir_all(kv.join("KvGnome")).unwrap();
-    std::fs::write(kv.join("KvGnome/KvGnome.kvconfig"), "").unwrap();
-    let mut desktop = Desktop::new(paths, comp.clone(), Arc::new(FakeSystem::default()))
-        .unwrap()
-        .with_kvantum_dir(kv);
+    let mut desktop = Desktop::new(paths, comp.clone(), Arc::new(FakeSystem::default())).unwrap();
     desktop.startup().await;
     comp.calls.lock().unwrap().clear();
     let events = desktop.subscribe();

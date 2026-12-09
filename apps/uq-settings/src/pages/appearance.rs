@@ -14,14 +14,13 @@ use crate::pages::runner::{ORIGIN, PageLogic, parse_json, patch_section, sources
 use crate::system_lists;
 
 /// The `appearance` section's fields that [`Op::SetField`] may change.
-const FIELDS: [&str; 9] = [
+const FIELDS: [&str; 8] = [
     "ui_font",
     "mono_font",
     "font_size",
     "cursor_theme",
     "cursor_size",
     "icon_theme",
-    "kvantum",
     "qt_style",
     "theme_apps",
 ];
@@ -198,7 +197,7 @@ mod tests {
             .settings
             .set_section(
                 "appearance",
-                json!({"ui_font": "Inter", "font_size": 11, "kvantum": true}),
+                json!({"ui_font": "Inter", "font_size": 11, "qt_style": "fusion"}),
             )
             .unwrap();
         let r = fake_uqd::rig(state).await;
@@ -231,7 +230,7 @@ mod tests {
         assert_eq!(a["mono_font"], "JetBrains Mono");
         assert_eq!(a["ui_font"], "Inter");
         assert_eq!(a["font_size"], 11);
-        assert_eq!(a["kvantum"], true);
+        assert_eq!(a["qt_style"], "fusion");
         assert_eq!(section(&r), *a);
 
         // "Use theme": null clears one override and leaves the rest.
@@ -374,7 +373,6 @@ mod tests {
             ("cursor_theme", json!("Adwaita")),
             ("cursor_size", json!(32)),
             ("icon_theme", json!("Papirus")),
-            ("kvantum", json!(false)),
             ("qt_style", json!("uq")),
             ("theme_apps", json!(false)),
         ] {

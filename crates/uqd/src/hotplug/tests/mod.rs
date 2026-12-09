@@ -57,14 +57,10 @@ async fn rig() -> Rig {
     paths.templates_dir = repo.join("templates");
     let comp = Arc::new(FakeCompositor::running());
     *comp.monitors_json.lock().unwrap() = FIXTURE.into();
-    let kv = dir.path().join("kvantum");
-    std::fs::create_dir_all(kv.join("KvGnome")).unwrap();
-    std::fs::write(kv.join("KvGnome/KvGnome.kvconfig"), "").unwrap();
     let notes = Arc::new(RecordingNotifier::default());
     let xrandr = Arc::new(RecordingXrandr::default());
     let mut desktop = Desktop::new(paths, comp.clone(), Arc::new(FakeSystem::default()))
         .unwrap()
-        .with_kvantum_dir(kv)
         .with_notifier(notes.clone())
         .with_xrandr(xrandr.clone());
     desktop.startup().await;

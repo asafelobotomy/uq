@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Other apps follow the theme ("Theme other apps", Appearance > Other apps): the files uqd writes
-# for Qt, KDE, Kvantum and GTK apps at start-up and at every theme change, that it takes back a
+# for Qt, KDE and GTK apps at start-up and at every theme change, that it takes back a
 # file another app rewrote (the qt6ct app's OK button, KDE's colour settings), that the switch
 # turns all of that off, and what Qt platform theme an app Hyprland starts gets.
 #
@@ -32,7 +32,8 @@ apps_ours() { grep -qx "color_scheme_path=$APPS_THEME/qt6ct/colors/uq.conf" "$AP
 
 check SH1 "Start-up writes uQ's look for Qt, KDE and GTK apps" sh1 hypr sandbox
 sh1() {
-    local f
+    local f style=Fusion
+    [ -f /usr/lib/qt6/plugins/styles/libuqstyle.so ] && style=uq
     "$UQCTL" reload >/dev/null 2>&1 || bad "uqctl reload failed"
     apps_ours || bad "qt6ct.conf doesn't load uQ's colours: $(head -c 300 "$APPS_CFG/qt6ct/qt6ct.conf" 2>&1 | tr '\n' '|')"
     grep -q '^icon_theme=' "$APPS_CFG/qt6ct/qt6ct.conf" 2>/dev/null || bad "qt6ct.conf names no icon theme"
@@ -40,7 +41,9 @@ sh1() {
     f=$APPS_CFG/kdeglobals
     grep -qx 'ColorScheme=uQ' "$f" 2>/dev/null || bad "kdeglobals doesn't say ColorScheme=uQ: $(head -c 200 "$f" 2>&1 | tr '\n' '|')"
     grep -q '^\[Colors:Window\]' "$f" 2>/dev/null || bad "kdeglobals has no colours"
-    grep -q '^widgetStyle=' "$f" 2>/dev/null || bad "kdeglobals names no widget style"
+    grep -qx "widgetStyle=$style" "$f" 2>/dev/null || bad "kdeglobals doesn't name the $style style: $(grep '^widgetStyle=' "$f" 2>&1)"
+    grep -qx "style=$style" "$APPS_CFG/qt6ct/qt6ct.conf" 2>/dev/null || bad "qt6ct.conf doesn't name the $style style"
+    [ -e "$APPS_THEME/Kvantum" ] && bad "uqd still renders a Kvantum theme"
     for f in gtk-3.0 gtk-4.0; do
         grep -qF "$APPS_THEME/$f/gtk.css" "$APPS_CFG/$f/gtk.css" 2>/dev/null || bad "$f/gtk.css doesn't import uQ's"
         grep -q 'corners: generated' "$APPS_THEME/$f/gtk.css" 2>/dev/null || bad "uQ's $f css has no corner rules"

@@ -2,7 +2,7 @@
 //!
 //! The session runs Qt through qt6ct (`base.lua`), and qt6ct has no icon theme until its
 //! `qt6ct.conf` names one; `uqctl setup --apps` writes that file once, without one. So Qt apps
-//! (Dolphin, uQ Settings, Kvantum-styled apps) found no themed icons. uqd sets `icon_theme=`
+//! (Dolphin, uQ Settings, Fusion-styled apps) found no themed icons. uqd sets `icon_theme=`
 //! there whenever it applies a theme, as it sets gsettings' `icon-theme` for GTK.
 //!
 //! Only a file that loads uQ's colour scheme is touched: one the user wrote themselves is theirs.
@@ -175,7 +175,7 @@ mod tests {
 
     fn ours(extra: &str) -> String {
         format!(
-            "[Appearance]\ncolor_scheme_path={DIR}/qt6ct/colors/uq.conf\ncustom_palette=true\nstyle=kvantum\n{extra}"
+            "[Appearance]\ncolor_scheme_path={DIR}/qt6ct/colors/uq.conf\ncustom_palette=true\nstyle=uq\n{extra}"
         )
     }
 
@@ -185,7 +185,7 @@ mod tests {
         assert_eq!(
             new,
             format!(
-                "[Appearance]\nicon_theme=Papirus-Dark\ncolor_scheme_path={DIR}/qt6ct/colors/uq.conf\ncustom_palette=true\nstyle=kvantum\n"
+                "[Appearance]\nicon_theme=Papirus-Dark\ncolor_scheme_path={DIR}/qt6ct/colors/uq.conf\ncustom_palette=true\nstyle=uq\n"
             )
         );
     }

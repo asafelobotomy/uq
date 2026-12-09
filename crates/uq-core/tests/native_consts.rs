@@ -172,7 +172,6 @@ fn tokens_json_carries_motion() {
         let out = uq_core::render::render_with(
             t,
             &repo().join("templates"),
-            None,
             uq_core::render::Motion::new(reduce),
         )
         .unwrap();

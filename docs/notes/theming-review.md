@@ -37,6 +37,12 @@ instead of KF6's KColorScheme, and gives Kirigami a fresh copy of the scheme on 
 `KDE_COLOR_SCHEME_PATH` route, without linking KF6). `tests/shell/settings_pages_load.sh` checks
 that the pages are drawn with the scheme's colours.
 
+Later, Qt Widgets apps draw with uQ's own style (`native/uq-qstyle`) by default, and uQ no
+longer themes or depends on Kvantum: qt6ct's `style=` and kdeglobals' `widgetStyle=` say `uq`, and
+uqd takes back the Kvantum config and link it made. That ends **F14** and the Kvantum parts of
+**F6** and **F17**: open Qt windows and native tray menus follow a theme change at once, with
+uQ's colours, corners and outlines.
+
 Checked again on 2026-12-08 against main at f0aff37:
 
 - **F2, F6, F12** were fixed in #109 (Make GTK, Qt and KDE apps follow the uQ theme). F3 too,
@@ -183,8 +189,8 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
   `# uq-theme=<id>-<variant>` line so the content always changes. That makes qt6ct reload its
   palette, icons and fonts. Kvantum apps still need a restart: Settings should re-apply its palette
   itself (see F1) or show "Reopen to finish applying".
-- *(With the Qt app style set to uQ, the Kvantum part is gone: `native/uq-qstyle` watches
-  `tokens.json` and redraws open windows with the new palette and radius.)*
+- *(The Kvantum part is gone: Qt apps draw with `native/uq-qstyle`, which watches `tokens.json`
+  and redraws open windows with the new palette and radius.)*
 
 ### F13 (Medium): no settings portal is guaranteed
 - **Where:** `packaging/uq/PKGBUILD:14-16` has no `xdg-desktop-portal-gtk` (or `-gnome`).
@@ -197,9 +203,8 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
   with `default=hyprland;gtk` (and `org.freedesktop.impl.portal.Settings=gtk`), keyed on the
   session's `XDG_CURRENT_DESKTOP`.
 
-### F14 (Medium): dark variants inherit light Kvantum bases
-*(Avoided with Appearance's Qt app style set to uQ: `native/uq-qstyle` draws every part from the
-tokens, with no SVG base.)*
+### F14 (Medium): dark variants inherit light Kvantum bases (gone: uQ no longer uses Kvantum)
+*(`native/uq-qstyle` draws every part from the tokens, with no SVG base. Kept for the record.)*
 - **Where:** `crates/uq-core/src/render.rs:51,76-80` picks the first of KvGnome, KvAdapta, KvArc and
   KvFlat whatever the variant. `templates/kvantum.kvconfig.j2:3` inherits it. Dark siblings
   (KvAdaptaDark, KvArcDark) are installed here.
@@ -384,7 +389,8 @@ surface, border, radius and UqText.
 - `shell/bar/StatusIsland.qml:310` and `bar/NotifIsland.qml:129` use `QsMenuAnchor`, which opens a
   native QMenu styled by qt6ct and Kvantum. That means a different font (F12), a different radius
   and border, and stale colours after a theme change (F6). If `--apps` was never run it is plain
-  Fusion light (F2).
+  Fusion light (F2). *(Now drawn by uQ's Qt style: uQ's colours, rounded menus, live theme
+  changes. The font and the shell-side popup are still open.)*
 - **Fix:** render menus with `QsMenuOpener` in a themed PopupWindow, as `WorkIsland.qml:329`
   already does for the window menu.
 
@@ -458,7 +464,7 @@ surface, border, radius and UqText.
 | **slurp** (fallback area picker) | `-b`/`-c`/`-s`/`-B` from `tokens.json` | Yes (F30, fixed in #334) |
 | **kitty** (SUPER+Return, `base.lua:10`) | `include …/terminal/kitty.conf` from `--apps` | Colours yes, after `--apps`. Running windows keep the old colours (F25). The font isn't set from `fonts.mono` |
 | **foot / alacritty** | `include` / `import` stubs | Same as kitty. Alacritty may live-reload imports, but the theme dir is swapped atomically, so the watch can go stale *(verify)* |
-| **Dolphin** (file manager), **Kate** | Qt Widgets via qt6ct + Kvantum | Palette and icons yes (after `--apps`). KColorScheme parts are Breeze Light (F1), fonts no (F12), live switch no (F6) |
+| **Dolphin** (file manager), **Kate** | Qt Widgets via qt6ct + uQ's style (`native/uq-qstyle`) | Palette, icons, corners and outlines yes (after `--apps`), and they follow a theme change live. KColorScheme parts are Breeze Light (F1), fonts no (F12) |
 | **Portals** | xdg-desktop-portal-hyprland, plus portal-gtk if installed | File choosers come from portal-gtk = GTK 3 (F3). The settings portal isn't guaranteed (F13) |
 | **Greeter** | uQ QML with pre-rendered tokens per theme | Colours yes. Cursor and icons no (F28). Clock on a scrim (F8, fixed in #334) |
 | **hyprlock** (recovery bind only) | Its own defaults | No. It is a fallback, so low priority |
@@ -513,7 +519,8 @@ surface, border, radius and UqText.
 
 1. **One source, more outputs.** Add `kdecolors.j2` (F1), `[Fonts]` and a per-apply marker in
    qt6ct.conf (F12, F6), libadwaita names in `gtk3.css.j2` plus `gtk-theme` = adw-gtk3[-dark]
-   (F3), a variant-aware Kvantum base (F14), satty config (F30), and Hyprland group colours (F29).
+   (F3), satty config (F30), and Hyprland group colours (F29). (Kvantum, and F14 with it, gave
+   way to uQ's own Qt style.)
    They all render from `tokens.json` through the existing `render.rs` targets and golden tests.
 2. **Make app theming the default.** Make `--apps` a Welcome step that defaults to on, plus an
    Appearance switch (F2). Add `xdg-desktop-portal-gtk` and `adw-gtk-theme` to the dependencies and

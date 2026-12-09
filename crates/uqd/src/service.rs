@@ -21,7 +21,7 @@ use uq_core::lua::{
 };
 use uq_core::paths::Paths;
 use uq_core::profile::{ActiveProfile, ProfileStore, holds, load_active};
-use uq_core::render::{Motion, RenderedFiles, kvantum_base, render_with};
+use uq_core::render::{Motion, RenderedFiles, render_with};
 use uq_core::schedule::{Schedule, last_event, next_event, variant_at};
 use uq_core::settings::{
     SECTION_DOMAINS, Settings, Strategy, plan, provenance, renders_config, renders_section,
@@ -110,9 +110,6 @@ pub(crate) enum Change {
     Quiet,
 }
 
-/// Where the system's Kvantum base themes live.
-pub const KVANTUM_DIR: &str = "/usr/share/Kvantum";
-
 pub struct Desktop {
     pub(crate) paths: Paths,
     pub(crate) themes: ThemeRegistry,
@@ -120,7 +117,6 @@ pub struct Desktop {
     pub(crate) comp: Arc<dyn Compositor>,
     pub(crate) sys: Arc<dyn SystemSettings>,
     pub(crate) events: broadcast::Sender<Event>,
-    kvantum_dir: PathBuf,
     uq_style_plugin: PathBuf,
     /// When launch counts were last written; `None` until the first save.
     last_launch_save: Option<Instant>,
@@ -216,7 +212,6 @@ impl Desktop {
             comp,
             sys,
             events,
-            kvantum_dir: PathBuf::from(KVANTUM_DIR),
             uq_style_plugin: PathBuf::from(uq_core::qtstyle::UQ_STYLE_PLUGIN),
             last_launch_save: None,
             launch_dirty: false,
@@ -308,12 +303,6 @@ impl Desktop {
         tokio::time::timeout(self.power_timeout, self.power.set_active(mode))
             .await
             .unwrap_or(Err(PowerError::Timeout))
-    }
-
-    /// Look for Kvantum base themes in `dir` instead of `/usr/share/Kvantum` (tests).
-    pub fn with_kvantum_dir(mut self, dir: impl Into<PathBuf>) -> Self {
-        self.kvantum_dir = dir.into();
-        self
     }
 
     /// Look for uQ's Qt style plugin at `path` instead of where the package installs it (tests).

@@ -27,12 +27,7 @@ fn paths(dir: &std::path::Path) -> Paths {
 fn desktop_on(dir: &std::path::Path) -> (Desktop, Arc<FakeCompositor>) {
     let comp = Arc::new(FakeCompositor::running());
     *comp.monitors_json.lock().unwrap() = FIXTURE.into();
-    let kv = dir.join("kvantum");
-    std::fs::create_dir_all(kv.join("KvGnome")).unwrap();
-    std::fs::write(kv.join("KvGnome/KvGnome.kvconfig"), "").unwrap();
-    let d = Desktop::new(paths(dir), comp.clone(), Arc::new(FakeSystem::default()))
-        .unwrap()
-        .with_kvantum_dir(kv);
+    let d = Desktop::new(paths(dir), comp.clone(), Arc::new(FakeSystem::default())).unwrap();
     (d, comp)
 }
 

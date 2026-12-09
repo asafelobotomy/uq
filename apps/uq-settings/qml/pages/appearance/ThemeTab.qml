@@ -221,30 +221,12 @@ SettingsTab {
             }
         }
         SettingRow {
-            settingId: "kvantum"
-            iconName: "preferences-desktop-theme-applications"
-            label: "Style Qt apps to match the theme"
-            help: "KDE and other Qt apps take the theme's colours and shapes."
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            QQC2.Switch {
-                id: kv
-                checked: page.appearance.kvantum !== false
-                Accessible.name: "Style Qt apps to match the theme"
-                onToggled: {
-                    page.field("kvantum", kv.checked);
-                    kv.checked = Qt.binding(() => page.appearance.kvantum !== false);
-                }
-            }
-        }
-        SettingRow {
             settingId: "qt-style"
             iconName: "preferences-desktop-theme-applications"
             label: "Qt app style"
-            help: "Kvantum draws Qt apps with a theme uQ makes for it. uQ's own style follows a theme change at once, without reopening apps."
+            help: "How KDE and other Qt apps draw their buttons, fields and lists. uQ's style takes the theme's colours and corners and follows a theme change at once; Fusion is Qt's plain built-in style."
             highlight: App.highlight
-            enabled: page.ready && page.appearance.kvantum !== false
+            enabled: page.ready
             Layout.fillWidth: true
             RowLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -252,20 +234,20 @@ SettingsTab {
                     id: qtStyleGroup
                 }
                 ChoiceButton {
-                    objectName: "qtStyleKvantum"
-                    label: "Kvantum"
-                    checkable: true
-                    checked: page.appearance.qt_style !== "uq"
-                    QQC2.ButtonGroup.group: qtStyleGroup
-                    onClicked: page.field("qt_style", "kvantum")
-                }
-                ChoiceButton {
                     objectName: "qtStyleUq"
                     label: "uQ"
                     checkable: true
-                    checked: page.appearance.qt_style === "uq"
+                    checked: page.appearance.qt_style !== "fusion"
                     QQC2.ButtonGroup.group: qtStyleGroup
                     onClicked: page.field("qt_style", "uq")
+                }
+                ChoiceButton {
+                    objectName: "qtStyleFusion"
+                    label: "Fusion"
+                    checkable: true
+                    checked: page.appearance.qt_style === "fusion"
+                    QQC2.ButtonGroup.group: qtStyleGroup
+                    onClicked: page.field("qt_style", "fusion")
                 }
             }
         }

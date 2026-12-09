@@ -27,7 +27,6 @@ pkgbase = uq
 	depends = kirigami
 	depends = qqc2-desktop-style
 	depends = qt6-declarative
-	depends = kvantum
 	depends = polkit
 	depends = plasma-integration
 	depends = papirus-icon-theme

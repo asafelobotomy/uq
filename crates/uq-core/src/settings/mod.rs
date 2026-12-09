@@ -114,7 +114,7 @@ pub const SECTION_DOMAINS: [&str; 13] = [
     "integration_rules",
 ];
 
-/// Sections that change rendered config (theme env, Kvantum, cursor, Hyprland look and
+/// Sections that change rendered config (theme env, Qt style, cursor, Hyprland look and
 /// layouts, input): uqd re-renders for these. `monitors` is not one: uqd applies it through
 /// `ApplyMonitors`, with a revert window, and refuses `SetSection("monitors")`. Nor is
 /// `autostart`: uqd's file sync and runner read it, and nothing is rendered.

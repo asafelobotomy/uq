@@ -15,8 +15,6 @@
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QString>
-#include <QStyle>
-#include <QStyleFactory>
 
 namespace {
 QString toQString(rust::Str s)
@@ -38,8 +36,8 @@ bool iconThemeInstalled(const QString &theme)
     return false;
 }
 
-// qqc2-desktop-style when it is installed: it draws through the QStyle, so Kvantum themes the
-// controls. Without it the app would fail to load at all; Fusion follows the palette instead.
+// qqc2-desktop-style when it is installed: it draws through the QStyle, so uQ's Qt style draws
+// the controls. Without it the app would fail to load at all; Fusion follows the palette instead.
 void chooseStyle(const QQmlApplicationEngine &engine)
 {
     if (qEnvironmentVariableIsSet("QT_QUICK_CONTROLS_STYLE"))
@@ -144,14 +142,6 @@ void uqs_apply_look(const UqsLook &look)
         if (look.point_size > 0)
             font.setPointSize(look.point_size);
         QApplication::setFont(font);
-    }
-
-    // Kvantum caches its kvconfig/svg colours: rebuild the style after a palette update so a
-    // theme change is seen without restarting Settings.
-    if (QStyle *cur = QApplication::style();
-        cur && QString::compare(cur->name(), QStringLiteral("kvantum"), Qt::CaseInsensitive) == 0) {
-        if (QStyle *next = QStyleFactory::create(QStringLiteral("kvantum")))
-            QApplication::setStyle(next);
     }
 }
 

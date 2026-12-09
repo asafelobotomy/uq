@@ -20,9 +20,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use uq_core::paths::Paths;
 use uq_core::qtstyle::{QtStyle, UQ_STYLE_PLUGIN};
-use uq_core::render::kvantum_base;
 use uq_core::stub::{
-    StubOutcome, consumer_files, install_consumers, install_stub, kvantum_link, stub_contents,
+    StubOutcome, consumer_files, install_consumers, install_stub, retire_kvantum, stub_contents,
 };
 
 pub const EXIT_OK: u8 = 0;
@@ -78,10 +77,10 @@ pub fn run_setup(
     let hypr = install_stub(paths)
         .map_err(|e| SetupError::Io(format!("{}: {e}", paths.main_lua.display())))?;
     let apps = if apps {
-        Some(
-            install_consumers(paths, style)
-                .map_err(|e| SetupError::Io(format!("app theme files: {e}")))?,
-        )
+        let io = |e: std::io::Error| SetupError::Io(format!("app theme files: {e}"));
+        let installed = install_consumers(paths, style).map_err(io)?;
+        retire_kvantum(paths).map_err(io)?;
+        Some(installed)
     } else {
         None
     };
@@ -161,9 +160,6 @@ fn print_human(paths: &Paths, r: &Report, style: QtStyle) {
     for (path, outcome) in apps {
         match outcome {
             StubOutcome::Installed => println!("themed: {}", path.display()),
-            StubOutcome::AlreadyPresent if *path == kvantum_link(paths) => {
-                println!("left alone: {} (already exists)", path.display())
-            }
             StubOutcome::AlreadyPresent => {
                 println!(
                     "left alone: {} (add this to use uQ's theme):\n  {}",
@@ -182,25 +178,20 @@ fn print_human(paths: &Paths, r: &Report, style: QtStyle) {
 }
 
 /// The Qt style uqd gives apps with the saved settings (the defaults without a state file).
-fn qt_style(paths: &Paths, kvantum_dir: &Path, uq_plugin: &Path) -> QtStyle {
+fn qt_style(paths: &Paths, uq_plugin: &Path) -> QtStyle {
     let appearance = std::fs::read_to_string(&paths.state_file)
         .ok()
         .and_then(|src| uq_core::state::State::parse_strict(&src).ok())
         .map(|st| st.settings.appearance)
         .unwrap_or_default();
-    let kvantum = appearance.qt_style == QtStyle::Kvantum && kvantum_base(kvantum_dir).is_some();
-    QtStyle::resolve(&appearance, kvantum, uq_plugin)
+    QtStyle::resolve(&appearance, uq_plugin)
 }
 
 /// `uqctl setup [--apps] [--json | --quiet]`. `--quiet` prints nothing on success (errors still
 /// reach stderr), for `uq-session`, which runs it at every login that lacks the stub.
 pub fn main(apps: bool, as_json: bool, quiet: bool) -> ExitCode {
     let paths = Paths::from_env();
-    let style = qt_style(
-        &paths,
-        Path::new("/usr/share/Kvantum"),
-        Path::new(UQ_STYLE_PLUGIN),
-    );
+    let style = qt_style(&paths, Path::new(UQ_STYLE_PLUGIN));
     match run_setup(&paths, apps, style, current_uid()) {
         Ok(r) => {
             if as_json {
@@ -301,25 +292,20 @@ mod tests {
     }
 
     #[test]
-    fn kept_kvantum_files_do_not_change_the_exit_code() {
+    fn apps_setup_takes_back_uqs_kvantum_files() {
         let dir = tempfile::tempdir().unwrap();
         let p = with_base(dir.path());
-        let kvdir = uq_core::stub::kvantum_link(&p)
-            .parent()
-            .unwrap()
-            .to_path_buf();
-        fs::create_dir_all(kvdir.join("uq")).unwrap();
-        fs::write(kvdir.join("kvantum.kvconfig"), "[General]\ntheme=KvArc\n").unwrap();
-        let r = run_setup(&p, true, QtStyle::Kvantum, Some(1000)).unwrap();
+        let kvdir = p.hypr_dir.parent().unwrap().join("Kvantum");
+        fs::create_dir_all(&kvdir).unwrap();
+        fs::write(kvdir.join("kvantum.kvconfig"), "[General]\ntheme=uq\n").unwrap();
+        let r = run_setup(&p, true, QtStyle::Uq, Some(1000)).unwrap();
         assert_eq!(r.exit_code(), EXIT_OK);
-        assert_eq!(
-            fs::read_to_string(kvdir.join("kvantum.kvconfig")).unwrap(),
-            "[General]\ntheme=KvArc\n"
-        );
-        let apps = r.apps.unwrap();
+        assert!(!kvdir.join("kvantum.kvconfig").exists());
         assert!(
-            apps.iter()
-                .any(|(f, o)| f.ends_with("kvantum.kvconfig") && *o == StubOutcome::AlreadyPresent)
+            r.apps
+                .unwrap()
+                .iter()
+                .all(|(f, _)| !f.to_string_lossy().contains("Kvantum"))
         );
     }
 
@@ -376,14 +362,17 @@ mod style_tests {
         let p = Paths::under(d.path());
         let plugin = d.path().join("libuqstyle.so");
         std::fs::write(&plugin, "").unwrap();
-        let no_kvantum = d.path().join("no-kvantum");
-        assert_eq!(qt_style(&p, &no_kvantum, &plugin), QtStyle::Fusion);
+        assert_eq!(qt_style(&p, &plugin), QtStyle::Uq, "the default");
+        assert_eq!(qt_style(&p, &d.path().join("missing.so")), QtStyle::Fusion);
         std::fs::create_dir_all(p.state_file.parent().unwrap()).unwrap();
-        std::fs::write(&p.state_file, "[appearance]\nqt_style = \"uq\"\n").unwrap();
-        assert_eq!(qt_style(&p, &no_kvantum, &plugin), QtStyle::Uq);
-        assert_eq!(
-            qt_style(&p, &no_kvantum, &d.path().join("missing.so")),
-            QtStyle::Fusion
-        );
+        std::fs::write(&p.state_file, "[appearance]\nqt_style = \"fusion\"\n").unwrap();
+        assert_eq!(qt_style(&p, &plugin), QtStyle::Fusion);
+        // Saved while Kvantum was the default.
+        std::fs::write(
+            &p.state_file,
+            "[appearance]\nkvantum = true\nqt_style = \"kvantum\"\n",
+        )
+        .unwrap();
+        assert_eq!(qt_style(&p, &plugin), QtStyle::Uq);
     }
 }
