@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.88] - 2026-12-09
+
 Ideas from other distributions' latest releases (Linux Mint 27, CachyOS, COSMIC).
 
 ### Added
