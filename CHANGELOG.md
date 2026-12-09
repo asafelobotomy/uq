@@ -14,6 +14,9 @@ Ideas from other distributions' latest releases (Linux Mint 27, CachyOS, COSMIC)
 - **Sleep modes in Settings › Power.** A new Sleep modes card says whether this computer can hibernate, and a Turn on… button switches hibernation on through Bindle (`bindle bindo hibernate on`, a swap file as big as memory, after the password). Once it works, Close the lid and Press the power button also offer Hibernate, Sleep then hibernate (hibernates before the battery runs out) and Sleep and save to disk (a power cut loses nothing). From Linux Mint 27's Sleep Modes page.
 - **Hibernate in the power menu** when this computer can hibernate (the shell asks logind each time the menu opens).
 - **See a keyboard layout before you add it.** Settings › Input › Keyboard draws the main keys of the layout picked in the Add row, with the Shift character above each, compiled by xkbcommon as for a real keyboard. Show keys on a layout in use shows that one. From Linux Mint 27's layout viewer.
+- **See what is using the microphone, a camera or the screen.** An amber dot and an icon appear in the bar's status area while an app records sound, uses a camera or a screen is shared; click it for the apps. Sound and screen sharing come from PipeWire; cameras from uqd, which follows `/dev/video*` opens with inotify (no polling). Turn it off in Settings › Privacy.
+- **"Allow this USB device?"** With USBGuard (Bindle's "Ask before new USB devices work"), a device plugged in later stays off until you answer: Keep it off, Allow this time or Always allow. A device that is also a keyboard gets a warning. Devices blocked before login are asked about too.
+- **Settings › Privacy**, a page of its own: the new indicator, public IP lookup, launch history (moved from Shell), and where USB devices and oysterAV's network privacy are set.
 
 ### Changed
 
