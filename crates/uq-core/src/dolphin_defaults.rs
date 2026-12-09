@@ -97,12 +97,6 @@ fn global_view_untouched(dir: &Path) -> bool {
     chooses_nothing(&file) && chooses_nothing(&xattr(dir, VIEW_XATTR))
 }
 
-/// Whether Dolphin is installed (on PATH).
-pub fn dolphin_installed() -> bool {
-    std::env::var_os("PATH")
-        .is_some_and(|paths| std::env::split_paths(&paths).any(|d| d.join("dolphin").is_file()))
-}
-
 /// Set the defaults once. `installed` is whether Dolphin is installed: until it is, nothing is
 /// written or recorded. `Ok(true)` when a file changed.
 pub fn apply_once(p: &Paths, installed: bool) -> io::Result<bool> {

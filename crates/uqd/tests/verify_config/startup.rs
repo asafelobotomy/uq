@@ -114,6 +114,9 @@ pub(crate) fn hostile_env_runs_as_one_call_each() {
         9,
         "{text}"
     );
+    // The mock answers base.lua's package probes as on a bare system, whatever is installed.
+    assert!(lines.contains(&"hl.env:qt6ct"), "{text}");
+    assert!(!lines.contains(&"hl.env:GTK_USE_PORTAL"), "{text}");
     assert!(
         !lines
             .iter()
