@@ -21,7 +21,7 @@ depends=("uq-hyprland-pin>=$_pin" dbus glib2 shared-mime-info gcc-libs 'quickshe
   xdg-desktop-portal-gtk xdg-desktop-portal-hyprland libnotify hyprsunset libxkbcommon xkeyboard-config
   kio-admin)
 install=uq.install
-makedepends=(cargo qt6-base qt6-declarative)
+makedepends=(cargo cmake qt6-base qt6-declarative)
 checkdepends=(lua qt6-declarative)
 optdepends=(
   'qt6ct: Qt apps follow the uQ theme where plasma-integration is not installed'
@@ -85,6 +85,9 @@ build() {
   export RUSTUP_TOOLCHAIN=stable
   export CARGO_TARGET_DIR=target
   cargo build --frozen --release -p uqd -p uqctl -p uqlip -p uqpad -p uq-settings -p uq-settings-helper
+  # uQ's Qt Widgets style (native/uq-qstyle), a Qt plugin.
+  cmake -S native/uq-qstyle -B target/uq-qstyle -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build target/uq-qstyle
 }
 
 # The full suite (cargo plus ~950 QML tests, about a minute) runs in CI before every tag, so builds
@@ -109,6 +112,7 @@ check() {
 package() {
   cd "$srcdir/$pkgname-$_tag"
   install -Dm755 target/release/uqd "$pkgdir/usr/bin/uqd"
+  DESTDIR="$pkgdir" cmake --install target/uq-qstyle
   install -Dm755 target/release/uqctl "$pkgdir/usr/bin/uqctl"
   install -Dm755 target/release/uqlip "$pkgdir/usr/bin/uqlip"
   install -Dm755 target/release/uqpad "$pkgdir/usr/bin/uqpad"

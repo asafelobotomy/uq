@@ -13,6 +13,7 @@
 use crate::atomic::atomic_write;
 use crate::paths::Paths;
 use crate::qt6ct;
+use crate::qtstyle::QtStyle;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -36,8 +37,8 @@ pub fn backup(path: &Path) -> io::Result<PathBuf> {
     Ok(to)
 }
 
-/// `existing` (a `qt6ct.conf`) with uQ's colour scheme, palette and `style` (`kvantum` or
-/// `Fusion`) in `[Appearance]`, or `None` when it already has them. Icons and fonts are
+/// `existing` (a `qt6ct.conf`) with uQ's colour scheme, palette and `style` (a
+/// [`QtStyle::name`]) in `[Appearance]`, or `None` when it already has them. Icons and fonts are
 /// [`qt6ct::with_look`]'s, once the file is uQ's again.
 pub fn qt6ct_conf(existing: &str, theme_dir: &Path, style: &str) -> Option<String> {
     let scheme = theme_dir.join("qt6ct/colors/uq.conf").display().to_string();
@@ -93,12 +94,13 @@ fn has_key(text: &str, section: &str, key: &str, value: &str) -> bool {
 }
 
 /// Put uQ's keys back into the app theme files that exist and lost them (see the module docs).
-/// `kvantum`: Kvantum is installed and switched on. Returns the files that changed. A file that
-/// doesn't exist is left to [`crate::stub::install_consumers`], which creates it.
-pub fn reclaim(p: &Paths, kvantum: bool) -> io::Result<Vec<PathBuf>> {
+/// `style`: the Qt style apps get. Returns the files that changed. A file that doesn't exist is
+/// left to [`crate::stub::install_consumers`], which creates it.
+pub fn reclaim(p: &Paths, style: QtStyle) -> io::Result<Vec<PathBuf>> {
     let cfg = p.hypr_dir.parent().expect("hypr dir has a parent");
     let theme = p.theme_dir.to_string_lossy().into_owned();
-    let style = if kvantum { "kvantum" } else { "Fusion" };
+    let kvantum = style == QtStyle::Kvantum;
+    let style = style.name();
     let mut changed = Vec::new();
     let mut fix =
         |path: PathBuf, f: &dyn Fn(&str) -> Option<String>, ours: &dyn Fn(&str) -> bool| {
@@ -201,7 +203,7 @@ mod tests {
         fs::create_dir_all(kv.parent().unwrap()).unwrap();
         fs::write(&kv, "[General]\ntheme=KvGnomeDark\n").unwrap();
 
-        let changed = reclaim(&p, true).unwrap();
+        let changed = reclaim(&p, QtStyle::Kvantum).unwrap();
         assert_eq!(changed, vec![qt.clone(), kv.clone()]);
         assert!(qt6ct::is_ours(
             &fs::read_to_string(&qt).unwrap(),
@@ -213,11 +215,14 @@ mod tests {
         );
         assert_eq!(fs::read_to_string(&kv).unwrap(), "[General]\ntheme=uq\n");
         assert!(kv.with_file_name("kvantum.kvconfig.before-uq").exists());
-        assert!(reclaim(&p, true).unwrap().is_empty(), "second run");
+        assert!(
+            reclaim(&p, QtStyle::Kvantum).unwrap().is_empty(),
+            "second run"
+        );
 
         // Saved over again: the first copy stays, the newest goes to .last.
         fs::write(&qt, QT6CT_APP.replace("darker", "airy")).unwrap();
-        reclaim(&p, true).unwrap();
+        reclaim(&p, QtStyle::Kvantum).unwrap();
         assert_eq!(
             fs::read_to_string(qt.with_file_name("qt6ct.conf.before-uq")).unwrap(),
             QT6CT_APP
@@ -233,7 +238,7 @@ mod tests {
     fn reclaim_leaves_missing_files_alone() {
         let d = tempfile::tempdir().unwrap();
         let p = Paths::under(d.path());
-        assert!(reclaim(&p, true).unwrap().is_empty());
+        assert!(reclaim(&p, QtStyle::Kvantum).unwrap().is_empty());
         assert!(!p.hypr_dir.parent().unwrap().join("qt6ct").exists());
     }
 }

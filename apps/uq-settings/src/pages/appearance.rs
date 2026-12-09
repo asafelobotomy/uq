@@ -14,7 +14,7 @@ use crate::pages::runner::{ORIGIN, PageLogic, parse_json, patch_section, sources
 use crate::system_lists;
 
 /// The `appearance` section's fields that [`Op::SetField`] may change.
-const FIELDS: [&str; 8] = [
+const FIELDS: [&str; 9] = [
     "ui_font",
     "mono_font",
     "font_size",
@@ -22,6 +22,7 @@ const FIELDS: [&str; 8] = [
     "cursor_size",
     "icon_theme",
     "kvantum",
+    "qt_style",
     "theme_apps",
 ];
 
@@ -374,6 +375,7 @@ mod tests {
             ("cursor_size", json!(32)),
             ("icon_theme", json!("Papirus")),
             ("kvantum", json!(false)),
+            ("qt_style", json!("uq")),
             ("theme_apps", json!(false)),
         ] {
             writes.push((

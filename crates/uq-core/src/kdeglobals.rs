@@ -292,7 +292,7 @@ pub struct Look<'a> {
     pub ui_font: &'a str,
     pub mono_font: &'a str,
     pub size: u8,
-    /// `kvantum` when Kvantum is installed, otherwise `Fusion`.
+    /// The Qt style apps get ([`crate::qtstyle::QtStyle::name`]).
     pub style: &'a str,
 }
 
@@ -353,7 +353,7 @@ pub fn with_look(existing: &str, scheme: &str, look: &Look, reclaim: bool) -> Op
     if crate::settings::valid_theme_name(look.icons) {
         set_key_in(&mut g, "[Icons]", "Theme", look.icons);
     }
-    if look.style == "kvantum" || look.style == "Fusion" {
+    if ["kvantum", "uq", "Fusion"].contains(&look.style) {
         set_key_in(&mut g, "[KDE]", "widgetStyle", look.style);
     }
     if crate::qt6ct::safe_family(look.ui_font) && crate::qt6ct::safe_family(look.mono_font) {

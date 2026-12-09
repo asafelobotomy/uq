@@ -121,6 +121,7 @@ pub struct Desktop {
     pub(crate) sys: Arc<dyn SystemSettings>,
     pub(crate) events: broadcast::Sender<Event>,
     kvantum_dir: PathBuf,
+    uq_style_plugin: PathBuf,
     /// When launch counts were last written; `None` until the first save.
     last_launch_save: Option<Instant>,
     launch_dirty: bool,
@@ -216,6 +217,7 @@ impl Desktop {
             sys,
             events,
             kvantum_dir: PathBuf::from(KVANTUM_DIR),
+            uq_style_plugin: PathBuf::from(uq_core::qtstyle::UQ_STYLE_PLUGIN),
             last_launch_save: None,
             launch_dirty: false,
             launch_saves: 0,
@@ -311,6 +313,12 @@ impl Desktop {
     /// Look for Kvantum base themes in `dir` instead of `/usr/share/Kvantum` (tests).
     pub fn with_kvantum_dir(mut self, dir: impl Into<PathBuf>) -> Self {
         self.kvantum_dir = dir.into();
+        self
+    }
+
+    /// Look for uQ's Qt style plugin at `path` instead of where the package installs it (tests).
+    pub fn with_uq_style_plugin(mut self, path: impl Into<PathBuf>) -> Self {
+        self.uq_style_plugin = path.into();
         self
     }
 

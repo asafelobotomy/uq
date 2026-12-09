@@ -10,6 +10,7 @@ pkgbase = uq
 	checkdepends = lua
 	checkdepends = qt6-declarative
 	makedepends = cargo
+	makedepends = cmake
 	makedepends = qt6-base
 	makedepends = qt6-declarative
 	depends = uq-hyprland-pin>=0.56.2

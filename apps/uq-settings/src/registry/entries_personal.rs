@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
+pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 15] = [
     entry(
         "theme",
         "Theme",
@@ -66,6 +66,11 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
         "kvantum",
         "Style Qt apps to match",
         &["kvantum", "qt", "widgets", "style"],
+    ),
+    entry(
+        "qt-style",
+        "Qt app style",
+        &["kvantum", "qt", "widgets", "style", "uq"],
     ),
     entry(
         "theme-new",

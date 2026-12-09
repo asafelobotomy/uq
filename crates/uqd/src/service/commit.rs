@@ -1,6 +1,7 @@
 //! The commit sequence: persist, render a candidate, verify, install, reload.
 
 use super::*;
+use uq_core::qtstyle::QtStyle;
 
 pub(crate) const USER_LUA_STUB: &str =
     "-- Your own Hyprland settings. uQ reads this file last and never rewrites it.\n";
@@ -149,7 +150,7 @@ impl Desktop {
         if let Some(r) = next.settings.look.rounding {
             theme.ui.radius = r;
         }
-        let base = if next.settings.appearance.kvantum {
+        let base = if self.qt_style(&next.settings) == QtStyle::Kvantum {
             kvantum_base(Path::new(&self.kvantum_dir))
         } else {
             None
@@ -339,13 +340,12 @@ impl Desktop {
                     }
                     // Every Qt and GTK app follows the theme without a manual step: create
                     // the per-app config files that are missing (never replacing one the user
-                    // wrote), then write the look into them. Kvantum is used when installed
-                    // and not switched off in Settings.
-                    let kvantum = self.state.settings.appearance.kvantum
-                        && kvantum_base(Path::new(&self.kvantum_dir)).is_some();
+                    // wrote), then write the look into them, with the Qt style chosen in
+                    // Settings when it is installed.
+                    let style = self.qt_style(&self.state.settings);
                     let theme_apps = self.state.settings.appearance.theme_apps;
                     if theme_apps {
-                        self.theme_apps(&theme, kvantum);
+                        self.theme_apps(&theme, style);
                     }
                     // Event sounds follow uQ's choice in every app (`sounds.rs`). After the app
                     // theming, so the copy of another app's kdeglobals is kept as they left it.
@@ -378,16 +378,25 @@ impl Desktop {
         Ok(())
     }
 
+    /// The Qt style other apps get with `settings` ([`QtStyle::resolve`]).
+    pub(crate) fn qt_style(&self, settings: &uq_core::settings::Settings) -> QtStyle {
+        let a = &settings.appearance;
+        let kvantum = a.kvantum
+            && a.qt_style == QtStyle::Kvantum
+            && kvantum_base(Path::new(&self.kvantum_dir)).is_some();
+        QtStyle::resolve(a, kvantum, &self.uq_style_plugin)
+    }
+
     /// Report the outcome of a live-apply call; the change is already persisted either way.
     /// Returns whether a live Hyprland answered.
     /// Other apps' look ("Theme other apps"): create the per-app config files that are missing,
     /// put uQ's keys back into those another app rewrote (keeping a copy), then write the theme's
-    /// colours, icons, fonts and style into them. Kvantum is used when installed and switched on.
-    pub(crate) fn theme_apps(&self, theme: &uq_core::theme::Theme, kvantum: bool) {
-        if let Err(e) = uq_core::stub::install_consumers(&self.paths, kvantum) {
+    /// colours, icons, fonts and `style` into them.
+    pub(crate) fn theme_apps(&self, theme: &uq_core::theme::Theme, style: QtStyle) {
+        if let Err(e) = uq_core::stub::install_consumers(&self.paths, style) {
             tracing::warn!("[THEME-003] app theme files: {e}");
         }
-        match uq_core::reclaim::reclaim(&self.paths, kvantum) {
+        match uq_core::reclaim::reclaim(&self.paths, style) {
             Ok(changed) => {
                 for f in changed {
                     tracing::info!("{} had lost uQ's theme; put it back", f.display());
@@ -406,7 +415,7 @@ impl Desktop {
             ui_font: &theme.fonts.ui,
             mono_font: &theme.fonts.mono,
             size: theme.fonts.size,
-            style: if kvantum { "kvantum" } else { "Fusion" },
+            style: style.name(),
         };
         match uq_core::kdeglobals::sync_look(&self.paths, &look, true) {
             // Open KDE/Qt windows reload kdeglobals only when told to.

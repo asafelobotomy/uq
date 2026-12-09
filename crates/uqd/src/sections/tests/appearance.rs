@@ -63,6 +63,28 @@ async fn kvantum_off_removes_the_kvconfig() {
 }
 
 #[tokio::test]
+async fn uqs_qt_style_replaces_kvantum_in_every_apps_config() {
+    let mut r = rig();
+    r.desktop.startup().await;
+    let p = r.desktop.paths().clone();
+    let qt6ct = uq_core::qt6ct::conf_path(&p);
+    assert!(
+        std::fs::read_to_string(&qt6ct)
+            .unwrap()
+            .contains("style=kvantum\n")
+    );
+    r.desktop
+        .set_section("appearance", r#"{"qt_style":"uq"}"#, Origin::Settings)
+        .await
+        .unwrap();
+    assert!(!kvconfig(&r).exists(), "no Kvantum theme is rendered");
+    let qt = std::fs::read_to_string(&qt6ct).unwrap();
+    assert!(qt.contains("style=uq\n") && !qt.contains("kvantum"), "{qt}");
+    let kde = std::fs::read_to_string(uq_core::kdeglobals::conf_path(&p)).unwrap();
+    assert!(kde.contains("widgetStyle=uq\n"), "{kde}");
+}
+
+#[tokio::test]
 async fn set_wallpaper_saves_and_emits_without_render() {
     let mut r = rig();
     r.desktop.startup().await;

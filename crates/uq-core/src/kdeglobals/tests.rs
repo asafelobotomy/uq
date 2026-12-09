@@ -166,6 +166,22 @@ fn look_sets_icons_style_and_fonts_and_keeps_the_rest() {
 }
 
 #[test]
+fn look_names_uqs_style_and_ignores_unknown_ones() {
+    let uq = Look {
+        style: "uq",
+        ..look("Papirus-Dark")
+    };
+    let a = with_look("", SCHEME, &look("Papirus-Dark"), false).unwrap();
+    let b = with_look(&a, SCHEME, &uq, false).unwrap();
+    assert!(b.contains("[KDE]\nwidgetStyle=uq\n"), "{b}");
+    let odd = Look {
+        style: "Breeze\nx=y",
+        ..look("Papirus-Dark")
+    };
+    assert_eq!(with_look(&b, SCHEME, &odd, false), None);
+}
+
+#[test]
 fn look_changes_with_the_theme() {
     let a = with_look("", SCHEME, &look("Papirus-Dark"), false).unwrap();
     let b = with_look(&a, SCHEME, &look("Papirus-Light"), false).unwrap();
