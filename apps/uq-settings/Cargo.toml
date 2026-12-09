@@ -17,6 +17,7 @@ cxx-qt = "0.10"
 cxx-qt-lib = { version = "0.10", features = ["qt_gui", "qt_qml", "qt_quickcontrols"] }
 futures-util = "0.3.34"
 percent-encoding = "2"
+xkbcommon = { version = "0.9", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true }

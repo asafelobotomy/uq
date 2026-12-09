@@ -32,13 +32,17 @@ PanelWindow {
     property var confirm: null      // power.js countdown, or null
     property double now: 0          // ms, refreshed by the tick timer for the label
 
+    // logind's CanHibernate, asked each time the menu opens: Hibernate shows only where it works
+    // (Settings › Power › Sleep modes turns it on).
+    property bool canHibernate: false
     readonly property var actions: [
         { action: "lock", glyph: "🔒", name: "Lock" },
         { action: "logout", glyph: "⇥", name: "Log out" },
         { action: "suspend", glyph: "⏾", name: "Suspend" },
+        { action: "hibernate", glyph: "❄", name: "Hibernate" },
         { action: "reboot", glyph: "↻", name: "Restart" },
         { action: "poweroff", glyph: "⏻", name: "Shut down" }
-    ]
+    ].filter(function (a) { return a.action !== "hibernate" || root.canHibernate; })
 
     // The window stays mapped between uses, so opening it only shows the card: mapping a fresh
     // layer surface made the shell wait 30 to 40 ms on the first frame of every open. Hidden, it
@@ -72,13 +76,13 @@ PanelWindow {
         confirm = P.cancel();
     }
 
-    // Cancel: drop the countdown and go back to the five buttons, keeping keyboard focus.
+    // Cancel: drop the countdown and go back to the buttons, keeping keyboard focus.
     function back() {
         cancelConfirm();
         content.forceActiveFocus();
     }
 
-    // A button: lock, logout and suspend run now; reboot and poweroff start the countdown.
+    // A button: lock, logout, suspend and hibernate run now; reboot and poweroff start the countdown.
     function choose(action) {
         if (Bridge.locked || !root.shown)
             return;
@@ -122,6 +126,11 @@ PanelWindow {
         openedOn = shown ? screenFor(Hyprland.focusedMonitor) : null;
         cancelConfirm();
         if (shown) {
+            Bridge.call("CanHibernate", []).then(function (answer) {
+                root.canHibernate = answer === "yes" || answer === "challenge";
+            }).catch(function () {
+                root.canHibernate = false;
+            });
             now = Date.now();
             confirm = P.startConfirm(Surfaces.powerConfirm, now);
             Qt.callLater(function () {
@@ -193,7 +202,7 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: Theme.gapIn * 2
 
-            // --- the five actions ---
+            // --- the actions ---
             RowLayout {
                 visible: root.confirm === null
                 spacing: Theme.gapIn * 2

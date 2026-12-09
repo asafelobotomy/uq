@@ -184,6 +184,9 @@ pub trait Login1 {
     fn handle_lid_switch_external_power(&self) -> zbus::Result<String>;
     #[zbus(property)]
     fn handle_power_key(&self) -> zbus::Result<String>;
+    fn can_hibernate(&self) -> zbus::Result<String>;
+    fn can_suspend_then_hibernate(&self) -> zbus::Result<String>;
+    fn can_hybrid_sleep(&self) -> zbus::Result<String>;
 }
 
 #[zbus::proxy(

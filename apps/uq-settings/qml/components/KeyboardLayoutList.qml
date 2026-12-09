@@ -1,6 +1,6 @@
 // The keyboard layouts in use, in order (the first is the default), drawn as keycaps: the
 // layout's code large on the cap, its name under it, and Move earlier, Move later and Remove on
-// each. An Add row follows. Layout and variant names are plain text (UqLabel). Without the
+// each, plus Show keys for the preview. An Add row follows. Layout and variant names are plain text (UqLabel). Without the
 // system's layout list, the Add row takes a layout code instead.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -20,6 +20,17 @@ ColumnLayout {
     readonly property alias addButton: addBtn
     readonly property alias layoutPicker: addLayout
     readonly property alias codeField: codeField
+    /// The layout in use whose keys the preview shows (Show keys picks it).
+    property int shownIndex: 0
+    /// What the preview shows: the layout picked in the Add row, else the one in use chosen
+    /// with Show keys, else the standard US layout.
+    readonly property var previewEntry: addLayout.visible && addLayout.currentIndex > 0 ? {
+        layout: xkbLayouts[addLayout.currentIndex - 1][0],
+        variant: addVariant.currentIndex > 0 && chosenVariants.length > 0 ? chosenVariants[addVariant.currentIndex - 1][0] : ""
+    } : (layouts.length > 0 ? layouts[Math.min(shownIndex, layouts.length - 1)] : {
+        layout: "us",
+        variant: ""
+    })
 
     /// The whole new list, after a move.
     signal reordered(var layouts)
@@ -143,6 +154,22 @@ ColumnLayout {
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.text: "Move later"
                         onClicked: list.reordered(list.moved(row.index, row.index + 1))
+                    }
+                    QQC2.ToolButton {
+                        objectName: "showKeys"
+                        text: "Show keys"
+                        icon.name: "input-keyboard"
+                        display: QQC2.AbstractButton.IconOnly
+                        checkable: true
+                        checked: list.shownIndex === row.index && addLayout.currentIndex === 0
+                        Accessible.name: "Show the keys of " + row.name
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.text: "Show keys"
+                        onClicked: {
+                            list.shownIndex = row.index;
+                            addLayout.currentIndex = 0;
+                            checked = Qt.binding(() => list.shownIndex === row.index && addLayout.currentIndex === 0);
+                        }
                     }
                     QQC2.ToolButton {
                         objectName: "remove"

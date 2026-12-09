@@ -1,5 +1,6 @@
 //! What a report leaves out before it is shared: window titles (they can name a bank, a chat or a
-//! document), the home folder, the user and computer names, e-mail, IP and MAC addresses.
+//! document), the home folder, the user and computer names, e-mail, IP and MAC addresses, Wi-Fi
+//! network names and UUIDs (a disk's or a connection's, which can tie a report to a machine).
 //! App classes, workspace numbers and uQ's own paths stay: they are what makes a report useful.
 
 use regex::Regex;
@@ -20,6 +21,22 @@ static IPV4: LazyLock<Regex> = LazyLock::new(|| {
 });
 static IPV6: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\b(?:[0-9a-fA-F]{1,4}:){4,7}[0-9a-fA-F]{1,4}\b").unwrap());
+/// A shortened IPv6 address (`fe80::1c2:3d4`): hex groups on both sides of `::`. Only replaced
+/// when it holds a digit, so a pure-letter `add::feed` stays.
+static IPV6_SHORT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\b[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,5}::[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,5}\b")
+        .unwrap()
+});
+static UUID: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
+        .unwrap()
+});
+/// A Wi-Fi network name: after `ssid`/`essid` (`SSID: Home`, `ssid="Home"`), or NetworkManager's
+/// `access point 'Home'`.
+static SSID: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?i)\b(e?ssid\b\s*[:=]?\s*|access point\s+)("[^"\n]*"|'[^'\n]*'|[^\s,;)]+)"#)
+        .unwrap()
+});
 static MAC: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\b(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\b").unwrap());
 /// Hyprland socket2 events that carry a title (as received, `name>>data`, and as Quickshell
@@ -65,7 +82,7 @@ impl Redactor {
     }
 
     /// `text` with the private parts replaced by `<title>`, `~`, `<user>`, `<host>`, `<email>`,
-    /// `<ip>` and `<mac>`.
+    /// `<ip>`, `<mac>`, `<ssid>` and `<uuid>`.
     pub fn apply(&self, text: &str) -> String {
         let mut s = EVENT_TITLE
             .replace_all(text, |c: &regex::Captures| {
@@ -93,8 +110,22 @@ impl Redactor {
             s = s.replace(h.as_str(), "~");
         }
         s = EMAIL.replace_all(&s, "<email>").into_owned();
+        s = SSID
+            .replace_all(&s, |c: &regex::Captures| format!("{}<ssid>", &c[1]))
+            .into_owned();
+        s = UUID.replace_all(&s, "<uuid>").into_owned();
         s = MAC.replace_all(&s, "<mac>").into_owned();
         s = IPV6.replace_all(&s, "<ip>").into_owned();
+        s = IPV6_SHORT
+            .replace_all(&s, |c: &regex::Captures| {
+                let ip = &c[0];
+                if ip.bytes().any(|b| b.is_ascii_digit()) {
+                    "<ip>".to_string()
+                } else {
+                    ip.to_string()
+                }
+            })
+            .into_owned();
         s = IPV4
             .replace_all(&s, |c: &regex::Captures| {
                 let ip = &c[0];
@@ -130,4 +161,25 @@ fn replace_word(s: &str, word: &str, with: &str) -> String {
         format!("{}{with}{}", &c[1], &c[2])
     })
     .into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wifi_names_uuids_and_short_ipv6_are_taken_out() {
+        let r = Redactor::default();
+        let log = "wlan0: SSID: Casa Rossa\nnm: Activation: (wifi) access point 'Casa Rossa' has security\n\
+            iwd: ssid=\"Flat 4\" connected\nboot: UUID=3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90 mounted\n\
+            route fe80::1c2:3d4ff:fe5e and ::1\nuq_core::diag::add::feed ok";
+        let out = r.apply(log);
+        for leak in ["Casa", "Flat 4", "3f2a9c1e", "fe80"] {
+            assert!(!out.contains(leak), "{leak} leaked:\n{out}");
+        }
+        assert!(out.contains("SSID: <ssid>"), "{out}");
+        assert!(out.contains("access point <ssid>"), "{out}");
+        assert!(out.contains("UUID=<uuid>"), "{out}");
+        assert!(out.contains("uq_core::diag::add::feed ok"), "{out}");
+    }
 }

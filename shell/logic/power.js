@@ -9,7 +9,7 @@
 
 var COUNTDOWN_S = 30;
 // The bridge's Power names (crates/uqctl/src/bridge/power.rs).
-var ACTIONS = ["lock", "logout", "suspend", "reboot", "poweroff"];
+var ACTIONS = ["lock", "logout", "suspend", "hibernate", "reboot", "poweroff"];
 
 var COUNTDOWN_LABEL = { reboot: "Restarting in ", poweroff: "Shutting down in " };
 var NOW_LABEL = { reboot: "Restart now", poweroff: "Shut down now" };

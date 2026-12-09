@@ -50,6 +50,18 @@ Item {
             compare(got, [1]);
         }
 
+        function test_preview_follows_show_keys_and_the_add_row() {
+            const l = createTemporaryObject(comp, root);
+            compare(l.previewEntry.layout, "us");
+            button(l, 1, "showKeys").clicked();
+            compare(l.previewEntry.layout, "de");
+            compare(l.previewEntry.variant, "nodeadkeys");
+            verify(button(l, 1, "showKeys").checked);
+            l.layoutPicker.currentIndex = 1;
+            compare(l.previewEntry.layout, "us");
+            verify(!button(l, 1, "showKeys").checked);
+        }
+
         function test_names_and_default() {
             const l = createTemporaryObject(comp, root);
             compare(l.nameOf({ layout: "de", variant: "nodeadkeys" }), "German – German (no dead keys)");

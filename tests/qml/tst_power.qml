@@ -7,7 +7,7 @@ TestCase {
 
     function test_constants() {
         compare(P.COUNTDOWN_S, 30);
-        compare(P.ACTIONS, ["lock", "logout", "suspend", "reboot", "poweroff"]);
+        compare(P.ACTIONS, ["lock", "logout", "suspend", "hibernate", "reboot", "poweroff"]);
     }
 
     function test_needs_confirm() {

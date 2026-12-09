@@ -154,6 +154,7 @@ async fn handle(s: &Services, call: &str, args: &[Value]) -> Result<Value, Strin
         "AppOwner" => appowner::app_owner(args).await,
         "Uninstall" => appowner::uninstall(args).await,
         "Power" => power::power(args).await,
+        "CanHibernate" => power::can_hibernate(args).await,
         "Lock" => logind::lock(args).await,
         "PlaySound" => match args {
             [Value::String(name)] => {
