@@ -61,6 +61,10 @@ pub struct NotifSettings {
 pub struct PrivacySettings {
     pub public_ip_lookup: bool,
     pub record_launches: bool,
+    /// The bar shows what uses the microphone, a camera or a shared screen.
+    pub indicator: bool,
+    /// The lock screen shows who notified, not what they said.
+    pub lock_hide_content: bool,
 }
 
 impl Default for PrivacySettings {
@@ -68,6 +72,8 @@ impl Default for PrivacySettings {
         Self {
             public_ip_lookup: true,
             record_launches: true,
+            indicator: true,
+            lock_hide_content: true,
         }
     }
 }

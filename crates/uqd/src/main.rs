@@ -125,6 +125,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         tokio::spawn(uqd::crashes::run(notifier, Paths::from_env()));
     }
+    // Which apps have a camera open, for the bar's privacy indicator (camera_use.rs).
+    if !dev {
+        let runtime =
+            std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, Into::into);
+        tokio::spawn(uqd::camera_use::run(runtime));
+    }
     // Dragging files out of browsers and Electron apps needs the Documents portal (portal.rs).
     if !dev {
         tokio::spawn(uqd::portal::check(conn.clone()));

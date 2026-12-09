@@ -2028,6 +2028,7 @@ version = "0.3.87"
 dependencies = [
  "async-trait",
  "futures-util",
+ "inotify",
  "jiff",
  "libc",
  "serde",

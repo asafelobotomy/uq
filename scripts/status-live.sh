@@ -259,6 +259,23 @@ if [ -n "$(at vpnLock)" ]; then
     esc
 fi
 
+# --- the privacy indicator: a camera in use, from uqd's file ---------------------------------------
+[ -n "$(at privacyButton)" ] && check "the privacy indicator shows with nothing in use"
+printf '[{"pid":4242,"app":"zoom"}]' >"$rt/uq-camera.json"
+for _ in $(seq 1 20); do [ -n "$(at privacyButton)" ] && break; sleep 0.2; done
+if [ -n "$(at privacyButton)" ]; then
+    echo "ok: a camera in use lights the privacy indicator"
+    tap privacyButton
+    expect "the privacy indicator opens its list" "closed popup"
+    still 3b-privacy
+    esc
+    printf '[]' >"$rt/uq-camera.json"
+    for _ in $(seq 1 20); do [ -z "$(at privacyButton)" ] && break; sleep 0.2; done
+    [ -z "$(at privacyButton)" ] && echo "ok: the indicator goes when the camera is closed" || check "the privacy indicator stayed after the camera closed"
+else
+    check "the privacy indicator never showed for a camera in use"
+fi
+
 # --- quick settings: every tab's own Settings link, and Restart asks first -----------------------
 ipc open quicksettings >/dev/null; sleep 0.8
 expect "quick settings opens" "quicksettings none"
