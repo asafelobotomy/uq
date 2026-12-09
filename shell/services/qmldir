@@ -7,3 +7,4 @@ singleton CrumbsStatus 1.0 CrumbsStatus.qml
 singleton Recording 1.0 Recording.qml
 singleton PrivacyUse 1.0 PrivacyUse.qml
 BatteryWatch 1.0 BatteryWatch.qml
+singleton UsbGuard 1.0 UsbGuard.qml
