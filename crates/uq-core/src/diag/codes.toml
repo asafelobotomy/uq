@@ -243,6 +243,13 @@ title = "Notifications from Flatpak apps don't show"
 means = "uqd couldn't offer its Notification portal backend, so notifications Flatpak apps send through the portal are lost."
 fix = "Restart uqd with `systemctl --user restart uqd`. If another program holds the name org.freedesktop.impl.portal.desktop.uqd, close it."
 
+[[code]]
+id = "START-010"
+severity = "warn"
+title = "Apps can't keep the screen awake through the portal"
+means = "uqd couldn't offer its Inhibit portal backend, so a video or a call in a Flatpak app doesn't stop the screen dimming, locking or going to sleep."
+fix = "Restart uqd with `systemctl --user restart uqd`. Until then, Stay awake in quick settings keeps the screen on."
+
 # ---- INTEG: other apps' integrations -------------------------------------------------------------
 [[code]]
 id = "INTEG-001"
