@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
+pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 15] = [
     entry(
         "theme",
         "Theme",
