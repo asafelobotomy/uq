@@ -32,6 +32,15 @@ part of **F1**: Settings recreates the Kvantum style after a palette update, so 
 controls follow a theme change without a restart. Still open from those: satty's config (F30).
 Everything else is still open.
 
+Checked again on 2026-12-08 against main at f0aff37:
+
+- **F2, F6, F12** were fixed in #109 (Make GTK, Qt and KDE apps follow the uQ theme). F3 too,
+  except its `settings.ini` part, which isn't worth doing (see F3).
+- **F11** was fixed upstream in noti-fi 0.27.2
+  ([noti-fi#78](https://github.com/asafelobotomy/noti-fi/pull/78)); it was the VM run's N7.
+- **F30, satty half:** obsolete. uQ stopped opening satty in 0.3.9; marking up a screenshot is
+  uQview's Mark up now, which is a uQ app on uQ's theme kit.
+
 ## The short version
 
 - **The shell is in good shape.** It has no QtQuick.Controls widgets, no hex colours and no
@@ -99,7 +108,11 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
 (`crates/uqd/src/service.rs:1251`). Apps get the files only through the "consumer" stubs written by
 `uqctl setup --apps` (`crates/uq-core/src/stub.rs:76-115`).
 
-### F2 (High): app theming is off on a fresh install
+### F2 (High): app theming is off on a fresh install (fixed in #109)
+- **Now:** `packaging/uq-session` runs `uqctl setup --quiet --apps`, `appearance.theme_apps`
+  defaults to on, and Settings › Appearance has a "Theme other apps" switch
+  (`ThemeTab.qml`). With it on, uqd creates the missing per-app files on every theme apply and
+  never replaces one the user wrote (`commit.rs` `theme_apps`).
 - **Where:** `packaging/uq-session:31` runs `uqctl setup --quiet`, without `--apps`.
   `crates/uqctl/src/setup.rs:152-157` only prints "Run `uqctl setup --apps` to opt in". The README
   mentions it at `README.md:42,132`.
@@ -115,7 +128,14 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
   switch with the same effect, which calls the same code through uqd. Keep `install_consumers`'
   never-overwrite rule, and say in the UI which files were left alone.
 
-### F3 (High): GTK 3 apps stay Adwaita Light
+### F3 (High): GTK 3 apps stay Adwaita Light (fixed in #109)
+- **Now:** `adw-gtk-theme` is a dependency, uqd sets `gtk-theme` to `adw-gtk3` or
+  `adw-gtk3-dark` from the variant when it is installed (`system.rs` `gtk_theme`), and
+  `gtk3.css.j2` defines libadwaita's named colours as well as Adwaita's.
+- **Not done, on purpose:** writing `gtk-3.0/settings.ini`. GTK 3 under Wayland reads its theme
+  from GSettings (directly or through the settings portal), which uqd sets; adw-gtk3 takes dark
+  or light from the theme name, not from `gtk-application-prefer-dark-theme`; and a
+  `settings.ini` would apply in every desktop the user runs and is a file people edit by hand.
 - **Where:** `crates/uqd/src/system.rs:37-46` sets `color-scheme` but never `gtk-theme`.
   `templates/gtk3.css.j2:3-13` only redefines Adwaita's public named colours. Live gsettings show
   `gtk-theme='Adwaita'`, and no `~/.config/gtk-3.0/settings.ini` exists.
@@ -131,7 +151,9 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
   `gtk-3.0/settings.ini` with `gtk-application-prefer-dark-theme` for setups that don't read
   gsettings.
 
-### F12 (Medium): Qt apps never get uQ's fonts
+### F12 (Medium): Qt apps never get uQ's fonts (fixed in #109)
+- **Now:** `qt6ct::with_look` keeps `[Fonts] general=` and `fixed=` in step with the theme in a
+  uQ-written qt6ct.conf, and `kdeglobals::with_look` sets KDE's font keys.
 - **Where:** `crates/uq-core/src/stub.rs:92` writes `[Appearance]` only. The theme's fonts go to
   gsettings only (`system.rs:42-45`).
 - **How it shows:** Settings, Dolphin, Kate and the tray menus render in DejaVu LGC Sans 12
@@ -140,7 +162,11 @@ sets the Hyprland cursor, keeps `icon_theme=` in a uQ-written qt6ct.conf
 - **Fix:** keep `[Fonts] general=` and `fixed=` in step in `qt6ct.rs`, in the same place as
   `icon_theme`. qt6ct stores them as QFont strings, e.g. `"Inter,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"`.
 
-### F6 (High): running Qt apps don't follow a theme change
+### F6 (High): running Qt apps don't follow a theme change (fixed in #109)
+- **Now:** every apply rewrites a uQ-written qt6ct.conf with a `[uQ] theme=<id>-<variant>` line,
+  so qt6ct reloads even between themes with the same icons and fonts; kdeglobals is rewritten
+  and uqd sends KDE's change signals (`system.rs` `KDE_CHANGE_SIGNALS`); Settings re-applies its
+  palette on `ThemeChanged`.
 - **Where:** `service.rs:1242` touches qt6ct.conf only through `sync_icon_theme`, which writes only
   when the icon theme differs. qt6ct's platform theme reloads on changes in its own config directory,
   not on changes to `color_scheme_path`'s target. Kvantum reads its kvconfig once. Nothing in
@@ -418,7 +444,7 @@ surface, border, radius and UqText.
 
 | App | How it is styled now | Follows uQ? |
 |---|---|---|
-| **noti-fi** (notification backend) | Its own Quickshell/Kirigami QML. It reads `tokens.json` ("auto"), but the `rules.json` written by `notify takeover` has an explicit `theme`, which wins (VM run N7, `docs/notes/vm-live-check-results.md:284-298`) | **No** (F11) |
+| **noti-fi** (notification backend) | Its own Quickshell/Kirigami QML. It reads `tokens.json` ("auto"), but the `rules.json` written by `notify takeover` has an explicit `theme`, which wins (VM run N7, `docs/notes/vm-live-check-results.md:284-298`) | **No** (F11; yes since noti-fi 0.27.2) |
 | **satty** (Print) | GTK 4 + libadwaita, so `gtk-4.0/gtk.css` colours and portal `color-scheme` | Dark/light yes (needs portal-gtk, F13). New colours only on next launch, which is fine for a short-lived tool. Annotation font and palette are satty's defaults (F30) |
 | **slurp** (fallback area picker) | `-b`/`-c`/`-s`/`-B` from `tokens.json` | Yes (F30, fixed in #334) |
 | **kitty** (SUPER+Return, `base.lua:10`) | `include …/terminal/kitty.conf` from `--apps` | Colours yes, after `--apps`. Running windows keep the old colours (F25). The font isn't set from `fonts.mono` |
@@ -429,7 +455,10 @@ surface, border, radius and UqText.
 | **hyprlock** (recovery bind only) | Its own defaults | No. It is a fallback, so low priority |
 | **Hyprland** | `generated.lua`: borders, rounding, gaps, cursor, group colours, shadow colour | Yes (F29, fixed in #334) |
 
-### F11 (High): noti-fi never shows uQ's colours
+### F11 (High): noti-fi never shows uQ's colours (fixed in noti-fi 0.27.2)
+- **Fixed upstream:** noti-fi 0.19.0 stopped writing the stock colours into `rules.json`, and
+  0.27.2's `notify serve` removes the ones an older takeover wrote, keeping any colour the user
+  chose ([noti-fi#78](https://github.com/asafelobotomy/noti-fi/pull/78)).
 - The cause is upstream: the `theme` block in noti-fi's takeover `rules.json` overrides its own
   tokens.json reading. uQ should ask noti-fi to have `notify takeover` stop writing an explicit
   `theme` (or write `"theme": "auto"`). Until then, uQ's Welcome step could remove that block when
@@ -445,7 +474,9 @@ surface, border, radius and UqText.
   terminals switch themselves on dark/light. GTK: libadwaita picks up dark/light live from the
   portal, but not the new accent and surface colours.
 
-### F30 (Low): satty and slurp (slurp fixed in #334)
+### F30 (Low): satty and slurp (slurp fixed in #334; satty obsolete)
+- **satty:** uQ no longer opens satty (since 0.3.9); screenshots are marked up in uQview, which
+  follows uQ's theme. Nothing to render.
 - `packaging/uq-screenshot:76-79` passes no colours. Render `~/.config/satty/config.toml`
   (`[font] family = fonts.ui`, `[color-palette] palette = [accent, error, success, warning, text]`)
   as another `--apps` consumer. Pass `-b`, `-c`, `-s` and `-B` to slurp, built from the tokens in
