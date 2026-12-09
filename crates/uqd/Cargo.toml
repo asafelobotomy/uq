@@ -18,9 +18,9 @@ serde_json.workspace = true
 jiff.workspace = true
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy", "service"] }
 libc = "0.2"
+futures-util = "0.3.34"
 
 [dev-dependencies]
-futures-util = "0.3.34"
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 toml.workspace = true
