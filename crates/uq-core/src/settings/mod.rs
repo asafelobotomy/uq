@@ -47,7 +47,7 @@ mod groups;
 pub use groups::*;
 
 /// Every key `Settings::apply` accepts; anything else is rejected.
-pub const SETTING_KEYS: [&str; 39] = [
+pub const SETTING_KEYS: [&str; 38] = [
     "pinned",
     "weather_location",
     "idle.dim",
@@ -62,7 +62,6 @@ pub const SETTING_KEYS: [&str; 39] = [
     "privacy.public_ip_lookup",
     "privacy.record_launches",
     "privacy.indicator",
-    "privacy.lock_hide_content",
     "mouse.sensitivity",
     "mouse.accel_profile",
     "mouse.natural_scroll",
@@ -392,7 +391,6 @@ impl Settings {
             "privacy.public_ip_lookup" => next.privacy.public_ip_lookup = as_bool(key, &value)?,
             "privacy.record_launches" => next.privacy.record_launches = as_bool(key, &value)?,
             "privacy.indicator" => next.privacy.indicator = as_bool(key, &value)?,
-            "privacy.lock_hide_content" => next.privacy.lock_hide_content = as_bool(key, &value)?,
             "mouse.sensitivity" => {
                 next.mouse.sensitivity = as_ranged_f64(key, &value, -1.0, 1.0)?;
             }

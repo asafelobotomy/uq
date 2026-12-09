@@ -76,7 +76,6 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("settings", "privacy.public_ip_lookup") => "Public IP lookup",
         ("settings", "privacy.record_launches") => "Remember launched apps",
         ("settings", "privacy.indicator") => "Show what uses the microphone, camera or screen",
-        ("settings", "privacy.lock_hide_content") => "Hide notification text on the lock screen",
         ("settings", "mouse.sensitivity") => "Pointer speed",
         ("settings", "mouse.accel_profile") => "Pointer acceleration",
         ("settings", "mouse.natural_scroll") => "Natural scrolling",

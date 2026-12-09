@@ -221,6 +221,11 @@ async fn every_field_round_trips() {
             json!(true),
         ),
         (
+            setting("privacy.indicator", json!(false)),
+            "/settings/privacy/indicator",
+            json!(false),
+        ),
+        (
             setting("privacy.public_ip_lookup", json!(false)),
             "/settings/privacy/public_ip_lookup",
             json!(false),

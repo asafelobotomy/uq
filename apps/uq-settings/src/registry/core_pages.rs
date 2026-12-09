@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static CORE_PAGES: [PageInfo; 26] = [
+pub(crate) static CORE_PAGES: [PageInfo; 27] = [
     PageInfo {
         id: "appearance",
         name: "Appearance",
@@ -110,6 +110,15 @@ pub(crate) static CORE_PAGES: [PageInfo; 26] = [
         qml: "pages/ShellPage.qml",
         settings: &SHELL_SETTINGS,
         domains: &["shell", "settings"],
+    },
+    PageInfo {
+        id: "privacy",
+        name: "Privacy",
+        icon: "preferences-system-privacy",
+        category: Category::Uq,
+        qml: "pages/PrivacyPage.qml",
+        settings: &PRIVACY_SETTINGS,
+        domains: &[],
     },
     PageInfo {
         id: "profiles",

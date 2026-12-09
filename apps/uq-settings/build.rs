@@ -115,6 +115,7 @@ fn main() {
         QmlFile::from("qml/pages/rules/TemplateDialog.qml"),
         QmlFile::from("qml/pages/rules/WindowRulesTab.qml"),
         QmlFile::from("qml/pages/ShellPage.qml"),
+        QmlFile::from("qml/pages/PrivacyPage.qml"),
         QmlFile::from("qml/pages/shell/WindowsSection.qml"),
         QmlFile::from("qml/pages/StartupPage.qml"),
         QmlFile::from("qml/pages/startup/EnvironmentTab.qml"),
