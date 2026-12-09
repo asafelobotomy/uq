@@ -17,6 +17,8 @@ pub struct PowerState {
     pub on_battery: bool,
     pub lid: bool,
     pub logind: [String; 3],
+    /// logind's `CanHibernate` (and the two modes built on it) answer.
+    pub can_hibernate: String,
 }
 
 #[derive(Debug, Clone)]
@@ -182,6 +184,15 @@ impl LogindIface {
     fn handle_power_key(&self) -> String {
         self.s.lock().unwrap().logind[2].clone()
     }
+    fn can_hibernate(&self) -> String {
+        self.s.lock().unwrap().can_hibernate.clone()
+    }
+    fn can_suspend_then_hibernate(&self) -> String {
+        self.s.lock().unwrap().can_hibernate.clone()
+    }
+    fn can_hybrid_sleep(&self) -> String {
+        self.s.lock().unwrap().can_hibernate.clone()
+    }
 }
 
 pub struct FakePower {
@@ -207,6 +218,7 @@ impl FakePower {
             on_battery: battery,
             lid: battery,
             logind: ["suspend".into(), "suspend".into(), "poweroff".into()],
+            can_hibernate: "na".into(),
         }));
         let bat = Arc::new(Mutex::new(FakeBattery {
             state: 2,

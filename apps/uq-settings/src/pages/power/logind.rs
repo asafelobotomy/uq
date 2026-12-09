@@ -4,8 +4,17 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// The actions uQ offers (the helper accepts exactly these).
-pub const CHOICES: [&str; 5] = ["suspend", "hibernate", "poweroff", "lock", "ignore"];
+/// The actions uQ offers (the helper accepts exactly these). The page offers the ones that need
+/// hibernation only while logind says this computer can do them.
+pub const CHOICES: [&str; 7] = [
+    "suspend",
+    "hibernate",
+    "suspend-then-hibernate",
+    "hybrid-sleep",
+    "poweroff",
+    "lock",
+    "ignore",
+];
 
 /// The three settings, by logind key.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
+import "power"
 
 SettingsPage {
     id: page
@@ -27,9 +28,22 @@ SettingsPage {
     readonly property var actions: snap.actions || ({})
     readonly property var saved: actions.saved || ({})
     readonly property var choices: actions.choices || []
+    readonly property var sleep: snap.sleep || ({})
+    readonly property var can: sleep.can || ({})
+    // The actions offered: those that need hibernation only while logind says they work.
+    readonly property var offered: choices.filter(c => {
+        const key = ({
+                "hibernate": "hibernate",
+                "suspend-then-hibernate": "suspend_then_hibernate",
+                "hybrid-sleep": "hybrid_sleep"
+            })[c];
+        return key === undefined || page.can[key] === "yes" || page.can[key] === "challenge";
+    })
     readonly property var choiceLabels: ({
             "suspend": "Sleep",
             "hibernate": "Hibernate",
+            "suspend-then-hibernate": "Sleep, then hibernate",
+            "hybrid-sleep": "Sleep and save to disk",
             "poweroff": "Shut down",
             "lock": "Lock the screen",
             "ignore": "Do nothing"
@@ -37,6 +51,8 @@ SettingsPage {
     readonly property var choiceIcons: ({
             "suspend": "system-suspend",
             "hibernate": "system-hibernate",
+            "suspend-then-hibernate": "system-suspend-hibernate",
+            "hybrid-sleep": "system-suspend-hibernate",
             "poweroff": "system-shutdown",
             "lock": "system-lock-screen",
             "ignore": "dialog-cancel"
@@ -55,11 +71,11 @@ SettingsPage {
 
     /// The combo's entries: the offered actions, and the saved one when it is something else.
     function actionItems(current) {
-        const out = page.choices.map(c => ({
+        const out = page.offered.map(c => ({
                     text: page.choiceLabels[c] || c,
                     icon: page.choiceIcons[c] || ""
                 }));
-        if (current && page.choices.indexOf(current) < 0)
+        if (current && page.offered.indexOf(current) < 0)
             out.push({
                 text: "Something else (" + current + ")",
                 icon: "dialog-question"
@@ -67,8 +83,8 @@ SettingsPage {
         return out;
     }
     function actionIndex(current) {
-        const i = page.choices.indexOf(current);
-        return i < 0 ? page.choices.length : i;
+        const i = page.offered.indexOf(current);
+        return i < 0 ? page.offered.length : i;
     }
     function saveAction(key, index) {
         const next = {
@@ -76,16 +92,9 @@ SettingsPage {
             lid_on_ac: page.saved.lid_on_ac,
             power_key: page.saved.power_key
         };
-        next[key] = page.choices[index];
+        next[key] = page.offered[index];
         pm.setActions(String(next.lid), String(next.lid_on_ac), String(next.power_key));
     }
-    /// The battery icon for a charge level, charging or not.
-    function batteryIcon(pct, charging) {
-        const step = Math.max(0, Math.min(100, Math.round(pct / 10) * 10));
-        const name = "battery-" + (step < 100 ? (step < 10 ? "00" : "0") : "") + step;
-        return charging ? name + "-charging" : name;
-    }
-
     function refresh() {
         pm.refresh();
     }
@@ -207,108 +216,9 @@ SettingsPage {
             }
         }
 
-        SettingsCard {
-            title: "Battery"
-            iconName: page.battery ? page.batteryIcon(page.battery.percentage, page.battery.state === "Charging") : "battery-missing"
-
-            // The charge, as a gauge with the number in it.
-            RowLayout {
-                objectName: "batteryGauge"
-                visible: page.battery !== null
-                spacing: Kirigami.Units.largeSpacing
-                Layout.fillWidth: true
-                Layout.leftMargin: Kirigami.Units.largeSpacing
-                Layout.rightMargin: Kirigami.Units.largeSpacing
-                Accessible.role: Accessible.ProgressBar
-                Accessible.name: page.battery ? "Battery " + page.battery.percentage + "%, " + String(page.battery.state).toLowerCase() : ""
-
-                RowLayout {
-                    spacing: 0
-                    Layout.fillWidth: true
-                    Rectangle {
-                        id: shell
-                        readonly property real pct: page.battery ? Math.max(0, Math.min(100, Number(page.battery.percentage))) : 0
-                        Layout.fillWidth: true
-                        implicitHeight: Kirigami.Units.gridUnit * 2.5
-                        radius: Kirigami.Units.cornerRadius * 2
-                        color: "transparent"
-                        border.width: Math.max(1, Kirigami.Units.smallSpacing / 2)
-                        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.5)
-
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            anchors.margins: Kirigami.Units.smallSpacing
-                            width: Math.max(0, (parent.width - Kirigami.Units.smallSpacing * 2) * shell.pct / 100)
-                            radius: Kirigami.Units.cornerRadius
-                            color: shell.pct <= 10 ? Kirigami.Theme.negativeTextColor : shell.pct <= 25 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.positiveTextColor
-                            Behavior on width {
-                                NumberAnimation { duration: Kirigami.Units.longDuration }
-                            }
-                        }
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Kirigami.Units.smallSpacing
-                            Kirigami.Icon {
-                                visible: page.battery !== null && page.battery.state === "Charging"
-                                source: "battery-full-charging"
-                                implicitWidth: Kirigami.Units.iconSizes.small
-                                implicitHeight: Kirigami.Units.iconSizes.small
-                                Accessible.ignored: true
-                            }
-                            UqLabel {
-                                objectName: "batteryPercent"
-                                text: page.battery ? page.battery.percentage + "%" : ""
-                                font.bold: true
-                                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3
-                            }
-                        }
-                    }
-                    // The battery's tip.
-                    Rectangle {
-                        implicitWidth: Kirigami.Units.smallSpacing
-                        implicitHeight: shell.implicitHeight / 2.5
-                        radius: Kirigami.Units.cornerRadius / 2
-                        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.5)
-                    }
-                }
-            }
-            SettingRow {
-                settingId: "battery"
-                iconName: page.battery ? "chronometer" : "battery-missing"
-                label: page.battery ? String(page.battery.state) : "No battery found"
-                highlight: App.highlight
-                visible: page.power.available === true
-                Layout.fillWidth: true
-
-                UqLabel {
-                    objectName: "batteryTime"
-                    visible: page.battery !== null && page.battery.time !== ""
-                    text: page.battery ? String(page.battery.time) : ""
-                    opacity: 0.8
-                }
-            }
-            SettingRow {
-                objectName: "batteryHealth"
-                visible: page.battery !== null && page.battery.health !== null
-                iconName: "security-high"
-                label: "Health"
-                help: "How much charge the battery holds now, compared with when it was new."
-                Layout.fillWidth: true
-
-                UqLabel {
-                    text: page.battery && page.battery.health !== null ? page.battery.health + "%" : ""
-                    opacity: 0.8
-                }
-            }
-            ErrorCard {
-                objectName: "upowerMissing"
-                visible: page.loaded && page.power.available === false
-                title: "Not available"
-                detail: String(page.power.text || "")
-                Layout.fillWidth: true
-            }
+        BatteryCard {
+            loaded: page.loaded
+            power: page.power
         }
 
         SettingsCard {
@@ -351,7 +261,7 @@ SettingsPage {
                         Accessible.name: "When the lid is closed"
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 10
                         onActivated: index => {
-                            if (index < page.choices.length)
+                            if (index < page.offered.length)
                                 page.saveAction("lid", index);
                             lidCombo.currentIndex = Qt.binding(() => page.actionIndex(page.saved.lid));
                         }
@@ -373,7 +283,7 @@ SettingsPage {
                         Accessible.name: "When the lid is closed while plugged in"
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 10
                         onActivated: index => {
-                            if (index < page.choices.length)
+                            if (index < page.offered.length)
                                 page.saveAction("lid_on_ac", index);
                             lidAcCombo.currentIndex = Qt.binding(() => page.actionIndex(page.saved.lid_on_ac));
                         }
@@ -394,7 +304,7 @@ SettingsPage {
                         Accessible.name: "When the power button is pressed"
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 10
                         onActivated: index => {
-                            if (index < page.choices.length)
+                            if (index < page.offered.length)
                                 page.saveAction("power_key", index);
                             keyCombo.currentIndex = Qt.binding(() => page.actionIndex(page.saved.power_key));
                         }
@@ -420,6 +330,13 @@ SettingsPage {
                     Layout.fillWidth: true
                 }
             }
+        }
+
+        SleepModesCard {
+            loaded: page.loaded
+            idle: page.idle
+            sleep: page.sleep
+            onTurnOn: pm.hibernateOn()
         }
     }
 }

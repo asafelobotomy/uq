@@ -57,6 +57,7 @@ mod wallpaper_model;
 mod welcome_model;
 mod window;
 mod xkb_lists;
+mod xkb_preview;
 
 use app::Event;
 use session::StartError;

@@ -82,6 +82,11 @@ pub mod qobject {
         /// plain words; "" when there is none. Asks nobody: it checks the gestures read last.
         #[qinvokable]
         fn draft_clash(self: &InputModel, index: i32, json_value: &QString) -> QString;
+
+        /// The keys of a layout and variant for the preview, as JSON (`xkb_preview::keys`).
+        /// Asks nobody: xkbcommon compiles it here.
+        #[qinvokable]
+        fn layout_keys(self: &InputModel, layout: &QString, variant: &QString) -> QString;
     }
 
     impl cxx_qt::Threading for InputModel {}
@@ -249,5 +254,10 @@ impl InputModel {
             _ => String::new(),
         };
         QString::from(&text)
+    }
+
+    fn layout_keys(&self, layout: &QString, variant: &QString) -> QString {
+        let keys = crate::xkb_preview::keys(&layout.to_string(), &variant.to_string());
+        QString::from(&keys.to_string())
     }
 }

@@ -1,6 +1,6 @@
 //! `Power`: the closed set of session power actions (spec §2.8).
 //!
-//! The shell sends one of five action names; each maps to a fixed argv run directly, never
+//! The shell sends one of six action names; each maps to a fixed argv run directly, never
 //! through a shell. Anything else is refused.
 
 use serde_json::Value;
@@ -25,6 +25,7 @@ fn argv_with(action: &str, has_bin: impl Fn(&str) -> bool) -> Result<PowerCmd, S
     match action {
         "lock" => Ok(argv(&["loginctl", "lock-session"])),
         "suspend" => Ok(argv(&["systemctl", "suspend"])),
+        "hibernate" => Ok(argv(&["systemctl", "hibernate"])),
         "reboot" => Ok(argv(&["systemctl", "reboot"])),
         "poweroff" => Ok(argv(&["systemctl", "poweroff"])),
         "logout" if has_bin("hyprshutdown") => Ok(argv(&["hyprshutdown"])),
@@ -82,6 +83,29 @@ pub async fn power(args: &[Value]) -> Result<Value, String> {
     }
 }
 
+/// The bridge's `CanHibernate` call: logind's answer (`yes`, `no`, `na`, `challenge`), so the
+/// power menu offers Hibernate only where it works.
+pub async fn can_hibernate(args: &[Value]) -> Result<Value, String> {
+    if !args.is_empty() {
+        return Err("CanHibernate takes no arguments".into());
+    }
+    let conn = zbus::Connection::system()
+        .await
+        .map_err(|e| e.to_string())?;
+    let reply = conn
+        .call_method(
+            Some("org.freedesktop.login1"),
+            "/org/freedesktop/login1",
+            Some("org.freedesktop.login1.Manager"),
+            "CanHibernate",
+            &(),
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+    let answer: String = reply.body().deserialize().map_err(|e| e.to_string())?;
+    Ok(Value::String(answer))
+}
+
 /// The log-out sound (Settings › Sound › Sounds), given a moment to be heard before the session
 /// ends. Nothing to play, no wait.
 async fn farewell() {
@@ -112,6 +136,10 @@ mod tests {
         assert_eq!(
             argv_with("suspend", none).unwrap(),
             v(&["systemctl", "suspend"])
+        );
+        assert_eq!(
+            argv_with("hibernate", none).unwrap(),
+            v(&["systemctl", "hibernate"])
         );
         assert_eq!(
             argv_with("reboot", none).unwrap(),

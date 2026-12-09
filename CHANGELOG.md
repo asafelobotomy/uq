@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+Ideas from other distributions' latest releases (Linux Mint 27, CachyOS, COSMIC).
+
+### Added
+
+- **Sleep modes in Settings › Power.** A new Sleep modes card says whether this computer can hibernate, and a Turn on… button switches hibernation on through Bindle (`bindle bindo hibernate on`, a swap file as big as memory, after the password). Once it works, Close the lid and Press the power button also offer Hibernate, Sleep then hibernate (hibernates before the battery runs out) and Sleep and save to disk (a power cut loses nothing). From Linux Mint 27's Sleep Modes page.
+- **Hibernate in the power menu** when this computer can hibernate (the shell asks logind each time the menu opens).
+- **See a keyboard layout before you add it.** Settings › Input › Keyboard draws the main keys of the layout picked in the Add row, with the Shift character above each, compiled by xkbcommon as for a real keyboard. Show keys on a layout in use shows that one. From Linux Mint 27's layout viewer.
+
+### Changed
+
+- **Crash reports leave out more.** Before a report is shared, Wi-Fi network names, UUIDs (disks', connections') and shortened IPv6 addresses (`fe80::…`) are replaced too, as CachyOS's bug reports now do.
+
 ## [0.3.87] - 2026-12-09
 
 uQ draws Qt apps with its own style instead of Kvantum, and starts answering desktop portals itself.
