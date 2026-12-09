@@ -497,6 +497,15 @@ impl DesktopIface {
         crate::autostart::shell_ready(&self.desktop, &self.runner);
     }
 
+    /// The apps holding off idle through the Inhibit portal ("" for one outside a sandbox).
+    async fn idle_inhibitors(&self) -> Vec<String> {
+        self.desktop.lock().await.idle_holds.apps()
+    }
+
+    /// `IdleInhibitors` changed; `apps` is the new list.
+    #[zbus(signal)]
+    async fn idle_inhibitors_changed(e: &SignalEmitter<'_>, apps: Vec<String>) -> zbus::Result<()>;
+
     /// The user's themes changed; `ListThemeInfo` has the new list.
     #[zbus(signal)]
     async fn themes_changed(e: &SignalEmitter<'_>) -> zbus::Result<()>;

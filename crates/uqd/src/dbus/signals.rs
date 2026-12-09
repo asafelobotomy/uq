@@ -20,6 +20,7 @@ fn kind(ev: &Event) -> &'static str {
         Event::PickRequested(_) => "PickRequested",
         Event::AutostartChanged => "AutostartChanged",
         Event::ThemesChanged => "ThemesChanged",
+        Event::IdleInhibitorsChanged(_) => "IdleInhibitorsChanged",
     }
 }
 
@@ -69,6 +70,9 @@ pub(super) async fn forward(
             Event::PickRequested(token) => DesktopIface::pick_requested(e, token).await,
             Event::AutostartChanged => DesktopIface::autostart_changed(e).await,
             Event::ThemesChanged => DesktopIface::themes_changed(e).await,
+            Event::IdleInhibitorsChanged(apps) => {
+                DesktopIface::idle_inhibitors_changed(e, apps.clone()).await
+            }
             Event::LaunchCountsChanged(counts) => {
                 DesktopIface::launch_counts_changed(
                     e,

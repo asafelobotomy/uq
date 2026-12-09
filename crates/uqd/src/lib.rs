@@ -12,6 +12,7 @@ mod files;
 mod hotplug;
 pub mod hypr;
 pub mod hypr_events;
+pub mod inhibit;
 mod keybinds;
 mod monitors;
 mod native_defaults;
