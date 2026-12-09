@@ -92,6 +92,6 @@ pkgbase = uq
 	backup = etc/uq/greetd.toml
 	backup = etc/uq/greeter.toml
 	source = uq-0.3.87.tar.gz::https://github.com/asafelobotomy/uq/releases/download/v0.3.87/uq-0.3.87.tar.gz
-	sha256sums = 4de5ddb2c9387451e5d02c9cca02398558182406eb62084da4f458bc571f798d
+	sha256sums = b37fa96cba3ed19d92540993a710c15e5440e70ccb0692a73d3eb5c33825beea
 
 pkgname = uq
