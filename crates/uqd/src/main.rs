@@ -129,8 +129,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !dev {
         tokio::spawn(uqd::portal::check(conn.clone()));
     }
+    // The desktop's look for apps, through the Settings portal (settings_portal.rs).
+    if !dev {
+        uqd::settings_portal::serve(&conn, shared.clone(), "gsettings".into()).await;
+    }
     // Apps asking to start at login or run in the background go through the Background portal,
-    // which xdg-desktop-portal only offers with a backend (background.rs).
+    // which xdg-desktop-portal only offers with a backend (background.rs). Last: it takes the
+    // portal name, and xdg-desktop-portal may call any backend interface once it is taken.
     if !dev {
         let iface = uqd::background::BackgroundIface::new(
             Arc::new(HyprSocket::from_env()),
