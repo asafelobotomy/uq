@@ -207,7 +207,8 @@ pub struct ShellSettings {
     /// Celsius (the default) or Fahrenheit, wherever the shell shows a temperature.
     #[serde(deserialize_with = "lenient_temp_unit")]
     pub temp_unit: TempUnit,
-    /// A desktop id for `Terminal=true` launches; `None` means kyko, else kitty.
+    /// A desktop id for `Terminal=true` launches; `None` means the first installed of
+    /// `terminals::FALLBACKS`.
     #[serde(
         skip_serializing_if = "Option::is_none",
         deserialize_with = "lenient_terminal"

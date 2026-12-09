@@ -1,5 +1,5 @@
 //! Name uQ's terminal in `~/.config/kdeglobals`, so Dolphin's "Open Terminal Here" (F4) and other
-//! KDE apps open kyko (or kitty, where kyko is not installed).
+//! KDE apps open uQ's terminal (the first installed of `terminals::FALLBACKS`).
 //!
 //! KDE apps launch a terminal through KTerminalLauncherJob, which reads
 //! `[General] TerminalApplication` from `kdeglobals` and falls back to Konsole. Outside Plasma
@@ -11,10 +11,6 @@
 use crate::atomic::atomic_write;
 use crate::paths::Paths;
 use std::path::{Path, PathBuf};
-
-/// The terminals KDE apps should open, in the order uQ's terminal shortcut tries them
-/// (`keybinds::defaults::TERMINAL`): the first one installed is named.
-pub const TERMINAL_APPS: [&str; 2] = ["kyko", "kitty"];
 
 const KEY: &str = "TerminalApplication";
 
@@ -169,20 +165,11 @@ pub fn without_chosen_terminal(existing: &str, id: &str) -> Option<String> {
     Some(edit_general(existing, &[KEY, SERVICE_KEY], &[]))
 }
 
-/// Where `bin` is on PATH.
-fn on_path(bin: &str) -> Option<PathBuf> {
-    std::env::var_os("PATH").and_then(|paths| {
-        std::env::split_paths(&paths)
-            .map(|d| d.join(bin))
-            .find(|p| p.is_file())
-    })
-}
-
-/// Add uQ's terminal to `kdeglobals` when it names none and kyko or kitty is installed.
-/// `Ok(true)` when the file changed; a missing file is created.
+/// Add uQ's terminal to `kdeglobals` when it names none and one of uQ's fallback terminals is
+/// installed. `Ok(true)` when the file changed; a missing file is created.
 pub fn ensure_terminal(p: &Paths) -> std::io::Result<bool> {
-    match TERMINAL_APPS.into_iter().find(|t| on_path(t).is_some()) {
-        Some(t) => ensure_terminal_at(&conf_path(p), t),
+    match crate::terminals::first_on_path() {
+        Some(t) => ensure_terminal_at(&conf_path(p), t.bin),
         None => Ok(false),
     }
 }

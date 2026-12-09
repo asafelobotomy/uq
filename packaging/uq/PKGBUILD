@@ -26,7 +26,6 @@ checkdepends=(lua qt6-declarative)
 optdepends=(
   'qt6ct: Qt apps follow the uQ theme where plasma-integration is not installed'
   'kyko: default terminal (SUPER+Return)'
-  'kitty: terminal used where kyko is not installed'
   'bibata-cursor-theme: cursor theme used by every uQ theme'
   'wireplumber: volume keys and the Sound settings page'
   'networkmanager: network status in the shell and the Network settings page'

@@ -1,7 +1,7 @@
 //! `uqctl launch <desktop-id>`: start an app the way the shell does (R21). The app gets its fix
 //! from Apps and scaling, runs in its own scope as Hyprland's child, and the launch is counted.
-//! `uqctl launch --terminal` starts the terminal chosen on Default apps (else kyko, then kitty):
-//! what the Super+Return shortcut runs.
+//! `uqctl launch --terminal` starts the terminal chosen on Default apps (else the first installed
+//! fallback terminal, kyko first): what the Super+Return shortcut runs.
 
 use crate::bridge::defaultapps::terminal_id;
 use crate::bridge::desktop_entry::Dirs;

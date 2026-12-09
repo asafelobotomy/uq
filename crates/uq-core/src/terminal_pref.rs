@@ -8,7 +8,7 @@
 //!   first entry of `~/.config/xdg-terminals.list`.
 //!
 //! A chosen terminal is written into both and replaces what was there. With no choice (uQ's
-//! default: kyko, else kitty) uQ's default terminal is named only where nothing names one, as
+//! default: the first installed of `terminals::FALLBACKS`) uQ's default terminal is named only where nothing names one, as
 //! before; and going back to the default takes out the terminal uQ wrote for the old choice,
 //! leaving one the user set elsewhere alone.
 
@@ -118,12 +118,15 @@ fn edit(path: &Path, edit: impl FnOnce(&str) -> Option<String>) -> io::Result<bo
 
 /// Pass the terminal choice on to KDE and xdg-terminal-exec. `chosen` is `shell.terminal` now,
 /// `previous` what it was before this change (the same as `chosen` when re-applying at login).
-/// `Ok(true)` when a file changed.
+/// `kde_default` is whether uQ may name its default terminal in a `kdeglobals` that names none
+/// ("Theme other apps" on); a chosen terminal is passed on either way. `Ok(true)` when a file
+/// changed.
 pub fn apply(
     p: &Paths,
     dirs: &[PathBuf],
     chosen: Option<&str>,
     previous: Option<&str>,
+    kde_default: bool,
 ) -> io::Result<bool> {
     let kde = kdeglobals::conf_path(p);
     let list = list_path(p);
@@ -141,17 +144,16 @@ pub fn apply(
                 changed |= edit(&kde, |s| kdeglobals::without_chosen_terminal(s, old))?;
                 changed |= edit(&list, |s| list_without(s, old))?;
             }
-            changed |= kdeglobals::ensure_terminal(p)?;
-            let default = kdeglobals::TERMINAL_APPS
-                .into_iter()
-                .map(|t| format!("{t}.desktop"))
-                .find(|id| find(dirs, id).is_some());
-            if let Some(id) = default {
+            if kde_default {
+                changed |= kdeglobals::ensure_terminal(p)?;
+            }
+            let default = crate::terminals::first(|t| find(dirs, t.desktop_id).is_some());
+            if let Some(id) = default.map(|t| t.desktop_id) {
                 changed |= edit(&list, |s| {
                     if s.lines().any(|l| list_entry(l).is_some()) {
                         None
                     } else {
-                        list_with_first(s, &id)
+                        list_with_first(s, id)
                     }
                 })?;
             }

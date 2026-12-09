@@ -1,6 +1,6 @@
 //! `DefaultApps`: the user's terminal, file manager and text editor, for the desktop menu's
-//! Open entries. The terminal is uQ's `shell.terminal` (else kyko, then kitty: the terminals a
-//! launch falls back to); the others are the `inode/directory` and `text/plain` defaults in `mimeapps.list`,
+//! Open entries. The terminal is uQ's `shell.terminal` (else the first installed of
+//! `terminals::FALLBACKS`, as a launch falls back to); the others are the `inode/directory` and `text/plain` defaults in `mimeapps.list`,
 //! the user's file before the system's. Each is `{id, name, icon}`, or null when none is set or
 //! its desktop entry is missing, hidden, not an app, or its `TryExec` isn't installed. Nothing
 //! here launches anything: the shell launches an id through `Launch`.
@@ -11,9 +11,8 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use uq_core::mimeapps;
 use uq_core::settings::valid_pinned_id;
+use uq_core::terminals;
 
-/// The terminals a launch falls back to, in order (launch.rs `fallback_terminal`).
-const FALLBACK_TERMINALS: [&str; 2] = ["org.kyko.Kyko.desktop", "kitty.desktop"];
 const MAX_NAME: usize = 64;
 
 /// `{id, name, icon}` for a launchable desktop entry, else null.
@@ -52,9 +51,9 @@ fn terminal_app(dirs: &Dirs, terminal: Option<&str>) -> Value {
         .map(|t| app(dirs, t))
         .filter(|v| !v.is_null())
         .or_else(|| {
-            FALLBACK_TERMINALS
+            terminals::FALLBACKS
                 .into_iter()
-                .map(|t| app(dirs, t))
+                .map(|t| app(dirs, t.desktop_id))
                 .find(|v| !v.is_null())
         })
         .unwrap_or(Value::Null)
@@ -176,7 +175,7 @@ mod tests {
     }
 
     #[test]
-    fn terminal_falls_back_to_kyko_then_kitty() {
+    fn terminal_falls_back_to_the_first_installed_in_order() {
         let (_t, dirs, list) = setup(
             &[(
                 "kitty.desktop",
@@ -208,6 +207,31 @@ mod tests {
         assert_eq!(
             resolve(&dirs, None, &list, &[])["terminal"]["id"],
             "org.kyko.Kyko.desktop"
+        );
+        let (_t, dirs, list) = setup(
+            &[
+                (
+                    "xterm.desktop",
+                    &format!(
+                        "{APP}Name=XTerm
+Exec=xterm
+"
+                    ),
+                ),
+                (
+                    "foot.desktop",
+                    &format!(
+                        "{APP}Name=Foot
+Exec=foot
+"
+                    ),
+                ),
+            ],
+            "",
+        );
+        assert_eq!(
+            resolve(&dirs, None, &list, &[])["terminal"]["id"],
+            "foot.desktop"
         );
     }
 

@@ -42,6 +42,7 @@ pub mod state;
 pub mod stub;
 pub mod sun;
 pub mod terminal_pref;
+pub mod terminals;
 #[cfg(feature = "test-bus")]
 pub mod test_bus;
 pub mod theme;

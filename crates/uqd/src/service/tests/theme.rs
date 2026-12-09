@@ -180,14 +180,8 @@ async fn apps_files_another_app_rewrote_are_themed_again_unless_switched_off() {
 
 #[tokio::test]
 async fn kde_terminal_is_named_while_hyprland_runs_and_never_replaced() {
-    let installed = |bin: &str| {
-        std::env::var_os("PATH")
-            .is_some_and(|ps| std::env::split_paths(&ps).any(|d| d.join(bin).is_file()))
-    };
-    // kyko where it is installed, else kitty, else nothing.
-    let wanted = uq_core::kdeglobals::TERMINAL_APPS
-        .into_iter()
-        .find(|t| installed(t));
+    // The first installed fallback terminal, else nothing.
+    let wanted = uq_core::terminals::first_on_path().map(|t| t.bin);
     let mut r = rig();
     r.desktop.startup().await;
     let conf = uq_core::kdeglobals::conf_path(r.desktop.paths());
@@ -254,34 +248,44 @@ async fn the_terminal_chosen_in_settings_reaches_kde_and_gtk_apps() {
     let p = r.desktop.paths().clone();
     let apps = p.startup.app_dirs()[0].clone();
     fs::create_dir_all(&apps).unwrap();
+    // Not one of uQ's fallback terminals, so going back to the default takes it out.
     fs::write(
-        apps.join("foot.desktop"),
-        "[Desktop Entry]\nType=Application\nName=Foot\nExec=foot\n",
+        apps.join("org.wezfurlong.wezterm.desktop"),
+        "[Desktop Entry]\nType=Application\nName=WezTerm\nExec=wezterm\n",
     )
     .unwrap();
     let kde = uq_core::kdeglobals::conf_path(&p);
     let list = uq_core::terminal_pref::list_path(&p);
     r.desktop
-        .set_section("shell", r#"{"terminal":"foot.desktop"}"#, Origin::Settings)
+        .set_section(
+            "shell",
+            r#"{"terminal":"org.wezfurlong.wezterm.desktop"}"#,
+            Origin::Settings,
+        )
         .await
         .unwrap();
     let body = fs::read_to_string(&kde).unwrap();
     assert!(
-        body.contains("TerminalService=foot.desktop\nTerminalApplication=foot\n"),
+        body.contains(
+            "TerminalService=org.wezfurlong.wezterm.desktop\nTerminalApplication=wezterm\n"
+        ),
         "{body}"
     );
-    assert_eq!(fs::read_to_string(&list).unwrap(), "foot.desktop\n");
+    assert_eq!(
+        fs::read_to_string(&list).unwrap(),
+        "org.wezfurlong.wezterm.desktop\n"
+    );
 
-    // Back to uQ's default: foot goes from both.
+    // Back to uQ's default: wezterm goes from both.
     r.desktop
         .set_section("shell", r#"{"terminal":null}"#, Origin::Settings)
         .await
         .unwrap();
-    assert!(!fs::read_to_string(&kde).unwrap().contains("foot"));
+    assert!(!fs::read_to_string(&kde).unwrap().contains("wezterm"));
     assert!(
         !fs::read_to_string(&list)
             .unwrap_or_default()
-            .contains("foot")
+            .contains("wezterm")
     );
 }
 

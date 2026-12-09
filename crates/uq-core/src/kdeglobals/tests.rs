@@ -1,16 +1,4 @@
 use super::*;
-use crate::keybinds::defaults::TERMINAL;
-
-#[test]
-fn terminals_are_the_ones_the_shortcut_runs_in_its_order() {
-    let [first, second] = TERMINAL_APPS;
-    assert!(
-        TERMINAL.ends_with(&format!(
-            "'command -v {first} >/dev/null && exec {first}; exec {second}'"
-        )),
-        "{TERMINAL}"
-    );
-}
 
 #[test]
 fn creates_the_group_in_an_empty_file() {
