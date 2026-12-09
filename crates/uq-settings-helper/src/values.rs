@@ -21,15 +21,21 @@ impl std::error::Error for Invalid {}
 pub enum PowerAction {
     Suspend,
     Hibernate,
+    /// Sleep, then hibernate before the battery runs out (systemd picks the moment).
+    SuspendThenHibernate,
+    /// Sleep with the session also saved to disk, so a power cut loses nothing.
+    HybridSleep,
     Poweroff,
     Lock,
     Ignore,
 }
 
 impl PowerAction {
-    pub const ALL: [PowerAction; 5] = [
+    pub const ALL: [PowerAction; 7] = [
         Self::Suspend,
         Self::Hibernate,
+        Self::SuspendThenHibernate,
+        Self::HybridSleep,
         Self::Poweroff,
         Self::Lock,
         Self::Ignore,
@@ -41,7 +47,7 @@ impl PowerAction {
             .find(|a| a.as_str() == s)
             .ok_or_else(|| {
                 Invalid(format!(
-                    "{arg} must be suspend, hibernate, poweroff, lock or ignore"
+                    "{arg} must be suspend, hibernate, suspend-then-hibernate, hybrid-sleep, poweroff, lock or ignore"
                 ))
             })
     }
@@ -50,6 +56,8 @@ impl PowerAction {
         match self {
             Self::Suspend => "suspend",
             Self::Hibernate => "hibernate",
+            Self::SuspendThenHibernate => "suspend-then-hibernate",
+            Self::HybridSleep => "hybrid-sleep",
             Self::Poweroff => "poweroff",
             Self::Lock => "lock",
             Self::Ignore => "ignore",
@@ -189,8 +197,8 @@ mod tests {
             " suspend",
             "suspend ",
             "suspend\n",
-            "suspend-then-hibernate",
-            "hybrid-sleep",
+            "suspend_then_hibernate",
+            "hybrid",
             "reboot",
             "halt",
             "kexec",

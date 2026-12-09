@@ -28,6 +28,7 @@ SettingsTab {
             Layout.fillWidth: true
         }
         KeyboardLayoutList {
+            id: layoutList
             layouts: page.keyboard.layouts || []
             xkbLayouts: page.xkb.layouts || []
             variants: page.xkb.variants || ({})
@@ -41,6 +42,14 @@ SettingsTab {
                 const entry = variant ? { layout: code, variant: variant } : { layout: code };
                 page.setKeyboard("layouts", (page.keyboard.layouts || []).concat([entry]));
             }
+        }
+        // The keys of the layout picked to add, or of one in use (Show keys).
+        KeyboardPreview {
+            title: layoutList.nameOf(layoutList.previewEntry)
+            keysJson: im.layoutKeys(String(layoutList.previewEntry.layout || "us"), String(layoutList.previewEntry.variant || ""))
+            Layout.fillWidth: true
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            Layout.rightMargin: Kirigami.Units.largeSpacing
         }
         OverrideCombo {
             settingId: "layout-switch"

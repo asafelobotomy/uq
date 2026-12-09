@@ -42,6 +42,10 @@ pub mod qobject {
             lid_on_ac: &QString,
             power_key: &QString,
         );
+
+        /// Turn hibernation on through Bindle (asks for the password).
+        #[qinvokable]
+        fn hibernate_on(self: Pin<&mut PowerModel>);
     }
 
     impl cxx_qt::Threading for PowerModel {}
@@ -127,5 +131,9 @@ impl PowerModel {
                 power_key: power_key.to_string(),
             },
         );
+    }
+
+    fn hibernate_on(self: Pin<&mut Self>) {
+        model_core::start(self, Op::HibernateOn);
     }
 }

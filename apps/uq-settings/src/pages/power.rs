@@ -8,6 +8,7 @@
 //! followed does it fall back to reading everything again every [`FALLBACK_POLL`].
 
 pub(crate) mod logind;
+pub(crate) mod sleep;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -49,6 +50,8 @@ pub enum Op {
         lid_on_ac: String,
         power_key: String,
     },
+    /// Turn hibernation on through Bindle (sleep.rs).
+    HibernateOn,
 }
 
 pub struct PowerState {
@@ -57,6 +60,8 @@ pub struct PowerState {
     write: Mutex<()>,
     notice: StdMutex<(u64, String)>,
     poll: Duration,
+    /// The `bindle` that turns hibernation on, when installed.
+    bindle: Option<PathBuf>,
 }
 
 /// "3 h 20 min" for a number of seconds; "" for none.
@@ -97,7 +102,15 @@ impl PowerState {
             write: Mutex::new(()),
             notice: StdMutex::new((0, String::new())),
             poll: FALLBACK_POLL,
+            bindle: super::restore::bindle::find(),
         }
+    }
+
+    /// The same page with another `bindle` (tests).
+    #[cfg(test)]
+    pub fn with_bindle(mut self, bindle: Option<PathBuf>) -> Self {
+        self.bindle = bindle;
+        self
     }
 
     /// The same page with another fallback poll interval (tests).
@@ -336,6 +349,13 @@ impl PageLogic for PowerState {
                 }
                 Ok(())
             }
+            Op::HibernateOn => match sleep::turn_on(self.bindle.clone()).await {
+                Ok(said) => {
+                    self.notice(&said);
+                    Ok(())
+                }
+                Err(why) => Err(failure(&why)),
+            },
         }
     }
 
@@ -355,6 +375,7 @@ impl PageLogic for PowerState {
                 "pending": pending,
                 "choices": CHOICES,
             },
+            "sleep": sleep::snapshot(&self.system, &self.root, self.bindle.as_deref()).await,
             "notice": {"seq": seq, "text": text},
         }))
     }

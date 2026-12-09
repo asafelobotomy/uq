@@ -114,7 +114,7 @@ async fn refused_and_odd_actions() {
     let out = run(&page, actions("lock", "lock", "lock")).await;
     assert_eq!(out.error, None);
     assert_eq!(out.state["actions"]["saved"]["lid"], "suspend");
-    let out = run(&page, actions("suspend-then-hibernate", "lock", "lock")).await;
+    let out = run(&page, actions("hybrid", "lock", "lock")).await;
     assert!(out.error.unwrap().contains("Choose an action for each"));
 }
 
@@ -241,4 +241,48 @@ async fn without_the_system_bus_the_page_polls() {
             .expect("the fallback poll reads again");
     }
     watcher.abort();
+}
+
+#[tokio::test]
+async fn sleep_modes_follow_logind_and_hibernate_actions_save() {
+    let (_rig, p, h, page) = setup(true, true, true).await;
+    let out = run(&page, Op::Refresh).await;
+    assert_eq!(out.state["sleep"]["can"]["hibernate"], "na");
+    p.state.lock().unwrap().can_hibernate = "yes".into();
+    let out = run(
+        &page,
+        actions("suspend-then-hibernate", "hybrid-sleep", "poweroff"),
+    )
+    .await;
+    assert_eq!(out.error, None);
+    assert_eq!(out.state["sleep"]["can"]["suspend_then_hibernate"], "yes");
+    let saved = h.read("etc/systemd/logind.conf.d/50-uq.conf").unwrap();
+    assert!(
+        saved.contains("HandleLidSwitch=suspend-then-hibernate"),
+        "{saved}"
+    );
+    assert!(
+        saved.contains("HandleLidSwitchExternalPower=hybrid-sleep"),
+        "{saved}"
+    );
+}
+
+#[tokio::test]
+async fn hibernate_on_runs_bindle_and_reports() {
+    use std::os::unix::fs::PermissionsExt;
+    let (_rig, _p, h, page) = setup(true, true, true).await;
+    let none = PowerState::with(_rig.system(), h.root.path().to_path_buf()).with_bindle(None);
+    let out = run(&none, Op::HibernateOn).await;
+    assert!(out.error.unwrap().contains("Bindle isn't installed"));
+    assert_eq!(out.state["sleep"]["bindle"], false);
+
+    let dir = tempfile::tempdir().unwrap();
+    let bindle = dir.path().join("bindle");
+    std::fs::write(&bindle, "#!/bin/sh\necho 'Hibernation is on.'\n").unwrap();
+    std::fs::set_permissions(&bindle, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let page = page.with_bindle(Some(bindle));
+    let out = run(&page, Op::HibernateOn).await;
+    assert_eq!(out.error, None);
+    assert_eq!(out.state["sleep"]["bindle"], true);
+    assert_eq!(out.state["notice"]["text"], "Hibernation is on.");
 }

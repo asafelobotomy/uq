@@ -224,7 +224,7 @@ first, keeping the original rollback point.
 - **`uq-settings-helper`** is a Rust daemon, D-Bus-activated on the system bus as
   `org.uq.SettingsHelper1`. It exposes exactly one method:
   - `SetLogindPowerActions(s lid, s lid_on_ac, s power_key)`. Each argument must be one of
-    `suspend`, `hibernate`, `poweroff`, `lock`, `ignore`. It requires polkit
+    `suspend`, `hibernate`, `suspend-then-hibernate`, `hybrid-sleep`, `poweroff`, `lock`, `ignore`. It requires polkit
     `org.uq.settings.power` (`auth_admin_keep`).
 
   Auto-login is set by the Phase 5 greeter's own mechanism, not by this helper.

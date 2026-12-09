@@ -32,7 +32,7 @@ pub(crate) static COMPAT_SETTINGS: [SearchEntry; 7] = [
     ),
 ];
 
-pub(crate) static POWER_SETTINGS: [SearchEntry; 5] = [
+pub(crate) static POWER_SETTINGS: [SearchEntry; 6] = [
     entry(
         "power-mode",
         "Power mode",
@@ -63,6 +63,18 @@ pub(crate) static POWER_SETTINGS: [SearchEntry; 5] = [
         "power-key-action",
         "When the power button is pressed",
         &["power button", "shut down", "sleep", "key"],
+    ),
+    entry(
+        "sleep-modes",
+        "Hibernation and sleep modes",
+        &[
+            "hibernate",
+            "hibernation",
+            "hybrid sleep",
+            "suspend then hibernate",
+            "swap",
+            "sleep modes",
+        ],
     ),
 ];
 
