@@ -117,7 +117,13 @@ mod tests {
 
     #[test]
     fn odd_codes_are_refused() {
-        for (l, v) in [("", ""), ("US", ""), ("us;rm", ""), ("us", "a b"), ("us", "../x")] {
+        for (l, v) in [
+            ("", ""),
+            ("US", ""),
+            ("us;rm", ""),
+            ("us", "a b"),
+            ("us", "../x"),
+        ] {
             assert!(keys(l, v).get("error").is_some(), "{l:?} {v:?}");
         }
         assert!(keys("no-such-layout", "").get("error").is_some());
