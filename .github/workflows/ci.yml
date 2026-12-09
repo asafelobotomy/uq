@@ -6,6 +6,8 @@ on:
     branches: ['**']
   pull_request:
   workflow_call:
+  # release.yml's checksum PR: its branch is pushed with GITHUB_TOKEN, which starts no workflows.
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -70,14 +70,21 @@ the checksum must come from the published asset.
    sha256sum uq-X.Y.Z.tar.gz
    ```
 
-3. In `packaging/uq/PKGBUILD`, set `sha256sums=('<that sum>')`, then regenerate `.SRCINFO`:
+3. Merge the PR "packaging: uq X.Y.Z checksum". For a stable release, `release.yml`'s
+   `checksum` job opens it once the release is published: `scripts/release-checksum.sh pr X.Y.Z`
+   downloads the asset, checks it against its `.sha256`, and sets `sha256sums` in
+   `packaging/uq/PKGBUILD` and `.SRCINFO` on `main`, so `packaging/` mirrors the AUR. CI runs
+   on it through `workflow_dispatch` (a branch pushed with `GITHUB_TOKEN` starts no workflows).
+   The job needs the repository setting "Allow GitHub Actions to create and approve pull
+   requests"; without it the branch `packaging/uq-X.Y.Z-checksum` is pushed and the run warns
+   with a link to open the PR by hand. Nothing is opened when `main` already has the checksum or
+   has moved on to another version. By hand:
 
    ```bash
-   cd packaging/uq && makepkg --printsrcinfo > .SRCINFO
+   scripts/release-checksum.sh set X.Y.Z <that sum>
    ```
 
-   (The workflow run's summary and its `aur` artifact have both files ready.) Commit this to
-   `main` so `packaging/` mirrors the AUR.
+   (The workflow run's summary and its `aur` artifact have both files ready.)
 4. Copy `PKGBUILD`, `.SRCINFO` and `uq.install` into your clones of the AUR repositories and push:
 
    ```bash

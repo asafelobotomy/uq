@@ -4,6 +4,8 @@ name: Release
 # builds the source tarball and both packages from it, and publishes a GitHub Release with the
 # CHANGELOG section as notes. Nothing is pushed to the AUR: the build job prints (and uploads as
 # the `aur` artifact) the PKGBUILD and .SRCINFO a maintainer pushes by hand (docs/releasing.md).
+# For a stable release, the `checksum` job then opens the PR "packaging: uq X.Y.Z checksum" that
+# puts the published asset's checksum into main's packaging/uq.
 #
 # Checksums: GitHub's /archive/refs/tags/... tarballs are generated on demand and are not
 # guaranteed byte-identical to `git archive` (or to themselves over time). So the AUR PKGBUILD's
@@ -202,6 +204,28 @@ jobs:
             --title "uQ $VERSION" --notes-file release/notes.md "${flags[@]}" \
             "release/dist/uq-$VERSION.tar.gz" "release/dist/uq-$VERSION.tar.gz.sha256" \
             release/dist/*.pkg.tar.zst
+
+  # packaging/ mirrors the AUR: main's packaging/uq gets the published asset's checksum through a
+  # PR (scripts/release-checksum.sh). Release candidates are not on the AUR.
+  checksum:
+    needs: [build, release]
+    if: needs.build.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # push the branch
+      pull-requests: write # open the PR
+      actions: write # start CI on it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Open the checksum PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: scripts/release-checksum.sh pr "$VERSION"
 
   # uq-bin: the same package prebuilt, for the AUR (docs/aur-bin.md); skipped for release candidates.
   bin:
