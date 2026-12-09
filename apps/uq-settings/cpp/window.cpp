@@ -1,10 +1,10 @@
 #include "uq-settings/cpp/window.h"
 #include "uq-settings/src/window.cxx.h"
+#include "uqkdetheme.h"
 #include "uqwheel.h"
 
-#include <KColorScheme>
-#include <KSharedConfig>
 #include <QApplication>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFont>
@@ -90,19 +90,44 @@ void fallbackIconTheme()
     }
 }
 
+QString schemeCopyPrefix()
+{
+    return QStringLiteral("uq-settings-uq-%1-").arg(QCoreApplication::applicationPid());
+}
+
+// KDE caches a colour scheme by its path and never notices the file changed, so Kirigami gets
+// each theme as a copy under a new name. The previous copy is removed; the last one on quit.
+QString freshSchemeCopy(const QString &colors)
+{
+    static int serial = 0;
+    static QString copy;
+    const QString tmp = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    const QString fresh =
+        tmp + QLatin1Char('/') + schemeCopyPrefix() + QString::number(++serial) + QStringLiteral(".colors");
+    const bool copied = QFile::copy(colors, fresh);
+    if (!copy.isEmpty())
+        QFile::remove(copy);
+    if (serial == 1) {
+        QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [] {
+            if (!copy.isEmpty())
+                QFile::remove(copy);
+        });
+    }
+    copy = copied ? fresh : QString();
+    return copied ? fresh : colors;
+}
+
 } // namespace
 
 void uqs_apply_look(const UqsLook &look)
 {
     // Kirigami's colours come from KColorScheme, which reads the scheme named by this property
-    // (else kdeglobals, which outside Plasma means Breeze Light). The file keeps its path across
-    // theme changes, so re-read it before the palette change makes Kirigami fetch the colours.
+    // (else kdeglobals, which outside Plasma means Breeze Light). Set it before the palette
+    // change, which is what makes Kirigami fetch the colours again.
     const QString colors = toQString(look.colors);
     if (!colors.isEmpty() && QFile::exists(colors)) {
-        qApp->setProperty("KDE_COLOR_SCHEME_PATH", colors);
-        KSharedConfigPtr config = KSharedConfig::openConfig(colors);
-        config->reparseConfiguration();
-        QApplication::setPalette(KColorScheme::createApplicationPalette(config));
+        qApp->setProperty("KDE_COLOR_SCHEME_PATH", freshSchemeCopy(colors));
+        QApplication::setPalette(uqtheme::paletteFromColors(colors, QApplication::palette()));
     }
 
     const QString icons = toQString(look.icon_theme);

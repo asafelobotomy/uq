@@ -32,6 +32,11 @@ part of **F1**: Settings recreates the Kvantum style after a palette update, so 
 controls follow a theme change without a restart. Still open from those: satty's config (F30).
 Everything else is still open.
 
+Since then, Settings builds its palette from `kde/uq.colors` with uq-theme's `paletteFromColors`
+instead of KF6's KColorScheme, and gives Kirigami a fresh copy of the scheme on each change (F1's
+`KDE_COLOR_SCHEME_PATH` route, without linking KF6). `tests/shell/settings_pages_load.sh` checks
+that the pages are drawn with the scheme's colours.
+
 Checked again on 2026-12-08 against main at f0aff37:
 
 - **F2, F6, F12** were fixed in #109 (Make GTK, Qt and KDE apps follow the uQ theme). F3 too,
