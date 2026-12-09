@@ -24,6 +24,16 @@ os.execute = function(cmd)
   end
   return true, "exit", 0
 end
+-- base.lua probes for installed packages (`have_file`): answer as on a system with none of them,
+-- so the calls it makes don't depend on the machine running the tests.
+local real_open = io.open
+io.open = function(path, ...)
+  local p = tostring(path)
+  if p:match("^/usr/") or p:match("^/etc/") then
+    return nil, p .. ": No such file or directory", 2
+  end
+  return real_open(path, ...)
+end
 -- What each returned proxy stands for, e.g. `hl.dsp.global(uq:lookseedo)`, and every hl.bind
 -- call as {key, dsp, opts}.
 local desc = setmetatable({}, { __mode = "k" })

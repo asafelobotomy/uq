@@ -109,13 +109,12 @@ fn gtk_theme_installed(name: &str) -> bool {
 #[derive(Debug, Clone)]
 pub struct GSettings {
     binary: PathBuf,
+    gtk_theme_installed: fn(&str) -> bool,
 }
 
 impl Default for GSettings {
     fn default() -> Self {
-        GSettings {
-            binary: PathBuf::from("gsettings"),
-        }
+        GSettings::with_binary("gsettings")
     }
 }
 
@@ -123,6 +122,7 @@ impl GSettings {
     pub fn with_binary(binary: impl Into<PathBuf>) -> Self {
         GSettings {
             binary: binary.into(),
+            gtk_theme_installed,
         }
     }
 }
@@ -130,7 +130,7 @@ impl GSettings {
 impl SystemSettings for GSettings {
     fn apply(&self, theme: &Theme) -> std::io::Result<()> {
         let mut commands = gsettings_commands(theme);
-        if let Some(name) = gtk_theme(theme.variant, gtk_theme_installed) {
+        if let Some(name) = gtk_theme(theme.variant, self.gtk_theme_installed) {
             commands.push([IFACE.to_string(), "gtk-theme".to_string(), name.to_string()]);
         }
         for [schema, key, value] in commands {
@@ -339,13 +339,33 @@ mod tests {
             &format!("#!/bin/sh\necho \"$@\" >> {}\n", log.display()),
         );
         let t = theme("dracula", Variant::Dark);
-        crate::test_util::retry_busy(|| GSettings::with_binary(&bin).apply(&t)).unwrap();
+        let without = GSettings {
+            gtk_theme_installed: |_| false,
+            ..GSettings::with_binary(&bin)
+        };
+        crate::test_util::retry_busy(|| without.apply(&t)).unwrap();
         let lines = std::fs::read_to_string(&log).unwrap();
-        assert_eq!(lines.lines().count(), 6);
+        assert_eq!(lines.lines().count(), 6, "{lines}");
         assert!(
             lines
                 .lines()
                 .any(|l| l == "set org.gnome.desktop.interface color-scheme prefer-dark"),
+            "{lines}"
+        );
+        assert!(!lines.contains("gtk-theme"), "{lines}");
+
+        std::fs::remove_file(&log).unwrap();
+        let with = GSettings {
+            gtk_theme_installed: |n| n == "adw-gtk3-dark",
+            ..GSettings::with_binary(&bin)
+        };
+        crate::test_util::retry_busy(|| with.apply(&t)).unwrap();
+        let lines = std::fs::read_to_string(&log).unwrap();
+        assert_eq!(lines.lines().count(), 7, "{lines}");
+        assert!(
+            lines
+                .lines()
+                .any(|l| l == "set org.gnome.desktop.interface gtk-theme adw-gtk3-dark"),
             "{lines}"
         );
     }

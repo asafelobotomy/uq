@@ -205,21 +205,14 @@ pub fn add_screenshots_place(p: &Paths) -> io::Result<bool> {
     Ok(changed)
 }
 
-/// Whether Konsole is installed (on PATH).
-pub fn konsole_installed() -> bool {
-    std::env::var_os("PATH")
-        .is_some_and(|paths| std::env::split_paths(&paths).any(|d| d.join("konsole").is_file()))
-}
-
 /// Every step above. `Ok(true)` when any file changed. `kdeglobals` is false when app theming
 /// is switched off in Settings: then `kdeglobals` is the user's alone, and the Terminal panel
 /// step is skipped.
 pub fn apply(p: &Paths, kdeglobals: bool) -> io::Result<bool> {
     let menu = crate::servicemenus::hide_plasma_only(p)?;
-    let panel = kdeglobals && sync_terminal_panel(p, konsole_installed())?;
+    let panel = kdeglobals && sync_terminal_panel(p, p.startup.installed("konsole"))?;
     let place = add_screenshots_place(p)?;
-    let defaults =
-        crate::dolphin_defaults::apply_once(p, crate::dolphin_defaults::dolphin_installed())?;
+    let defaults = crate::dolphin_defaults::apply_once(p, p.startup.installed("dolphin"))?;
     let places = crate::dolphin_places::add_once(p)?;
     Ok(menu || panel || place || defaults || places)
 }

@@ -59,6 +59,8 @@ pub struct StartupPaths {
     pub runtime_dir: Option<PathBuf>,
     /// `$HOME`: an autostart entry's working directory when it names none.
     pub home: PathBuf,
+    /// `$PATH`: where uQ looks for programs it adapts to (Konsole, Dolphin, a terminal).
+    pub bin_dirs: Vec<PathBuf>,
 }
 
 impl StartupPaths {
@@ -87,6 +89,9 @@ impl StartupPaths {
             data_dirs: list("XDG_DATA_DIRS", "/usr/local/share:/usr/share"),
             runtime_dir: abs("XDG_RUNTIME_DIR"),
             home,
+            bin_dirs: get("PATH")
+                .map(|p| std::env::split_paths(&p).collect())
+                .unwrap_or_default(),
         }
     }
 
@@ -99,7 +104,13 @@ impl StartupPaths {
             data_dirs: vec![root.join("share-dirs")],
             runtime_dir: Some(root.join("run")),
             home: root.join("home"),
+            bin_dirs: vec![root.join("bin")],
         }
+    }
+
+    /// Whether `bin` is a file in one of [`Self::bin_dirs`].
+    pub fn installed(&self, bin: &str) -> bool {
+        self.bin_dirs.iter().any(|d| d.join(bin).is_file())
     }
 
     /// The user's autostart folder.
@@ -280,7 +291,8 @@ mod tests {
         all.extend(&s.config_dirs);
         all.extend(&s.data_dirs);
         all.extend(&s.runtime_dir);
-        assert_eq!(all.len(), 6);
+        all.extend(&s.bin_dirs);
+        assert_eq!(all.len(), 7);
         for path in all {
             assert!(path.starts_with(root), "{path:?}");
         }
@@ -335,5 +347,25 @@ mod tests {
         assert_eq!(d.config_dirs, [PathBuf::from("/etc/xdg")]);
         assert_eq!(d.data_home, PathBuf::from("/home/u/.local/share"));
         assert_eq!(d.runtime_dir, None);
+        assert!(d.bin_dirs.is_empty());
+    }
+
+    #[test]
+    fn installed_looks_in_the_bin_dirs_only() {
+        let t = tempfile::tempdir().unwrap();
+        let s = StartupPaths::under(t.path());
+        assert!(!s.installed("sh"), "the host's PATH doesn't count");
+        std::fs::create_dir_all(&s.bin_dirs[0]).unwrap();
+        std::fs::write(s.bin_dirs[0].join("konsole"), "").unwrap();
+        assert!(s.installed("konsole"));
+        let p = Paths::from_vars(|k| match k {
+            "HOME" => Some("/home/u".into()),
+            "PATH" => Some("/usr/local/bin:/usr/bin".into()),
+            _ => None,
+        });
+        assert_eq!(
+            p.startup.bin_dirs,
+            [PathBuf::from("/usr/local/bin"), PathBuf::from("/usr/bin")]
+        );
     }
 }
