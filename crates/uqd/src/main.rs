@@ -82,6 +82,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 tracing::warn!("[HYPR-005] updating hyprland.lua to the current uQ stub: {e}")
             }
         }
+        uqd::portal_routing::run(
+            &uqd::portal_routing::Where::new(&Paths::from_env().startup),
+            &std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default(),
+        );
     }
     let mut desktop = Desktop::new(
         Paths::from_env(),

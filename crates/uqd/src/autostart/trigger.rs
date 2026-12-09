@@ -50,7 +50,7 @@ async fn run(desktop: SharedDesktop, runner: SharedRunner) {
         let desktops = std::env::var("XDG_CURRENT_DESKTOP")
             .ok()
             .filter(|v| !v.is_empty())
-            .unwrap_or_else(|| "Hyprland".into());
+            .unwrap_or_else(|| "uQ:Hyprland".into());
         (
             crate::native_defaults::Where::new(&d.paths.startup, state_dir, &desktops),
             crate::one_keyring::Where::new(&d.paths.startup.config_home, state_dir),

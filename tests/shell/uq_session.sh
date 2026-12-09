@@ -109,5 +109,19 @@ case "$out" in "uq-session: starts the uQ desktop"*) ;; *) echo "FAIL: --help sa
 env -i HOME="$home" PATH="$tmp/min" CALLS="$tmp/calls" "$tmp/min/bash" "$script" --from-a-login-manager
 grep -q '^Hyprland ' "$tmp/calls" || { echo "FAIL: an unknown argument kept the session from starting"; fail=1; }
 
+# 9. The compositor runs with uQ first in XDG_CURRENT_DESKTOP (xdg-desktop-portal reads
+#    uq-portals.conf first); a value that lists uQ already is kept.
+printf '#!/bin/sh\necho "desktop=$XDG_CURRENT_DESKTOP" >> "$CALLS"\n' > "$tmp/bin/start-hyprland"
+: > "$tmp/calls"
+run
+grep -qx 'desktop=uQ:Hyprland' "$tmp/calls" || { echo "FAIL: XDG_CURRENT_DESKTOP unset: $(cat "$tmp/calls")"; fail=1; }
+: > "$tmp/calls"
+run XDG_CURRENT_DESKTOP=Hyprland
+grep -qx 'desktop=uQ:Hyprland' "$tmp/calls" || { echo "FAIL: Hyprland alone kept: $(cat "$tmp/calls")"; fail=1; }
+: > "$tmp/calls"
+run XDG_CURRENT_DESKTOP=uQ:Hyprland:wlroots
+grep -qx 'desktop=uQ:Hyprland:wlroots' "$tmp/calls" || { echo "FAIL: a list with uQ was changed: $(cat "$tmp/calls")"; fail=1; }
+grep -qx 'DesktopNames=uQ;Hyprland' "$root/packaging/uq.desktop" || { echo "FAIL: uq.desktop's DesktopNames"; fail=1; }
+
 [ "$fail" = 0 ] && echo "uq_session ok"
 exit "$fail"

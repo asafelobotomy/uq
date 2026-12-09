@@ -19,6 +19,7 @@ mod one_keyring;
 mod outputs;
 pub mod pick;
 pub mod portal;
+pub mod portal_routing;
 pub mod power;
 mod profiles;
 mod reset;
