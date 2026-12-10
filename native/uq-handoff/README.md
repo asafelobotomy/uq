@@ -19,7 +19,8 @@ The rules every app keeps:
 
 - oysterAV only looks. Nothing is moved or deleted unless the person picks Quarantine, which
   goes to oysterAV too (`oyst-cli quarantine add`).
-- Busy (exit 3): ask again every `OYST_BUSY_DELAY` (10 s), `OYST_BUSY_TRIES` (30) times.
+- Busy (exit 3): ask again every `OYST_BUSY_DELAY` (5 s), `OYST_BUSY_TRIES` (60) times, as oysterAV's contract says.
+- Only exit 0 with `clean: true` and no pack errors is clean. Exit 1 is a threat even when none is named; exit 5 means ClamAV is missing; anything else could not check, never clean.
 - hauler exit 2 (or no hauler, or one too old for `fetch`): download it yourself. Exit 3:
   someone removed it in hauler, so treat it as cancelled and don't download it yourself.
 

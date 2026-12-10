@@ -13,12 +13,15 @@ namespace uqhandoff {
 
 inline constexpr auto kOystCli = "/usr/bin/oyst-cli";
 inline constexpr auto kOystPackage = "oysterav";
+// Exit codes (oysterAV's docs/cli/gui-contract.md).
 inline constexpr int kOystClean = 0;
 inline constexpr int kOystThreats = 1;
+inline constexpr int kOystError = 2;
 inline constexpr int kOystBusy = 3;
+inline constexpr int kOystNoPack = 5; // the required pack (ClamAV) is missing
 // oysterAV runs one job at a time: when busy, ask again this often, this many times (5 min).
-inline constexpr int kOystBusyDelayMs = 10000;
-inline constexpr int kOystBusyTries = 30;
+inline constexpr int kOystBusyDelayMs = 5000;
+inline constexpr int kOystBusyTries = 60;
 // What the person is told when oysterAV isn't installed.
 QString oystMissing();
 
@@ -38,7 +41,9 @@ struct ScanAnswer {
     QString threatNames() const;
 };
 
-// Reads a finished `oyst-cli scan --ndjson` run (exitCode -1: it crashed or never ran).
+// Reads a finished `oyst-cli scan --ndjson` run (exitCode -1: it crashed or never ran). Only exit
+// 0 with clean: true is clean; exit 1 is threats even when none is named; anything else could
+// not check. The reason shown is the first stderr line, else the first pack error.
 ScanAnswer readScan(int exitCode, const QByteArray &out, const QByteArray &err);
 // The percent of a progress line, 0 to 100, or -1.
 double scanPercent(const QByteArray &line);

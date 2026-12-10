@@ -31,6 +31,12 @@ private slots:
         QCOMPARE(readScan(2, {}, "\n  boom \n").reason, QStringLiteral("boom"));
         QCOMPARE(readScan(-1, {}, {}).reason, QStringLiteral("oysterAV gave no result"));
         QVERIFY(oystMissing().contains(QLatin1String(kOystPackage)));
+        QVERIFY(readScan(5, {}, {}).reason.contains(QLatin1String("ClamAV")));
+        QCOMPARE(readScan(2, pack, "no database\n").reason, QStringLiteral("no database"));
+        const QByteArray half = R"({"event":"result","clean":true,"findings":[],"pack_errors":[{"error":"yara skipped"}]})";
+        QCOMPARE(readScan(0, half, {}).reason, QStringLiteral("yara skipped"));
+        QCOMPARE(readScan(1, R"({"event":"result","clean":false,"findings":[]})", {}).threatNames(),
+                 QStringLiteral("unknown threat"));
     }
     void percent()
     {

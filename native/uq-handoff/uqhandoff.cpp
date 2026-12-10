@@ -43,11 +43,13 @@ ScanAnswer failed(const QString &why)
 
 ScanAnswer readScan(int exitCode, const QByteArray &out, const QByteArray &err)
 {
+    ScanAnswer a;
     if (exitCode == kOystBusy) {
-        ScanAnswer a;
         a.kind = ScanAnswer::Busy;
         return a;
     }
+    if (exitCode == kOystNoPack)
+        return failed(QStringLiteral("oysterAV has no ClamAV yet (its required pack is missing)"));
     QJsonObject result;
     bool found = false;
     for (const QByteArray &line : out.split('\n')) {
@@ -57,30 +59,30 @@ ScanAnswer readScan(int exitCode, const QByteArray &out, const QByteArray &err)
             found = true;
         }
     }
-    if (!found) {
-        for (const QByteArray &line : err.split('\n'))
-            if (!line.trimmed().isEmpty())
-                return failed(QString::fromUtf8(line));
-        return failed(QStringLiteral("oysterAV gave no result"));
-    }
-    ScanAnswer a;
     for (const QJsonValue &v : result.value(QLatin1String("findings")).toArray()) {
         const QJsonObject f = v.toObject();
         a.findings.append({f.value(QLatin1String("path")).toString(),
                            f.value(QLatin1String("threat_name")).toString(QStringLiteral("unknown threat"))});
     }
+    if (exitCode == kOystThreats && a.findings.isEmpty())
+        a.findings.append({QString(), QStringLiteral("unknown threat")});
     if (!a.findings.isEmpty()) {
         a.kind = ScanAnswer::Threats;
         return a;
     }
     const QJsonArray problems = result.value(QLatin1String("pack_errors")).toArray();
-    if (!problems.isEmpty() && problems.first().toObject().contains(QLatin1String("error")))
-        return failed(problems.first().toObject().value(QLatin1String("error")).toString());
-    if (result.value(QLatin1String("clean")).toBool() && exitCode == kOystClean) {
+    const QString packError = problems.isEmpty() ? QString()
+                                                 : problems.first().toObject().value(QLatin1String("error")).toString();
+    if (problems.isEmpty() && exitCode == kOystClean && result.value(QLatin1String("clean")).toBool()) {
         a.kind = ScanAnswer::Clean;
         return a;
     }
-    return failed(QStringLiteral("oysterAV could not finish the scan"));
+    for (const QByteArray &line : err.split('\n'))
+        if (!line.trimmed().isEmpty())
+            return failed(QString::fromUtf8(line));
+    if (!packError.isEmpty())
+        return failed(packError);
+    return failed(found ? QStringLiteral("oysterAV could not finish the scan") : QStringLiteral("oysterAV gave no result"));
 }
 
 double scanPercent(const QByteArray &line)
