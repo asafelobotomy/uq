@@ -148,7 +148,8 @@ open_with fox
 send "mod shift down" "key F10" "mod shift up" "sleep 900"; drain; still 3-keyboard-menu
 # Open, New Window, New Private Window, (rule), Add to favourites.
 send "key Down" "key Down" "key Down" "sleep 200" "key Return" "sleep 1500"; drain
-pins=$(grep -rh '^pinned' "$tmp/state" "$tmp/config" 2>/dev/null | head -n1)
+# uqd's own state file: the restore point it keeps for a new version holds an older pinned line.
+pins=$(grep -h '^pinned' "$tmp/state/uq/state.toml" 2>/dev/null | head -n1)
 echo "saved: $pins"
 echo "$pins" | grep -q '"fox"' || check "Add to favourites did not save fox ($pins)"
 ipc close >/dev/null; sleep 0.5
