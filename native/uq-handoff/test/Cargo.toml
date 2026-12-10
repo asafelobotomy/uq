@@ -1,0 +1,15 @@
+# Runs the uq-handoff tests: cargo test --manifest-path native/uq-handoff/test/Cargo.toml
+[package]
+name = "uq-handoff-test"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[lib]
+name = "uq_handoff"
+path = "../uq_handoff.rs"
+
+[dependencies]
+serde_json = "1"

@@ -1,0 +1,42 @@
+# uq-qml
+
+The controls every native Qt Quick app of uQ (uQword, uQ Tasks, uQbit, uQexec, reelo, uQview,
+bindaru, Bindle) drew for itself, kept once. Before this kit there were ten copies of the menu
+row in nine versions, so a menu or a button looked a little different in each app.
+
+| File | What it is |
+|---|---|
+| `UqMenuItem.qml` | a `Menu` or drop-down row with uQ's one look for a choice (`UqPick`): `current` (default: a checked entry) is solid, the row under the pointer or the keyboard is seen through. `keys: "Ctrl+S"` shows a shortcut on the right; a submenu shows `›` |
+| `UqCombo.qml` | a `ComboBox` whose list rows are `UqMenuItem`s |
+| `IconButton.qml` | a round, flat icon button with a tooltip: `iconName`, `tip`, `tint`, `size`, `active` |
+| `PillButton.qml` | a text button: `primary` fills it with the accent, `danger` with the error colour; optional `iconName` |
+| `ThemedSwitch.qml` | a `Switch` in the theme's colours |
+| `Toast.qml` | `toast.show(text)`: a message at the bottom that fades by itself; a failure ("Couldn't …", "… failed", "…: error") gets a Copy button and stays longer |
+
+They need, in the same QML module (no `import` of the app's module is needed or wanted):
+`Theme.qml` (a singleton over `UqThemeBase`, from uq-consts), `UqPick.qml` (uq-consts) and, for
+`Toast`, `UqCopy.qml` (uq-copy). Put them in the same folder as `Theme.qml` too: QML looks up an
+unimported type only in the file's own folder, so a kit file in `qml/` with `Theme.qml` one level
+up fails with "UqPick is not a type" (cxx-qt apps such as bindaru and uQview keep these at the
+crate root).
+
+Icons (`IconButton`, `PillButton`) are `<iconDir><iconName>.svg`. `iconDir` defaults to the
+`icons/` folder beside the QML files' folder (`qrc:/qt/qml/<Module>/icons/` when the QML sits in
+`qml/`); set it where an app keeps them elsewhere.
+
+Pin the copies in `uq/native.toml`:
+
+```toml
+[uq-qml]
+version = "1.0.0"
+files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/IconButton.qml", "qml/PillButton.qml", "qml/ThemedSwitch.qml", "qml/Toast.qml"]
+```
+
+Vendor only the files the app uses. Change them only here: bump the version, run
+`native/gen-check.sh`, then `scripts/check-uq-native.sh --sync UQ_DIR` in each app.
+
+## Tests
+
+```sh
+QT_QPA_PLATFORM=offscreen qmltestrunner -input native/uq-qml/test/qml
+```
