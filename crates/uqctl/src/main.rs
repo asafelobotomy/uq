@@ -4,6 +4,7 @@ mod bridge;
 mod brightness_cmd;
 mod clip_cmd;
 mod diag_cmd;
+mod dupes_cmd;
 mod greeter_cmd;
 mod integrations;
 mod keys_cmd;
@@ -144,6 +145,7 @@ async fn main() -> ExitCode {
         Cmd::Log(a) => return diag_cmd::log(a),
         Cmd::Explain { code } => return diag_cmd::explain(code),
         Cmd::Crashes { cmd } => return diag_cmd::crashes(cmd),
+        Cmd::Duplicates { json, all } => return dupes_cmd::run(json, all),
         Cmd::Report {
             crash,
             stdout,

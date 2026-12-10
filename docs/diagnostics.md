@@ -111,6 +111,33 @@ uqctl report --stdout | wl-copy     # straight to the clipboard
 uqctl crashes dismiss <id>          # hide it from Settings › Problems (files stay)
 ```
 
+### Apps installed more than once
+
+`uq_core::dupe_apps` finds apps installed from two or more stacks: pacman (the repos and the AUR
+count as one, since pacman keeps those from clashing), Flatpak (system and user), Snap and
+AppImages (launchers in `~/.local/share/applications` that start one, and files in
+`~/Applications`, `~/AppImages`, `~/Apps`, `~/.local/bin`, `~/bin`). Copies are matched on their
+name, the last part of their id, their window class and their program, cut to letters and
+digits; common words (`desktop`, `app`, `gui`…) never match. Only files are read, plus
+`pacman -Qmq` for which packages came from the AUR. Flathub's "verified" mark comes from the
+catalogue Flatpak keeps (`appstream/flathub/*/active/appstream.xml`).
+
+The copy to keep scores: newest version 3 (when versions differ); Arch's repos 3, a verified
+Flathub app 3, another Flathub app 2, another Flatpak remote, the Snap Store or the AUR 1, an
+AppImage 0; a sandbox 1; one of uQ's own apps as a package 4. Ties go to the repos, then
+Flatpak, the AUR, Snap, AppImage.
+
+uqd looks 90 seconds after login and after every change to the application folders, and
+announces each new group once (`~/.local/state/uq/duplicate-apps.json` keeps what was announced
+and what the person set aside with **Keep all**). Settings › Problems lists the groups; Remove…
+hands a package to bindaru, uninstalls a Flatpak (`flatpak uninstall`, data kept), or moves an
+AppImage and its launchers to the Trash. Snaps need root, so the page shows the command.
+
+```sh
+uqctl duplicates          # each app, the copy to keep and why
+uqctl duplicates --json   # the same for scripts; --all includes the ones kept on purpose
+```
+
 ### The report
 
 One Markdown file, made to be pasted into an issue or handed to someone helping:

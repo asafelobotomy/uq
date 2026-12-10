@@ -7,6 +7,7 @@ pub mod compositor;
 mod config_recover;
 pub mod crashes;
 pub mod dbus;
+pub mod dupe_apps;
 mod files;
 mod hotplug;
 pub mod hypr;
