@@ -110,6 +110,15 @@ pub(crate) enum Cmd {
         #[command(subcommand)]
         cmd: Option<diag_cmd::CrashesCmd>,
     },
+    /// Apps installed more than once, from different stacks (the repos or the AUR, Flatpak, Snap,
+    /// AppImages), each with the copy worth keeping and why. Groups set aside in Settings ›
+    /// Problems are left out unless `--all`.
+    Duplicates {
+        #[arg(long)]
+        json: bool,
+        #[arg(long)]
+        all: bool,
+    },
     /// Make a report to paste into an issue, about a crash (`--crash latest`, or an id from
     /// `uqctl crashes`) or about now. Prints where it was saved. Window titles, names and
     /// addresses are taken out unless `--no-redact`.

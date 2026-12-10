@@ -1,6 +1,6 @@
 // Problems: what went wrong lately, in plain words. Crashes first, each with Copy report (the
 // report, with window titles and names taken out, ready to paste into an issue), Open and
-// Dismiss; then one card per warning or error uQ logged in the chosen time, with what it means,
+// Dismiss; then apps installed more than once (DuplicateAppsCard); then one card per warning or error uQ logged in the chosen time, with what it means,
 // what to do and how often it happened. Messages, file names and app names come from logs and
 // other programs, so every one is shown through UqLabel (plain text). docs/diagnostics.md.
 import QtQuick
@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
+import "problems"
 
 SettingsPage {
     id: page
@@ -223,6 +224,14 @@ SettingsPage {
                     }
                 }
             }
+        }
+
+        DuplicateAppsCard {
+            loaded: page.loaded
+            busy: pm.busy
+            dupes: page.snap.duplicates || ({})
+            onSetAside: (sig, on) => pm.ignoreDupe(sig, on)
+            onRemove: (sig, id) => pm.removeCopy(sig, id)
         }
 
         SettingsCard {

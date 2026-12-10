@@ -19,7 +19,7 @@ pub mod qobject {
     unsafe extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// `{hours, crashes, problems, errors, other, notice}` (see `pages::problems::state`).
+        /// `{hours, crashes, problems, errors, other, duplicates, notice}` (see `pages::problems::state`).
         #[qproperty(QString, state_json)]
         /// The message of the last failed request, "" when there is none.
         #[qproperty(QString, error)]
@@ -44,6 +44,14 @@ pub mod qobject {
         /// Look back this many hours.
         #[qinvokable]
         fn set_hours(self: Pin<&mut ProblemsModel>, hours: i32);
+
+        /// Set a group of duplicate apps aside (`on`), or bring every one back (`sig` "").
+        #[qinvokable]
+        fn ignore_dupe(self: Pin<&mut ProblemsModel>, sig: &QString, on: bool);
+
+        /// Remove copy `id` of the duplicate apps group `sig`.
+        #[qinvokable]
+        fn remove_copy(self: Pin<&mut ProblemsModel>, sig: &QString, id: &QString);
     }
 
     impl cxx_qt::Threading for ProblemsModel {}
@@ -121,6 +129,26 @@ impl ProblemsModel {
 
     fn dismiss(self: Pin<&mut Self>, id: &QString) {
         model_core::start(self, Op::Dismiss { id: id.to_string() });
+    }
+
+    fn ignore_dupe(self: Pin<&mut Self>, sig: &QString, on: bool) {
+        model_core::start(
+            self,
+            Op::IgnoreDupe {
+                sig: sig.to_string(),
+                on,
+            },
+        );
+    }
+
+    fn remove_copy(self: Pin<&mut Self>, sig: &QString, id: &QString) {
+        model_core::start(
+            self,
+            Op::RemoveCopy {
+                sig: sig.to_string(),
+                id: id.to_string(),
+            },
+        );
     }
 
     fn set_hours(self: Pin<&mut Self>, hours: i32) {

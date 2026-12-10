@@ -554,3 +554,11 @@ severity = "warn"
 title = "A sound couldn't be played"
 means = "uQ found the sound to play but couldn't start a player for it, so the event was silent."
 fix = "Make sure PipeWire's pw-play (the pipewire package) or PulseAudio's paplay is installed, and that sound works in Settings › Sound."
+
+# ---- DUPE: apps installed more than once ---------------------------------------------------------
+[[code]]
+id = "DUPE-001"
+severity = "warn"
+title = "Duplicate apps couldn't be remembered"
+means = "uQ found apps installed more than once but couldn't save which ones it already told you about, so it may tell you again after the next login."
+fix = "Check that ~/.local/state/uq is writable and the disk isn't full."

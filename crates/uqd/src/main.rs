@@ -125,6 +125,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         tokio::spawn(uqd::crashes::run(notifier, Paths::from_env()));
     }
+    // Apps installed more than once, from different stacks (dupe_apps.rs).
+    if !dev {
+        let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(SessionNotifier::new(conn.clone()));
+        tokio::spawn(uqd::dupe_apps::run(notifier, Paths::from_env()));
+    }
     // Which apps have a camera open, for the bar's privacy indicator (camera_use.rs).
     if !dev {
         let runtime =

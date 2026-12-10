@@ -882,7 +882,9 @@ do about it. **Settings › Problems** lists what went wrong in the last hour, d
 words, and every crash of the shell, the lock screen, uQ's programs and apps built on uQ. A crash
 also shows a notification. Each crash has **Copy report**: a Markdown report with the versions,
 the screens, the problems logged before it and the crashed part's last lines, with window titles,
-names and addresses taken out, ready to paste into an issue.
+names and addresses taken out, ready to paste into an issue. It also lists apps installed more
+than once (say from the AUR and as a Flatpak), with the copy worth keeping and why, and removes
+the others for you.
 
 In a terminal:
 

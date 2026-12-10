@@ -49,7 +49,12 @@ fn setup() -> (tempfile::TempDir, ProblemsState) {
     )
     .unwrap();
     let s = ProblemsState::with(dirs, Paths::under(root.path()), Registry::builtin().clone())
-        .with_io(copy_ok, open_ok, no_journal);
+        .with_io(copy_ok, open_ok, no_journal)
+        .with_dupes(dupes::Dupes::with(
+            root.path().join("state"),
+            uq_core::dupe_apps::Sources::default,
+            dupes::remove_copy,
+        ));
     (root, s)
 }
 
@@ -66,6 +71,7 @@ async fn crashes_and_grouped_problems_are_shown() {
     assert_eq!(v["problems"][0]["title"], "Talking to Hyprland failed");
     assert_eq!(v["errors"], 1);
     assert_eq!(v["other"], 1);
+    assert_eq!(v["duplicates"]["groups"], serde_json::json!([]));
 }
 
 #[tokio::test]
