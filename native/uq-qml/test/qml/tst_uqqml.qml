@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtTest
 
 Item {
+    id: root
     width: 400
     height: 300
 
@@ -21,7 +22,8 @@ Item {
     PillButton { id: danger; y: 140; text: "Delete"; primary: true; danger: true }
     PillButton { id: quiet; y: 180; text: "Cancel" }
     ThemedSwitch { id: sw; y: 220; text: "On" }
-    Toast { id: toast }
+    // In an app the toast sits on the window's overlay; a test view has none (Qt 6.12).
+    Toast { id: toast; parent: root }
 
     TestCase {
         name: "UqQml"
