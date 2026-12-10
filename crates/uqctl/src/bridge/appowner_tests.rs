@@ -164,9 +164,14 @@ async fn args_are_checked() {
 #[test]
 fn an_app_in_one_of_uqs_boxes_is_removed_through_bindaru() {
     let d = dir("box");
-    let exec = "Exec=/usr/bin/distrobox-enter  -n uq-ubuntu  --   /usr/bin/google-chrome-stable  %U\n";
+    let exec =
+        "Exec=/usr/bin/distrobox-enter  -n uq-ubuntu  --   /usr/bin/google-chrome-stable  %U\n";
     let text = format!("[Desktop Entry]\nType=Application\nName=Google Chrome\n{exec}");
-    fs::write(d.join("home/applications/uq-ubuntu-google-chrome.desktop"), &text).unwrap();
+    fs::write(
+        d.join("home/applications/uq-ubuntu-google-chrome.desktop"),
+        &text,
+    )
+    .unwrap();
     // A box the user made themselves, and a look-alike name in the system folder: not ours.
     fs::write(
         d.join("home/applications/mybox-gimp.desktop"),
@@ -190,5 +195,8 @@ fn an_app_in_one_of_uqs_boxes_is_removed_through_bindaru() {
     );
     assert!(wait);
     assert_eq!(owner_of(&dirs(&d), "mybox-gimp", None, &none), Owner::None);
-    assert_eq!(owner_of(&dirs(&d), "uq-ubuntu-fake", None, &none), Owner::None);
+    assert_eq!(
+        owner_of(&dirs(&d), "uq-ubuntu-fake", None, &none),
+        Owner::None
+    );
 }
