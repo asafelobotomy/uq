@@ -43,6 +43,9 @@ TestCase {
         compare(kinds(fp), ["open", "separator", "uninstall"]);
         compare(fp[2].flatpak, true);
         compare(fp[2].text, "Uninstall…");
+        // An app in one of uQ's boxes asks first too, like a Flatpak.
+        var box = C.rows("x", [], [], [], false, { kind: "container", name: "uq-ubuntu-x.desktop", removable: true });
+        compare(box[2].flatpak, true);
     }
 
     function test_desktop_actions_are_checked() {

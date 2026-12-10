@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Uninstall… for apps from other distros.** An app that bindaru 0.1.24 installed from a .deb or .rpm in uQ's container (`uq-ubuntu`, `uq-fedora`) now has Uninstall… in the app menu's right-click menu. uQ asks first, then bindaru removes the app, its menu entries and, with its last app, the container (`bindaru box remove --entry`). `uqctl` AppOwner reports these as kind `container`.
+
 ## [0.3.89] - 2026-12-09
 
 Privacy: see what is using the microphone, cameras and the screen, and decide which USB devices work.

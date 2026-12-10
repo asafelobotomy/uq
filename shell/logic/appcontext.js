@@ -60,7 +60,7 @@ function rows(appId, desktop, integrations, pinned, loaded, owner) {
     if (loaded && Dock.togglePin(_list(pinned).slice(), appId, true) !== null)
         more.push({ kind: "favourite", text: fav ? "Remove from favourites" : "Add to favourites", on: fav });
     if (owner && owner.removable === true)
-        more.push({ kind: "uninstall", text: "Uninstall…", flatpak: owner.kind === "flatpak" });
+        more.push({ kind: "uninstall", text: "Uninstall…", flatpak: owner.kind === "flatpak" || owner.kind === "container" });
     if (more.length > 0)
         out.push({ kind: "separator", text: "" });
     return out.concat(more);

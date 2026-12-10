@@ -160,3 +160,35 @@ async fn args_are_checked() {
         .unwrap();
     assert_eq!(r["kind"], "none");
 }
+
+#[test]
+fn an_app_in_one_of_uqs_boxes_is_removed_through_bindaru() {
+    let d = dir("box");
+    let exec = "Exec=/usr/bin/distrobox-enter  -n uq-ubuntu  --   /usr/bin/google-chrome-stable  %U\n";
+    let text = format!("[Desktop Entry]\nType=Application\nName=Google Chrome\n{exec}");
+    fs::write(d.join("home/applications/uq-ubuntu-google-chrome.desktop"), &text).unwrap();
+    // A box the user made themselves, and a look-alike name in the system folder: not ours.
+    fs::write(
+        d.join("home/applications/mybox-gimp.desktop"),
+        entry("").replace("Exec=app", "Exec=distrobox-enter -n mybox -- gimp"),
+    )
+    .unwrap();
+    fs::write(d.join("sys/uq-ubuntu-fake.desktop"), &text).unwrap();
+    let none = |_: &Path| None;
+    let owner = owner_of(&dirs(&d), "uq-ubuntu-google-chrome", None, &none);
+    assert_eq!(
+        owner,
+        Owner::Container {
+            entry: "uq-ubuntu-google-chrome.desktop".into()
+        }
+    );
+    assert_eq!(owner.to_json()["kind"], "container");
+    let (argv, wait) = uninstall_argv(&owner).unwrap();
+    assert_eq!(
+        argv.join(" "),
+        "bindaru box remove --entry uq-ubuntu-google-chrome.desktop"
+    );
+    assert!(wait);
+    assert_eq!(owner_of(&dirs(&d), "mybox-gimp", None, &none), Owner::None);
+    assert_eq!(owner_of(&dirs(&d), "uq-ubuntu-fake", None, &none), Owner::None);
+}
