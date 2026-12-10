@@ -15,6 +15,7 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 | [`uq-wheel`](uq-wheel/) | 1.0.0 | the mouse wheel only scrolls: it never changes a combo box, slider, spin box or tab it passes over (Qt Quick, Qt Widgets, Python) |
 | [`uq-copy`](uq-copy/) | 1.0.0 | "Copy to clipboard" beside every error, problem code or id: `UqCopy.qml` and `UqErrorLine.qml` (Qt Quick), `UqCopyAction.qml` (a Kirigami message's action), `uq_copy.py` (GTK 4, Qt Widgets) |
 | [`uq-qml`](uq-qml/) | 1.0.0 | the controls every native Qt Quick app drew for itself: `UqMenuItem` (a menu or drop-down row with a choice's look), `UqCombo`, `IconButton`, `PillButton`, `ThemedSwitch`, `Toast`, built on `Theme` (a `UqThemeBase`), `UqPick` and `UqCopy` |
+| [`uq-handoff`](uq-handoff/) | 1.0.0 | handing a virus check to oysterAV and a download to hauler: the paths, exit codes, busy wait and how the answer reads (Rust, C++) |
 | [`../web/uq-tokens`](../web/uq-tokens/) | 1.1.0 | `tokens.json` as CSS custom properties for web front ends, and a choice's colours (`--uq-select-fill`, `--uq-hover-fill` and their frames) |
 | [`uq-pagetest`](../templates/settings-page-tests/) | 1.0.0 | what a Settings page is tested against: stand-ins for `org.uq.settings`, a fake `ctx`, and loaders for `logic.js` and `page.toml` in Node |
 

@@ -1,0 +1,12 @@
+# The C++ half of uq-handoff: cmake -S native/uq-handoff/test -B build && ctest --test-dir build
+cmake_minimum_required(VERSION 3.21)
+project(uqhandoff_test LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 REQUIRED COMPONENTS Core Test)
+enable_testing()
+add_executable(tst_uqhandoff tst_uqhandoff.cpp ../uqhandoff.cpp ../uqhandoff.h)
+target_include_directories(tst_uqhandoff PRIVATE ..)
+target_compile_options(tst_uqhandoff PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(tst_uqhandoff PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME uqhandoff COMMAND tst_uqhandoff)

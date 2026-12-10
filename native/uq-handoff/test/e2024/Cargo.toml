@@ -1,0 +1,16 @@
+# uq_handoff.rs on edition 2024, for clippy: apps on either edition vendor it.
+#   cargo clippy --manifest-path native/uq-handoff/test/e2024/Cargo.toml -- -D warnings
+[package]
+name = "uq-handoff-e2024"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+name = "uq_handoff"
+path = "../../uq_handoff.rs"
+
+[dependencies]
+serde_json = "1"

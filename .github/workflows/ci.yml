@@ -112,6 +112,15 @@ jobs:
         run: |
           QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-copy/test/qml
           QT_QPA_PLATFORM=offscreen python3 native/uq-copy/test/test_uq_copy.py
+      - name: uq-handoff (oysterAV and hauler hand-offs)
+        run: |
+          cargo test --manifest-path native/uq-handoff/test/Cargo.toml --locked
+          cargo clippy --manifest-path native/uq-handoff/test/Cargo.toml --locked --all-targets -- -D warnings
+          cargo clippy --manifest-path native/uq-handoff/test/e2024/Cargo.toml --locked --all-targets -- -D warnings
+          rustfmt --check --edition 2024 native/uq-handoff/uq_handoff.rs
+          cmake -S native/uq-handoff/test -B /tmp/uqhandoff-build
+          cmake --build /tmp/uqhandoff-build
+          ctest --test-dir /tmp/uqhandoff-build --output-on-failure
       - name: uq-qml (shared controls for native apps)
         run: QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-qml/test/qml
       - name: check-uq-theme.sh is up to date
