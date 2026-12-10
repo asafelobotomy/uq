@@ -75,12 +75,13 @@ fn clip(s: &str) -> String {
 /// with `clean: true` is clean; exit 1 is threats even when none is named; anything else could
 /// not check, never clean. The reason shown is the first stderr line, else the first pack error.
 pub fn read_scan(code: Option<i32>, stdout: &str, stderr: &str) -> ScanAnswer {
+    let first_err = stderr.lines().find(|l| !l.trim().is_empty());
     match code {
         Some(OYST_BUSY) => return ScanAnswer::Busy,
         Some(OYST_NO_PACK) => {
-            return ScanAnswer::Failed(
-                "oysterAV has no ClamAV yet (its required pack is missing)".into(),
-            );
+            let why =
+                first_err.unwrap_or("oysterAV has no ClamAV yet (its required pack is missing)");
+            return ScanAnswer::Failed(clip(why));
         }
         _ => {}
     }
@@ -127,7 +128,7 @@ pub fn read_scan(code: Option<i32>, stdout: &str, stderr: &str) -> ScanAnswer {
     {
         return ScanAnswer::Clean;
     }
-    let why = stderr.lines().find(|l| !l.trim().is_empty()).or(pack_error);
+    let why = first_err.or(pack_error);
     match (why, result.is_null()) {
         (Some(w), _) => ScanAnswer::Failed(clip(w)),
         (None, true) => ScanAnswer::Failed("oysterAV gave no result".into()),

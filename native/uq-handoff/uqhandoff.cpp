@@ -48,8 +48,14 @@ ScanAnswer readScan(int exitCode, const QByteArray &out, const QByteArray &err)
         a.kind = ScanAnswer::Busy;
         return a;
     }
+    QString firstErr;
+    for (const QByteArray &line : err.split('\n'))
+        if (!line.trimmed().isEmpty()) {
+            firstErr = QString::fromUtf8(line);
+            break;
+        }
     if (exitCode == kOystNoPack)
-        return failed(QStringLiteral("oysterAV has no ClamAV yet (its required pack is missing)"));
+        return failed(firstErr.isEmpty() ? QStringLiteral("oysterAV has no ClamAV yet (its required pack is missing)") : firstErr);
     QJsonObject result;
     bool found = false;
     for (const QByteArray &line : out.split('\n')) {
@@ -77,9 +83,8 @@ ScanAnswer readScan(int exitCode, const QByteArray &out, const QByteArray &err)
         a.kind = ScanAnswer::Clean;
         return a;
     }
-    for (const QByteArray &line : err.split('\n'))
-        if (!line.trimmed().isEmpty())
-            return failed(QString::fromUtf8(line));
+    if (!firstErr.isEmpty())
+        return failed(firstErr);
     if (!packError.isEmpty())
         return failed(packError);
     return failed(found ? QStringLiteral("oysterAV could not finish the scan") : QStringLiteral("oysterAV gave no result"));

@@ -29,6 +29,7 @@ fn busy_errors_and_silence() {
     assert_eq!(read_scan(None, "", ""), ScanAnswer::Failed("oysterAV gave no result".into()));
     assert_eq!(ScanAnswer::Clean.threat_names(), "");
     assert!(matches!(read_scan(Some(5), "", ""), ScanAnswer::Failed(w) if w.contains("ClamAV")));
+    assert_eq!(read_scan(Some(5), "", "no pack\n"), ScanAnswer::Failed("no pack".into()));
     // The first stderr line wins over a pack error.
     assert_eq!(read_scan(Some(2), pack, "no database\n"), ScanAnswer::Failed("no database".into()));
     // A clean result with a pack error is not clean.
