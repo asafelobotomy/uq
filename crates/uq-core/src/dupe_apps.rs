@@ -13,6 +13,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 pub mod collect;
+pub mod container;
 pub mod keys;
 pub mod pick;
 pub mod version;
@@ -28,6 +29,9 @@ pub enum Stack {
     Flatpak,
     Snap,
     AppImage,
+    /// An app exported from a Distrobox container (bindaru's `uq-ubuntu` / `uq-fedora` boxes
+    /// for .deb and .rpm apps).
+    Container,
 }
 
 impl Stack {
@@ -38,6 +42,7 @@ impl Stack {
             Stack::Flatpak => 1,
             Stack::Snap => 2,
             Stack::AppImage => 3,
+            Stack::Container => 4,
         }
     }
 
@@ -49,6 +54,7 @@ impl Stack {
             Stack::Flatpak => "Flatpak",
             Stack::Snap => "Snap",
             Stack::AppImage => "AppImage",
+            Stack::Container => "app in a container",
         }
     }
 }
@@ -57,7 +63,7 @@ impl Stack {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Install {
     pub stack: Stack,
-    /// The package name, Flatpak app id, snap name or AppImage path.
+    /// The package name, Flatpak app id, snap name, AppImage path or a container app's launcher.
     pub id: String,
     pub name: String,
     /// As the stack writes it; "" when unknown.
@@ -65,7 +71,7 @@ pub struct Install {
     /// The launcher's desktop id, without `.desktop`; "" for a bare AppImage.
     pub desktop_id: String,
     pub icon: String,
-    /// "Arch", "AUR", a Flatpak remote, "Snap Store" or an AppImage's folder.
+    /// "Arch", "AUR", a Flatpak remote, "Snap Store", an AppImage's folder or a container's name.
     pub origin: String,
     /// Flathub says its own developer publishes it.
     pub verified: bool,
@@ -85,6 +91,7 @@ impl Install {
                 .first()
                 .cloned()
                 .unwrap_or_else(|| self.id.clone()),
+            Stack::Container => format!("{}:{}", self.origin, self.desktop_id),
             _ => self.id.clone(),
         };
         format!(

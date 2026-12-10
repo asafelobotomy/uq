@@ -262,3 +262,45 @@ fn record_round_trips_and_survives_a_bad_file() {
     std::fs::write(Record::path(t.path()), "{").unwrap();
     assert_eq!(Record::load(t.path()), Record::default());
 }
+
+#[test]
+fn container_apps_count_and_rank_last() {
+    let t = tempfile::tempdir().unwrap();
+    let r = t.path();
+    package(
+        r,
+        "gimp",
+        "3.0-1",
+        ARCH,
+        &[("gimp", entry("GIMP", "gimp %U", ""))],
+    );
+    write(
+        &r.join("home/.local/share/applications/uq-ubuntu-gimp.desktop"),
+        &entry(
+            "GIMP (on uq-ubuntu)",
+            "/usr/bin/distrobox-enter -n uq-ubuntu -- gimp %U",
+            "",
+        ),
+    );
+    let g = scan(&sources(r));
+    assert_eq!(g.len(), 1, "{g:#?}");
+    let c = &g[0].copies[1];
+    assert_eq!(
+        (
+            c.install.stack,
+            c.install.origin.as_str(),
+            c.install.name.as_str()
+        ),
+        (Stack::Container, "uq-ubuntu", "GIMP")
+    );
+    assert!(
+        g[0].sig.contains("container:uq-ubuntu:gimp"),
+        "{}",
+        g[0].sig
+    );
+    assert_eq!(
+        container::distrobox_exec("distrobox enter fed -- /usr/bin/code --new"),
+        Some(("fed".into(), "code".into()))
+    );
+    assert_eq!(container::distrobox_exec("gimp %U"), None);
+}

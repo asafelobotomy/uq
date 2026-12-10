@@ -116,7 +116,9 @@ uqctl crashes dismiss <id>          # hide it from Settings › Problems (files 
 `uq_core::dupe_apps` finds apps installed from two or more stacks: pacman (the repos and the AUR
 count as one, since pacman keeps those from clashing), Flatpak (system and user), Snap and
 AppImages (launchers in `~/.local/share/applications` that start one, and files in
-`~/Applications`, `~/AppImages`, `~/Apps`, `~/.local/bin`, `~/bin`). Copies are matched on their
+`~/Applications`, `~/AppImages`, `~/Apps`, `~/.local/bin`, `~/bin`) and apps exported from a
+Distrobox container (launchers whose `Exec` is `distrobox-enter -n BOX -- …`, such as bindaru's
+`uq-ubuntu` and `uq-fedora` boxes for .deb and .rpm apps). Copies are matched on their
 name, the last part of their id, their window class and their program, cut to letters and
 digits; common words (`desktop`, `app`, `gui`…) never match. Only files are read, plus
 `pacman -Qmq` for which packages came from the AUR. Flathub's "verified" mark comes from the
@@ -124,8 +126,8 @@ catalogue Flatpak keeps (`appstream/flathub/*/active/appstream.xml`).
 
 The copy to keep scores: newest version 3 (when versions differ); Arch's repos 3, a verified
 Flathub app 3, another Flathub app 2, another Flatpak remote, the Snap Store or the AUR 1, an
-AppImage 0; a sandbox 1; one of uQ's own apps as a package 4. Ties go to the repos, then
-Flatpak, the AUR, Snap, AppImage.
+AppImage or an app in a container 0; a sandbox 1; one of uQ's own apps as a package 4. Ties go to the repos, then
+Flatpak, the AUR, Snap, AppImage, container.
 
 uqd looks 90 seconds after login and after every change to the application folders, and
 announces each new group once (`~/.local/state/uq/duplicate-apps.json` keeps what was announced

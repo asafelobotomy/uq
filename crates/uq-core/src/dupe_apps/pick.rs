@@ -4,7 +4,8 @@
 //! - where it came from: Arch's own repos 3 (checked and signed by Arch, updated with the
 //!   system), a Flatpak its developer publishes on Flathub 3, another Flathub app 2, another
 //!   Flatpak remote, the Snap Store or the AUR 1 (a recipe nobody reviews first), an AppImage 0
-//!   (unsigned, and nothing updates it unless appOFholding manages it);
+//!   (unsigned, and nothing updates it unless appOFholding manages it), an app in a container 0
+//!   (another distribution's package, updated only inside its container);
 //! - a sandbox (Flatpak, Snap): 1;
 //! - one of uQ's own apps installed as a package: 4, as that is the copy bindleUP keeps up to
 //!   date and that fits uQ.
@@ -87,6 +88,10 @@ fn source(i: &Install) -> (i32, String) {
             format!("A Flatpak from \"{}\", not Flathub.", if i.origin.is_empty() { "an unknown source" } else { &i.origin }),
         ),
         Stack::Snap => (1, "From the Snap Store.".into()),
+        Stack::Container => (
+            0,
+            format!("Another distribution's package in the \"{}\" container: it updates only inside the container, and starts slower.", i.origin),
+        ),
         Stack::AppImage => (
             0,
             "An AppImage: nothing checks it's genuine, and it only updates if appOFholding manages it.".into(),

@@ -13,7 +13,7 @@ Apps installed more than once, found and tidied.
 
 ### Added
 
-- **Apps installed more than once.** uQ notices when the same app is installed in more than one way (from the repos or the AUR, as a Flatpak, a Snap or an AppImage) and says so once in a notification. Settings › Problems lists each one with the copy worth keeping and why: the newest version first, then the most trusted source (Arch's own repos, or a Flathub app published by its own developer), then a sandbox; uQ's own apps keep their AUR package. **Remove…** hands a package to bindaru, uninstalls a Flatpak (its settings stay) or moves an AppImage and its launcher to the Trash; **Keep all** stops listing an app you keep twice on purpose. In a terminal: `uqctl duplicates`.
+- **Apps installed more than once.** uQ notices when the same app is installed in more than one way (from the repos or the AUR, as a Flatpak, a Snap, an AppImage or a .deb/.rpm app in a container) and says so once in a notification. Settings › Problems lists each one with the copy worth keeping and why: the newest version first, then the most trusted source (Arch's own repos, or a Flathub app published by its own developer), then a sandbox; uQ's own apps keep their AUR package. **Remove…** hands a package to bindaru, uninstalls a Flatpak (its settings stay), moves an AppImage and its launcher to the Trash, or has bindaru remove a container app; **Keep all** stops listing an app you keep twice on purpose. In a terminal: `uqctl duplicates`.
 
 ## [0.3.89] - 2026-12-09
 

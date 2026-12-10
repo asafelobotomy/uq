@@ -32,6 +32,7 @@ fn article(s: Stack) -> &'static str {
         Stack::Flatpak => "a Flatpak",
         Stack::Snap => "a Snap",
         Stack::AppImage => "an AppImage",
+        Stack::Container => "an app in a container",
     }
 }
 

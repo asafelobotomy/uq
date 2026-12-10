@@ -1,5 +1,5 @@
 // Problems › Apps installed more than once: one block per app installed from two or more
-// stacks (the repos or the AUR, Flatpak, Snap, AppImage), the copy worth keeping first with why,
+// stacks (the repos or the AUR, Flatpak, Snap, AppImage, an app in a container), the copy worth keeping first with why,
 // the others with Remove… (or, for a Snap, the command to run). A group can be set aside; it is
 // then neither listed nor announced again. Names, ids and versions come from installed apps, so
 // every one is shown through UqLabel (plain text). uq_core::dupe_apps has the rules.
@@ -31,6 +31,8 @@ SettingsCard {
             return "application-vnd.appimage";
         case "snap":
             return "application-vnd.snap";
+        case "container":
+            return "distrobox";
         }
         return "application-x-xz-pkg";
     }
@@ -44,6 +46,8 @@ SettingsCard {
             return "The Flatpak is uninstalled. Its settings stay in your home folder.";
         case "appimage":
             return "The file and its launcher go to the Trash, so you can bring them back.";
+        case "container":
+            return "bindaru removes it from its container, with its menu entry.";
         }
         return "bindaru opens and shows what goes with it before anything is removed.";
     }

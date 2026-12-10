@@ -102,16 +102,16 @@ pub fn pacman_foreign() -> Option<HashSet<String>> {
 }
 
 /// A launcher worth comparing: an application that shows in menus.
-struct Launcher {
-    id: String,
-    name: String,
-    icon: String,
-    wm_class: Option<String>,
-    exec: Option<String>,
-    version: Option<String>,
+pub(super) struct Launcher {
+    pub(super) id: String,
+    pub(super) name: String,
+    pub(super) icon: String,
+    pub(super) wm_class: Option<String>,
+    pub(super) exec: Option<String>,
+    pub(super) version: Option<String>,
 }
 
-fn launcher(path: &Path) -> Option<Launcher> {
+pub(super) fn launcher(path: &Path) -> Option<Launcher> {
     let text = std::fs::read_to_string(path).ok()?;
     let e = read_entry(&text);
     let shown = get_key(&text, "Desktop Entry", "NoDisplay").as_deref() != Some("true");
@@ -432,5 +432,6 @@ pub fn all(src: &Sources) -> Vec<Install> {
     v.extend(flatpak(src));
     v.extend(snap(src));
     v.extend(appimage(src));
+    v.extend(super::container::container(src));
     v
 }

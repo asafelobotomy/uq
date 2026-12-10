@@ -1,14 +1,15 @@
 //! Problems › Apps installed more than once (uq_core::dupe_apps): the groups, which copy to
 //! keep and why, setting a group aside, and removing a copy. Removing never runs pacman: a
 //! package goes to bindaru, which shows what goes with it and asks first; a Flatpak is
-//! uninstalled (its data stays); an AppImage and its launchers go to the Trash. Snaps need
+//! uninstalled (its data stays); an AppImage and its launchers go to the Trash; a container app
+//! goes through `bindaru box remove --entry`. Snaps need
 //! root, so the page shows the command instead.
 
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use serde_json::{Value, json};
 use uq_core::dupe_apps::{self, Group, Install, Record, Sources, Stack};
@@ -129,6 +130,29 @@ impl Dupes {
     }
 }
 
+/// How long `bindaru box remove` may take (it starts the container first).
+const BOX_TIMEOUT: Duration = Duration::from_secs(300);
+
+/// Wait for `child` at most `limit`; kill it after that.
+fn wait_for(
+    mut child: std::process::Child,
+    limit: Duration,
+) -> Result<std::process::Output, String> {
+    let start = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return child.wait_with_output().map_err(|e| e.to_string()),
+            Ok(None) if start.elapsed() > limit => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("bindaru took too long; try again from bindaru's window".into());
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+}
+
 /// Spawn `argv` on its own, not waiting for it.
 fn spawn(argv: &[&str]) -> Result<(), String> {
     Command::new(argv[0])
@@ -189,6 +213,41 @@ pub fn remove_copy(i: &Install, src: &Sources) -> Result<String, String> {
             "Snaps are removed in a terminal: sudo snap remove {}",
             i.id
         )),
+        Stack::Container => {
+            if !uq_core::terminals::on_path("bindaru") {
+                return Err(
+                    "removing container apps needs bindaru 0.1.24 or later: update it with bindleUP"
+                        .into(),
+                );
+            }
+            // bindaru takes the launcher's file name; starting the box can take a minute.
+            let file = Path::new(&i.id)
+                .file_name()
+                .ok_or("that container app has no launcher")?
+                .to_string_lossy()
+                .into_owned();
+            let child = Command::new("bindaru")
+                .args(["box", "remove", "--entry", &file])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::piped())
+                .spawn()
+                .map_err(|e| format!("couldn't start bindaru: {e}"))?;
+            let out = wait_for(child, BOX_TIMEOUT)?;
+            if out.status.success() {
+                return Ok(format!(
+                    "Removed {} from the {} container.",
+                    i.name, i.origin
+                ));
+            }
+            let err = String::from_utf8_lossy(&out.stderr);
+            let last = err
+                .lines()
+                .rev()
+                .find(|l| !l.trim().is_empty())
+                .unwrap_or("bindaru failed");
+            Err(last.trim().chars().take(300).collect())
+        }
         Stack::AppImage => {
             let file = PathBuf::from(&i.id);
             let launchers = launchers_of(&src.user_apps, &file);

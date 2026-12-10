@@ -82,6 +82,9 @@ pub fn package_key(name: &str) -> String {
             "-beta",
             "-nightly",
             "-latest",
+            "-desktop",
+            "-app",
+            "-client",
         ] {
             if let Some(r) = n.strip_suffix(s) {
                 n = r.to_string();
@@ -203,6 +206,9 @@ mod tests {
         assert_eq!(package_key("visual-studio-code-bin"), "visualstudiocode");
         assert_eq!(package_key("obsidian-appimage-bin"), "obsidian");
         assert_eq!(package_key("firefox"), "firefox");
+        assert_eq!(package_key("google-chrome-stable"), "googlechrome");
+        assert_eq!(package_key("signal-desktop"), "signal");
+        assert_eq!(package_key("zoom-client"), "zoom");
     }
 
     #[test]
