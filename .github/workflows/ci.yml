@@ -112,6 +112,8 @@ jobs:
         run: |
           QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-copy/test/qml
           QT_QPA_PLATFORM=offscreen python3 native/uq-copy/test/test_uq_copy.py
+      - name: uq-qml (shared controls for native apps)
+        run: QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-qml/test/qml
       - name: check-uq-theme.sh is up to date
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"

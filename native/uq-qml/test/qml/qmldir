@@ -1,0 +1,10 @@
+singleton Theme Theme.qml
+UqThemeBase UqThemeBase.qml
+UqPick UqPick.qml
+UqCopy UqCopy.qml
+UqMenuItem UqMenuItem.qml
+UqCombo UqCombo.qml
+IconButton IconButton.qml
+PillButton PillButton.qml
+ThemedSwitch ThemedSwitch.qml
+Toast Toast.qml
