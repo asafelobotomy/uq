@@ -13,6 +13,9 @@
 //! - a Flatpak is removed here with `flatpak uninstall --noninteractive` (its data stays), after
 //!   the shell's own "Uninstall NAME?" step. Flatpak asks for a password itself when the app is
 //!   installed for every user.
+//! - an app from another distribution that bindaru runs in one of uQ's boxes (an entry
+//!   `uq-ubuntu-*.desktop` or `uq-fedora-*.desktop` in the user's own applications folder whose
+//!   `Exec` enters that box) goes the same way as a Flatpak, with `bindaru box remove --entry`.
 
 use super::desktop_entry::{Dirs, binary_exists, get_key};
 use serde_json::{Value, json};
@@ -36,7 +39,7 @@ const CORE: &[&str] = &[
 
 /// How long `pacman -Qqo` may take before the menu goes without "Uninstall…".
 const QUERY_TIMEOUT: Duration = Duration::from_secs(5);
-/// How long a Flatpak removal may take (a password prompt waits on the user).
+/// How long a Flatpak or container app removal may take (a password prompt waits on the user).
 const FLATPAK_TIMEOUT: Duration = Duration::from_secs(600);
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -45,8 +48,32 @@ pub(super) enum Owner {
     Package { name: String, core: bool },
     /// A Flatpak app id, and whether it is installed for this user only.
     Flatpak { app: String, user: bool },
+    /// An app bindaru runs in one of uQ's boxes: its entry's file name in the user's folder.
+    Container { entry: String },
     /// Nothing that can be removed: a launcher the user made, or an unknown id.
     None,
+}
+
+/// uQ's boxes for other distributions' apps (bindaru's `foreign::boxes`).
+const BOXES: &[&str] = &["uq-ubuntu", "uq-fedora"];
+
+/// The entry is one bindaru exported from one of uQ's boxes: in the user's own folder, named
+/// `<box>-…`, and its `Exec` enters that box.
+fn container_entry(dirs: &Dirs, path: &Path, text: &str) -> Option<String> {
+    let home = dirs.home.as_ref()?;
+    if path.parent() != Some(home.as_path()) {
+        return None;
+    }
+    let file = path.file_name()?.to_str()?;
+    let exec = get_key(text, "Desktop Entry", "Exec")?;
+    BOXES
+        .iter()
+        .find(|b| {
+            file.starts_with(&format!("{b}-"))
+                && exec.contains("distrobox")
+                && exec.split_whitespace().any(|w| w == **b)
+        })
+        .map(|_| file.to_string())
 }
 
 impl Owner {
@@ -57,6 +84,9 @@ impl Owner {
             }
             Owner::Flatpak { app, user } => {
                 json!({ "kind": "flatpak", "name": app, "user": user, "removable": true })
+            }
+            Owner::Container { entry } => {
+                json!({ "kind": "container", "name": entry, "removable": true })
             }
             Owner::None => json!({ "kind": "none", "name": "", "removable": false }),
         }
@@ -100,9 +130,11 @@ pub(super) fn owner_of(
         return Owner::None;
     };
     let real = std::fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
-    if let Some(app) = std::fs::read_to_string(&path)
-        .ok()
-        .and_then(|t| get_key(&t, "Desktop Entry", "X-Flatpak"))
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    if let Some(entry) = container_entry(dirs, &path, &text) {
+        return Owner::Container { entry };
+    }
+    if let Some(app) = get_key(&text, "Desktop Entry", "X-Flatpak")
         .map(|a| a.trim().to_string())
         .filter(|a| valid_flatpak(a))
     {
@@ -206,6 +238,12 @@ pub(super) fn uninstall_argv(owner: &Owner) -> Result<(Vec<String>, bool), Strin
             ],
             true,
         )),
+        Owner::Container { entry } => Ok((
+            ["bindaru", "box", "remove", "--entry", entry.as_str()]
+                .map(String::from)
+                .to_vec(),
+            true,
+        )),
         Owner::None => Err("nothing installed this app, so there is nothing to uninstall".into()),
     }
 }
@@ -216,7 +254,7 @@ pub async fn uninstall(args: &[Value]) -> Result<Value, String> {
     let (argv, wait) = uninstall_argv(&owner)?;
     if !binary_exists(&argv[0]) {
         return Err(match argv[0].as_str() {
-            "bindaru-gui" => {
+            "bindaru-gui" | "bindaru" => {
                 "uninstalling needs bindaru, uQ's software store: install it with Bindle".into()
             }
             other => format!("{other} isn't installed"),
@@ -235,8 +273,8 @@ pub async fn uninstall(args: &[Value]) -> Result<Value, String> {
         .output();
     let out = tokio::time::timeout(FLATPAK_TIMEOUT, run)
         .await
-        .map_err(|_| "the Flatpak removal took too long".to_string())?
-        .map_err(|e| format!("could not start flatpak ({})", e.kind()))?;
+        .map_err(|_| format!("removing the app with {} took too long", argv[0]))?
+        .map_err(|e| format!("could not start {} ({})", argv[0], e.kind()))?;
     if out.status.success() {
         return Ok(json!({ "removed": true }));
     }
@@ -245,7 +283,7 @@ pub async fn uninstall(args: &[Value]) -> Result<Value, String> {
         .lines()
         .rev()
         .find(|l| !l.trim().is_empty())
-        .unwrap_or("flatpak failed")
+        .unwrap_or("the removal failed")
         .trim();
     Err(last.chars().take(300).collect())
 }
