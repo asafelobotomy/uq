@@ -15,7 +15,10 @@ row in nine versions, so a menu or a button looked a little different in each ap
 
 They need, in the same QML module (no `import` of the app's module is needed or wanted):
 `Theme.qml` (a singleton over `UqThemeBase`, from uq-consts), `UqPick.qml` (uq-consts) and, for
-`Toast`, `UqCopy.qml` (uq-copy).
+`Toast`, `UqCopy.qml` (uq-copy). Put them in the same folder as `Theme.qml` too: QML looks up an
+unimported type only in the file's own folder, so a kit file in `qml/` with `Theme.qml` one level
+up fails with "UqPick is not a type" (cxx-qt apps such as bindaru and uQview keep these at the
+crate root).
 
 Icons (`IconButton`, `PillButton`) are `<iconDir><iconName>.svg`. `iconDir` defaults to the
 `icons/` folder beside the QML files' folder (`qrc:/qt/qml/<Module>/icons/` when the QML sits in
