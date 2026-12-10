@@ -241,6 +241,7 @@ where
         actions,
     };
     let slots = Arc::new(Semaphore::new(MAX_IN_FLIGHT));
+    let inflight = Arc::new(inflight::InFlight::default());
     let mut requests = tokio::task::JoinSet::new();
     let mut shell_seen = false;
     let mut writer_done = false;
@@ -266,6 +267,11 @@ where
                 let permit = match slots.clone().try_acquire_owned() {
                     Ok(p) => p,
                     Err(_) => {
+                        if let Some(held) = inflight.refused() {
+                            eprintln!(
+                                "uqctl bridge: busy, refusing {call}: {MAX_IN_FLIGHT} calls waiting: {held}"
+                            );
+                        }
                         let _ = out_tx
                             .send(Outbound::Err {
                                 id,
@@ -276,12 +282,14 @@ where
                     }
                 };
                 let (services, tx) = (services.clone(), out_tx.clone());
+                let slot = inflight.start(&call);
                 requests.spawn(async move {
                     let reply = match handle(&services, &call, &args).await {
                         Ok(ok) => Outbound::Ok { id, ok },
                         Err(err) => Outbound::Err { id, err },
                     };
                     let _ = tx.send(reply).await;
+                    drop(slot);
                     drop(permit);
                 });
             }
