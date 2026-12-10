@@ -12,6 +12,7 @@ pub(crate) mod desktop_entry;
 mod dispatch;
 mod feeds;
 mod files;
+mod inflight;
 pub(crate) mod launch;
 pub(crate) mod locknotify;
 pub(crate) mod logind;
