@@ -1,6 +1,7 @@
 //! uqd: the uQ session daemon.
 pub mod autostart;
 pub mod background;
+pub mod camera_use;
 pub mod capture;
 pub mod compositor;
 mod config_recover;

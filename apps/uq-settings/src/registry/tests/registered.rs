@@ -63,8 +63,8 @@ fn profiles_page_registered_with_search_entries() {
     let at = ids.iter().position(|id| *id == "profiles").unwrap();
     assert_eq!(
         (ids[at - 1], ids[at + 1]),
-        ("shell", "rules"),
-        "between Shell and Window rules"
+        ("privacy", "rules"),
+        "between Privacy and Window rules"
     );
 }
 

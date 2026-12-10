@@ -18,7 +18,7 @@ use crate::desktop_entries;
 use crate::pages::runner::{ORIGIN, PageLogic, parse_json, patch_section};
 
 /// The `SetSetting` keys this page may send.
-const SETTING_KEYS: [&str; 13] = [
+const SETTING_KEYS: [&str; 14] = [
     "pinned",
     "idle.dim",
     "idle.lock",
@@ -29,6 +29,7 @@ const SETTING_KEYS: [&str; 13] = [
     "idle.media_blocks_lock",
     "notif.backend",
     "notif.show_summary",
+    "privacy.indicator",
     "privacy.public_ip_lookup",
     "privacy.record_launches",
     "ui.print_action",

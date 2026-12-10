@@ -83,6 +83,7 @@ ShellRoot {
 
     // The polkit authentication agent and its dialog (on the focused monitor).
     PolkitAgent {}
+    UsbPrompt {}
 
     // The screen-edge tabs for the window or workspace beside this one (shell.edge_indicators).
     EdgeIndicators {}

@@ -1,5 +1,5 @@
 // Shell: pinned apps, launcher providers, the bar (a way into edit mode on the bar, and reset),
-// the screen-edge indicators, the notification backend, idle timings and privacy. Everything is
+// the screen-edge indicators, the notification backend and idle timings (privacy: PrivacyPage). Everything is
 // read from and written to uqd through ShellModel; a refused change (an idle stage out of
 // order, say) shows uqd's message and the controls go back to the last good value. App names
 // and provider names are other packages' text: they only ever reach the screen through UqLabel.
@@ -101,14 +101,6 @@ QQC2.ScrollView {
         subtitle: "Every island goes back to where it was when uQ was installed, at its usual size. Islands you added are taken off the bar."
         standardButtons: Kirigami.Dialog.Yes | Kirigami.Dialog.No
         onAccepted: sm.barEdit(JSON.stringify({ op: "reset" }))
-    }
-
-    Kirigami.PromptDialog {
-        id: confirmClear
-        title: "Clear launch history?"
-        subtitle: "uQ forgets how often you launched each app, so the launcher stops ranking by it. This can't be undone."
-        standardButtons: Kirigami.Dialog.Yes | Kirigami.Dialog.No
-        onAccepted: sm.clearLaunchCounts()
     }
 
     ColumnLayout {
@@ -347,42 +339,6 @@ QQC2.ScrollView {
             }
         }
 
-        UqLabel {
-            text: "Privacy"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SwitchRow {
-            settingId: "privacy-ip"
-            label: "Look up my public IP address online"
-            highlight: App.highlight
-            enabled: page.ready
-            value: (page.settings.privacy || {}).public_ip_lookup !== false
-            onChosen: v => page.setSetting("privacy.public_ip_lookup", v)
-            Layout.fillWidth: true
-        }
-        SwitchRow {
-            settingId: "privacy-launches"
-            label: "Remember which apps I launch"
-            highlight: App.highlight
-            enabled: page.ready
-            value: (page.settings.privacy || {}).record_launches !== false
-            onChosen: v => page.setSetting("privacy.record_launches", v)
-            Layout.fillWidth: true
-        }
-        SettingRow {
-            settingId: "clear-launch-counts"
-            label: "Launch history"
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            QQC2.Button {
-                objectName: "clearLaunches"
-                text: "Clear launch history"
-                enabled: page.ready
-                onClicked: confirmClear.open()
-            }
-        }
         Item {
             implicitHeight: Kirigami.Units.largeSpacing
         }

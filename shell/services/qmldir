@@ -5,4 +5,6 @@ singleton WindowDrag 1.0 WindowDrag.qml
 singleton SecurityStatus 1.0 SecurityStatus.qml
 singleton CrumbsStatus 1.0 CrumbsStatus.qml
 singleton Recording 1.0 Recording.qml
+singleton PrivacyUse 1.0 PrivacyUse.qml
 BatteryWatch 1.0 BatteryWatch.qml
+singleton UsbGuard 1.0 UsbGuard.qml

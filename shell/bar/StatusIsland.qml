@@ -57,7 +57,7 @@ Island {
         && (size === "large" || (size === "medium" && !batteryShown))
     readonly property real fixedWidth: {
         var w = 0, n = 0;
-        var parts = [recordItem, netItem, vpnButton, btItem, audioItem, batteryItem, quickButton];
+        var parts = [recordItem, privacyItem, netItem, vpnButton, btItem, audioItem, batteryItem, quickButton];
         for (var i = 0; i < parts.length; i++)
             if (parts[i].visible) {
                 w += parts[i].implicitWidth > 0 ? parts[i].implicitWidth : parts[i].Layout.preferredWidth;
@@ -287,6 +287,10 @@ Island {
             id: recordItem
             cell: root.cell
         }
+
+        // The microphone, a camera or the screen in use: which, and a click says by what.
+        PrivacyButton { id: privacyItem; cell: root.cell; iconSize: root.iconSize
+            open: root.dropOpen(privacyItem); onClicked: root.toggleDrop(privacyItem, details) }
 
         // tray: as many as fit at Large (icons uQ already shows elsewhere stay out, logic/tray.js),
         // unless the Tray island is on the bar

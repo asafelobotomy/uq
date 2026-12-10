@@ -78,6 +78,7 @@ fn pages_json_lists_pages_in_order() {
             "printers",
             "network",
             "shell",
+            "privacy",
             "profiles",
             "rules",
             "history",
@@ -118,15 +119,15 @@ fn pages_json_lists_pages_in_order() {
     assert_eq!(v[10]["categoryName"], "Connections");
     assert_eq!(v[11]["qml"], "pages/ShellPage.qml");
     assert_eq!(v[11]["categoryName"], "uQ");
-    assert_eq!(v[15]["qml"], "pages/RestorePage.qml");
-    assert_eq!(v[15]["categoryName"], "uQ");
-    assert_eq!(v[16]["qml"], "pages/KeybindsPage.qml");
+    assert_eq!(v[16]["qml"], "pages/RestorePage.qml");
     assert_eq!(v[16]["categoryName"], "uQ");
-    assert_eq!(v[16]["domains"], serde_json::json!(["keybinds"]));
-    assert_eq!(v[17]["qml"], "pages/StartupPage.qml");
-    assert_eq!(v[17]["category"], "system");
-    assert_eq!(v[17]["categoryName"], "System");
-    assert_eq!(v[17]["domains"], serde_json::json!(["autostart", "env"]));
+    assert_eq!(v[17]["qml"], "pages/KeybindsPage.qml");
+    assert_eq!(v[17]["categoryName"], "uQ");
+    assert_eq!(v[17]["domains"], serde_json::json!(["keybinds"]));
+    assert_eq!(v[18]["qml"], "pages/StartupPage.qml");
+    assert_eq!(v[18]["category"], "system");
+    assert_eq!(v[18]["categoryName"], "System");
+    assert_eq!(v[18]["domains"], serde_json::json!(["autostart", "env"]));
 }
 
 #[test]

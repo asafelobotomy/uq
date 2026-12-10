@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 23] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
     entry(
         "pins",
         "Pinned apps",
@@ -136,21 +136,6 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 23] = [
         "idle-media",
         "Media keeps the screen from locking",
         &["idle", "video", "inhibit", "playing"],
-    ),
-    entry(
-        "privacy-ip",
-        "Public IP lookup",
-        &["privacy", "network", "online", "address"],
-    ),
-    entry(
-        "privacy-launches",
-        "Remember launched apps",
-        &["privacy", "history", "record", "frequency"],
-    ),
-    entry(
-        "clear-launch-counts",
-        "Clear launch history",
-        &["privacy", "forget", "reset", "launcher"],
     ),
     entry(
         "print-key",
