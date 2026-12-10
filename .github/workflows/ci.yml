@@ -121,6 +121,11 @@ jobs:
           cmake -S native/uq-handoff/test -B /tmp/uqhandoff-build
           cmake --build /tmp/uqhandoff-build
           ctest --test-dir /tmp/uqhandoff-build --output-on-failure
+      - name: uq-qtapp (settings file and default app for native Qt apps)
+        run: |
+          cmake -S native/uq-qtapp/test -B /tmp/uqqtapp-build
+          cmake --build /tmp/uqqtapp-build
+          ctest --test-dir /tmp/uqqtapp-build --output-on-failure
       - name: uq-qml (shared controls for native apps)
         run: QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-qml/test/qml
       - name: check-uq-theme.sh is up to date

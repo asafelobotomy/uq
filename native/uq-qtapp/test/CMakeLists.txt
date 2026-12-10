@@ -1,0 +1,12 @@
+# uq-qtapp's tests: cmake -S native/uq-qtapp/test -B build && ctest --test-dir build
+cmake_minimum_required(VERSION 3.21)
+project(uqqtapp_test LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 REQUIRED COMPONENTS Core Test)
+enable_testing()
+add_executable(tst_uqqtapp tst_uqqtapp.cpp ../uqsettings.cpp ../uqsettings.h ../uqmimeapps.cpp ../uqmimeapps.h)
+target_include_directories(tst_uqqtapp PRIVATE ..)
+target_compile_options(tst_uqqtapp PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(tst_uqqtapp PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME uqqtapp COMMAND tst_uqqtapp)
