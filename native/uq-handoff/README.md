@@ -24,6 +24,15 @@ The rules every app keeps:
 - hauler exit 2 (or no hauler, or one too old for `fetch`): download it yourself. Exit 3:
   someone removed it in hauler, so treat it as cancelled and don't download it yourself.
 
+Updates are bindleUP's job, which gives one rule for every app (no code here, as each app
+reads its own release feed):
+
+- A copy the package manager owns (pacman, the AUR) never downloads or installs a newer version
+  of itself. When it tells you one is out, it says these words: "It arrives with your system
+  updates: run bindleup, or your AUR helper." (appOFholding, emobie, noti-fi, oysterAV).
+- Only a copy in a folder you own (`~/.local`, an AppImage) may replace itself, after showing
+  what it will do.
+
 Pin the copy in `uq/native.toml`:
 
 ```toml
