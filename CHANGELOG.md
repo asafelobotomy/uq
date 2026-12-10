@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.92] - 2026-12-10
+
+The bridge says which calls fill it when it is too busy.
+
 ### Changed
 
 - **When `uqctl bridge` turns the shell's calls away as busy, it says which calls are holding it** (`uqctl bridge: busy, refusing X: 64 calls waiting: GetTheme ×40, Dispatch ×24`), once per busy spell, in the shell's journal next to `SHELL-003`. SHELL-003 shows up at login on some systems, and on its own it doesn't say what filled the bridge.
