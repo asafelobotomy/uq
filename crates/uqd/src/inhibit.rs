@@ -26,9 +26,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::{broadcast, watch};
+use zbus::OwnedVariant;
 use zbus::object_server::{ObjectServer, SignalEmitter};
 use zbus::wire::{OwnedFd, OwnedObjectPath};
-use zbus::OwnedVariant;
 
 const FLAG_SUSPEND: u32 = 4;
 const FLAG_IDLE: u32 = 8;
@@ -110,14 +110,8 @@ impl InhibitIface {
 /// The `StateChanged` vardict for a lock state.
 pub fn state(locked: bool) -> BTreeMap<String, OwnedVariant> {
     BTreeMap::from([
-        (
-            "screensaver-active".to_owned(),
-            OwnedVariant::from(locked),
-        ),
-        (
-            "session-state".to_owned(),
-            OwnedVariant::from(RUNNING),
-        ),
+        ("screensaver-active".to_owned(), OwnedVariant::from(locked)),
+        ("session-state".to_owned(), OwnedVariant::from(RUNNING)),
     ])
 }
 
