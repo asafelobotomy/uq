@@ -115,7 +115,7 @@ sleep 0.5
 
 shell_env=(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" HYPRLAND_INSTANCE_SIGNATURE="$sig"
     DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$tmp/bus"
-    PATH="$tmp/bin:$PATH" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
+    UQ_USBGUARD="$tmp/bin/usbguard" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
 "${shell_env[@]}" qs -p "$tmp/harness/shell.qml" --no-duplicate >"$tmp/qs.log" 2>&1 &
 pids+=($!)
 ipc() { "${shell_env[@]}" timeout 10 qs ipc -p "$tmp/harness/shell.qml" call t "$@" 2>/dev/null; }
