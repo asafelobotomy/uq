@@ -275,7 +275,7 @@ pub(crate) static HISTORY_SETTINGS: [SearchEntry; 2] = [
     ),
 ];
 
-pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 2] = [
+pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 3] = [
     entry(
         "crashes",
         "Crash reports",
@@ -286,6 +286,19 @@ pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 2] = [
         "Warnings and errors",
         &[
             "error", "errors", "warning", "log", "journal", "debug", "code",
+        ],
+    ),
+    entry(
+        "duplicate-apps",
+        "Apps installed more than once",
+        &[
+            "duplicate",
+            "twice",
+            "flatpak",
+            "appimage",
+            "aur",
+            "snap",
+            "same app",
         ],
     ),
 ];

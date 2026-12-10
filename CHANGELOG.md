@@ -7,9 +7,21 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.91] - 2026-12-10
+
+Apps from other distros: uninstall them from the app menu.
+
 ### Added
 
 - **Uninstall… for apps from other distros.** An app that bindaru 0.1.24 installed from a .deb or .rpm in uQ's container (`uq-ubuntu`, `uq-fedora`) now has Uninstall… in the app menu's right-click menu. uQ asks first, then bindaru removes the app, its menu entries and, with its last app, the container (`bindaru box remove --entry`). `uqctl` AppOwner reports these as kind `container`.
+
+## [0.3.90] - 2026-12-10
+
+Apps installed more than once, found and tidied.
+
+### Added
+
+- **Apps installed more than once.** uQ notices when the same app is installed in more than one way (from the repos or the AUR, as a Flatpak, a Snap, an AppImage or a .deb/.rpm app in a container) and says so once in a notification. Settings › Problems lists each one with the copy worth keeping and why: the newest version first, then the most trusted source (Arch's own repos, or a Flathub app published by its own developer), then a sandbox; uQ's own apps keep their AUR package. **Remove…** hands a package to bindaru, uninstalls a Flatpak (its settings stay), moves an AppImage and its launcher to the Trash, or has bindaru remove a container app; **Keep all** stops listing an app you keep twice on purpose. In a terminal: `uqctl duplicates`.
 
 ## [0.3.89] - 2026-12-09
 

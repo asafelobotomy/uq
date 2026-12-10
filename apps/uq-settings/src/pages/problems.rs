@@ -45,12 +45,23 @@ pub enum Op {
     SetHours {
         hours: u32,
     },
+    /// Set a group of duplicate apps aside, or bring them all back (`sig` "", `on` false).
+    IgnoreDupe {
+        sig: String,
+        on: bool,
+    },
+    /// Remove one copy of an app installed more than once.
+    RemoveCopy {
+        sig: String,
+        id: String,
+    },
 }
 
 pub struct ProblemsState {
     dirs: Dirs,
     paths: Paths,
     reg: Registry,
+    dupes: Arc<dupes::Dupes>,
     hours: AtomicU32,
     write: Mutex<()>,
     notice: StdMutex<(u64, String)>,
@@ -106,10 +117,15 @@ impl ProblemsState {
     }
 
     pub fn with(dirs: Dirs, paths: Paths, reg: Registry) -> Self {
+        let state_dir = paths.state_file.parent().map_or_else(
+            || std::path::PathBuf::from("."),
+            std::path::Path::to_path_buf,
+        );
         ProblemsState {
             dirs,
             paths,
             reg,
+            dupes: Arc::new(dupes::Dupes::new(state_dir)),
             hours: AtomicU32::new(DEFAULT_HOURS),
             write: Mutex::new(()),
             notice: StdMutex::new((0, String::new())),
@@ -117,6 +133,12 @@ impl ProblemsState {
             open: xdg_open,
             read: journal::read,
         }
+    }
+
+    #[cfg(test)]
+    pub fn with_dupes(mut self, d: dupes::Dupes) -> Self {
+        self.dupes = Arc::new(d);
+        self
     }
 
     #[cfg(test)]
@@ -265,12 +287,23 @@ impl PageLogic for ProblemsState {
                 let (path, _) = self.report(id).await?;
                 (self.open)(&path).map_err(failure)
             }
+            Op::IgnoreDupe { sig, on } => self.dupes.ignore(&sig, on).map_err(failure),
+            Op::RemoveCopy { sig, id } => {
+                let d = self.dupes.clone();
+                let said = tokio::task::spawn_blocking(move || d.remove(&sig, &id))
+                    .await
+                    .map_err(|e| failure(e.to_string()))?
+                    .map_err(failure)?;
+                self.say(said);
+                Ok(())
+            }
         }
     }
 
     async fn snapshot(&self) -> zbus::Result<Value> {
         let hours = self.hours.load(Ordering::Relaxed);
         let (dirs, reg, read) = (self.dirs.clone(), self.reg.clone(), self.read);
+        let dupes = self.dupes.clone();
         let mut v = tokio::task::spawn_blocking(move || {
             let q = Query {
                 since: Some(format!("-{hours}h")),
@@ -278,7 +311,9 @@ impl PageLogic for ProblemsState {
                 ..Query::default()
             };
             let entries = read(&q, &reg).unwrap_or_default();
-            state(&crash::scan(&dirs), entries, &reg, hours)
+            let mut v = state(&crash::scan(&dirs), entries, &reg, hours);
+            v["duplicates"] = dupes.state();
+            v
         })
         .await
         .map_err(|e| failure(e.to_string()))?;
@@ -313,6 +348,8 @@ impl PageLogic for ProblemsState {
         }
     }
 }
+
+mod dupes;
 
 #[cfg(test)]
 mod tests;
