@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Settings › Printers › "The printing service's web page" turns that page on first.** Bindle 0.1.107 turns CUPS's web page off so printing can stop when idle (with it on, CUPS never stops). Open now switches it back on (no password for an administrator), waits for CUPS to answer, then opens it; a refusal is shown in words.
+
 ## [0.3.95] - 2026-12-11
 
 Windows move once and straight to where they go: no slingshot when a tab joins a Full window, and every drop, resize and Super+drag is one smooth move.

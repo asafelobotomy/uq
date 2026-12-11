@@ -74,6 +74,8 @@ pub mod qobject {
         );
         #[qinvokable]
         fn turn_on(self: Pin<&mut PrintersModel>);
+        #[qinvokable]
+        fn open_web_page(self: Pin<&mut PrintersModel>);
     }
 
     impl cxx_qt::Threading for PrintersModel {}
@@ -234,5 +236,9 @@ impl PrintersModel {
 
     fn turn_on(self: Pin<&mut Self>) {
         model_core::start(self, Op::TurnOn);
+    }
+
+    fn open_web_page(self: Pin<&mut Self>) {
+        model_core::start(self, Op::WebPage);
     }
 }

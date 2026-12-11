@@ -34,6 +34,7 @@ use cups::{CHANGE_TIMEOUT, Cups, CupsError, READ_TIMEOUT, Socket, Transport};
 use ipp::{Out, op, tag};
 mod add;
 mod read;
+pub(crate) mod web;
 mod words;
 pub use words::*;
 
@@ -91,6 +92,8 @@ pub enum Op {
     },
     /// Switch the printing service on (`cups.socket`), asking for an administrator.
     TurnOn,
+    /// Open CUPS's web page, turning it on first ([`web`]).
+    WebPage,
 }
 
 /// What the page and its background search share.
@@ -383,6 +386,7 @@ impl PageLogic for PrintersState {
                 options,
             } => self.save(&printer, &name, &location, &options).await,
             Op::TurnOn => self.turn_on().await,
+            Op::WebPage => web::open_installed().await.map_err(failure),
         }
     }
 
