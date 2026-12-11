@@ -60,6 +60,12 @@ rec_end() {
     sleep "${1:-1.6}"
     kill "$rec_pid" 2>/dev/null; wait "$rec_pid" 2>/dev/null; rec_pid=""
     kill "$trace_pid" 2>/dev/null; wait "$trace_pid" 2>/dev/null
+    if [ -n "${rec_from:-}" ]; then
+        for f in "$tmp/frames"/*.ppm; do
+            if [ "$(basename "$f" .ppm)" -lt "$rec_from" ]; then rm -f "$f"; fi
+        done
+        rec_from=""
+    fi
     if [ -n "$cap" ]; then
         { echo "# goals (ms title x width fs), changes only"
           awk '$2 != last { print; last = $2 }' "$tmp/trace"
@@ -100,6 +106,9 @@ drag_tab() {
     send "sleep 400"; drain
     rec_begin "$4"
     send "button 272 up"; drain
+    # The drop preview (a see-through tint over the page) goes as it is let go of: grabs from
+    # before then would count it as the window under it changing size.
+    rec_from=$(( $(date +%s%3N) + 40 ))
 }
 # super_drag TITLE X Y NAME: Super+drag the window from its middle to X,Y and let go; grabbing
 # starts just before it is let go (while it is held it follows the pointer, which is no animation).

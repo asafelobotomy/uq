@@ -10,7 +10,9 @@ the columns where its colour fills most of the window band. From that, per windo
   legs       separate stretches of movement (still for 3 grabs or more in between): one
              change on screen should be one smooth move, not several in a row
   reversals  an edge that moved one way and then back the other way by more than SLACK px: the
-             "slingshot" (a window leaves and comes back, or overshoots and returns)
+             "slingshot" (a window leaves and comes back, or overshoots and returns); grabs
+             where another window covers part of it (it shows narrower than it is before and
+             after) don't count
   blinks     shown, then gone, then shown again
   travel     how far its left edge moved in all (px at the grab's scale), against how far it
              ended from where it began: travel much larger than the net move is a detour
@@ -28,6 +30,7 @@ SLACK = 6        # px (at grab scale) an edge may wobble without counting as a m
 STILL = 3        # grabs in a row with no movement that end a leg
 TOL = 60         # summed RGB distance that still counts as the window's colour
 FILL = 0.45      # share of the band's rows a column needs to count as the window
+COVERED = 0.9    # narrower than this share of its width before and after: partly covered
 
 
 def read_ppm(path):
@@ -68,6 +71,9 @@ def track(series):
     rev = 0
     dirs = {0: 0, 1: 0}          # per edge: last direction (-1, 0, 1)
     anchor = {0: seen[0][1][0], 1: seen[0][1][1]}
+    # Narrower than it is both before and after: another window is passing over it (two
+    # columns swapping places cross), and its edges there are the other window's.
+    narrowest = min(seen[0][1][1] - seen[0][1][0], seen[-1][1][1] - seen[-1][1][0])
     for k in range(1, len(seen)):
         a, b = seen[k - 1][1], seen[k][1]
         moved = abs(a[0] - b[0]) > 1 or abs(a[1] - b[1]) > 1
@@ -78,6 +84,8 @@ def track(series):
             still = 0
         else:
             still += 1
+        if b[1] - b[0] < COVERED * narrowest:
+            continue
         for e in (0, 1):
             d = b[e] - anchor[e]
             if abs(d) > SLACK:
