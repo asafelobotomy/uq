@@ -15,8 +15,12 @@ is kept by hand:
   builds the -bin from the release and fails unless its file list, modes and owners match);
 - the same `depends`, `optdepends`, `backup` and install script, and the same `conflicts`,
   including the uq-compat line from `compat/family.toml`;
-- `provides=('<name>=<version>')` and `conflicts=('<name>')`, so anything that depends on
+- `provides=("<name>=$pkgver")` and `conflicts=('<name>')`, so anything that depends on
   `<name>` (or conflicts with an old one) treats the -bin as it, and pacman swaps the two;
+- `noextract` and `package()` name the file as `${source[N]%%::*}`, and a split package's pin on
+  its sibling as `$pkgver`, so a PKGBUILD bumped by hand (only `pkgver`, `source` and
+  `sha256sums` changed) still unpacks the file it downloaded. On 2026-12-11 eight -bin packages
+  bumped that way kept unpacking the previous version's file and failed to build;
 - the same version and pkgrel as the source package, `arch=('x86_64')`.
 
 A split source PKGBUILD (scdr and scx-devbox, xzram and xzram-gui) gives one split -bin

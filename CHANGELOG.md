@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Prebuilt -bin packages survive a version bump by hand.** `packaging/aur-bin/mkbin.sh` writes the file to unpack as `${source[N]%%::*}` and the provided version as `$pkgver`, so a -bin PKGBUILD whose `pkgver`, `source` and `sha256sums` were changed by hand no longer unpacks the previous release's file (`bsdtar: Failed to open ...` in `package()`).
+
 ## [0.3.97] - 2026-12-11
 
 "Show in folder" from other apps opens the file manager you chose.
