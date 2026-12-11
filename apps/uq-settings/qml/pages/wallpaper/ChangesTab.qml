@@ -162,6 +162,9 @@ SettingsTab {
                 Repeater {
                     model: tab.presets
                     QQC2.Button {
+                        // Same padding as ChoiceButton, so the text never touches the frame.
+                        leftPadding: Kirigami.Units.largeSpacing * 1.5
+                        rightPadding: Kirigami.Units.largeSpacing * 1.5
                         id: presetButton
                         required property var modelData
                         objectName: "preset-" + modelData.id

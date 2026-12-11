@@ -15,6 +15,8 @@ ColumnLayout {
     property var idle: ({})
     property string highlight
     property bool busy: false
+    /// Its own "Idle" heading (off inside a SettingsCard, whose title says it).
+    property bool showHeading: true
     signal chosen(string key, var value)
 
     function secs(name) {
@@ -31,6 +33,7 @@ ColumnLayout {
     spacing: Kirigami.Units.smallSpacing
 
     UqLabel {
+        visible: root.showHeading
         text: "Idle"
         font.bold: true
         Layout.topMargin: Kirigami.Units.largeSpacing
@@ -40,10 +43,12 @@ ColumnLayout {
         wrapMode: Text.Wrap
         opacity: 0.7
         Layout.fillWidth: true
+        Layout.leftMargin: root.showHeading ? 0 : Kirigami.Units.largeSpacing
     }
     OverrideSpin {
         busy: root.busy
         settingId: "idle-dim"
+        iconName: "contrast"
         label: "Dim the screen after"
         highlight: root.highlight
         enabled: root.enabled
@@ -59,6 +64,7 @@ ColumnLayout {
     OverrideSpin {
         busy: root.busy
         settingId: "idle-lock"
+        iconName: "system-lock-screen"
         label: "Lock after"
         highlight: root.highlight
         enabled: root.enabled
@@ -74,6 +80,7 @@ ColumnLayout {
     OverrideSpin {
         busy: root.busy
         settingId: "idle-screen-off"
+        iconName: "video-display"
         label: "Turn the screen off after"
         highlight: root.highlight
         enabled: root.enabled
@@ -89,6 +96,7 @@ ColumnLayout {
     OverrideSpin {
         busy: root.busy
         settingId: "idle-suspend"
+        iconName: "battery-low"
         label: "Suspend on battery after"
         highlight: root.highlight
         enabled: root.enabled
@@ -104,6 +112,7 @@ ColumnLayout {
     OverrideSpin {
         busy: root.busy
         settingId: "idle-suspend-ac"
+        iconName: "battery-full-charging"
         label: "Suspend when plugged in after"
         highlight: root.highlight
         enabled: root.enabled
@@ -118,6 +127,7 @@ ColumnLayout {
     }
     SettingRow {
         settingId: "idle-locked-screen-off"
+        iconName: "system-lock-screen"
         label: "Turn the screen off after locking"
         highlight: root.highlight
         enabled: root.enabled
@@ -151,6 +161,7 @@ ColumnLayout {
     }
     SwitchRow {
         settingId: "idle-media"
+        iconName: "media-playback-start"
         label: "Playing media keeps the screen from locking"
         highlight: root.highlight
         enabled: root.enabled

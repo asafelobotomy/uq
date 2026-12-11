@@ -200,6 +200,15 @@ GridLayout {
                 property int currentIndex: 0
                 spacing: Kirigami.Units.smallSpacing
                 Layout.fillWidth: true
+                // Asks for one line of every fit; a Flow's own size follows its width, so
+                // without this the row could settle on one fit per line.
+                Layout.preferredWidth: {
+                    let w = 0;
+                    for (let i = 0; i < fitBox.children.length; i++)
+                        if (fitBox.children[i].implicitWidth > 0)
+                            w += fitBox.children[i].implicitWidth + fitBox.spacing;
+                    return Math.max(0, w - fitBox.spacing);
+                }
                 Accessible.role: Accessible.Grouping
                 Accessible.name: "Fit"
 

@@ -18,6 +18,8 @@ Rectangle {
     /// Controls beside the title (a Refresh button, an Add button).
     property alias actions: actionsRow.data
     default property alias content: body.data
+    /// Marks this as a card for CardFlow, which places only cards.
+    readonly property bool isSettingsCard: true
 
     Layout.fillWidth: true
     // A card is as tall as its rows, so a short card beside a tall one has no empty space inside.
@@ -36,6 +38,15 @@ Rectangle {
     Accessible.role: Accessible.Grouping
     Accessible.name: card.title
 
+    // Measures a header button's height for the header (never shown).
+    QQC2.Button {
+        id: buttonProbe
+        visible: false
+        icon.name: "view-refresh"
+        text: "Refresh"
+        Accessible.ignored: true
+    }
+
     ColumnLayout {
         id: col
         anchors.fill: parent
@@ -50,6 +61,9 @@ Rectangle {
             visible: card.title !== "" || actionsRow.children.length > 0
             spacing: Kirigami.Units.smallSpacing
             Layout.fillWidth: true
+            // As tall as a button, with or without header buttons, so the titles and dividers
+            // of two cards side by side line up.
+            Layout.minimumHeight: buttonProbe.implicitHeight
 
             Kirigami.Icon {
                 visible: card.iconName !== ""
@@ -70,6 +84,8 @@ Rectangle {
             }
             RowLayout {
                 id: actionsRow
+                // No gap after the "?" when there are no buttons, so it sits at the card's edge.
+                visible: actionsRow.children.length > 0
                 spacing: Kirigami.Units.smallSpacing
             }
         }

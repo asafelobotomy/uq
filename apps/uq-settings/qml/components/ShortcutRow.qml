@@ -2,7 +2,7 @@
 // on/off switch and **Reset** (only for one of uQ's that was changed). One of your own also says
 // what it does and has **Delete**. Under it, where the shortcut stands out: "Overridden in
 // user.lua, line N" (SettingRow words it, with Open user.lua) and "From the X profile" under the
-// switch. The lock recovery shortcut's switch is disabled and says why. Names, keys, action text
+// switch. The lock recovery shortcut's switch is disabled, says "Always on" and why (its "?"). Names, keys, action text
 // and profile names are plain text (UqLabel). The row only reports what was asked; the page does
 // it.
 import QtQuick
@@ -38,6 +38,7 @@ SettingRow {
     signal deleteRequested()
 
     label: row.title
+    help: row.bind.can_disable === false ? row.alwaysOnText : ""
     // Only user.lua is said under the name: "Default" and a profile's switch aren't, and a
     // refused change is one banner on the page, not a line on every row.
     source: bind.source === "user_lua" ? ({ source: "user_lua", detail: { line: bind.line, path: bind.path } }) : null
@@ -122,27 +123,29 @@ SettingRow {
     ColumnLayout {
         spacing: 0
 
-        QQC2.Switch {
-            id: onSwitch
-            objectName: "enabled"
-            checked: row.bind.enabled !== false
-            enabled: row.idle && row.bind.can_disable !== false
+        // The switch, and "Always on" before it on the lock recovery shortcut (the "?" by the
+        // name says why), so that row keeps the same shape as every other.
+        RowLayout {
+            spacing: Kirigami.Units.smallSpacing
             Layout.alignment: Qt.AlignRight
-            Accessible.name: "Shortcut on"
-            Accessible.description: row.bind.can_disable === false ? row.title + ". " + row.alwaysOnText : (row.profileText !== "" ? row.title + ". " + row.profileText : row.title)
-            onToggled: {
-                row.switched(onSwitch.checked);
-                onSwitch.checked = Qt.binding(() => row.bind.enabled !== false);
+            UqLabel {
+                objectName: "alwaysOn"
+                visible: row.bind.can_disable === false
+                text: "Always on"
+                opacity: 0.7
             }
-        }
-        UqLabel {
-            objectName: "alwaysOn"
-            visible: row.bind.can_disable === false
-            text: row.alwaysOnText
-            wrapMode: Text.Wrap
-            opacity: 0.7
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 14
-            Layout.alignment: Qt.AlignRight
+            QQC2.Switch {
+                id: onSwitch
+                objectName: "enabled"
+                checked: row.bind.enabled !== false
+                enabled: row.idle && row.bind.can_disable !== false
+                Accessible.name: "Shortcut on"
+                Accessible.description: row.bind.can_disable === false ? row.title + ". " + row.alwaysOnText : (row.profileText !== "" ? row.title + ". " + row.profileText : row.title)
+                onToggled: {
+                    row.switched(onSwitch.checked);
+                    onSwitch.checked = Qt.binding(() => row.bind.enabled !== false);
+                }
+            }
         }
         UqLabel {
             objectName: "shortcutProfile"

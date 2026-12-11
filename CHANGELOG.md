@@ -7,6 +7,23 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+Settings, tidied at 1920x1080: every page checked, cards line up, nothing cramped.
+
+### Changed
+
+- **Cards stack in two independent columns.** A short card no longer leaves a gap under it beside a tall one; each card goes to the shorter column, and a wide card still spans both.
+- **Card titles line up.** A card's header is as tall as a button whether or not it has header buttons, so titles and dividers of two cards side by side sit on one line, and the "?" sits at the card's edge when there are no buttons.
+- **Privacy and Shell use the same cards as every other page.** Shell is now three tabs: Launcher, Bar and windows, Notifications and idle. Long row texts moved into the row's "?".
+- **Choice buttons have even padding everywhere** (Appearance's Switch automatically, the wallpaper display picker, presets, collections and rule days, Displays' display picker, Problems' Hour/Day/Week), and the Mirror image button is framed like the rotation buttons beside it.
+- **Dropdowns keep room for their arrow**, so the longest choice no longer runs into it.
+- **Banners line up with the cards** on a wide window, and an app page's banner spans the column like uQ's own.
+- Rows that had no icon have one (Date and time, Idle, Layouts, layout options, Privacy, Shell). Startup › Apps lays out its rows two to a line like other wide cards; Startup › Background says "Couldn't read the list" instead of a cut-off sentence; the workspace rule hint is no longer cut off.
+
+### Fixed
+
+- **Keyboard shortcuts: "Restart the lock screen if it stops working"** showed its "Always on" text over its keys. It now sits beside the switch, and the reason is in the row's "?".
+- The wallpaper Fit pictures could stack one per line instead of sitting in a row.
+
 ## [0.3.92] - 2026-12-10
 
 The bridge says which calls fill it when it is too busy.

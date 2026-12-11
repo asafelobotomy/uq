@@ -251,25 +251,25 @@ SettingsPage {
                 QQC2.ButtonGroup {
                     id: spanGroup
                 }
-                QQC2.ToolButton {
+                ChoiceButton {
                     objectName: "span-1"
-                    text: "Hour"
+                    label: "Hour"
                     checkable: true
                     checked: page.hours === 1
                     QQC2.ButtonGroup.group: spanGroup
                     onClicked: pm.setHours(1)
                 }
-                QQC2.ToolButton {
+                ChoiceButton {
                     objectName: "span-24"
-                    text: "Day"
+                    label: "Day"
                     checkable: true
                     checked: page.hours === 24
                     QQC2.ButtonGroup.group: spanGroup
                     onClicked: pm.setHours(24)
                 }
-                QQC2.ToolButton {
+                ChoiceButton {
                     objectName: "span-168"
-                    text: "Week"
+                    label: "Week"
                     checkable: true
                     checked: page.hours === 168
                     QQC2.ButtonGroup.group: spanGroup

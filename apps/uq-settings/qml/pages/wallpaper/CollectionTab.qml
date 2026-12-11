@@ -74,6 +74,9 @@ SettingsTab {
                 Repeater {
                     model: [{ id: "", name: "All" }].concat(tab.pack.collections || [])
                     QQC2.Button {
+                        // Same padding as ChoiceButton, so the text never touches the frame.
+                        leftPadding: Kirigami.Units.largeSpacing * 1.5
+                        rightPadding: Kirigami.Units.largeSpacing * 1.5
                         id: chip
                         required property var modelData
                         objectName: "collection-" + (modelData.id || "all")

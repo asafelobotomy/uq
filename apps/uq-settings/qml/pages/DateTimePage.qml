@@ -191,6 +191,7 @@ SettingsPage {
 
             SettingRow {
                 settingId: "timezone"
+                iconName: "globe"
                 label: "Zone"
                 highlight: App.highlight
                 Layout.fillWidth: true
@@ -225,6 +226,7 @@ SettingsPage {
             SettingRow {
                 objectName: "clock24"
                 settingId: "datetime-clock-24h"
+                iconName: "clock"
                 label: "Time"
                 highlight: App.highlight
                 enabled: !dm.busy && App.uqdUp && page.clockKnown
@@ -262,6 +264,7 @@ SettingsPage {
             SettingRow {
                 objectName: "clockStyle"
                 settingId: "datetime-clock-style"
+                iconName: "preferences-desktop-font"
                 label: "Style"
                 help: App.uqdUp ? "A flip clock turns its cards and a blinking colon fades once a second, unless Reduce motion is on."
                     : "Needs uQ's settings service, which isn't running."
@@ -287,6 +290,7 @@ SettingsPage {
             SettingRow {
                 objectName: "dateFormat"
                 settingId: "datetime-date-format"
+                iconName: "view-calendar"
                 label: "Date"
                 help: App.uqdUp ? "" : "Needs uQ's settings service, which isn't running."
                 highlight: App.highlight

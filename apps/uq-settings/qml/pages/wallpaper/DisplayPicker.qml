@@ -43,6 +43,9 @@ ColumnLayout {
             Repeater {
                 model: picker.wallPage.displays
                 QQC2.Button {
+                    // Same padding as ChoiceButton, so the text never touches the frame.
+                    leftPadding: Kirigami.Units.largeSpacing * 1.5
+                    rightPadding: Kirigami.Units.largeSpacing * 1.5
                     required property var modelData
                     objectName: "display-" + modelData.name
                     checkable: true
@@ -82,6 +85,9 @@ ColumnLayout {
                 Layout.fillWidth: true
             }
             QQC2.Button {
+                // Same padding as ChoiceButton, so the text never touches the frame.
+                leftPadding: Kirigami.Units.largeSpacing * 1.5
+                rightPadding: Kirigami.Units.largeSpacing * 1.5
                 objectName: "removeEntry"
                 visible: picker.wallPage.hasOwn
                 enabled: picker.wallPage.ready

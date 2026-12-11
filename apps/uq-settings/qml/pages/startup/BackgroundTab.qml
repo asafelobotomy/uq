@@ -37,7 +37,7 @@ SettingsTab {
         SettingRow {
             settingId: "background-apps"
             iconName: "system-run"
-            label: tab.snap.error !== undefined ? "Couldn't read which apps may" : tab.rows.length === 0 ? "No app has asked yet" : tab.allowed + " of " + tab.rows.length + " allowed"
+            label: tab.snap.error !== undefined ? "Couldn't read the list" : tab.rows.length === 0 ? "No app has asked yet" : tab.allowed + " of " + tab.rows.length + " allowed"
             highlight: App.highlight
             Layout.fillWidth: true
 

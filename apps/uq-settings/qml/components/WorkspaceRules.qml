@@ -94,7 +94,8 @@ ColumnLayout {
             id: selector
             placeholderText: "Workspace: 3, special:scratch"
             Accessible.name: "Workspace to add a rule for"
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 11
+            // Wide enough for the whole hint.
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 14
         }
         UqComboBox {
             id: newLayout

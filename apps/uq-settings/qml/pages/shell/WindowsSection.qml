@@ -1,4 +1,4 @@
-// Shell page's Windows section: keep floating windows on screen, uQ's close button on windows
+// Shell page's Windows card: keep floating windows on screen, uQ's close button on windows
 // whose app draws none, and what Esc does to a popup window its app leaves open
 // (shell/windows/FitWindows.qml and WindowButtons.qml).
 import QtQuick
@@ -8,7 +8,7 @@ import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
 
-ColumnLayout {
+SettingsCard {
     id: section
     // Passed in from ShellPage.qml.
     property var page
@@ -18,14 +18,14 @@ ColumnLayout {
         return i < 0 ? 0 : i;
     }
 
-    UqLabel {
-        text: "Windows"
-        font.bold: true
-        Layout.topMargin: Kirigami.Units.largeSpacing
-    }
+    title: "Windows"
+    iconName: "window"
+
     SwitchRow {
         settingId: "fit-windows"
-        label: "Keep windows on screen: move a window back inside, or shrink it, when part of it would be cut off"
+        iconName: "zoom-fit-best"
+        label: "Keep windows on screen"
+        help: "Move a window back inside, or shrink it, when part of it would be cut off."
         highlight: App.highlight
         enabled: page.ready
         value: page.shell.fit_windows !== false
@@ -34,6 +34,7 @@ ColumnLayout {
     }
     SwitchRow {
         settingId: "close-buttons"
+        iconName: "window-close"
         label: "Add a close button to floating windows that have none of their own"
         highlight: App.highlight
         enabled: page.ready
@@ -43,6 +44,7 @@ ColumnLayout {
     }
     SettingRow {
         settingId: "esc-close"
+        iconName: "input-keyboard"
         label: "Esc on a popup window (a dialog) that stays open"
         highlight: App.highlight
         enabled: page.ready
