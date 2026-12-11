@@ -92,6 +92,40 @@ pub(crate) fn body(action: &Action) -> String {
             win(focus)
         ));
     }
+    for (address, full) in widths {
+        // Read before focusing it: a maximized window focused is the one covering the screen,
+        // and Hyprland puts that one in place at once (no animation), so a Full window made Half
+        // would jump to the whole screen first and shrink from there. So a maximized one is
+        // un-maximized where it is, and only then focused for `colresize`. Unreadable counts as
+        // 0; fullscreen (2) is left alone.
+        let fs_set = |action: &str| {
+            format!(
+                "return hl.dispatch(hl.dsp.window.fullscreen({{ mode = \"maximized\", action = \"{action}\", window = {} }}))",
+                win(address)
+            )
+        };
+        s.push_str(&format!(
+            "  do local ok, w = pcall(hl.get_window, {})\n  \
+             local fs = ok and w and tonumber(w.fullscreen) or 0\n  if fs == 2 then\n",
+            win(address)
+        ));
+        if *full {
+            s.push_str("  elseif fs ~= 1 then\n  ");
+            step(&mut s, &fs_set("set"));
+        } else {
+            s.push_str("  else\n    if fs == 1 then\n    ");
+            step(&mut s, &fs_set("unset"));
+            s.push_str("    end\n  ");
+            step(&mut s, &focus_on(address));
+            s.push_str("  ");
+            step(
+                &mut s,
+                "return hl.dispatch(hl.dsp.layout(\"colresize 0.5\"))",
+            );
+        }
+        s.push_str("  end end\n");
+    }
+    // After the widths: the move focuses the window, which must not be a maximized one then.
     let swap = |dir: &str| {
         format!(
             "return hl.dispatch(hl.dsp.layout({}))",
@@ -130,26 +164,6 @@ pub(crate) fn body(action: &Action) -> String {
             );
         }
         None => {}
-    }
-    for (address, full) in widths {
-        step(&mut s, &focus_on(address));
-        // Now focused: its state decides what Full or Half takes. Unreadable counts as 0.
-        s.push_str(
-            "  do local ok, w = pcall(hl.get_active_window)\n  \
-             local fs = ok and w and tonumber(w.fullscreen) or 0\n",
-        );
-        for (cond, fs) in [
-            ("if fs == 1 then", 1),
-            ("elseif fs == 2 then", 2),
-            ("else", 0),
-        ] {
-            s.push_str(&format!("  {cond}\n"));
-            for stmt in column_lua(address, *full, fs) {
-                s.push_str("  ");
-                step(&mut s, &stmt);
-            }
-        }
-        s.push_str("  end end\n");
     }
     step(&mut s, &focus_on(focus));
     if let Some((address, x)) = scroll {

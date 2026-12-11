@@ -182,11 +182,11 @@ pub enum Action {
     },
     /// Rearrange scrolling layout columns in one go, so Hyprland animates every window once,
     /// straight to where it ends up (a chain of separate actions shows each step: the view
-    /// follows each window focused on the way, and windows slide off and back). In order: the
-    /// window `move.0` given a column of its own when it shares one (`promote`) and its column
-    /// moved (`ColMove`), each window's column made Full or Half
-    /// (`column_lua`), `focus` focused, and the view scrolled so window `scroll.0` has its left
-    /// edge at `scroll.1`. The pointer stays put and `focus` keeps focus. With `workspace`,
+    /// follows each window focused on the way, and windows slide off and back). In order: each
+    /// window's column made Full or Half, the window `move.0` given a column of its own when it
+    /// shares one (`promote`) and its column moved (`ColMove`), `focus` focused, and the view
+    /// scrolled so window `scroll.0` has its left edge at `scroll.1`. The pointer stays put and
+    /// `focus` keeps focus. With `workspace`,
     /// nothing is done unless `focus` is on that workspace (a window let go of on another
     /// screen's workspace is left where it went).
     Arrange {

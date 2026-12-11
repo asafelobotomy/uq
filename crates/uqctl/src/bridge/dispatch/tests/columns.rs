@@ -185,11 +185,18 @@ fn arrange() {
         s.find(needle)
             .unwrap_or_else(|| panic!("{needle} not in {s}"))
     };
-    assert!(at("swapcol l") < at("colresize 0.5"), "{s}");
+    assert!(
+        at("colresize 0.5") < at("swapcol l"),
+        "widths, then the move: {s}"
+    );
+    assert!(
+        at("action = \"unset\"") < at("colresize 0.5"),
+        "a maximized one is un-maximized before it is focused: {s}"
+    );
     assert_eq!(
         s.matches("colresize 0.5").count(),
-        4,
-        "each width: from maximized, and from a plain column"
+        2,
+        "one colresize a window"
     );
     assert!(at("colresize 0.5") < at("back = \"0x55d0c0ffef\""), "{s}");
     assert!(at("back = \"0x55d0c0ffef\"") < at("16 - w.at.x"), "{s}");
