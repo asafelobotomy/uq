@@ -135,8 +135,21 @@ for layout in dwindle master scrolling monocle lua:grid lua:columns; do
     lua "hl.workspace_rule({ workspace = \"$ws\", layout = \"$layout\" })" >/dev/null
     hc dispatch "hl.dsp.focus({ workspace = $ws })" >/dev/null; settle 0.6
     for w in a b c d; do open_window "$tag-$w"; settle 0.8; done
-    snap "  open"; shot "$tag"
     a="$tag-a"; d="$tag-d"
+    if [ "$tag" = scrolling ]; then
+        # Each window opened from a Full one is Full (the shell's column policy). From the first
+        # (Full), Super+Right goes to the next column; then all but the first are made Half, for
+        # the keys below that need columns beside each other.
+        focus "$a"; keys super Right
+        [ "$(active)" = "$tag-b" ] || check "scrolling: Super+Right from a Full window should go to the next one (it is $(active))"
+        for w in b c d; do
+            lua "hl.dispatch(hl.dsp.focus({ window = \"address:$(addr_of "$tag-$w")\" }))
+                 hl.dispatch(hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"unset\" }))
+                 hl.dispatch(hl.dsp.layout(\"colresize 0.5\"))" >/dev/null
+        done
+        settle 0.8
+    fi
+    snap "  open"; shot "$tag"
 
     # Where the layout puts four windows.
     case $tag in

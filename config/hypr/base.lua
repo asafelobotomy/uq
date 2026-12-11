@@ -295,6 +295,11 @@ local short = { left = "l", right = "r", up = "u", down = "d" }
 function uq.focus(dir)
     if tiled_layout() == "monocle" and tiled_window() then
         hl.dispatch(hl.dsp.layout((dir == "left" or dir == "up") and "cycleprev" or "cyclenext"))
+    elseif tiled_layout() == "scrolling" and (dir == "left" or dir == "right") and tiled_window()
+            and (tonumber(hl.get_active_window().fullscreen) or 0) == 1 then
+        -- A Full (maximized) column: Hyprland finds nothing beside it in a direction (the other
+        -- columns are off the screen it covers), so the layout steps to the next column itself.
+        hl.dispatch(hl.dsp.layout("focus " .. short[dir]))
     else
         hl.dispatch(hl.dsp.focus({ direction = dir }))
     end
