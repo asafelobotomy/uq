@@ -38,6 +38,8 @@ for pkg in "$@"; do
     full=$(field "$info" pkgver) # [epoch:]ver-rel
     [ -z "$base" ] && { base=$(field "$info" pkgbase); desc=$(field "$info" pkgdesc); lic=$(field "$info" license); }
     [ -z "$ver" ] && { ver=${full%-*}; rel=${full##*-}; }
+    pv='$pkgver'
+    [ "$ver" = "${ver#*:}" ] || pv='$epoch:$pkgver'
     [ "${full%-*}" = "$ver" ] || { echo "$pkg: version $full, expected $ver" >&2; exit 1; }
     arch=$(field "$info" arch)
     [ "$arch" != any ] || { echo "$pkg is arch=any: nothing to prebuild" >&2; exit 1; }
@@ -49,9 +51,23 @@ for pkg in "$@"; do
     body=$(
         printf '%spkgdesc=%s\n' "$indent" "$(q "$(field "$info" pkgdesc) (prebuilt)")"
         array license "$(field "$info" license)" "$indent"
-        array depends "$(field "$info" depend)" "$indent"
+        # A split package's pin on its sibling ("xzram=0.7.13-1") follows $pkgver too.
+        deps=""
+        while IFS= read -r line; do
+            case $line in
+            "") ;;
+            *"=$full" | *"=$ver") deps+=" \"${line%%=*}=$pv\"" ;;
+            *) deps+=" $(q "$line")" ;;
+            esac
+        done <<<"$(field "$info" depend)"
+        [ -z "$deps" ] || printf '%sdepends=(%s)\n' "$indent" "${deps# }"
         array optdepends "$(field "$info" optdepend)" "$indent"
-        array provides "$(printf '%s=%s\n' "$name" "$ver"; field "$info" provides)" "$indent"
+        # The source package's version and the file to unpack are written as $pkgver and
+        # ${source[N]%%::*}, so a PKGBUILD bumped by hand (pkgver, source and sha256sums only)
+        # still provides the new version and unpacks the file it downloaded.
+        prov="\"$name=$pv\""
+        while IFS= read -r line; do [ -n "$line" ] && prov+=" $(q "$line")"; done <<<"$(field "$info" provides)"
+        printf '%sprovides=(%s)\n' "$indent" "$prov"
         array conflicts "$(printf '%s\n' "$name"; field "$info" conflict)" "$indent"
         array replaces "$(field "$info" replaces)" "$indent"
         array backup "$(field "$info" backup)" "$indent"
@@ -59,7 +75,8 @@ for pkg in "$@"; do
             bsdtar -xOf "$pkg" .INSTALL >"$out/$name-bin.install"
             printf '%sinstall=%s\n' "$indent" "$(q "$name-bin.install")"
         fi
-        printf '%sbsdtar -xpf "$srcdir/%s" -C "$pkgdir" --exclude .PKGINFO --exclude .BUILDINFO \\\n' "$indent" "$file"
+        printf '%sbsdtar -xpf "$srcdir/${source[%d]%%%%::*}" -C "$pkgdir" --exclude .PKGINFO --exclude .BUILDINFO \\\n' \
+            "$indent" "$((${#files[@]} - 1))"
         printf '%s    --exclude .MTREE --exclude .INSTALL --exclude .CHANGELOG\n' "$indent"
         # The licence belongs under this package's own name (namcap: license-file-missing).
         printf '%s[ ! -d "$pkgdir/usr/share/licenses/%s" ] || mv "$pkgdir/usr/share/licenses/%s" "$pkgdir/usr/share/licenses/%s-bin"\n' \
@@ -92,9 +109,7 @@ done
     printf "options=('!strip' '!debug')\n"
     printf 'source=('
     for f in "${files[@]}"; do printf '%s ' "$(q "$f::$url/$f")"; done | sed 's/ $//'
-    printf ')\nnoextract=('
-    for f in "${files[@]}"; do printf '%s ' "$(q "$f")"; done | sed 's/ $//'
-    printf ')\nsha256sums=('
+    printf ')\nnoextract=("${source[@]%%%%::*}")\nsha256sums=('
     for s in "${sums[@]}"; do printf '%s ' "$(q "$s")"; done | sed 's/ $//'
     printf ')\n'
     for i in "${!names[@]}"; do
