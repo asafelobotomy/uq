@@ -12,6 +12,7 @@ use zbus::object_server::SignalEmitter;
 
 mod error;
 mod signals;
+mod test_access;
 pub use error::*;
 mod serve;
 pub use serve::*;
@@ -30,13 +31,6 @@ pub struct DesktopIface {
     captures: crate::capture::CaptureBroker,
     /// Outside the desktop lock too: a list may read the journal.
     runner: SharedRunner,
-}
-
-impl DesktopIface {
-    /// The autostart runner, for tests that check what the shell told uqd (F39).
-    pub fn runner(&self) -> &SharedRunner {
-        &self.runner
-    }
 }
 
 /// Every write takes a last `origin` argument (`settings`, `uqctl`, `shell`, …; "" is unknown),

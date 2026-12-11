@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.96] - 2026-12-11
+
+Apps that ask to keep the screen awake are listened to.
+
+### Added
+
+- **uQ answers apps that ask to keep the screen awake** (the Inhibit portal): a video player, a call or a presentation that asks holds off every idle stage (dim, lock, screens off, suspend) until it lets go, the same way Stay awake does. An app that asks to hold off suspend gets a logind sleep lock for as long as it asks. Apps can also follow the session's lock state through the portal's monitor. Problem code START-010 says when the backend couldn't start.
+
 ## [0.3.95] - 2026-12-11
 
 Windows move once and straight to where they go: no slingshot when a tab joins a Full window, and every drop, resize and Super+drag is one smooth move.
