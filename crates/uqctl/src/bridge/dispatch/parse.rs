@@ -244,6 +244,14 @@ impl Action {
                     Some(v) => v.as_bool().ok_or("keep_focus must be a boolean")?,
                 },
             },
+            "arrange" => arrange::parse(a)?,
+            "new_column_width" => Action::NewColumnWidth {
+                full: match a.get("width").and_then(Value::as_str) {
+                    Some("full") => true,
+                    Some("half") => false,
+                    _ => return Err("width must be \"full\" or \"half\"".into()),
+                },
+            },
             other => return Err(format!("unknown action {other}")),
         })
     }

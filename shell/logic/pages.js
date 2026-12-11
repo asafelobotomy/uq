@@ -154,7 +154,8 @@ function rightOf(wins, room, extra, starts, right) {
 // takes them; 0 when it stays), half (windows to make Half), starts (windows that begin a page
 // afterwards: address -> true or false), right (page-first windows put on the right or back:
 // address -> true or false), area: {from, width} (the part of the page, from its left edge, it
-// will take)}. From another page:
+// will take), lead (the window that begins the page afterwards, when columns move)}.
+// From another page:
 //   - a page with one column (Full, or alone at any width): the window takes the half it was
 //     dropped on and the column there slides to the other half; both end up Half;
 //   - a page of two (equal or not): the window takes the side it was dropped on, and the column
@@ -198,6 +199,7 @@ function dropPlan(wins, room, extra, starts, shown, dragged, side, right) {
         // Both made Half: the sides a resize grip left unequal would swap widths otherwise, and a
         // window moved with the pointer comes back from Hyprland at its default width.
         return { steps: want - mine, half: [dragged, first(other)], starts: s, right: {},
+                 lead: want === 0 ? dragged : first(other),
                  area: want === 0 ? { from: 0, width: room / 2 } : { from: room / 2, width: room / 2 } };
     }
     half = [dragged];
@@ -228,7 +230,8 @@ function dropPlan(wins, room, extra, starts, shown, dragged, side, right) {
         steps = id > ia ? -(id - ia) : ia - id - 1;
     else
         steps = id > ia ? -(id - ia - 1) : ia - id;
-    return { steps: steps, half: half, starts: s, right: r, area: area };
+    return { steps: steps, half: half, starts: s, right: r, area: area,
+             lead: s[dragged] ? dragged : first(a) };
 }
 
 // Which side of the page shown (the one holding `shown`) a drop at `x` lands on, `x` measured from

@@ -18,7 +18,7 @@ uqctl=${UQCTL:-$root/target/debug/uqctl}
 tmp=$(mktemp -d /tmp/uqm.XXXXXX)
 rt="$tmp/rt"; mkdir -m 700 "$rt"
 pids=()
-trap cleanup EXIT
+trap '[ -n "$cap" ] && cp "$tmp/qs.log" "$tmp/hypr.log" "$cap/" 2>/dev/null; cleanup' EXIT
 bad=0
 cap=${UQ_CAPTURE_DIR:-}
 [ -n "$cap" ] && mkdir -p "$cap"

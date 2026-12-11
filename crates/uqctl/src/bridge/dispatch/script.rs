@@ -142,6 +142,7 @@ pub(crate) fn script(action: &Action) -> String {
             | Action::MoveColumn { .. }
             | Action::OwnColumn { .. }
             | Action::Scroll { .. }
+            | Action::Arrange { .. }
     );
     let mut s = String::from(PRELUDE);
     s.push_str("local unwarp, pos, back = false, nil, nil\n");
@@ -192,6 +193,7 @@ end
         }
         | Action::Scroll { address, x } => s.push_str(&scroll_lua(address, *x)),
         Action::PageHiding { workspaces, reset } => s.push_str(&page_hiding_lua(workspaces, reset)),
+        Action::Arrange { .. } => s.push_str(&super::arrange::body(action)),
         _ => {}
     }
     if let Action::ColumnWidth {

@@ -99,6 +99,26 @@ Scope {
         root.opened = [];
         root.shrank = false;
         root.summaries = now.summaries;
+        if (root.enabled)
+            root.setNewWidth(now.summaries);
+    }
+
+    // The width Hyprland gives the next window's column (the bridge's `new_column_width`), set
+    // to what the rules above would make it on the workspace shown: Full on an empty workspace
+    // or after a Full column, else Half. So a window opens at its width in one move, instead of
+    // opening at Hyprland's width and being resized straight after. Sent when it changes.
+    property string newWidth: ""
+    function setNewWidth(summaries) {
+        var mon = Hyprland.focusedMonitor, ws = mon && mon.activeWorkspace ? mon.activeWorkspace.name : "";
+        var sum = summaries[ws];
+        if (!sum)
+            return;
+        var want = sum.count === 0 || sum.activeFull ? "full" : "half";
+        if (want === root.newWidth)
+            return;
+        root.newWidth = want;
+        Bridge.call("Dispatch", ["new_column_width", { width: want }])
+            .catch(function (e) { root.newWidth = ""; console.warn("uq[WIN-001] screens: " + e); });
     }
 
     // Set when this asked for fresh lists, so the settle after it looks again.
@@ -155,6 +175,9 @@ Scope {
                 root.shrank = true;
                 root.refresh(true);
             } else if (n === "changefloatingmode" || n === "workspacev2" || n === "configreloaded" || n === "monitoraddedv2") {
+                // A reload sets the new column width back to the configured one.
+                if (n === "configreloaded")
+                    root.newWidth = "";
                 root.refresh(true);
             }
         }

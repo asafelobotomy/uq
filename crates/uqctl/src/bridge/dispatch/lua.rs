@@ -155,6 +155,13 @@ impl Action {
             Action::PageHiding { .. } => Vec::new(),
             // All in the script's scroll step.
             Action::Scroll { .. } => Vec::new(),
+            // All in the script (arrange::body).
+            Action::Arrange { .. } => Vec::new(),
+            // A config value, not a dispatch: the script's step needs a result table.
+            Action::NewColumnWidth { full } => vec![format!(
+                "return (function() hl.config({{ scrolling = {{ column_width = {} }} }}) return {{ ok = true }} end)()",
+                if *full { "1.0" } else { "0.5" }
+            )],
             Action::Place {
                 address,
                 x,

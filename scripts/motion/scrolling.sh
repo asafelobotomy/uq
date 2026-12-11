@@ -85,10 +85,10 @@ state r g b y
 
 # Focus to the next page and back.
 rec_begin page-next
-key right
+key Right
 rec_end 2
 rec_begin page-prev
-key left
+key Left
 rec_end 2
 state r g b y
 
