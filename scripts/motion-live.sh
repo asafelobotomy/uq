@@ -121,6 +121,9 @@ super_drag() {
     send "sleep 500"; drain
     rec_begin "$4"
     send "button 272 up" "sleep 60" "mod super up"; drain
+    # While held, it rides under the pointer (no animation of uQ's or Hyprland's): judged from
+    # when it is let go.
+    rec_from=$(date +%s%3N)
 }
 focus() { dispatch "[\"focus_window\",{\"address\":\"$(addr_of "$1")\"}]"; settle 1.5; }
 width() { # title full|half

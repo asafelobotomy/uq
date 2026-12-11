@@ -13,7 +13,7 @@ the columns where its colour fills most of the window band. From that, per windo
              "slingshot" (a window leaves and comes back, or overshoots and returns); grabs
              where another window covers part of it (it shows narrower than it is before and
              after) don't count
-  blinks     shown, then gone, then shown again
+  blinks     shown, then gone, then shown again (shown: at least MIN_W columns its colour)
   travel     how far its left edge moved in all (px at the grab's scale), against how far it
              ended from where it began: travel much larger than the net move is a detour
 
@@ -30,6 +30,7 @@ SLACK = 6        # px (at grab scale) an edge may wobble without counting as a m
 STILL = 3        # grabs in a row with no movement that end a leg
 TOL = 60         # summed RGB distance that still counts as the window's colour
 FILL = 0.45      # share of the band's rows a column needs to count as the window
+MIN_W = 5        # px (at grab scale): narrower counts as not shown
 COVERED = 0.9    # narrower than this share of its width before and after: partly covered
 
 
@@ -49,7 +50,8 @@ def boxes(path, colours):
     for title, c in colours.items():
         hit = np.abs(band - np.array(c, dtype=np.int16)).sum(axis=2) <= TOL
         cols = np.nonzero(hit.mean(axis=0) >= FILL)[0]
-        out[title] = None if cols.size == 0 else (int(cols[0]), int(cols[-1]))
+        # A sliver at a screen edge or under another window isn't the window showing.
+        out[title] = None if cols.size < MIN_W else (int(cols[0]), int(cols[-1]))
     return w, out
 
 
@@ -71,9 +73,11 @@ def track(series):
     rev = 0
     dirs = {0: 0, 1: 0}          # per edge: last direction (-1, 0, 1)
     anchor = {0: seen[0][1][0], 1: seen[0][1][1]}
-    # Narrower than it is both before and after: another window is passing over it (two
-    # columns swapping places cross), and its edges there are the other window's.
-    narrowest = min(seen[0][1][1] - seen[0][1][0], seen[-1][1][1] - seen[-1][1][0])
+    # Narrower than it mostly is and ends up: another window is passing over it (two columns
+    # swapping places cross), and its edges there are the other window's. (Not its width on the
+    # first grab, which may be covered already.)
+    widths = sorted(b[1] - b[0] for _, b in seen)
+    narrowest = min(widths[len(widths) // 2], seen[-1][1][1] - seen[-1][1][0])
     for k in range(1, len(seen)):
         a, b = seen[k - 1][1], seen[k][1]
         moved = abs(a[0] - b[0]) > 1 or abs(a[1] - b[1]) > 1
