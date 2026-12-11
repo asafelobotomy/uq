@@ -54,14 +54,21 @@ async fn run(desktop: SharedDesktop, runner: SharedRunner) {
         (
             crate::native_defaults::Where::new(&d.paths.startup, state_dir, &desktops),
             crate::one_keyring::Where::new(&d.paths.startup.config_home, state_dir),
+            uq_core::filemanager1::Where::new(&d.paths.startup),
         )
     };
-    let _ = tokio::task::spawn_blocking(move || {
+    let fm1 = tokio::task::spawn_blocking(move || {
         crate::native_defaults::run(&defaults.0);
         // One keyring: KDE apps keep passwords in GNOME Keyring too (once per person).
         crate::one_keyring::run(&defaults.1);
+        // "Show in folder" from other apps opens the default app for folders.
+        crate::file_manager_bus::sync(&defaults.2)
     })
-    .await;
+    .await
+    .unwrap_or(false);
+    if fm1 && let Ok(conn) = zbus::Connection::session().await {
+        uq_core::filemanager1::reload(&conn).await;
+    }
     let (plan, env, events) = {
         let d = desktop.lock().await;
         lock(&runner).set_when(d.state.autostart.when.clone());
