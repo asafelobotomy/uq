@@ -282,7 +282,7 @@ Scope {
     // Hyprland has already put back somewhere else (see applyPendingDrop): its column goes to
     // where the plan puts it among `listed`, wherever it is now, and gets a column of its own
     // first if Hyprland stacked it into another window's.
-    function dropTab(screenName, address, x, listed, pointer) {
+    function dropTab(screenName, address, x, listed, pointer, ws) {
         var d = root.dropPlanFor(screenName, address, x, listed);
         if (d === null)
             return false;
@@ -316,7 +316,7 @@ Scope {
         var move = pointer
             ? { address: address, index: Pages.columnIndex(listed, address) + plan.steps, promote: true }
             : (plan.steps !== 0 ? { address: address, steps: plan.steps } : null);
-        root.arrange({ move: move, focus: address, scroll: plan.lead ? { address: plan.lead, x: Math.round(d.g.left) } : null,
+        root.arrange({ workspace: ws === undefined ? null : ws, move: move, focus: address, scroll: plan.lead ? { address: plan.lead, x: Math.round(d.g.left) } : null,
                        widths: plan.half.map(function (h) { return { address: h, width: "half" }; }) });
         return true;
     }
@@ -352,6 +352,28 @@ Scope {
             if (Pages.columnIndex(byWs[ws], addr) >= 0)
                 return byWs[ws];
         return null;
+    }
+
+    // A window let go of (WindowDragDrop): placed by the rule below at once, from the windows
+    // as they were when the move began, without waiting for fresh lists (Hyprland showed it
+    // stacked in the column under the pointer meanwhile). The move goes by the window's place
+    // as Hyprland has it then, and nothing is done if it went to another workspace. What this
+    // can't place waits for the look after the drop (applyPendingDrop).
+    function dropNow() {
+        var d = root.pendingDrop;
+        if (d === null || d.address === "" || d.x === null || !root.enabled)
+            return;
+        var pre = root.listHolding(root.preDrag, d.address), at = Hold.place(root.monitors, d.x, d.y);
+        if (pre === null || at === null)
+            return;
+        // The pages as the preview showed them (see applyPendingDrop).
+        root.starts = root.preStarts;
+        root.right = root.preRight;
+        if (root.dropPlanFor(at.screen, d.address, at.x, pre) === null)
+            return;
+        var ws = pre[0].ws;
+        if (root.dropTab(at.screen, d.address, at.x, pre, true, typeof ws === "number" ? ws : undefined))
+            root.pendingDrop = null;
     }
 
     // The same rule as a tab dropped on the screen: where the pointer let go decides which half

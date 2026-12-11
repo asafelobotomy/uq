@@ -35,5 +35,6 @@ Connections {
     function onEnded() {
         PageActions.dropHint = null;
         root.pendingDrop = WindowDrag.drop;
+        root.dropNow();
     }
 }

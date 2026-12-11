@@ -85,18 +85,17 @@ drag_tab() {
     rec_begin "$4"
     send "button 272 up"; drain
 }
-# super_drag TITLE X Y NAME: Super+drag the window from its middle to X,Y; grabbing starts as it is
-# picked up.
+# super_drag TITLE X Y NAME: Super+drag the window from its middle to X,Y and let go; grabbing
+# starts just before it is let go (while it is held it follows the pointer, which is no animation).
 super_drag() {
     local cx cy
     read -r cx cy < <(clients | jq -r --arg t "$1" '.[] | select(.title==$t) | "\((.at[0] + .size[0]/2)|floor) \((.at[1] + .size[1]/2)|floor)"')
     [ -n "${cx:-}" ] || { check "no window $1"; return 1; }
-    send "move $cx $cy" "sleep 200" "mod super down" "sleep 80"
-    drain
-    rec_begin "$4"
-    send "button 272 down" "sleep 80"
+    send "move $cx $cy" "sleep 200" "mod super down" "sleep 80" "button 272 down" "sleep 80"
     for i in $(seq 1 12); do send "move $((cx + ($2 - cx) * i / 12)) $((cy + ($3 - cy) * i / 12))" "sleep 35"; done
-    send "sleep 500" "button 272 up" "sleep 60" "mod super up"; drain
+    send "sleep 500"; drain
+    rec_begin "$4"
+    send "button 272 up" "sleep 60" "mod super up"; drain
 }
 focus() { dispatch "[\"focus_window\",{\"address\":\"$(addr_of "$1")\"}]"; settle 1.5; }
 width() { # title full|half

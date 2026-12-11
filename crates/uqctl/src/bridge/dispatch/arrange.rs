@@ -54,6 +54,10 @@ pub(crate) fn parse(a: &Value) -> Result<Action, String> {
         Some(s) => Some((address(s)?, int_in(s, "x", -65_536, 65_536)?)),
     };
     Ok(Action::Arrange {
+        workspace: match a.get("workspace") {
+            None | Some(Value::Null) => None,
+            Some(_) => Some(super::parse::ws_id(a, "workspace")?),
+        },
         move_col,
         widths,
         focus: super::parse::address_at(a, "focus")?,
@@ -64,6 +68,7 @@ pub(crate) fn parse(a: &Value) -> Result<Action, String> {
 /// The Lua inside the script's `run`, after its (empty) steps.
 pub(crate) fn body(action: &Action) -> String {
     let Action::Arrange {
+        workspace,
         move_col,
         widths,
         focus,
@@ -80,6 +85,13 @@ pub(crate) fn body(action: &Action) -> String {
         )
     };
     let mut s = String::new();
+    if let Some(id) = workspace {
+        s.push_str(&format!(
+            "  do local ok, w = pcall(hl.get_window, {})\n    \
+             if not (ok and w and w.workspace and w.workspace.id == {id}) then return nil end\n  end\n",
+            win(focus)
+        ));
+    }
     let swap = |dir: &str| {
         format!(
             "return hl.dispatch(hl.dsp.layout({}))",

@@ -194,6 +194,10 @@ fn arrange() {
     assert!(at("colresize 0.5") < at("back = \"0x55d0c0ffef\""), "{s}");
     assert!(at("back = \"0x55d0c0ffef\"") < at("16 - w.at.x"), "{s}");
     assert!(s.contains("no_warps = true"), "the pointer stays put");
+    assert!(
+        s.contains("focus_fit_method = 1") && s.contains("focus_fit_method = fitm"),
+        "focus leaves the view alone meanwhile, and the setting is put back"
+    );
     assert!(a.to_lua().is_empty(), "all in the script");
     // The least: just focus.
     let s = script(&Action::from_call("arrange", &json!({"focus": A})).unwrap());
@@ -213,7 +217,7 @@ fn arrange() {
 fn arrange_to_index() {
     let a = Action::from_call(
         "arrange",
-        &json!({"move": {"address": A, "index": 2, "promote": true}, "focus": A,
+        &json!({"move": {"address": A, "index": 2, "promote": true}, "focus": A, "workspace": 3,
                 "widths": [{"address": A, "width": "full"}], "scroll": {"address": A, "x": 16}}),
     )
     .unwrap();
@@ -227,6 +231,10 @@ fn arrange_to_index() {
         "promote first, then measure: {s}"
     );
     assert!(s.contains("#c.windows > 1"), "promote only a shared column");
+    assert!(
+        at("w.workspace.id == 3") < at("\"promote\""),
+        "nothing unless it is still on that workspace"
+    );
     if let Ok(dir) = std::env::var("UQ_DUMP_LUA") {
         std::fs::write(format!("{dir}/arrange.lua"), &s).unwrap();
     }
