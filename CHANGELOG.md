@@ -7,7 +7,7 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.3.96] - 2026-12-11
+## [0.3.97] - 2026-12-11
 
 Apps that ask to keep the screen awake are listened to.
 
