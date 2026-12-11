@@ -7,9 +7,9 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.3.96] - 2026-12-11
+### Changed
 
-"Show in folder" from other apps opens the file manager you chose.
+- **Settings › Printers › "The printing service's web page" turns that page on first.** Bindle 0.1.107 turns CUPS's web page off so printing can stop when idle (with it on, CUPS never stops). Open now switches it back on (no password for an administrator), waits for CUPS to answer, then opens it; a refusal is shown in words.
 
 ### Fixed
 

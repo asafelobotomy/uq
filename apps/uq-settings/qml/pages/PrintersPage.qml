@@ -365,9 +365,11 @@ SettingsPage {
                 Layout.fillWidth: true
 
                 QQC2.Button {
+                    objectName: "openWebPage"
                     text: "Open"
                     icon.name: "document-open"
-                    onClicked: Qt.openUrlExternally("http://localhost:631/")
+                    // Turns the page on first (it is off so printing can stop when idle).
+                    onClicked: pm.openWebPage()
                 }
             }
         }
