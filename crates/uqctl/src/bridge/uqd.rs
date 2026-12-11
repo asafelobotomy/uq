@@ -382,6 +382,9 @@ async fn forward(
             "ProfileChanged" => body.deserialize::<String>().map(|id| json!({"id": id})),
             // No arguments: the shell asks `ListOutputs` again.
             "MonitorsChanged" => Ok(json!({})),
+            "IdleInhibitorsChanged" => body
+                .deserialize::<Vec<String>>()
+                .map(|apps| json!({ "apps": apps })),
             "PickRequested" => body
                 .deserialize::<String>()
                 .map(|token| json!({"token": token})),

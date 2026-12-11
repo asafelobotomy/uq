@@ -26,6 +26,7 @@ pub mod kdeglobals;
 pub mod keybinds;
 pub mod kwalletrc;
 pub mod launcher_providers;
+pub mod logind;
 pub mod lua;
 pub mod mimeapps;
 pub mod night;

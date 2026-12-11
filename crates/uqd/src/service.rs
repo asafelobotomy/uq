@@ -69,6 +69,8 @@ pub enum Event {
     AutostartChanged,
     /// The user's themes changed: `ListThemeInfo` has the new picture.
     ThemesChanged,
+    /// The apps holding off idle through the Inhibit portal changed; the new list.
+    IdleInhibitorsChanged(Vec<String>),
 }
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -163,6 +165,8 @@ pub struct Desktop {
     pub(crate) hotplug: crate::hotplug::HotplugState,
     /// When uqd last reloaded Hyprland to recover from a file missing for a moment.
     pub(crate) recover: crate::config_recover::RecoverState,
+    /// The apps holding off idle through the Inhibit portal (`crate::inhibit`).
+    pub(crate) idle_holds: crate::inhibit::IdleHolds,
 }
 
 /// How a section's write is applied live: `appearance` re-themes, `look` and `layouts` reload
@@ -200,6 +204,7 @@ impl Desktop {
             .map_err(|e| DesktopError::Io(e.to_string()))?;
         let state = State::load(&paths.state_file);
         let (events, _) = broadcast::channel(64);
+        let idle_holds = crate::inhibit::IdleHolds::new(events.clone());
         let journal = Journal::open(&paths.history_dir);
         let restore = RestoreStore::open(&paths.restore_dir)
             .with_companions(companions::dir(&paths.startup.config_home));
@@ -238,6 +243,7 @@ impl Desktop {
             xrandr: Arc::new(crate::xrandr::NoXrandr),
             hotplug: Default::default(),
             recover: Default::default(),
+            idle_holds,
         };
         // The user's themes first, so a saved `user-…` theme survives a restart.
         desktop.load_user_themes();
@@ -313,6 +319,11 @@ impl Desktop {
 
     pub fn subscribe(&self) -> broadcast::Receiver<Event> {
         self.events.subscribe()
+    }
+
+    /// The list the Inhibit portal backend keeps; `IdleInhibitors` reads it.
+    pub fn idle_holds(&self) -> crate::inhibit::IdleHolds {
+        self.idle_holds.clone()
     }
 
     pub fn paths(&self) -> &Paths {

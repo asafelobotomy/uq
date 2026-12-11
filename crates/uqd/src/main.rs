@@ -147,6 +147,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let runtime =
             std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, Into::into);
         uqd::notification_portal::serve(&conn, runtime.join("uqd-portal-icons")).await;
+        // Apps keeping the screen awake or holding off suspend (inhibit.rs).
+        let logind = uqd::inhibit::Logind::default();
+        let (locked, locked_rx) = tokio::sync::watch::channel(false);
+        tokio::spawn({
+            let logind = logind.clone();
+            async move { logind.follow_lock(locked).await }
+        });
+        let holds = shared.lock().await.idle_holds();
+        let iface = uqd::inhibit::InhibitIface::new(holds, logind, locked_rx);
+        uqd::inhibit::serve(&conn, iface).await;
     }
     // Apps asking to start at login or run in the background go through the Background portal,
     // which xdg-desktop-portal only offers with a backend (background.rs). Last: it takes the
