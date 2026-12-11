@@ -27,6 +27,10 @@ cap=${UQ_CAPTURE_DIR:-}
 
 # The shell, with the tab probe.
 cp -r "$root/shell" "$tmp/shell"
+# Every Dispatch the shell sends goes to qs.log (UQDSP <ms> <args>), for the step traces.
+sed -i 's#^\(\s*\)writer(JSON.stringify({ v: 1, id: id, call: name, args: args || \[\] }));#\1if (name === "Dispatch") console.log("UQDSP " + Date.now() + " " + JSON.stringify(args));\n&#' \
+    "$tmp/shell/core/Bridge.qml"
+grep -q UQDSP "$tmp/shell/core/Bridge.qml" || fail "could not add the Dispatch log to Bridge.qml"
 python3 -I - "$tmp/shell/bar/WorkIsland.qml" <<'PY' || fail "couldn't add the tab probe"
 import sys
 p = sys.argv[1]

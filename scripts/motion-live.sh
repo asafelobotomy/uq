@@ -47,12 +47,28 @@ rec_begin() { # name
     ( while :; do env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim -s 0.25 -t ppm "$tmp/frames/.grab.ppm" 2>/dev/null \
         && mv "$tmp/frames/.grab.ppm" "$tmp/frames/$(date +%s%3N).ppm"; done ) &
     rec_pid=$!; pids+=($rec_pid)
+    # Where Hyprland means each window to be (goal x, width, fullscreen), every ~30 ms: the
+    # step's trace shows which change sent a window the wrong way.
+    rec_t0=$(date +%s%3N)
+    ( while :; do printf '%s %s\n' "$(date +%s%3N)" "$(clients | jq -c '[.[] | select(.floating | not) | [.title, .at[0], .size[0], .fullscreen]]')"
+        sleep 0.03; done ) >"$tmp/trace" 2>/dev/null &
+    trace_pid=$!; pids+=($trace_pid)
     sleep 0.3
 }
 # rec_end [settle seconds]: stop grabbing once things have settled, and judge the step.
 rec_end() {
     sleep "${1:-1.6}"
     kill "$rec_pid" 2>/dev/null; wait "$rec_pid" 2>/dev/null; rec_pid=""
+    kill "$trace_pid" 2>/dev/null; wait "$trace_pid" 2>/dev/null
+    if [ -n "$cap" ]; then
+        { echo "# goals (ms title x width fs), changes only"
+          awk '$2 != last { print; last = $2 }' "$tmp/trace"
+          echo "# shell dispatches"
+          grep -a 'UQDSP ' "$tmp/qs.log" | sed 's/.*UQDSP //' | awk -v t="$rec_t0" '$1 >= t'
+          echo "# hyprland events"
+          awk -v t="$rec_t0" '$1 * 1000 >= t' "$tmp/events.log" | grep -av 'UQPROBE'
+        } >"$cap/trace-$rec_name.txt" 2>/dev/null || true
+    fi
     local json; json=$(python3 -I "$root/scripts/motion/analyse.py" "$tmp/frames" "$rec_name" "$(colours_json)")
     echo "$json" >>"$tmp/motion.jsonl"
     echo "$json" | python3 -I -c '
