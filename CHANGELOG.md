@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.93] - 2026-12-11
+
 Settings, tidied at 1920x1080: every page checked, cards line up, nothing cramped.
 
 ### Changed
