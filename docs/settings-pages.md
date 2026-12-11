@@ -121,7 +121,7 @@ module exports is Settings' own and may change. All of them show text as plain t
 |---|---|---|
 | `UqLabel` | a `Label` that never interprets markup; use it for every piece of text | everything `QtQuick.Controls` `Label` has (`textFormat` is fixed to plain text) |
 | `UqComboBox` | a `ComboBox` whose value and rows are plain text | everything `ComboBox` has; give it a list of strings as `model` |
-| `SettingRow` | one setting: a label on the left, the controls you put inside on the right; flashes when Settings search jumps to it | `settingId`, `label`, `help` (a longer explanation, shown as a "?" after the label), `highlight` (bind it to the page's `highlight`), `flashing` (read-only); children are the controls |
+| `SettingRow` | one setting: a label on the left, the controls you put inside on the right; flashes when Settings search jumps to it | `settingId`, `label`, `iconName` (an icon before the label, uQ 0.3.78 and later; uQ's own rows all have one), `help` (a longer explanation, shown as a "?" after the label), `highlight` (bind it to the page's `highlight`), `flashing` (read-only), `wideControls` (the controls take the row's width: a gallery, a row of tiles; give them `Layout.fillWidth`); children are the controls. A row fills the width it is given, wherever it sits, and puts its controls under the label only when there is no room beside it |
 | `SwitchRow` | a `SettingRow` with a switch; after a flip the switch shows `value` again until you change `value`, so a refused change snaps back | `value`, `chosen(bool value)`, `toggle` (the switch, read-only) |
 | `ValueSlider` | a `SettingRow` with a slider; `chosen` comes 400 ms after the last move | `value`, `from`, `to`, `stepSize`, `lowLabel`, `highLabel`, `busy` (when it turns false the slider shows `value` again), `chosen(real value)`, `slider` (read-only) |
 | `ErrorCard` | a card for something that failed | `title`, `detail` |
@@ -142,6 +142,19 @@ then skips it with "needs a newer uQ" instead of showing a broken page.
 | `SettingsCard` | a group of related rows on a raised surface, with an icon and a short title | `title`, `iconName`, `help` (one line, shown as a "?"), `wide` (span both columns; its `SettingRow`s then go two to a line), `actions` (buttons beside the title); children are the rows |
 | `HelpTip` | a "?" whose tooltip explains a setting | `tip` (hidden when empty) |
 | `UqAppIcon` | an app's icon from the icon theme, or a tile with its first letter when the theme has none. Only a plain icon name (`firefox`, `org.gimp.GIMP`) is looked up: a path or URL from your command's output shows the letter | `name`, `label` (the letter and the accessible name), `size` (px), `found` (read-only) |
+
+#### Looking like the rest of Settings
+
+An app's page should read like uQ's own, so the same things sit in the same places:
+
+- **Every setting row has an icon** (`iconName`), as uQ's rows do; rows from a list (one per
+  device, app or file) may share one.
+- **One "Open *App*" button, in the header** (`headerItems`), for an app with its own window.
+  A button in a card is for a step that card needs ("Change in *App*", "Choose plugins in *App*").
+- **Something that failed is an `ErrorCard`**: page-wide in `banners`, or in the card it
+  belongs to. A refusal of one change can stay a line under its row.
+- **Don't name a page's files after a component of `org.uq.settings`** (`RuleCard.qml`, say):
+  the module's type wins over the file beside the page. `uqctl integrations check` says so.
 
 The mouse wheel only scrolls a page: Settings never lets it change a combo box, slider, spin box or tab bar the pointer is over (`native/uq-wheel`), so a page needs no `wheelEnabled: false` of its own.
 

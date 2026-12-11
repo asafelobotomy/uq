@@ -200,6 +200,23 @@ pub fn api2_hits(text: &str) -> Vec<(usize, String)> {
         .collect()
 }
 
+/// The type names `org.uq.settings` exports: every QML file uQ Settings builds into the module.
+pub fn settings_types() -> &'static [String] {
+    static TYPES: LazyLock<Vec<String>> = LazyLock::new(|| {
+        let re = Regex::new(r#"QmlFile::from\("qml/(?:[^"]*/)?([A-Za-z0-9_]+)\.qml"\)"#)
+            .unwrap_or_else(|e| panic!("bad settings type regex: {e}"));
+        let mut v: Vec<String> = re
+            .captures_iter(include_str!("../../../apps/uq-settings/build.rs"))
+            .map(|c| c[1].to_string())
+            .filter(|n| n != "Main")
+            .collect();
+        v.sort();
+        v.dedup();
+        v
+    });
+    &TYPES
+}
+
 /// `ctx.command.stream(`, which a page may call only with `uq_api = 3` or later.
 static API3_CALL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\bcommand\s*\.\s*stream\s*\(").unwrap_or_else(|e| panic!("bad api3 regex: {e}"))

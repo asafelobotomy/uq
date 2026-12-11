@@ -74,6 +74,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "enabled"
                 label: "Use a game controller on the desktop"
+                iconName: "input-gaming"
                 highlight: page.highlight
                 value: page.config ? page.config.enabled !== false : true
                 onChosen: v => page.setValue("enabled", v ? "true" : "false")
@@ -81,6 +82,7 @@ SettingsPage {
             SettingRow {
                 settingId: "pause"
                 label: "Pause"
+                iconName: "media-playback-pause"
                 highlight: page.highlight
                 QQC2.Button {
                     text: Logic.pausedByHand(page.status) ? "Use the controller again" : "Pause the controller"
@@ -97,6 +99,7 @@ SettingsPage {
             SettingRow {
                 settingId: "osk"
                 label: "On-screen keyboard"
+                iconName: "input-keyboard-virtual"
                 highlight: page.highlight
                 QQC2.Button {
                     text: "Show or hide"
@@ -117,6 +120,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "pause_in_games"
                 label: "Leave the controller to games"
+                iconName: "applications-games"
                 highlight: page.highlight
                 value: page.config ? page.config.pause_in_games !== false : true
                 onChosen: v => page.setValue("pause_in_games", v ? "true" : "false")
@@ -132,6 +136,7 @@ SettingsPage {
                 delegate: SettingRow {
                     required property string modelData
                     label: modelData
+                    iconName: "applications-games"
                     QQC2.Button {
                         text: "Remove"
                         onClicked: page.ctx.command.run("game-remove", [modelData], page.done)
@@ -141,6 +146,7 @@ SettingsPage {
             SettingRow {
                 settingId: "games"
                 label: "Add a window"
+                iconName: "list-add"
                 highlight: page.highlight
                 QQC2.TextField {
                     id: gameName
@@ -169,6 +175,7 @@ SettingsPage {
                 delegate: SettingRow {
                     required property string modelData
                     label: modelData
+                    iconName: "window"
                     QQC2.Button {
                         text: "Remove"
                         onClicked: page.ctx.command.run("not-game-remove", [modelData], page.done)
@@ -178,6 +185,7 @@ SettingsPage {
             SettingRow {
                 settingId: "not_games"
                 label: "Add a window"
+                iconName: "list-add"
                 highlight: page.highlight
                 QQC2.TextField {
                     id: appName
@@ -208,6 +216,7 @@ SettingsPage {
             ValueSlider {
                 settingId: "pointer_speed"
                 label: "Pointer speed"
+                iconName: "input-mouse"
                 highlight: page.highlight
                 from: 0.4
                 to: 3
@@ -220,6 +229,7 @@ SettingsPage {
             ValueSlider {
                 settingId: "scroll_speed"
                 label: "Scroll speed"
+                iconName: "input-mouse"
                 highlight: page.highlight
                 from: 0.4
                 to: 3
@@ -232,6 +242,7 @@ SettingsPage {
             ValueSlider {
                 settingId: "deadzone"
                 label: "Stick dead zone"
+                iconName: "transform-move"
                 highlight: page.highlight
                 from: 0.05
                 to: 0.5
@@ -254,6 +265,7 @@ SettingsPage {
             SettingRow {
                 settingId: "confirm"
                 label: "Confirm with"
+                iconName: "dialog-ok"
                 highlight: page.highlight
                 UqComboBox {
                     model: Logic.CONFIRM_LABELS
