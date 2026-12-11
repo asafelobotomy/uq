@@ -43,6 +43,9 @@ pub mod qobject {
         #[qproperty(QString, screenshot_dir)]
         /// `--shot-size WxH` with `--screenshots`: the window size; "" for 1920x1080.
         #[qproperty(QString, screenshot_size)]
+        /// `--shot-tabs` with `--screenshots`: every tab of every page, scrolled down a screen
+        /// at a time, not only each page's first view.
+        #[qproperty(bool, screenshot_tabs)]
         /// Welcome (Phase 5 spec §5.1) is on show in place of the pages: `--welcome`,
         /// `ShowPage("welcome", "")` or Settings → About → Show Welcome.
         #[qproperty(bool, welcome)]
@@ -102,6 +105,7 @@ pub struct AppRust {
     pages_json: QString,
     screenshot_dir: QString,
     screenshot_size: QString,
+    screenshot_tabs: bool,
     theme_json: QString,
     welcome: bool,
     welcome_full: bool,
@@ -124,6 +128,7 @@ impl Default for AppRust {
             uqd_up: false,
             screenshot_dir: QString::default(),
             screenshot_size: QString::default(),
+            screenshot_tabs: false,
             theme_json: QString::from(&startup_tokens()),
             welcome: false,
             welcome_full: false,
@@ -204,6 +209,8 @@ pub enum Event {
     ScreenshotDir(String),
     /// `--shot-size WxH`.
     ScreenshotSize(String),
+    /// `--shot-tabs`.
+    ScreenshotTabs,
     /// The plugin pages to show changed (one was installed or removed, or the bus name it
     /// waits for came or went).
     Plugins(Vec<plugins::PluginPage>),
@@ -285,6 +292,7 @@ impl App {
             Event::UqdUp(up) => self.set_uqd_up(up),
             Event::ScreenshotDir(dir) => self.set_screenshot_dir(QString::from(&dir)),
             Event::ScreenshotSize(s) => self.set_screenshot_size(QString::from(&s)),
+            Event::ScreenshotTabs => self.set_screenshot_tabs(true),
             Event::Plugins(pages) => self.set_plugins(&pages),
             Event::ThemeChanged => {
                 let tokens = read_tokens();

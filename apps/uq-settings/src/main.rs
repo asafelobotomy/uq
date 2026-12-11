@@ -81,6 +81,10 @@ struct Args {
     /// pages at small sizes.
     #[arg(long, hide = true, value_name = "WxH", requires = "screenshots", value_parser = parse_size)]
     shot_size: Option<String>,
+    /// With --screenshots: every tab of every page, a screen at a time down each, saved as
+    /// `<page>--<n>-<tab>[-<m>].png` (a visual audit of the whole app).
+    #[arg(long, hide = true, requires = "screenshots")]
+    shot_tabs: bool,
     /// Read plugin pages from this directory instead of /usr/share/uq/settings/pages.
     #[arg(long, hide = true, value_name = "DIR")]
     plugin_dir: Option<PathBuf>,
@@ -145,6 +149,9 @@ fn main() -> ExitCode {
             app::post(Event::ScreenshotDir(dir.display().to_string()));
             if let Some(size) = &args.shot_size {
                 app::post(Event::ScreenshotSize(size.clone()));
+            }
+            if args.shot_tabs {
+                app::post(Event::ScreenshotTabs);
             }
             // Only against a private bus the caller points us at; never the real session.
             if std::env::var_os("UQ_SETTINGS_SHOTS_BUS").is_none() {

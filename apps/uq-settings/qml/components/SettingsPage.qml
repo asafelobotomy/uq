@@ -235,7 +235,19 @@ FocusScope {
             // content arrived late) went here and left a gap under the title.
             Layout.maximumHeight: implicitHeight
             Layout.fillWidth: true
+            // No wider than two columns of cards (SettingsTab), centred like them, so a banner
+            // lines up with the cards it is about on a wide window.
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 44 * 2 + Kirigami.Units.largeSpacing * 2
+            Layout.alignment: Qt.AlignHCenter
             Layout.leftMargin: Kirigami.Units.largeSpacing * 2
+            // Every banner spans the column, so an app page's banner without fillWidth isn't a
+            // box the size of its text while uQ's own span the page.
+            function stretch() {
+                for (let i = 0; i < bannerColumn.children.length; i++)
+                    bannerColumn.children[i].Layout.fillWidth = true;
+            }
+            onChildrenChanged: bannerColumn.stretch()
+            Component.onCompleted: bannerColumn.stretch()
             Layout.rightMargin: Kirigami.Units.largeSpacing * 2
         }
         Kirigami.Separator {

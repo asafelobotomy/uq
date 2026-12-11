@@ -9,7 +9,7 @@ import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
 
-QQC2.ScrollView {
+SettingsPage {
     id: page
 
     function refresh() {
@@ -35,7 +35,6 @@ QQC2.ScrollView {
     Component.onCompleted: sm.refresh()
     Accessible.role: Accessible.Pane
     Accessible.name: "Privacy"
-    contentWidth: availableWidth
 
     ShellModel {
         id: sm
@@ -57,21 +56,7 @@ QQC2.ScrollView {
         onAccepted: sm.clearLaunchCounts()
     }
 
-    ColumnLayout {
-        id: column
-        width: Math.min(page.availableWidth - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 40)
-        x: Math.max(Kirigami.Units.largeSpacing, (page.availableWidth - width) / 2)
-        spacing: Kirigami.Units.smallSpacing
-
-        Item {
-            implicitHeight: Kirigami.Units.smallSpacing
-        }
-        UqLabel {
-            text: "Privacy"
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.5
-            font.bold: true
-            Accessible.role: Accessible.Heading
-        }
+    banners: [
         ErrorCard {
             objectName: "uqdDown"
             visible: !page.ready
@@ -79,87 +64,97 @@ QQC2.ScrollView {
             detail: "Start the uQ desktop service to change these settings."
             Layout.fillWidth: true
         }
+    ]
 
-        UqLabel {
-            text: "What apps are using"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SwitchRow {
-            settingId: "privacy-indicator"
-            label: "Show when the microphone, a camera or the screen is in use"
-            help: "A dot and an icon appear in the bar's status area while an app records sound, uses a camera or a screen is being shared. Click it to see which apps."
-            highlight: App.highlight
-            enabled: page.ready
-            value: page.privacy.indicator !== false
-            onChosen: v => page.setSetting("privacy.indicator", v)
-            Layout.fillWidth: true
-        }
+    SettingsTab {
+        title: "Privacy"
+        iconName: "preferences-system-privacy"
 
-        UqLabel {
-            text: "What uQ keeps and looks up"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SwitchRow {
-            settingId: "privacy-ip"
-            label: "Look up my public IP address online"
-            highlight: App.highlight
-            enabled: page.ready
-            value: page.privacy.public_ip_lookup !== false
-            onChosen: v => page.setSetting("privacy.public_ip_lookup", v)
-            Layout.fillWidth: true
-        }
-        SwitchRow {
-            settingId: "privacy-launches"
-            label: "Remember which apps I launch"
-            highlight: App.highlight
-            enabled: page.ready
-            value: page.privacy.record_launches !== false
-            onChosen: v => page.setSetting("privacy.record_launches", v)
-            Layout.fillWidth: true
-        }
-        SettingRow {
-            settingId: "clear-launch-counts"
-            label: "Launch history"
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            QQC2.Button {
-                objectName: "clearLaunches"
-                text: "Clear launch history"
+        SettingsCard {
+            title: "What apps are using"
+            iconName: "audio-input-microphone"
+
+            SwitchRow {
+                settingId: "privacy-indicator"
+                iconName: "view-visible"
+                label: "Show when the microphone, a camera or the screen is in use"
+                help: "A dot and an icon appear in the bar's status area while an app records sound, uses a camera or a screen is being shared. Click it to see which apps."
+                highlight: App.highlight
                 enabled: page.ready
-                onClicked: confirmClear.open()
+                value: page.privacy.indicator !== false
+                onChosen: v => page.setSetting("privacy.indicator", v)
+                Layout.fillWidth: true
             }
         }
 
-        UqLabel {
-            text: "Elsewhere"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SettingRow {
-            settingId: "privacy-usb"
-            label: "USB devices"
-            help: "With Bindle's \"Ask before new USB devices work\" (in its Privacy add-on), a USB device plugged in later stays switched off until you allow it, and uQ asks when one is plugged in. Plain keyboards and mice always work."
-            highlight: App.highlight
-            Layout.fillWidth: true
-        }
-        SettingRow {
-            settingId: "privacy-network"
-            label: "Private DNS, browser calls and VPN leaks"
-            help: "oysterAV looks up names through encrypted private DNS, keeps your address out of browser video calls and checks your VPN for leaks."
-            highlight: App.highlight
-            Layout.fillWidth: true
-            QQC2.Button {
-                objectName: "openOysterav"
-                visible: page.hasOysterav
-                text: "Open oysterAV"
-                onClicked: App.showPage("oysterav-security", "")
+        SettingsCard {
+            title: "What uQ keeps and looks up"
+            iconName: "document-save"
+
+            SwitchRow {
+                settingId: "privacy-ip"
+                iconName: "network-wired"
+                label: "Look up my public IP address online"
+                highlight: App.highlight
+                enabled: page.ready
+                value: page.privacy.public_ip_lookup !== false
+                onChosen: v => page.setSetting("privacy.public_ip_lookup", v)
+                Layout.fillWidth: true
+            }
+            SwitchRow {
+                settingId: "privacy-launches"
+                iconName: "system-run"
+                label: "Remember which apps I launch"
+                highlight: App.highlight
+                enabled: page.ready
+                value: page.privacy.record_launches !== false
+                onChosen: v => page.setSetting("privacy.record_launches", v)
+                Layout.fillWidth: true
+            }
+            SettingRow {
+                settingId: "clear-launch-counts"
+                iconName: "edit-clear-history"
+                label: "Launch history"
+                highlight: App.highlight
+                enabled: page.ready
+                Layout.fillWidth: true
+                QQC2.Button {
+                    objectName: "clearLaunches"
+                    text: "Clear launch history"
+                    icon.name: "edit-clear-history"
+                    enabled: page.ready
+                    onClicked: confirmClear.open()
+                }
             }
         }
-        Item {
-            implicitHeight: Kirigami.Units.largeSpacing
+
+        SettingsCard {
+            title: "Elsewhere"
+            iconName: "go-next"
+
+            SettingRow {
+                settingId: "privacy-usb"
+                iconName: "drive-removable-media-usb"
+                label: "USB devices"
+                help: "With Bindle's \"Ask before new USB devices work\" (in its Privacy add-on), a USB device plugged in later stays switched off until you allow it, and uQ asks when one is plugged in. Plain keyboards and mice always work."
+                highlight: App.highlight
+                Layout.fillWidth: true
+            }
+            SettingRow {
+                settingId: "privacy-network"
+                iconName: "network-vpn"
+                label: "Private DNS, browser calls and VPN leaks"
+                help: "oysterAV looks up names through encrypted private DNS, keeps your address out of browser video calls and checks your VPN for leaks."
+                highlight: App.highlight
+                Layout.fillWidth: true
+                QQC2.Button {
+                    objectName: "openOysterav"
+                    visible: page.hasOysterav
+                    text: "Open oysterAV"
+                    icon.name: "go-next"
+                    onClicked: App.showPage("oysterav-security", "")
+                }
+            }
         }
     }
 }

@@ -378,30 +378,13 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    // `--screenshots <dir>`: show each page, save it as <dir>/<page>.png, then quit.
-    Timer {
-        id: shots
-
-        property int step: 0
-        readonly property var ids: root.pages.map(p => p.id)
-
-        interval: 600
-        repeat: true
+    // `--screenshots <dir>` (and `--shot-tabs`): see ShotWalker.
+    ShotWalker {
+        pages: root.pages
+        stack: stack
+        main: root
+        dir: App.screenshotDir
+        allTabs: App.screenshotTabs
         running: App.screenshotDir !== ""
-        onTriggered: {
-            if (step > 0 && !App.grabWindow(App.screenshotDir + "/" + ids[step - 1] + ".png"))
-                console.warn("uq-settings[SETTINGS-003] couldn't save " + ids[step - 1] + ".png");
-            if (step === ids.length) {
-                if (root.failedPages.length > 0) {
-                    console.warn("uq-settings[SETTINGS-001] pages that didn't load: " + root.failedPages.join(", "));
-                    Qt.exit(1);
-                } else {
-                    Qt.quit();
-                }
-                return;
-            }
-            App.showPage(ids[step], "");
-            step += 1;
-        }
     }
 }

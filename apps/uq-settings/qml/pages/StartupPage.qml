@@ -146,99 +146,92 @@ SettingsPage {
             help: "Turning an app on takes effect next time you log in; turning it off doesn't close it now."
             wide: true
 
-            GridLayout {
-                columns: page.width > Kirigami.Units.gridUnit * 80 ? 3 : 1
-                columnSpacing: Kirigami.Units.largeSpacing
-                rowSpacing: 0
-                uniformCellWidths: true
+            // Plain rows, two to a line like any wide card.
+            SettingRow {
+                settingId: "login-apps"
+                iconName: "system-run"
+                label: page.apps.length === 0 ? "None yet" : page.onCount + " of " + page.apps.length + " turned on"
+                highlight: App.highlight
+                Layout.fillWidth: true
+            }
+            SettingRow {
+                settingId: "start-delay"
+                iconName: "chronometer"
+                label: page.waiting.length === 0 ? "None wait after login" : page.waiting.length + (page.waiting.length === 1 ? " waits" : " wait") + ", up to " + Math.max(...page.waiting.map(a => Number(a.delay))) + " s"
+                help: "An app can wait a few seconds after login, so the desktop is ready first."
+                highlight: App.highlight
+                Layout.fillWidth: true
+            }
+            SettingRow {
+                settingId: "start-stagger"
+                iconName: "view-sort-ascending"
+                label: Number(snap.stagger || 0) === 0 ? "Apps start together" : "Apps start " + snap.stagger + " s apart"
+                help: "Starts the apps one after another instead of all at once, so the desktop stays quick while you log in. An app's own delay still counts."
+                highlight: App.highlight
+                enabled: page.ready
                 Layout.fillWidth: true
 
-                SettingRow {
-                    settingId: "login-apps"
-                    iconName: "system-run"
-                    label: page.apps.length === 0 ? "None yet" : page.onCount + " of " + page.apps.length + " turned on"
-                    highlight: App.highlight
-                    Layout.fillWidth: true
+                QQC2.SpinBox {
+                    id: staggerBox
+                    objectName: "staggerBox"
+                    from: 0
+                    to: page.limits.stagger_max || 30
+                    value: Number(snap.stagger || 0)
+                    editable: true
+                    enabled: page.idle
+                    Accessible.name: "Seconds between starts"
+                    onValueModified: staggerTimer.restart()
                 }
-                SettingRow {
-                    settingId: "start-delay"
-                    iconName: "chronometer"
-                    label: page.waiting.length === 0 ? "None wait after login" : page.waiting.length + (page.waiting.length === 1 ? " waits" : " wait") + ", up to " + Math.max(...page.waiting.map(a => Number(a.delay))) + " s"
-                    help: "An app can wait a few seconds after login, so the desktop is ready first."
-                    highlight: App.highlight
-                    Layout.fillWidth: true
+                Timer {
+                    id: staggerTimer
+                    interval: 400
+                    onTriggered: sm.setStagger(staggerBox.value)
                 }
-                SettingRow {
-                    settingId: "start-stagger"
-                    iconName: "view-sort-ascending"
-                    label: Number(snap.stagger || 0) === 0 ? "Apps start together" : "Apps start " + snap.stagger + " s apart"
-                    help: "Starts the apps one after another instead of all at once, so the desktop stays quick while you log in. An app's own delay still counts."
-                    highlight: App.highlight
-                    enabled: page.ready
-                    Layout.fillWidth: true
+            }
+            SettingRow {
+                settingId: "start-retry"
+                iconName: "view-refresh"
+                label: snap.retry === true ? "Failed apps try once more" : "Failed apps are left alone"
+                help: "An app that fails when it starts at login, often because the network isn't up yet, is started again once, 10 seconds later."
+                highlight: App.highlight
+                enabled: page.ready
+                Layout.fillWidth: true
 
-                    QQC2.SpinBox {
-                        id: staggerBox
-                        objectName: "staggerBox"
-                        from: 0
-                        to: page.limits.stagger_max || 30
-                        value: Number(snap.stagger || 0)
-                        editable: true
-                        enabled: page.idle
-                        Accessible.name: "Seconds between starts"
-                        onValueModified: staggerTimer.restart()
-                    }
-                    Timer {
-                        id: staggerTimer
-                        interval: 400
-                        onTriggered: sm.setStagger(staggerBox.value)
+                QQC2.Switch {
+                    id: retrySwitch
+                    objectName: "retrySwitch"
+                    checked: snap.retry === true
+                    enabled: page.idle
+                    Accessible.name: "Try a failed app once more"
+                    onToggled: {
+                        sm.setRetry(retrySwitch.checked);
+                        retrySwitch.checked = Qt.binding(() => snap.retry === true);
                     }
                 }
-                SettingRow {
-                    settingId: "start-retry"
-                    iconName: "view-refresh"
-                    label: snap.retry === true ? "Failed apps try once more" : "Failed apps are left alone"
-                    help: "An app that fails when it starts at login, often because the network isn't up yet, is started again once, 10 seconds later."
-                    highlight: App.highlight
-                    enabled: page.ready
-                    Layout.fillWidth: true
+            }
+            SettingRow {
+                settingId: "add-startup"
+                iconName: "list-add"
+                label: "Add"
+                highlight: App.highlight
+                enabled: page.ready
+                Layout.fillWidth: true
 
-                    QQC2.Switch {
-                        id: retrySwitch
-                        objectName: "retrySwitch"
-                        checked: snap.retry === true
-                        enabled: page.idle
-                        Accessible.name: "Try a failed app once more"
-                        onToggled: {
-                            sm.setRetry(retrySwitch.checked);
-                            retrySwitch.checked = Qt.binding(() => snap.retry === true);
-                        }
-                    }
+                QQC2.Button {
+                    objectName: "addApp"
+                    text: "An app"
+                    icon.name: "application-x-executable"
+                    enabled: page.canAdd
+                    Accessible.name: "Add an app"
+                    onClicked: addDialog.start("app")
                 }
-                SettingRow {
-                    settingId: "add-startup"
-                    iconName: "list-add"
-                    label: "Add"
-                    highlight: App.highlight
-                    enabled: page.ready
-                    Layout.fillWidth: true
-
-                    QQC2.Button {
-                        objectName: "addApp"
-                        text: "An app"
-                        icon.name: "application-x-executable"
-                        enabled: page.canAdd
-                        Accessible.name: "Add an app"
-                        onClicked: addDialog.start("app")
-                    }
-                    QQC2.Button {
-                        objectName: "addCommand"
-                        text: "A command"
-                        icon.name: "utilities-terminal"
-                        enabled: page.canAdd
-                        Accessible.name: "Add a command"
-                        onClicked: addDialog.start("command")
-                    }
+                QQC2.Button {
+                    objectName: "addCommand"
+                    text: "A command"
+                    icon.name: "utilities-terminal"
+                    enabled: page.canAdd
+                    Accessible.name: "Add a command"
+                    onClicked: addDialog.start("command")
                 }
             }
             Kirigami.Separator {

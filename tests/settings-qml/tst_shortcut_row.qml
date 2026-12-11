@@ -103,6 +103,7 @@ Item {
             verify(!r.toggle.enabled);
             verify(child(r, "alwaysOn").visible);
             verify(child(r, "alwaysOn").text.indexOf("Always on") === 0);
+            compare(r.help, r.alwaysOnText, "the reason is the row's \"?\"");
             verify(r.toggle.Accessible.description.indexOf("Always on") >= 0, "a screen reader hears why");
         }
 

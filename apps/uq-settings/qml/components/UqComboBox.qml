@@ -34,8 +34,11 @@ QQC2.ComboBox {
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignLeft
         // Indicator sits on the trailing edge; flip padding when the layout is mirrored (RTL).
+        // The desktop style draws its arrow in the background and has no indicator item: keep
+        // the same room clear there, or the longest choice ran into the arrow.
         readonly property int indicatorPad: combo.indicator
-            ? combo.indicator.width + Kirigami.Units.smallSpacing : 0
+            ? combo.indicator.width + Kirigami.Units.smallSpacing
+            : Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing
         leftPadding: combo.mirrored ? indicatorPad : Kirigami.Units.smallSpacing
         rightPadding: combo.mirrored ? Kirigami.Units.smallSpacing : indicatorPad
     }

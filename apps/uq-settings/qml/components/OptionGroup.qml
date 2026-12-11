@@ -11,6 +11,8 @@ ColumnLayout {
 
     property string settingId
     property string label
+    /// The heading row's icon, like every other row's.
+    property string iconName: "view-grid"
     property string highlight
     property bool inUse: false
     /// Where the options' live values come from, shown on the heading row (see SettingRow).
@@ -26,6 +28,7 @@ ColumnLayout {
     SettingRow {
         settingId: root.settingId
         label: root.label
+        iconName: root.iconName
         highlight: root.highlight
         enabled: root.enabled
         source: root.source

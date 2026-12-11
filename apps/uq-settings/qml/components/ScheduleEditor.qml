@@ -63,27 +63,16 @@ ColumnLayout {
             id: modeBox
             objectName: "modeBox"
             model: root.modes
-            QQC2.Button {
+            ChoiceButton {
                 required property var modelData
                 objectName: "mode-" + modelData.id
                 checkable: true
                 checked: root.mode === modelData.id
                 QQC2.ButtonGroup.group: modeGroup
+                label: modelData.name
+                iconName: modelData.icon
+                tip: modelData.tip
                 Accessible.name: modelData.name
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: modelData.tip
-                contentItem: RowLayout {
-                    spacing: Kirigami.Units.smallSpacing
-                    Kirigami.Icon {
-                        source: modelData.icon
-                        implicitWidth: Kirigami.Units.iconSizes.small
-                        implicitHeight: Kirigami.Units.iconSizes.small
-                        Accessible.ignored: true
-                    }
-                    UqLabel {
-                        text: modelData.name
-                    }
-                }
                 onClicked: {
                     const id = modelData.id;
                     root.mode = id;

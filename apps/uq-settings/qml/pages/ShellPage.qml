@@ -1,5 +1,5 @@
-// Shell: pinned apps, launcher providers, the bar (a way into edit mode on the bar, and reset),
-// the screen-edge indicators, the notification backend and idle timings (privacy: PrivacyPage). Everything is
+// Shell, in three tabs: the launcher (pinned apps, search providers); the bar, screen edges and
+// windows; notifications, idle timings and the Print key (privacy: PrivacyPage). Everything is
 // read from and written to uqd through ShellModel; a refused change (an idle stage out of
 // order, say) shows uqd's message and the controls go back to the last good value. App names
 // and provider names are other packages' text: they only ever reach the screen through UqLabel.
@@ -11,7 +11,7 @@ import org.uq.settings
 import "../components"
 import "shell"
 
-QQC2.ScrollView {
+SettingsPage {
     id: page
 
     // Shown again (back from another page, or the window came to the front): read again.
@@ -81,7 +81,6 @@ QQC2.ScrollView {
     Component.onCompleted: sm.refresh()
     Accessible.role: Accessible.Pane
     Accessible.name: "Shell"
-    contentWidth: availableWidth
 
     ShellModel {
         id: sm
@@ -103,28 +102,14 @@ QQC2.ScrollView {
         onAccepted: sm.barEdit(JSON.stringify({ op: "reset" }))
     }
 
-    ColumnLayout {
-        id: column
-        width: Math.min(page.availableWidth - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 40)
-        x: Math.max(Kirigami.Units.largeSpacing, (page.availableWidth - width) / 2)
-        spacing: Kirigami.Units.smallSpacing
-
-        Item {
-            implicitHeight: Kirigami.Units.smallSpacing
-        }
-        UqLabel {
-            text: "Shell"
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.5
-            font.bold: true
-            Accessible.role: Accessible.Heading
-        }
+    banners: [
         ErrorCard {
             objectName: "uqdDown"
             visible: !page.ready
             title: "uQ's settings service isn't running"
             detail: "Start the uQ desktop service to change these settings."
             Layout.fillWidth: true
-        }
+        },
         ErrorCard {
             objectName: "changeError"
             visible: sm.error !== ""
@@ -132,215 +117,241 @@ QQC2.ScrollView {
             detail: sm.error
             Layout.fillWidth: true
         }
+    ]
 
-        UqLabel {
-            text: "Pinned apps"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SettingRow {
-            settingId: "pins"
-            label: "Apps pinned to the launcher"
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-        }
-        UqLabel {
-            text: "Nothing is pinned."
-            visible: page.pinnedRows.length === 0
-            opacity: 0.7
-            Layout.leftMargin: Kirigami.Units.largeSpacing * 2
-        }
-        OrderedToggleList {
-            objectName: "pinnedList"
-            model: page.pinnedRows
-            showSwitch: false
-            removable: true
-            // Edits are intents applied to uqd's current list, and one at a time.
-            enabled: page.ready && !sm.busy
-            onMoved: (id, from, to) => sm.pinMove(id, from, to)
-            onRemoved: id => sm.pinRemove(id)
-            Layout.leftMargin: Kirigami.Units.largeSpacing * 2
-            Layout.fillWidth: true
-        }
+    SettingsTab {
+        title: "Launcher"
+        iconName: "search"
 
-        UqLabel {
-            text: "Launcher"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SettingRow {
-            settingId: "providers"
-            label: "Search providers, in the order their results appear"
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-        }
-        OrderedToggleList {
-            objectName: "providerList"
-            model: page.providerRows
-            enabled: page.ready && !sm.busy
-            onMoved: (id, from, to) => sm.providerMove(id, from, to)
-            onToggled: (id, on) => sm.providerToggle(id, on)
-            Layout.leftMargin: Kirigami.Units.largeSpacing * 2
-            Layout.fillWidth: true
-        }
+        SettingsCard {
+            title: "Pinned apps"
+            iconName: "pin"
 
-        UqLabel {
-            text: "Bar"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SettingRow {
-            settingId: "islands"
-            label: "The bar's islands are edited on the bar itself: right-click an island and choose its settings or Edit Islands, or press Super+Alt+B. Drag islands to move them, drag their edge to resize them, click one for its settings (what it shows, its text, its place), press Ctrl+Z to take a change back, and Esc when done."
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            QQC2.Button {
-                objectName: "editBar"
-                text: "Edit the bar"
-                icon.name: "document-edit"
+            SettingRow {
+                settingId: "pins"
+                iconName: "view-list-icons"
+                label: "Apps pinned to the launcher"
+                highlight: App.highlight
                 enabled: page.ready
-                onClicked: sm.editBar()
+                Layout.fillWidth: true
             }
-        }
-        SettingRow {
-            settingId: "reset-bar"
-            label: "Put the bar back as it was when uQ was installed. Islands' own settings (symbols, feeds, time zones) are kept."
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            QQC2.Button {
-                objectName: "resetBar"
-                text: "Reset the bar"
-                icon.name: "edit-undo"
+            UqLabel {
+                text: "Nothing is pinned."
+                visible: page.pinnedRows.length === 0
+                opacity: 0.7
+                Layout.leftMargin: Kirigami.Units.largeSpacing
+            }
+            OrderedToggleList {
+                objectName: "pinnedList"
+                model: page.pinnedRows
+                showSwitch: false
+                removable: true
+                // Edits are intents applied to uqd's current list, and one at a time.
                 enabled: page.ready && !sm.busy
-                onClicked: confirmReset.open()
+                onMoved: (id, from, to) => sm.pinMove(id, from, to)
+                onRemoved: id => sm.pinRemove(id)
+                Layout.fillWidth: true
             }
         }
-        UqLabel {
-            text: "Screen edges"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
+
+        SettingsCard {
+            title: "Search providers"
+            iconName: "search"
+
+            SettingRow {
+                settingId: "providers"
+                iconName: "view-sort-ascending"
+                label: "In the order their results appear"
+                highlight: App.highlight
+                enabled: page.ready
+                Layout.fillWidth: true
+            }
+            OrderedToggleList {
+                objectName: "providerList"
+                model: page.providerRows
+                enabled: page.ready && !sm.busy
+                onMoved: (id, from, to) => sm.providerMove(id, from, to)
+                onToggled: (id, on) => sm.providerToggle(id, on)
+                Layout.fillWidth: true
+            }
         }
-        SwitchRow {
-            settingId: "edge-indicators"
-            label: "Show the window beside this one at the screen's edges"
-            highlight: App.highlight
-            enabled: page.ready
-            value: page.shell.edge_indicators !== false
-            onChosen: v => page.setShell("edge_indicators", v)
-            Layout.fillWidth: true
-        }
-        SettingRow {
-            settingId: "edge-style"
-            label: "Show it as"
-            highlight: App.highlight
-            enabled: page.ready && page.shell.edge_indicators !== false
-            Layout.leftMargin: Kirigami.Units.largeSpacing * 2
-            Layout.fillWidth: true
-            UqComboBox {
-                id: edgeStyleCombo
-                // "Window peek": a slice of the window at the edge, always there while the
-                // current window is fullscreen and covers it.
-                model: ["An icon tab, when the pointer reaches the edge", "A slice of the window, always there over fullscreen apps"]
-                currentIndex: page.shell.edge_style === "peek" ? 1 : 0
-                enabled: page.ready && page.shell.edge_indicators !== false
-                implicitContentWidthPolicy: QQC2.ComboBox.WidestText
-                Accessible.name: "Screen-edge indicator style"
-                onActivated: index => {
-                    page.setShell("edge_style", index === 1 ? "peek" : "tab");
-                    edgeStyleCombo.currentIndex = Qt.binding(() => page.shell.edge_style === "peek" ? 1 : 0);
+    }
+
+    SettingsTab {
+        title: "Bar and windows"
+        iconName: "window"
+
+        SettingsCard {
+            title: "Bar"
+            iconName: "configure-toolbars"
+
+            SettingRow {
+                settingId: "islands"
+                iconName: "document-edit"
+                label: "Edit the bar's islands"
+                help: "The bar's islands are edited on the bar itself: right-click an island and choose its settings or Edit Islands, or press Super+Alt+B. Drag islands to move them, drag their edge to resize them, click one for its settings (what it shows, its text, its place), press Ctrl+Z to take a change back, and Esc when done."
+                highlight: App.highlight
+                enabled: page.ready
+                Layout.fillWidth: true
+                QQC2.Button {
+                    objectName: "editBar"
+                    text: "Edit the bar"
+                    icon.name: "document-edit"
+                    enabled: page.ready
+                    onClicked: sm.editBar()
+                }
+            }
+            SettingRow {
+                settingId: "reset-bar"
+                iconName: "edit-undo"
+                label: "Put the bar back as it was"
+                help: "Put the bar back as it was when uQ was installed. Islands' own settings (symbols, feeds, time zones) are kept."
+                highlight: App.highlight
+                enabled: page.ready
+                Layout.fillWidth: true
+                QQC2.Button {
+                    objectName: "resetBar"
+                    text: "Reset the bar"
+                    icon.name: "edit-undo"
+                    enabled: page.ready && !sm.busy
+                    onClicked: confirmReset.open()
                 }
             }
         }
-        SwitchRow {
-            settingId: "edge-titles"
-            label: "Show the window's title on the tab"
-            highlight: App.highlight
-            enabled: page.ready && page.shell.edge_indicators !== false && page.shell.edge_style !== "peek"
-            value: page.shell.edge_titles === true
-            onChosen: v => page.setShell("edge_titles", v)
-            Layout.leftMargin: Kirigami.Units.largeSpacing * 2
-            Layout.fillWidth: true
+
+        SettingsCard {
+            title: "Screen edges"
+            iconName: "transform-move-horizontal"
+
+            SwitchRow {
+                settingId: "edge-indicators"
+                iconName: "view-visible"
+                label: "Show the window beside this one at the screen's edges"
+                highlight: App.highlight
+                enabled: page.ready
+                value: page.shell.edge_indicators !== false
+                onChosen: v => page.setShell("edge_indicators", v)
+                Layout.fillWidth: true
+            }
+            SettingRow {
+                settingId: "edge-style"
+                iconName: "view-preview"
+                label: "Show it as"
+                highlight: App.highlight
+                enabled: page.ready && page.shell.edge_indicators !== false
+                Layout.fillWidth: true
+                UqComboBox {
+                    id: edgeStyleCombo
+                    // "Window peek": a slice of the window at the edge, always there while the
+                    // current window is fullscreen and covers it.
+                    model: ["An icon tab, when the pointer reaches the edge", "A slice of the window, always there over fullscreen apps"]
+                    currentIndex: page.shell.edge_style === "peek" ? 1 : 0
+                    enabled: page.ready && page.shell.edge_indicators !== false
+                    implicitContentWidthPolicy: QQC2.ComboBox.WidestText
+                    Accessible.name: "Screen-edge indicator style"
+                    onActivated: index => {
+                        page.setShell("edge_style", index === 1 ? "peek" : "tab");
+                        edgeStyleCombo.currentIndex = Qt.binding(() => page.shell.edge_style === "peek" ? 1 : 0);
+                    }
+                }
+            }
+            SwitchRow {
+                settingId: "edge-titles"
+                iconName: "insert-text"
+                label: "Show the window's title on the tab"
+                highlight: App.highlight
+                enabled: page.ready && page.shell.edge_indicators !== false && page.shell.edge_style !== "peek"
+                value: page.shell.edge_titles === true
+                onChosen: v => page.setShell("edge_titles", v)
+                Layout.fillWidth: true
+            }
         }
+
         WindowsSection {
             page: page
-            Layout.fillWidth: true
         }
+    }
 
-        UqLabel {
-            text: "Notifications"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SettingRow {
-            settingId: "notif-backend"
-            label: "Notification service"
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            UqComboBox {
-                id: backendCombo
-                model: page.backendIds.map(id => page.backendLabels[id])
-                currentIndex: page.backendIndex()
+    SettingsTab {
+        title: "Notifications and idle"
+        iconName: "preferences-desktop-notification"
+
+        SettingsCard {
+            title: "Notifications"
+            iconName: "preferences-desktop-notification"
+
+            SettingRow {
+                settingId: "notif-backend"
+                iconName: "preferences-desktop-notification"
+                label: "Notification service"
+                highlight: App.highlight
                 enabled: page.ready
-                implicitContentWidthPolicy: QQC2.ComboBox.WidestText
-                Accessible.name: "Notification service"
-                onActivated: index => {
-                    page.setSetting("notif.backend", page.backendIds[index]);
-                    backendCombo.currentIndex = Qt.binding(() => page.backendIndex());
+                Layout.fillWidth: true
+                UqComboBox {
+                    id: backendCombo
+                    model: page.backendIds.map(id => page.backendLabels[id])
+                    currentIndex: page.backendIndex()
+                    enabled: page.ready
+                    implicitContentWidthPolicy: QQC2.ComboBox.WidestText
+                    Accessible.name: "Notification service"
+                    onActivated: index => {
+                        page.setSetting("notif.backend", page.backendIds[index]);
+                        backendCombo.currentIndex = Qt.binding(() => page.backendIndex());
+                    }
                 }
             }
-        }
-        SwitchRow {
-            settingId: "notif-summary"
-            label: "Show a summary of notifications in the bar"
-            highlight: App.highlight
-            enabled: page.ready
-            value: (page.settings.notif || {}).show_summary === true
-            onChosen: v => page.setSetting("notif.show_summary", v)
-            Layout.fillWidth: true
-        }
-
-        IdleSettings {
-            idle: page.settings.idle || ({})
-            highlight: App.highlight
-            busy: sm.busy
-            enabled: page.ready
-            onChosen: (key, value) => page.setSetting(key, value)
-            Layout.fillWidth: true
-        }
-
-        UqLabel {
-            text: "Screenshots"
-            font.bold: true
-            Layout.topMargin: Kirigami.Units.largeSpacing
-        }
-        SettingRow {
-            settingId: "print-key"
-            label: "Print key takes a screenshot of"
-            help: "Every screenshot is saved, copied and shown in a small preview in the corner, where you can copy it again or discard it. An area opens a selection first: drag out an area or click a window. Ctrl+Print always takes the screen and Super+Print the window. Shift+Print records the screen (to Videos/Screencasts); press it again, or the stop button in the bar, to stop."
-            highlight: App.highlight
-            enabled: page.ready
-            Layout.fillWidth: true
-            UqComboBox {
-                id: printCombo
-                model: page.printLabels
-                currentIndex: page.printIndex()
+            SwitchRow {
+                settingId: "notif-summary"
+                iconName: "view-list-text"
+                label: "Show a summary of notifications in the bar"
+                highlight: App.highlight
                 enabled: page.ready
-                implicitContentWidthPolicy: QQC2.ComboBox.WidestText
-                Accessible.name: "Print key takes a screenshot of"
-                onActivated: index => {
-                    page.setSetting("ui.print_action", page.printIds[index]);
-                    printCombo.currentIndex = Qt.binding(() => page.printIndex());
-                }
+                value: (page.settings.notif || {}).show_summary === true
+                onChosen: v => page.setSetting("notif.show_summary", v)
+                Layout.fillWidth: true
             }
         }
 
-        Item {
-            implicitHeight: Kirigami.Units.largeSpacing
+        SettingsCard {
+            title: "Screenshots"
+            iconName: "camera-photo"
+
+            SettingRow {
+                settingId: "print-key"
+                iconName: "input-keyboard"
+                label: "Print key takes a screenshot of"
+                help: "Every screenshot is saved, copied and shown in a small preview in the corner, where you can copy it again or discard it. An area opens a selection first: drag out an area or click a window. Ctrl+Print always takes the screen and Super+Print the window. Shift+Print records the screen (to Videos/Screencasts); press it again, or the stop button in the bar, to stop."
+                highlight: App.highlight
+                enabled: page.ready
+                Layout.fillWidth: true
+                UqComboBox {
+                    id: printCombo
+                    model: page.printLabels
+                    currentIndex: page.printIndex()
+                    enabled: page.ready
+                    implicitContentWidthPolicy: QQC2.ComboBox.WidestText
+                    Accessible.name: "Print key takes a screenshot of"
+                    onActivated: index => {
+                        page.setSetting("ui.print_action", page.printIds[index]);
+                        printCombo.currentIndex = Qt.binding(() => page.printIndex());
+                    }
+                }
+            }
+        }
+
+        SettingsCard {
+            title: "Idle"
+            iconName: "preferences-desktop-screensaver"
+
+            IdleSettings {
+                showHeading: false
+                idle: page.settings.idle || ({})
+                highlight: App.highlight
+                busy: sm.busy
+                enabled: page.ready
+                onChosen: (key, value) => page.setSetting(key, value)
+                Layout.fillWidth: true
+            }
         }
     }
 }

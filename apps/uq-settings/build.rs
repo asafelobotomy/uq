@@ -9,6 +9,8 @@ fn main() {
         QmlFile::from("qml/components/ErrorCard.qml"),
         QmlFile::from("qml/components/ErrorLine.qml"),
         QmlFile::from("qml/components/PageCache.qml"),
+        QmlFile::from("qml/components/ShotWalker.qml"),
+        QmlFile::from("qml/components/CardFlow.qml"),
         QmlFile::from("qml/components/PluginContext.qml"),
         QmlFile::from("qml/components/CommandConfirmDialog.qml"),
         QmlFile::from("qml/components/UqLabel.qml"),

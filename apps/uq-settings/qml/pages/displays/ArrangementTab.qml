@@ -56,6 +56,9 @@ SettingsTab {
             Repeater {
                 model: page.view
                 QQC2.Button {
+                    // Same padding as ChoiceButton, so the text never touches the frame.
+                    leftPadding: Kirigami.Units.largeSpacing * 1.5
+                    rightPadding: Kirigami.Units.largeSpacing * 1.5
                     id: pick
                     required property var modelData
                     checkable: true
@@ -246,7 +249,8 @@ SettingsTab {
                     }
                 }
             }
-            QQC2.ToolButton {
+            // Framed like the rotation buttons beside it.
+            QQC2.Button {
                 objectName: "flip"
                 text: "Mirror image"
                 icon.name: "object-flip-horizontal"

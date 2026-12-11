@@ -97,6 +97,47 @@ TestCase {
         verify(t.rowB.mapToItem(t.wideCard, 0, 0).y > t.rowA.mapToItem(t.wideCard, 0, 0).y);
     }
 
+    Component {
+        id: flowComp
+        SettingsTab {
+            property alias tall: tall
+            property alias short: short
+            property alias third: third
+            SettingsCard { id: tall; title: "Tall"; Item { implicitHeight: 400; Layout.fillWidth: true } }
+            SettingsCard { id: short; title: "Short"; Item { implicitHeight: 40; Layout.fillWidth: true } }
+            SettingsCard { id: third; title: "Third"; Item { implicitHeight: 40; Layout.fillWidth: true } }
+        }
+    }
+
+    // Each column stacks on its own: no gap under a short card beside a tall one.
+    function test_short_column_takes_the_next_card() {
+        const t = createTemporaryObject(flowComp, tc, { width: 1900, height: 900 });
+        wait(50);
+        compare(t.third.x, t.short.x);
+        compare(t.third.y, t.short.y + t.short.height + Kirigami.Units.largeSpacing * 2);
+        verify(t.third.y < t.tall.y + t.tall.height);
+    }
+
+    Component {
+        id: plainComp
+        SettingsTab {
+            property alias plain: plain
+            property alias spanning: spanning
+            ColumnLayout { id: plain; Item { implicitHeight: 30 } }
+            Repeater { model: 0; Item {} }
+            ColumnLayout { id: spanning; Layout.columnSpan: 2; Item { implicitHeight: 30 } }
+        }
+    }
+
+    // An app page's own column of cards gets a column, or the whole width when it spans two.
+    function test_other_items_are_placed_like_cards() {
+        const t = createTemporaryObject(plainComp, tc, { width: 1900, height: 900 });
+        wait(50);
+        verify(t.plain.width > t.columnWidth * 0.7, "width " + t.plain.width);
+        verify(t.spanning.width > t.columnWidth * 1.5);
+        verify(t.spanning.y >= t.plain.y + 30);
+    }
+
     function test_row_caps_itself() {
         const col = createTemporaryObject(rowComp, tc);
         const row = col.row;

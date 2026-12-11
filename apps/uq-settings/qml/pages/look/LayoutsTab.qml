@@ -22,6 +22,8 @@ SettingsTab {
         // The three layouts drawn as tiles; "Use default" follows uQ's default.
         SettingRow {
             settingId: "default-layout"
+            iconName: "view-grid"
+            label: "Layout"
             source: page.sourceOf("default-layout")
             onReapply: lm.reapply("layouts")
             highlight: App.highlight

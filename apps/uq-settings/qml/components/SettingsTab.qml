@@ -43,7 +43,7 @@ QQC2.ScrollView {
     Accessible.role: Accessible.PageTab
     Accessible.name: tab.title
 
-    GridLayout {
+    CardFlow {
         id: grid
         // The same side margin as the page's title row, so cards line up under the title.
         // At most `columnWidth` per column; narrower windows shrink the cards instead.
@@ -55,7 +55,5 @@ QQC2.ScrollView {
         columns: tab.columns
         columnSpacing: tab.columnGap
         rowSpacing: Kirigami.Units.largeSpacing * 2
-        // Equal columns: each card fills its share.
-        uniformCellWidths: true
     }
 }
