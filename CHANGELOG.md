@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.95] - 2026-12-11
+
+Windows move once and straight to where they go: no slingshot when a tab joins a Full window, and every drop, resize and Super+drag is one smooth move.
+
 ### Fixed
 
 - **Pulling a tab onto a Full window no longer slingshots it.** The window shown slid off the screen and came back while the pulled one joined it; now the Full window shrinks to its half and the new one slides into the other half, once. Every drop (a tab onto a Half, a pair or a Full window, on either side) is one move: the column, the widths and the view change together, and nothing is recentred on the way.
