@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.97] - 2026-12-11
+
+"Show in folder" from other apps opens the file manager you chose.
+
+### Fixed
+
+- **"Show in folder" from other apps opens your default app for folders.** Browsers, download managers and Qt or GTK apps ask `org.freedesktop.FileManager1`, and uQportal and Dolphin both offer it. The bus started whichever file it read first (uQportal, by name), so with Dolphin as your default uQportal still opened. uQ now writes `~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service`, which the bus reads before the system's, copying the default app's own file: at every login and whenever Settings › Default apps changes Files. With no default set, Dolphin answers when installed, as for uQ's own "Show in folder". A file you put there yourself is never touched.
+
 ## [0.3.96] - 2026-12-11
 
 Apps that ask to keep the screen awake are listened to, and the printing service's web page opens even when Bindle turned it off.
@@ -18,10 +26,6 @@ Apps that ask to keep the screen awake are listened to, and the printing service
 ### Changed
 
 - **Settings › Printers › "The printing service's web page" turns that page on first.** Bindle 0.1.107 turns CUPS's web page off so printing can stop when idle (with it on, CUPS never stops). Open now switches it back on (no password for an administrator), waits for CUPS to answer, then opens it; a refusal is shown in words.
-
-### Fixed
-
-- **"Show in folder" from other apps opens your default app for folders.** Browsers, download managers and Qt or GTK apps ask `org.freedesktop.FileManager1`, and uQportal and Dolphin both offer it. The bus started whichever file it read first (uQportal, by name), so with Dolphin as your default uQportal still opened. uQ now writes `~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service`, which the bus reads before the system's, copying the default app's own file: at every login and whenever Settings › Default apps changes Files. With no default set, Dolphin answers when installed, as for uQ's own "Show in folder". A file you put there yourself is never touched.
 
 ## [0.3.95] - 2026-12-11
 
