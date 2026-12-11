@@ -7,6 +7,15 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **An app's setting rows sit beside their label.** A row in an app's Settings page now fills the width it is given, as uQ's own do, so its control no longer drops under the label in a roomy card.
+
+### Added
+
+- **`uqctl integrations check` catches a page file named like a Settings component.** A page's `RuleCard.qml` lost to uQ's own `RuleCard`, so scdr's Rules tab couldn't load; the check now says to rename it.
+- **App pages are asked to look like uQ's**: an icon on every row, one "Open *App*" button in the header, failures as error cards (docs/settings-pages.md). The page test kit uq-pagetest 1.1.0 lets rows take `iconName` and `wideControls`.
+
 ## [0.3.93] - 2026-12-11
 
 Settings, tidied at 1920x1080: every page checked, cards line up, nothing cramped.

@@ -87,6 +87,27 @@ impl Checker {
         }
     }
 
+    /// A page file named like a component of `org.uq.settings`: the module's type wins over the
+    /// file beside the page, so the page gets uQ's component instead of its own.
+    pub(crate) fn shadow_folder(&mut self, dir: &Path) {
+        let Ok(files) = sorted_entries(dir) else {
+            return;
+        };
+        for f in files {
+            if f.is_dir() {
+                self.shadow_folder(&f);
+            } else if f.extension().is_some_and(|x| x == "qml")
+                && let Some(stem) = f.file_stem().map(|s| s.to_string_lossy().into_owned())
+                && settings_types().contains(&stem)
+            {
+                self.problem(
+                    &f,
+                    format!("uQ Settings has its own {stem}, which a page gets instead of this file; rename it"),
+                );
+            }
+        }
+    }
+
     pub(crate) fn commands(&mut self, path: &Path, commands: &[CommandSpec]) {
         if !self.programs {
             return;
@@ -120,8 +141,11 @@ impl Checker {
                 Ok((cmds, page_api)) => {
                     self.counts[usize::from(kind != "widget")] += 1;
                     self.commands(&p, &cmds);
-                    if let Some(api) = page_api.filter(|a| *a < 3) {
-                        self.api_folder(&p, api);
+                    if let Some(api) = page_api {
+                        self.shadow_folder(&p);
+                        if api < 3 {
+                            self.api_folder(&p, api);
+                        }
                     }
                 }
                 Err(e) => self.problem(&p, e),
