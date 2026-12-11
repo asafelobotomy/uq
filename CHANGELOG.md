@@ -7,13 +7,19 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.3.97] - 2026-12-11
+<<<<<<< HEAD
+## [0.3.96] - 2026-12-11
 
 Apps that ask to keep the screen awake are listened to.
 
 ### Added
 
 - **uQ answers apps that ask to keep the screen awake** (the Inhibit portal): a video player, a call or a presentation that asks holds off every idle stage (dim, lock, screens off, suspend) until it lets go, the same way Stay awake does. An app that asks to hold off suspend gets a logind sleep lock for as long as it asks. Apps can also follow the session's lock state through the portal's monitor. Problem code START-010 says when the backend couldn't start.
+=======
+### Changed
+
+- **Settings › Printers › "The printing service's web page" turns that page on first.** Bindle 0.1.107 turns CUPS's web page off so printing can stop when idle (with it on, CUPS never stops). Open now switches it back on (no password for an administrator), waits for CUPS to answer, then opens it; a refusal is shown in words.
+>>>>>>> origin/main
 
 ## [0.3.95] - 2026-12-11
 
