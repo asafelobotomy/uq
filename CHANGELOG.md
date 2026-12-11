@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.94] - 2026-12-11
+
+App pages in Settings look like the rest of Settings: rows beside their labels, an icon on every row.
+
 ### Fixed
 
 - **An app's setting rows sit beside their label.** A row in an app's Settings page now fills the width it is given, as uQ's own do, so its control no longer drops under the label in a roomy card.
