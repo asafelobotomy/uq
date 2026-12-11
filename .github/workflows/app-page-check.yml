@@ -41,6 +41,7 @@ jobs:
   page:
     name: uQ Settings page
     runs-on: ubuntu-24.04
+    timeout-minutes: 45 # a cache miss builds uqctl
     env:
       UQ_TAG: ${{ inputs.uq-tag }}
       NODE_TESTS: ${{ inputs.node-tests }}
