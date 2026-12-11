@@ -59,6 +59,40 @@ async fn monitors_changed_is_forwarded() {
 }
 
 #[tokio::test]
+async fn idle_inhibitors_are_forwarded() {
+    let bus = private_bus();
+    let dir = tempfile::tempdir().unwrap();
+    let uqd = serve_uqd(&bus, dir.path()).await;
+    let mut b = Bridge::start(&bus);
+    b.next().await;
+    assert_eq!(
+        b.call(1, "IdleInhibitors", json!([])).await["ok"],
+        json!({"apps": []})
+    );
+    assert!(b.call(2, "IdleInhibitors", json!([1])).await["err"].is_string());
+
+    // What the Inhibit portal backend does for an app's idle inhibition and its Close.
+    let iface = uqd
+        .object_server()
+        .interface::<_, uqd::dbus::DesktopIface>("/org/uq/Desktop1")
+        .await
+        .unwrap();
+    let holds = iface.get().await.idle_holds().await;
+    holds.hold(
+        "/org/freedesktop/portal/desktop/request/1_1/t",
+        "org.example.Player",
+    );
+    assert_eq!(
+        b.event("IdleInhibitorsChanged").await,
+        json!({"apps": ["org.example.Player"]})
+    );
+    let now = b.call(3, "IdleInhibitors", json!([])).await;
+    assert_eq!(now["ok"], json!({"apps": ["org.example.Player"]}), "{now}");
+    holds.release("/org/freedesktop/portal/desktop/request/1_1/t");
+    assert_eq!(b.event("IdleInhibitorsChanged").await, json!({"apps": []}));
+}
+
+#[tokio::test]
 async fn uqd_down_then_up_events() {
     let bus = private_bus();
     let dir = tempfile::tempdir().unwrap();

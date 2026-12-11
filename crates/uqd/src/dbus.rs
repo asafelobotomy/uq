@@ -12,6 +12,7 @@ use zbus::object_server::SignalEmitter;
 
 mod error;
 mod signals;
+mod test_access;
 pub use error::*;
 mod serve;
 pub use serve::*;
@@ -30,13 +31,6 @@ pub struct DesktopIface {
     captures: crate::capture::CaptureBroker,
     /// Outside the desktop lock too: a list may read the journal.
     runner: SharedRunner,
-}
-
-impl DesktopIface {
-    /// The autostart runner, for tests that check what the shell told uqd (F39).
-    pub fn runner(&self) -> &SharedRunner {
-        &self.runner
-    }
 }
 
 /// Every write takes a last `origin` argument (`settings`, `uqctl`, `shell`, …; "" is unknown),
@@ -496,6 +490,15 @@ impl DesktopIface {
     async fn shell_ready(&self) {
         crate::autostart::shell_ready(&self.desktop, &self.runner);
     }
+
+    /// The apps holding off idle through the Inhibit portal ("" for one outside a sandbox).
+    async fn idle_inhibitors(&self) -> Vec<String> {
+        self.desktop.lock().await.idle_holds.apps()
+    }
+
+    /// `IdleInhibitors` changed; `apps` is the new list.
+    #[zbus(signal)]
+    async fn idle_inhibitors_changed(e: &SignalEmitter<'_>, apps: Vec<String>) -> zbus::Result<()>;
 
     /// The user's themes changed; `ListThemeInfo` has the new list.
     #[zbus(signal)]

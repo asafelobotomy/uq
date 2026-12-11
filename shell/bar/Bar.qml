@@ -58,11 +58,11 @@ PanelWindow {
     exclusiveZone: islandHeight + Math.max(0, WindowLook.windowGap - WindowLook.gapTop)
     color: "transparent"
 
-    // Stay awake (quick settings): blocks every idle stage while on. One per bar; any one held
-    // inhibits idle for the session.
+    // Stay awake (quick settings), or an app asking through the Inhibit portal (AppsAwake):
+    // blocks every idle stage while on. One per bar; any one held inhibits idle for the session.
     IdleInhibitor {
         window: bar
-        enabled: StayAwake.enabled
+        enabled: StayAwake.enabled || AppsAwake.held
     }
 
     function component(id) {

@@ -20,6 +20,8 @@ pub(crate) enum Request {
     RecordLaunch(String),
     ListProfiles,
     ListOutputs,
+    /// The apps holding off idle through the Inhibit portal.
+    IdleInhibitors,
     ApplyProfile(String),
     ProfileOff,
     PickDone(String, String),
@@ -61,6 +63,7 @@ impl Request {
             "GetLaunchCounts" => (0, Request::GetLaunchCounts),
             "ListProfiles" => (0, Request::ListProfiles),
             "ListOutputs" => (0, Request::ListOutputs),
+            "IdleInhibitors" => (0, Request::IdleInhibitors),
             "ProfileOff" => (0, Request::ProfileOff),
             "ShellReady" => (0, Request::ShellReady),
             "GetWelcome" => (0, Request::GetWelcome),
@@ -195,6 +198,11 @@ impl Request {
             Request::ListOutputs => {
                 let s: String = proxy.call("ListOutputs", &()).await.map_err(describe)?;
                 serde_json::from_str(&s).map_err(|e| format!("bad output list: {e}"))
+            }
+            Request::IdleInhibitors => {
+                let apps: Vec<String> =
+                    proxy.call("IdleInhibitors", &()).await.map_err(describe)?;
+                Ok(json!({ "apps": apps }))
             }
             Request::ApplyProfile(id) => {
                 report(proxy.call("ApplyProfile", &(id,)).await.map_err(describe)?)
