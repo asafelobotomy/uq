@@ -110,6 +110,7 @@ Scope {
         root.right = right;
         var top = Hyprland.activeToplevel;
         root.focused = top ? (Work.normAddr(top.address) || "") : "";
+        root.arranged = "";
     }
 
     // Address -> true for the windows beginning a page (Pages.startsOf), as of the last read.
@@ -169,6 +170,8 @@ Scope {
         }
         var top = Hyprland.activeToplevel, mon = Hyprland.focusedMonitor;
         var addr = top ? (Work.normAddr(top.address) || "") : "";
+        if (addr !== "" && addr === root.arranged)
+            return;
         var m = mon ? root.monitors[mon.name] : null;
         if (addr === "" || !root.enabled || !WindowLook.known || !m || !m.activeWorkspace)
             return;
@@ -326,10 +329,21 @@ Scope {
         for (var k in args)
             if (args[k] !== null && args[k] !== undefined)
                 out[k] = args[k];
+        // Its focus changes are its own and the view ends where it should: following them with
+        // the pages as last read (the widths before it) scrolled to the wrong page and back.
+        root.scrolling = true;
         return Bridge.call("Dispatch", ["arrange", out])
             .catch(function (e) { console.warn("uq[WIN-001] screen pages: " + e); })
-            .then(function () { root.refreshMoved(); });
+            .then(function () {
+                root.scrolling = false;
+                root.focusMoved = false;
+                root.arranged = out.focus || "";
+                root.refreshMoved();
+            });
     }
+    // The window an arrange ended on, until the next look: focus landing there late is the
+    // arrange's own.
+    property string arranged: ""
 
     Component.onDestruction: {
         if (PageActions.widthHandler === root.setWidth)
@@ -352,28 +366,6 @@ Scope {
             if (Pages.columnIndex(byWs[ws], addr) >= 0)
                 return byWs[ws];
         return null;
-    }
-
-    // A window let go of (WindowDragDrop): placed by the rule below at once, from the windows
-    // as they were when the move began, without waiting for fresh lists (Hyprland showed it
-    // stacked in the column under the pointer meanwhile). The move goes by the window's place
-    // as Hyprland has it then, and nothing is done if it went to another workspace. What this
-    // can't place waits for the look after the drop (applyPendingDrop).
-    function dropNow() {
-        var d = root.pendingDrop;
-        if (d === null || d.address === "" || d.x === null || !root.enabled)
-            return;
-        var pre = root.listHolding(root.preDrag, d.address), at = Hold.place(root.monitors, d.x, d.y);
-        if (pre === null || at === null)
-            return;
-        // The pages as the preview showed them (see applyPendingDrop).
-        root.starts = root.preStarts;
-        root.right = root.preRight;
-        if (root.dropPlanFor(at.screen, d.address, at.x, pre) === null)
-            return;
-        var ws = pre[0].ws;
-        if (root.dropTab(at.screen, d.address, at.x, pre, true, typeof ws === "number" ? ws : undefined))
-            root.pendingDrop = null;
     }
 
     // The same rule as a tab dropped on the screen: where the pointer let go decides which half
@@ -412,14 +404,21 @@ Scope {
         // Stacked into another column where the rule has nothing to say: leave it so.
         if (Pages.columnCount(pre) !== Pages.columnCount(now))
             return restoreFull();
-        var back = Pages.columnIndex(pre, addr), g = root.geometryOf(pre);
-        if (back === Pages.columnIndex(now, addr) && d.full === "")
+        if (Pages.columnIndex(pre, addr) === Pages.columnIndex(now, addr) && d.full === "")
             return false;
-        var t = g === null ? null : Pages.target(pre, addr, g.room, g.extra, g.left, root.starts, root.right);
-        root.arrange({ move: { address: addr, index: back, promote: false }, focus: addr,
-                       widths: d.full !== "" ? [{ address: d.full, width: "full" }] : [],
-                       scroll: t === null ? null : { address: t.address, x: t.x } });
+        root.putBack(addr, pre, d.full, false);
         return true;
+    }
+    // Window `addr`, let go of, back in its place among `pre` (the windows when the move began):
+    // its column there (one of its own first when `promote`), Full again when it was the Full one
+    // (`full`, which Hyprland un-maximized when it lifted it), and the view on its page.
+    function putBack(addr, pre, full, promote, ws) {
+        var g = root.geometryOf(pre);
+        var t = g === null ? null : Pages.target(pre, addr, g.room, g.extra, g.left, root.starts, root.right);
+        root.arrange({ workspace: ws === undefined ? null : ws, focus: addr,
+                       move: { address: addr, index: Pages.columnIndex(pre, addr), promote: promote },
+                       widths: full !== "" ? [{ address: full, width: "full" }] : [],
+                       scroll: t === null ? null : { address: t.address, x: t.x } });
     }
 
     function look() {
