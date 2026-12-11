@@ -205,31 +205,6 @@ impl DefaultAppsState {
                 !a.is_empty() && !b.is_empty() && !mime.contains(['=', ';', '[', '\n', ' '])
             })
     }
-}
-
-impl PageLogic for DefaultAppsState {
-    type Op = Op;
-
-    fn refresh() -> Op {
-        Op::Refresh
-    }
-
-    fn is_refresh(op: &Op) -> bool {
-        matches!(op, Op::Refresh)
-    }
-
-    fn write_lock(&self) -> &Mutex<()> {
-        &self.write
-    }
-
-    async fn apply(&self, op: Op) -> zbus::Result<()> {
-        let mimes_changed = !matches!(op, Op::Refresh | Op::SetTerminal { .. });
-        self.apply_op(op).await?;
-        if mimes_changed {
-            self.follow_file_manager().await;
-        }
-        Ok(())
-    }
 
     /// "Show in folder" from other apps (`org.freedesktop.FileManager1`) opens the default app
     /// for folders: the person's activation file follows the list just written.
@@ -306,6 +281,31 @@ impl PageLogic for DefaultAppsState {
                 .await
             }
         }
+    }
+}
+
+impl PageLogic for DefaultAppsState {
+    type Op = Op;
+
+    fn refresh() -> Op {
+        Op::Refresh
+    }
+
+    fn is_refresh(op: &Op) -> bool {
+        matches!(op, Op::Refresh)
+    }
+
+    fn write_lock(&self) -> &Mutex<()> {
+        &self.write
+    }
+
+    async fn apply(&self, op: Op) -> zbus::Result<()> {
+        let mimes_changed = !matches!(op, Op::Refresh | Op::SetTerminal { .. });
+        self.apply_op(op).await?;
+        if mimes_changed {
+            self.follow_file_manager().await;
+        }
+        Ok(())
     }
 
     async fn snapshot(&self) -> zbus::Result<Value> {
