@@ -66,6 +66,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "enabled"
                 label: "Keep a clipboard history"
+                iconName: "edit-paste"
                 highlight: page.highlight
                 value: page.config ? page.config.enabled !== false : true
                 onChosen: v => page.setValue("enabled", v ? "true" : "false")
@@ -73,6 +74,7 @@ SettingsPage {
             SettingRow {
                 settingId: "pause"
                 label: "Pause"
+                iconName: "media-playback-pause"
                 highlight: page.highlight
                 QQC2.Button {
                     text: page.status && page.status.paused ? "Keep copies again" : "Stop keeping copies"
@@ -89,6 +91,7 @@ SettingsPage {
             SettingRow {
                 settingId: "forget"
                 label: "Everything not pinned"
+                iconName: "edit-clear"
                 highlight: page.highlight
                 QQC2.Button {
                     text: "Forget"
@@ -97,6 +100,7 @@ SettingsPage {
             }
             SettingRow {
                 label: "Everything, pinned too"
+                iconName: "edit-delete"
                 QQC2.Button {
                     text: "Forget all"
                     onClicked: page.ctx.command.run("clear-all", [], page.done)
@@ -123,6 +127,7 @@ SettingsPage {
                 delegate: SettingRow {
                     required property string modelData
                     label: modelData
+                    iconName: "application-x-executable"
                     QQC2.Button {
                         text: "Remove"
                         onClicked: page.ctx.command.run("ignore-remove", [modelData], page.done)
@@ -132,6 +137,7 @@ SettingsPage {
             SettingRow {
                 settingId: "ignored"
                 label: "Add an app"
+                iconName: "list-add"
                 highlight: page.highlight
                 QQC2.TextField {
                     id: appName
@@ -163,6 +169,7 @@ SettingsPage {
             SettingRow {
                 settingId: "expire_hours"
                 label: "Forget copies after (hours, 0 = never)"
+                iconName: "chronometer"
                 highlight: page.highlight
                 QQC2.SpinBox {
                     from: 0
@@ -176,6 +183,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "clear_on_login"
                 label: "Forget copies at login"
+                iconName: "system-log-out"
                 highlight: page.highlight
                 value: page.config ? page.config.clear_on_login === true : false
                 onChosen: v => page.setValue("clear_on_login", v ? "true" : "false")
@@ -183,6 +191,7 @@ SettingsPage {
             SwitchRow {
                 settingId: "skip_secret_looking"
                 label: "Skip copies that look like secrets"
+                iconName: "document-encrypt"
                 highlight: page.highlight
                 value: page.config && page.config.privacy ? page.config.privacy.skip_secret_looking !== false : true
                 onChosen: v => page.setValue("skip_secret_looking", v ? "true" : "false")
@@ -201,6 +210,7 @@ SettingsPage {
             SettingRow {
                 settingId: "max_items"
                 label: "Entries kept"
+                iconName: "view-list-details"
                 highlight: page.highlight
                 QQC2.SpinBox {
                     from: 10
@@ -214,6 +224,7 @@ SettingsPage {
             SettingRow {
                 settingId: "max_entry_mb"
                 label: "Largest entry (MB)"
+                iconName: "drive-harddisk"
                 highlight: page.highlight
                 QQC2.SpinBox {
                     from: 1
@@ -226,6 +237,7 @@ SettingsPage {
             SettingRow {
                 settingId: "max_text_kb"
                 label: "Longest text (KB)"
+                iconName: "format-text-code"
                 highlight: page.highlight
                 QQC2.SpinBox {
                     from: 1

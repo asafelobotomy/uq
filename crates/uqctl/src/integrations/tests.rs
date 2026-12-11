@@ -79,3 +79,30 @@ fn list_lines_show_state_and_reason() {
     assert_eq!(j[0]["kind"], "app_action");
     assert_eq!(j[0]["visible"], false);
 }
+
+#[test]
+fn settings_types_come_from_the_build_list() {
+    let types = settings_types();
+    assert!(types.iter().any(|t| t == "SettingRow"));
+    assert!(types.iter().any(|t| t == "RuleCard"));
+    assert!(!types.iter().any(|t| t == "Main" || t == "Page"));
+}
+
+#[test]
+fn a_page_file_named_like_a_settings_type_is_a_problem() {
+    let dir = std::env::temp_dir().join(format!("uq-shadow-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("RuleCard.qml"), "import QtQuick\nItem {}\n").unwrap();
+    std::fs::write(dir.join("AppRuleCard.qml"), "import QtQuick\nItem {}\n").unwrap();
+    let mut c = Checker {
+        problems: Vec::new(),
+        activatable: Vec::new(),
+        services: Vec::new(),
+        counts: [0; 6],
+        programs: false,
+    };
+    c.shadow_folder(&dir);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(c.problems.len(), 1, "{:?}", c.problems);
+    assert!(c.problems[0].contains("RuleCard.qml"));
+}

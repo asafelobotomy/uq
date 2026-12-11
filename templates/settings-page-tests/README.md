@@ -18,7 +18,7 @@ Everything but `tst_page.qml` is the kit **uq-pagetest**: don't edit your copies
 
 ```toml
 [uq-pagetest]
-version = "1.0.0"
+version = "1.1.0"
 dir = "tests/uq"
 ```
 

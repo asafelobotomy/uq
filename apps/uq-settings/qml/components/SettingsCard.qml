@@ -114,9 +114,6 @@ Rectangle {
                     if (!c || c.Layout === undefined)
                         continue;
                     c.Layout.columnSpan = c.isSettingRow === true ? 1 : body.rowColumns;
-                    // Rows keep filling their cell unless the page said otherwise.
-                    if (body.rowColumns > 1 && c.isSettingRow === true && !c.Layout.fillWidth)
-                        c.Layout.fillWidth = true;
                 }
             }
             onChildrenChanged: Qt.callLater(body.arrange)

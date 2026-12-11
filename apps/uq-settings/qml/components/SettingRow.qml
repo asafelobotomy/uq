@@ -101,6 +101,9 @@ Rectangle {
     // SettingsTab.columnWidth), wherever the row is: a wide card, a page with no tab. Controls
     // that fill the row (a gallery, a canvas) take all the room they are given.
     Layout.maximumWidth: row.wideControls ? -1 : Kirigami.Units.gridUnit * 44
+    // A row fills the width it is given, wherever it sits (a card, a column inside one), so its
+    // control sits beside the label rather than under it. A page may still say otherwise.
+    Layout.fillWidth: true
     // Every row at least one control tall, so a card's rows sit on an even rhythm.
     implicitHeight: Math.max(layout.implicitHeight + Kirigami.Units.smallSpacing * 2, Kirigami.Units.gridUnit * 2.25)
     radius: Kirigami.Units.cornerRadius

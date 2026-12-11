@@ -19,7 +19,7 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 | [`uq-qtapp`](uq-qtapp/) | 1.0.0 | what every native Qt app wrote for itself: its settings file (`uqsettings`: keys, checks, `config show`) and being the default app (`uqmimeapps`: mimeapps.list) |
 | [`uq-aur`](uq-aur/) | 1.0.0 | `aur-files.sh`, the release workflow's script that writes a release's AUR files (PKGBUILD with version and checksum, .SRCINFO) |
 | [`../web/uq-tokens`](../web/uq-tokens/) | 1.1.0 | `tokens.json` as CSS custom properties for web front ends, and a choice's colours (`--uq-select-fill`, `--uq-hover-fill` and their frames) |
-| [`uq-pagetest`](../templates/settings-page-tests/) | 1.0.0 | what a Settings page is tested against: stand-ins for `org.uq.settings`, a fake `ctx`, and loaders for `logic.js` and `page.toml` in Node |
+| [`uq-pagetest`](../templates/settings-page-tests/) | 1.1.0 | what a Settings page is tested against: stand-ins for `org.uq.settings` (1.1.0: `SettingRow` takes `iconName` and `wideControls`), a fake `ctx`, and loaders for `logic.js` and `page.toml` in Node |
 
 ## In an app
 
