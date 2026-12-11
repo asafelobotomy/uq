@@ -15,6 +15,7 @@ pub mod dolphin_defaults;
 pub mod dolphin_places;
 pub mod dupe_apps;
 pub mod env;
+pub mod filemanager1;
 pub mod flatpak;
 pub mod fuzzy;
 pub mod gestures;

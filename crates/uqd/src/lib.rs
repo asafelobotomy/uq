@@ -8,6 +8,7 @@ mod config_recover;
 pub mod crashes;
 pub mod dbus;
 pub mod dupe_apps;
+mod file_manager_bus;
 mod files;
 mod hotplug;
 pub mod hypr;

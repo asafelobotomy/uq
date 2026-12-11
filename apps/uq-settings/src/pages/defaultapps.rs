@@ -9,6 +9,7 @@ pub(crate) mod mimeapps;
 mod snapshot;
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
@@ -59,6 +60,7 @@ pub struct DefaultAppsState {
     overrides: Vec<PathBuf>,
     system_files: Vec<PathBuf>,
     mime_dirs: Vec<PathBuf>,
+    fm1: Option<Arc<uq_core::filemanager1::Where>>,
     write: Mutex<()>,
 }
 
@@ -76,6 +78,7 @@ impl DefaultAppsState {
         )
         .with_overrides(overrides)
         .with_mime_dirs(da::info::mime_dirs(&sp.data_home, &sp.data_dirs))
+        .with_file_manager_bus(uq_core::filemanager1::Where::new(&sp))
     }
 
     pub fn with(
@@ -91,6 +94,7 @@ impl DefaultAppsState {
             overrides: Vec::new(),
             system_files,
             mime_dirs: Vec::new(),
+            fm1: None,
             write: Mutex::new(()),
         }
     }
@@ -102,6 +106,11 @@ impl DefaultAppsState {
 
     pub fn with_mime_dirs(mut self, dirs: Vec<PathBuf>) -> Self {
         self.mime_dirs = dirs;
+        self
+    }
+
+    pub fn with_file_manager_bus(mut self, w: uq_core::filemanager1::Where) -> Self {
+        self.fm1 = Some(Arc::new(w));
         self
     }
 
@@ -196,24 +205,24 @@ impl DefaultAppsState {
                 !a.is_empty() && !b.is_empty() && !mime.contains(['=', ';', '[', '\n', ' '])
             })
     }
-}
 
-impl PageLogic for DefaultAppsState {
-    type Op = Op;
-
-    fn refresh() -> Op {
-        Op::Refresh
+    /// "Show in folder" from other apps (`org.freedesktop.FileManager1`) opens the default app
+    /// for folders: the person's activation file follows the list just written.
+    async fn follow_file_manager(&self) {
+        let Some(w) = self.fm1.clone() else {
+            return;
+        };
+        let changed = tokio::task::spawn_blocking(move || uq_core::filemanager1::sync(&w))
+            .await
+            .ok()
+            .and_then(Result::ok)
+            .is_some_and(|o| o.changed());
+        if changed && let Some(conn) = &self.session {
+            uq_core::filemanager1::reload(conn).await;
+        }
     }
 
-    fn is_refresh(op: &Op) -> bool {
-        matches!(op, Op::Refresh)
-    }
-
-    fn write_lock(&self) -> &Mutex<()> {
-        &self.write
-    }
-
-    async fn apply(&self, op: Op) -> zbus::Result<()> {
+    async fn apply_op(&self, op: Op) -> zbus::Result<()> {
         match op {
             Op::Refresh => Ok(()),
             Op::SetDefault { kind, app } => {
@@ -272,6 +281,31 @@ impl PageLogic for DefaultAppsState {
                 .await
             }
         }
+    }
+}
+
+impl PageLogic for DefaultAppsState {
+    type Op = Op;
+
+    fn refresh() -> Op {
+        Op::Refresh
+    }
+
+    fn is_refresh(op: &Op) -> bool {
+        matches!(op, Op::Refresh)
+    }
+
+    fn write_lock(&self) -> &Mutex<()> {
+        &self.write
+    }
+
+    async fn apply(&self, op: Op) -> zbus::Result<()> {
+        let mimes_changed = !matches!(op, Op::Refresh | Op::SetTerminal { .. });
+        self.apply_op(op).await?;
+        if mimes_changed {
+            self.follow_file_manager().await;
+        }
+        Ok(())
     }
 
     async fn snapshot(&self) -> zbus::Result<Value> {
