@@ -7,6 +7,22 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.95] - 2026-12-11
+
+Windows move once and straight to where they go: no slingshot when a tab joins a Full window, and every drop, resize and Super+drag is one smooth move.
+
+### Fixed
+
+- **Pulling a tab onto a Full window no longer slingshots it.** The window shown slid off the screen and came back while the pulled one joined it; now the Full window shrinks to its half and the new one slides into the other half, once. Every drop (a tab onto a Half, a pair or a Full window, on either side) is one move: the column, the widths and the view change together, and nothing is recentred on the way.
+- **Making a window Full or Half from its tab** resizes it and moves the view in one go, and a Full window made Half no longer jumps to the whole screen first.
+- **A window Super+dragged and let go of where it was goes back there.** Hyprland had stacked it into the window that slid into its place. A Super+drag onto another place is placed the moment it is let go, without a flash of it stacked.
+- **A lone window is really Full** (it was a half-width column shown wide), so the next window opens beside it without the first one shrinking first.
+- **Super+Left/Right from a Full window** in the scrolling layout moves to the next page instead of doing nothing.
+
+### Added
+
+- A motion check (`scripts/motion-live.sh`, CI job "motion") records every window move in all six layouts (opening, Full and Half, tab drops, Super+drag, paging, closing) and counts bounces, detours and blinks, with a GIF and a trace of each step.
+
 ## [0.3.94] - 2026-12-11
 
 App pages in Settings look like the rest of Settings: rows beside their labels, an icon on every row.

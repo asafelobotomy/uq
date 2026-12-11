@@ -110,6 +110,7 @@ Scope {
         root.right = right;
         var top = Hyprland.activeToplevel;
         root.focused = top ? (Work.normAddr(top.address) || "") : "";
+        root.arranged = "";
     }
 
     // Address -> true for the windows beginning a page (Pages.startsOf), as of the last read.
@@ -169,6 +170,8 @@ Scope {
         }
         var top = Hyprland.activeToplevel, mon = Hyprland.focusedMonitor;
         var addr = top ? (Work.normAddr(top.address) || "") : "";
+        if (addr !== "" && addr === root.arranged)
+            return;
         var m = mon ? root.monitors[mon.name] : null;
         if (addr === "" || !root.enabled || !WindowLook.known || !m || !m.activeWorkspace)
             return;
@@ -224,30 +227,38 @@ Scope {
             .catch(function (e) { console.warn("uq[WIN-001] screen pages: " + e); });
     }
 
-    // A column made Full or Half from a tab (PageActions). Made Half, it can leave the rest of
-    // its screen empty, where the next page's window would show until the pages were read
-    // again: the pages are worked out as they will be (its window half the room wide) and
-    // Hyprland handed them first, so that window is hidden before the width changes.
+    // A column made Full or Half from a tab (PageActions). The pages are worked out as they
+    // will be (its window the room wide, or half of it), and the width and the scroll to the
+    // page it is on then go to Hyprland in one go (the bridge's `arrange`), so it changes size
+    // and the view settles in one move, not one after the other. Made Half, it can leave the
+    // rest of its screen empty, where the next page's window would show: Hyprland is handed the
+    // pages first, so that window is hidden before the width changes.
     function setWidth(address, full) {
-        var call = function () {
+        var plain = function () {
             return Bridge.call("Dispatch", ["column_width", { address: address, width: full ? "full" : "half" }]);
         };
-        if (full || !root.enabled)
-            return call();
-        var forecast = null;
+        if (!root.enabled)
+            return plain();
+        var forecast = null, target = null;
         for (var ws in root.tiled) {
             var wins = root.tiled[ws], g = root.geometryOf(wins);
             if (g === null || !wins.some(function (w) { return w.address === address; }))
                 continue;
-            forecast = Object.assign({}, root.tiled);
-            forecast[ws] = wins.map(function (w) {
+            var fw = wins.map(function (w) {
                 return w.address !== address ? w
-                    : Object.assign({}, w, { w: Math.round(g.room / 2 - g.extra) });
+                    : Object.assign({}, w, { w: Math.round(full ? g.room - g.extra : g.room / 2 - g.extra) });
             });
+            forecast = Object.assign({}, root.tiled);
+            forecast[ws] = fw;
+            target = Pages.target(fw, address, g.room, g.extra, g.left, root.starts, root.right);
         }
         if (forecast === null)
-            return call();
-        return root.syncHidden(forecast).then(call);
+            return plain();
+        var args = { focus: address, widths: [{ address: address, width: full ? "full" : "half" }] };
+        if (target !== null)
+            args.scroll = { address: target.address, x: target.x };
+        var call = function () { return root.arrange(args); };
+        return (full ? Promise.resolve() : root.syncHidden(forecast)).then(call);
     }
     // A tab dropped on screen `screenName` at `x` (the screen's own coordinates): how window
     // `address` would join the page shown there (Pages.dropPlan), with that screen's monitor and
@@ -270,14 +281,15 @@ Scope {
     // The tab's window joins that page: its column moves there, the widths are set, and the
     // pages begin where the plan says (so the window pushed out of a pair gets a page of its
     // own). The window is focused at the end.
-    // `listed` (the windows as they were) and `adjust` (columns to move it besides what the plan
-    // says): for a window moved with the pointer, which Hyprland has already put somewhere
-    // else, see applyPendingDrop.
-    function dropTab(screenName, address, x, listed, adjust) {
+    // `listed` (the windows as they were) and `pointer`: a window moved with the pointer, which
+    // Hyprland has already put back somewhere else (see applyPendingDrop): its column goes to
+    // where the plan puts it among `listed`, wherever it is now, and gets a column of its own
+    // first if Hyprland stacked it into another window's.
+    function dropTab(screenName, address, x, listed, pointer, ws) {
         var d = root.dropPlanFor(screenName, address, x, listed);
         if (d === null)
-            return;
-        var plan = d.plan, moves = plan.steps + (adjust || 0), st = Object.assign({}, root.starts);
+            return false;
+        var plan = d.plan, st = Object.assign({}, root.starts);
         for (var a in plan.starts) {
             if (plan.starts[a])
                 st[a] = true;
@@ -295,24 +307,43 @@ Scope {
         root.right = rt;
         // A page moved to the other side moves no column: hide what now shows beside it and
         // scroll there.
-        if (moves === 0 && plan.half.length === 0) {
+        if (!pointer && plan.steps === 0 && plan.half.length === 0) {
             root.syncHidden();
             root.refresh();
-            return;
+            return true;
         }
-        var warn = function (e) { console.warn("uq[WIN-001] drop a tab on the screen: " + e); };
-        var chain = moves !== 0
-            ? Bridge.call("Dispatch", ["move_column", { address: address, steps: moves }])
-            : Promise.resolve();
-        plan.half.forEach(function (h) {
-            chain = chain.then(function () {
-                return Bridge.call("Dispatch", ["column_width", { address: h, width: "half", keep_focus: true }]);
-            });
-        });
-        chain.then(function () {
-            return Bridge.call("Dispatch", ["focus_window", { address: address, keep_pointer: true }]);
-        }).catch(warn).then(function () { root.refresh(); });
+        // All in one go (the bridge's `arrange`): the column moved, the widths set, the window
+        // focused and the view on the page, so each window slides once, straight to where it
+        // ends up. Step by step, the view followed every window focused on the way, and a Full
+        // window shown slid off the screen and back.
+        var move = pointer
+            ? { address: address, index: Pages.columnIndex(listed, address) + plan.steps, promote: true }
+            : (plan.steps !== 0 ? { address: address, steps: plan.steps } : null);
+        root.arrange({ workspace: ws === undefined ? null : ws, move: move, focus: address, scroll: plan.lead ? { address: plan.lead, x: Math.round(d.g.left) } : null,
+                       widths: plan.half.map(function (h) { return { address: h, width: "half" }; }) });
+        return true;
     }
+    // The bridge's `arrange` (args as it takes them; null parts left out), then a fresh look.
+    function arrange(args) {
+        var out = {};
+        for (var k in args)
+            if (args[k] !== null && args[k] !== undefined)
+                out[k] = args[k];
+        // Its focus changes are its own and the view ends where it should: following them with
+        // the pages as last read (the widths before it) scrolled to the wrong page and back.
+        root.scrolling = true;
+        return Bridge.call("Dispatch", ["arrange", out])
+            .catch(function (e) { console.warn("uq[WIN-001] screen pages: " + e); })
+            .then(function () {
+                root.scrolling = false;
+                root.focusMoved = false;
+                root.arranged = out.focus || "";
+                root.refreshMoved();
+            });
+    }
+    // The window an arrange ended on, until the next look: focus landing there late is the
+    // arrange's own.
+    property string arranged: ""
 
     Component.onDestruction: {
         if (PageActions.widthHandler === root.setWidth)
@@ -340,9 +371,11 @@ Scope {
     // The same rule as a tab dropped on the screen: where the pointer let go decides which half
     // of the page the window joins, worked out on the windows as they were before the move (the
     // preview showed that). Hyprland has put the window back in the layout by its own rule
-    // meanwhile, which moved the columns about; the window is moved from where it is to where the
-    // rule puts it. A window that was Full and isn't placed anywhere else is made Full again
-    // (Hyprland un-maximizes it when it lifts it). Returns true when it did something.
+    // meanwhile (it may even have stacked it into the column under the pointer, the columns
+    // having closed up behind the lifted window); it goes from there to where the rule puts it,
+    // in one go with its width and the view (dropTab). Where nothing changes by the rule, it
+    // goes back where it was, Full again if it was (Hyprland un-maximizes it when it lifts it).
+    // Returns true when it did something.
     function applyPendingDrop() {
         var d = root.pendingDrop;
         root.pendingDrop = null;
@@ -358,45 +391,34 @@ Scope {
         };
         var pre = root.listHolding(root.preDrag, addr), now = root.listHolding(root.tiled, addr);
         var at = d.x === null ? null : Hold.place(root.monitors, d.x, d.y);
+        // Moved to another workspace: leave it there.
+        if (pre === null || now === null)
+            return restoreFull();
         // The drop is worked out on the pages as they were when the move began (what the preview
         // showed): the reads since then saw the windows reflowed around the lifted one, and
         // carried the pages' starts over from that.
-        if (pre !== null) {
-            root.starts = root.preStarts;
-            root.right = root.preRight;
-        }
-        // Hyprland dropped it into another window's column (the columns closed up behind the
-        // lifted window, so a window ended up under the pointer), while the screen showed it would
-        // get a half of its own: give it its own column back, then look again with that.
-        if (pre !== null && now !== null && d.promoted !== true && at !== null
-                && Pages.columnCount(now) === Pages.columnCount(pre) - 1
-                && root.dropPlanFor(at.screen, addr, at.x, pre) !== null) {
-            root.pendingDrop = Object.assign({}, d, { promoted: true });
-            Bridge.call("Dispatch", ["own_column", { address: addr }])
-                .catch(function (e) { console.warn("uq[WIN-001] drag: " + e); })
-                .then(function () { root.refresh(); });
+        root.starts = root.preStarts;
+        root.right = root.preRight;
+        if (at !== null && root.dropTab(at.screen, addr, at.x, pre, true))
             return true;
-        }
-        // Anything else (it stacked into another column, or moved to another workspace): leave it
-        // where Hyprland put it.
-        if (pre === null || now === null || Pages.columnCount(pre) !== Pages.columnCount(now))
+        // Stacked into another column where the rule has nothing to say: leave it so.
+        if (Pages.columnCount(pre) !== Pages.columnCount(now))
             return restoreFull();
-        var back = Pages.columnIndex(pre, addr) - Pages.columnIndex(now, addr);
-        if (at !== null && root.dropPlanFor(at.screen, addr, at.x, pre) !== null) {
-            root.dropTab(at.screen, addr, at.x, pre, back);
-            return true;
-        }
-        // Nothing changes by the rule: it goes back where it was.
-        if (back !== 0) {
-            var warn = function (e) { console.warn("uq[WIN-001] drag: " + e); };
-            Bridge.call("Dispatch", ["move_column", { address: addr, steps: back }]).catch(warn).then(function () {
-                if (d.full !== "")
-                    restoreFull();
-                root.refresh();
-            });
-            return true;
-        }
-        return restoreFull();
+        if (Pages.columnIndex(pre, addr) === Pages.columnIndex(now, addr) && d.full === "")
+            return false;
+        root.putBack(addr, pre, d.full, false);
+        return true;
+    }
+    // Window `addr`, let go of, back in its place among `pre` (the windows when the move began):
+    // its column there (one of its own first when `promote`), Full again when it was the Full one
+    // (`full`, which Hyprland un-maximized when it lifted it), and the view on its page.
+    function putBack(addr, pre, full, promote, ws) {
+        var g = root.geometryOf(pre);
+        var t = g === null ? null : Pages.target(pre, addr, g.room, g.extra, g.left, root.starts, root.right);
+        root.arrange({ workspace: ws === undefined ? null : ws, focus: addr,
+                       move: { address: addr, index: Pages.columnIndex(pre, addr), promote: promote },
+                       widths: full !== "" ? [{ address: full, width: "full" }] : [],
+                       scroll: t === null ? null : { address: t.address, x: t.x } });
     }
 
     function look() {

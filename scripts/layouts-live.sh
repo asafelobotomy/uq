@@ -135,8 +135,21 @@ for layout in dwindle master scrolling monocle lua:grid lua:columns; do
     lua "hl.workspace_rule({ workspace = \"$ws\", layout = \"$layout\" })" >/dev/null
     hc dispatch "hl.dsp.focus({ workspace = $ws })" >/dev/null; settle 0.6
     for w in a b c d; do open_window "$tag-$w"; settle 0.8; done
-    snap "  open"; shot "$tag"
     a="$tag-a"; d="$tag-d"
+    if [ "$tag" = scrolling ]; then
+        # Each window opened from a Full one is Full (the shell's column policy). From the first
+        # (Full), Super+Right goes to the next column; then all but the first are made Half, for
+        # the keys below that need columns beside each other.
+        focus "$a"; keys super Right
+        [ "$(active)" = "$tag-b" ] || check "scrolling: Super+Right from a Full window should go to the next one (it is $(active))"
+        for w in b c d; do
+            lua "hl.dispatch(hl.dsp.focus({ window = \"address:$(addr_of "$tag-$w")\" }))
+                 hl.dispatch(hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"unset\" }))
+                 hl.dispatch(hl.dsp.layout(\"colresize 0.5\"))" >/dev/null
+        done
+        settle 0.8
+    fi
+    snap "  open"; shot "$tag"
 
     # Where the layout puts four windows.
     case $tag in
@@ -165,10 +178,20 @@ for layout in dwindle master scrolling monocle lua:grid lua:columns; do
     focus "$d"; g0=$(win "$d" geo)
     if [ "$tag" != monocle ]; then
         keys "super shift" Left
-        [ "$(win "$d" x)" -lt "${g0%%,*}" ] || check "$tag: Super+Shift+Left didn't move $d left ($g0, now $(win "$d" geo))"
+        if [ "$tag" = scrolling ]; then
+            # The view follows the window's page, so its place on screen can stay: the order counts.
+            c="$tag-c"
+            [ "$(win "$d" x)" -lt "$(win "$c" x)" ] || check "scrolling: Super+Shift+Left didn't move $d before $c ($(win "$d" x) vs $(win "$c" x))"
+        else
+            [ "$(win "$d" x)" -lt "${g0%%,*}" ] || check "$tag: Super+Shift+Left didn't move $d left ($g0, now $(win "$d" geo))"
+        fi
         [ "$(active)" = "$d" ] || check "$tag: the moved window should keep focus"
         keys "super shift" Right
-        [ "$(win "$d" geo)" = "$g0" ] || check "$tag: Super+Shift+Right didn't bring $d back ($g0, now $(win "$d" geo))"
+        if [ "$tag" = scrolling ]; then
+            [ "$(win "$d" x)" -gt "$(win "$c" x)" ] || check "scrolling: Super+Shift+Right didn't bring $d back after $c"
+        else
+            [ "$(win "$d" geo)" = "$g0" ] || check "$tag: Super+Shift+Right didn't bring $d back ($g0, now $(win "$d" geo))"
+        fi
     fi
     case $tag in
     dwindle|master|grid)

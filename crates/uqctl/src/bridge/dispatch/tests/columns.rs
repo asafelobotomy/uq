@@ -168,3 +168,95 @@ fn column_width() {
         .is_err()
     );
 }
+
+#[test]
+fn arrange() {
+    const B: &str = "0x55d0c0ffef";
+    let a = Action::from_call(
+        "arrange",
+        &json!({"move": {"address": B, "steps": -1},
+                "widths": [{"address": A, "width": "half"}, {"address": B, "width": "half"}],
+                "focus": B, "scroll": {"address": A, "x": 16}}),
+    )
+    .unwrap();
+    let s = script(&a);
+    // One script, in order: the move, each width, focus, then the scroll.
+    let at = |needle: &str| {
+        s.find(needle)
+            .unwrap_or_else(|| panic!("{needle} not in {s}"))
+    };
+    assert!(
+        at("colresize 0.5") < at("swapcol l"),
+        "widths, then the move: {s}"
+    );
+    assert!(
+        at("action = \"unset\"") < at("colresize 0.5"),
+        "a maximized one is un-maximized before it is focused: {s}"
+    );
+    assert_eq!(
+        s.matches("colresize 0.5").count(),
+        2,
+        "one colresize a window"
+    );
+    assert!(at("colresize 0.5") < at("back = \"0x55d0c0ffef\""), "{s}");
+    assert!(at("back = \"0x55d0c0ffef\"") < at("16 - w.at.x"), "{s}");
+    assert!(s.contains("no_warps = true"), "the pointer stays put");
+    assert!(
+        s.contains("focus_fit_method = 1") && s.contains("focus_fit_method = fitm"),
+        "focus leaves the view alone meanwhile, and the setting is put back"
+    );
+    assert!(a.to_lua().is_empty(), "all in the script");
+    // The least: just focus.
+    let s = script(&Action::from_call("arrange", &json!({"focus": A})).unwrap());
+    assert!(!s.contains("swapcol") && !s.contains("w.at.x"), "{s}");
+    for bad in [
+        json!({}),
+        json!({"focus": "nope"}),
+        json!({"focus": A, "widths": [{"address": A, "width": "wide"}]}),
+        json!({"focus": A, "move": {"address": A, "steps": 99}}),
+        json!({"focus": A, "scroll": {"address": A}}),
+    ] {
+        assert!(Action::from_call("arrange", &bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn arrange_to_index() {
+    let a = Action::from_call(
+        "arrange",
+        &json!({"move": {"address": A, "index": 2, "promote": true}, "focus": A, "workspace": 3,
+                "widths": [{"address": A, "width": "full"}], "scroll": {"address": A, "x": 16}}),
+    )
+    .unwrap();
+    let s = script(&a);
+    let at = |needle: &str| {
+        s.find(needle)
+            .unwrap_or_else(|| panic!("{needle} not in {s}"))
+    };
+    assert!(
+        at("\"promote\"") < at("2 - c.index"),
+        "promote first, then measure: {s}"
+    );
+    assert!(s.contains("#c.windows > 1"), "promote only a shared column");
+    assert!(
+        at("w.workspace.id == 3") < at("\"promote\""),
+        "nothing unless it is still on that workspace"
+    );
+    if let Ok(dir) = std::env::var("UQ_DUMP_LUA") {
+        std::fs::write(format!("{dir}/arrange.lua"), &s).unwrap();
+    }
+    assert!(
+        Action::from_call(
+            "arrange",
+            &json!({"focus": A, "move": {"address": A, "index": -1}})
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn new_column_width() {
+    assert!(lua("new_column_width", json!({"width": "full"}))[0].contains("column_width = 1.0"));
+    assert!(lua("new_column_width", json!({"width": "half"}))[0].contains("column_width = 0.5"));
+    assert!(Action::from_call("new_column_width", &json!({"width": 1})).is_err());
+}

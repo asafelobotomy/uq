@@ -130,6 +130,13 @@ pub(crate) fn page_hiding_lua(workspaces: &[PageWorkspace], reset: &[String]) ->
     )
 }
 
+/// Switch the scrolling layout to `fit` for the script, keeping the setting it had (`fitm`).
+const FIT_ON: &str = r#"do local ok, v = pcall(hl.get_config, "scrolling:focus_fit_method")
+  v = ok and tonumber(v) or nil
+  if v ~= nil and v ~= 1 and pcall(hl.config, { scrolling = { focus_fit_method = 1 } }) then fitm = v end
+end
+"#;
+
 pub(crate) fn script(action: &Action) -> String {
     let keep = matches!(
         action,
@@ -142,6 +149,7 @@ pub(crate) fn script(action: &Action) -> String {
             | Action::MoveColumn { .. }
             | Action::OwnColumn { .. }
             | Action::Scroll { .. }
+            | Action::Arrange { .. }
     );
     let mut s = String::from(PRELUDE);
     s.push_str("local unwarp, pos, back = false, nil, nil\n");
@@ -177,6 +185,19 @@ end
 "#,
         );
     }
+    // Hyprland's scrolling layout moves the view to every window focused by a dispatch: to its
+    // middle (`focus_fit_method` 0) or just enough to show it (1). These actions focus windows
+    // on the way and give focus back at the end, after the view is where they want it: with
+    // `fit` for the meantime, focusing a window already on screen leaves the view alone (with
+    // `center`, the last focus slid the view off the page and the shell's next look slid it back).
+    let fit = matches!(
+        action,
+        Action::Columns { .. } | Action::Scroll { .. } | Action::Arrange { .. }
+    );
+    s.push_str("local fitm = nil\n");
+    if fit {
+        s.push_str(FIT_ON);
+    }
     s.push_str("local function run()\n");
     if let Action::Minimise { address, .. } = action {
         s.push_str(&clear_uq_ws_lua(address));
@@ -192,6 +213,7 @@ end
         }
         | Action::Scroll { address, x } => s.push_str(&scroll_lua(address, *x)),
         Action::PageHiding { workspaces, reset } => s.push_str(&page_hiding_lua(workspaces, reset)),
+        Action::Arrange { .. } => s.push_str(&super::arrange::body(action)),
         _ => {}
     }
     if let Action::ColumnWidth {
@@ -239,6 +261,7 @@ end
   end
 end
 local ran, res = pcall(run)
+if fitm then pcall(hl.config, { scrolling = { focus_fit_method = fitm } }) end
 if unwarp then
   local ok, e = pcall(hl.config, { cursor = { no_warps = false } })
   if not ok then error(tostring(e), 0) end

@@ -22,6 +22,8 @@ mod script;
 pub use script::*;
 mod look;
 pub use look::*;
+mod arrange;
+pub use arrange::ColMove;
 
 /// A window address as Hyprland prints it: `0x` and 1 to 16 lowercase hex digits.
 pub fn valid_address(s: &str) -> bool {
@@ -169,6 +171,30 @@ pub enum Action {
         address: String,
         full: bool,
         keep_focus: bool,
+    },
+    /// The width Hyprland gives a new window's column in the scrolling layout (its
+    /// `scrolling:column_width`): Full (1.0) or Half (0.5). The shell's column policy sets it to
+    /// what it would make the next window anyway (Full after a Full column or on an empty
+    /// workspace, else Half), so a window opens at its width in one move rather than opening
+    /// at another and being resized straight after.
+    NewColumnWidth {
+        full: bool,
+    },
+    /// Rearrange scrolling layout columns in one go, so Hyprland animates every window once,
+    /// straight to where it ends up (a chain of separate actions shows each step: the view
+    /// follows each window focused on the way, and windows slide off and back). In order: each
+    /// window's column made Full or Half, the window `move.0` given a column of its own when it
+    /// shares one (`promote`) and its column moved (`ColMove`), `focus` focused, and the view
+    /// scrolled so window `scroll.0` has its left edge at `scroll.1`. The pointer stays put and
+    /// `focus` keeps focus. With `workspace`,
+    /// nothing is done unless `focus` is on that workspace (a window let go of on another
+    /// screen's workspace is left where it went).
+    Arrange {
+        workspace: Option<i64>,
+        move_col: Option<(String, ColMove)>,
+        widths: Vec<(String, bool)>,
+        focus: String,
+        scroll: Option<(String, i64)>,
     },
 }
 
