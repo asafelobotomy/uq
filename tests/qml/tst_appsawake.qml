@@ -6,6 +6,11 @@ import "../../shell/core"
 TestCase {
     name: "appsawake"
 
+    // Create the singleton (and its Connections) before any event is sent.
+    function init() {
+        AppsAwake.apps = [];
+    }
+
     function cleanup() {
         AppsAwake.apps = [];
     }
