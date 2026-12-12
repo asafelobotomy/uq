@@ -26,3 +26,4 @@ UqPick 1.0 UqPick.qml
 UqCopy 1.0 UqCopy.qml
 ErrorLine 1.0 ErrorLine.qml
 ScrollHint 1.0 ScrollHint.qml
+ReorderGrip 1.0 ReorderGrip.qml

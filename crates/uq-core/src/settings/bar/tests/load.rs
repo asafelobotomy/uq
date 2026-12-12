@@ -271,7 +271,7 @@ fn edits() {
     assert_eq!(b.options.stocks.symbols, ["TSLA"]);
     for bad in [
         json!({"op": "options", "island": "stocks", "value": {"symbols": ["bad sym"]}}),
-        json!({"op": "options", "island": "tray", "value": {}}),
+        json!({"op": "options", "island": "clip", "value": {}}),
         json!({"op": "options", "island": "clock", "value": {"nope": 1}}),
         json!({"op": "add", "id": "nope", "zone": "end"}),
         json!({"op": "add", "id": "news", "zone": "middle"}),

@@ -151,6 +151,12 @@ impl BarLayout {
             MAX_ZONES,
             valid_zone,
         )?;
+        check_list(
+            "shell.bar.options.tray.order",
+            &o.tray.order,
+            MAX_TRAY_ORDER,
+            valid_tray_key,
+        )?;
         Ok(())
     }
 
@@ -182,6 +188,7 @@ impl BarLayout {
         o.stocks.symbols = syms;
         dedup_valid(&mut o.news.feeds, MAX_FEEDS, valid_feed_url);
         dedup_valid(&mut o.worldclock.zones, MAX_ZONES, valid_zone);
+        dedup_valid(&mut o.tray.order, MAX_TRAY_ORDER, valid_tray_key);
         o.crumbs.warn_gb = o.crumbs.warn_gb.min(MAX_WARN_GB);
         o.all.text = std::mem::take(&mut o.all.text).repaired();
         self

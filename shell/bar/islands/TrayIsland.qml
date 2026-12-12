@@ -7,12 +7,14 @@ import "../../core"
 import "../../notif"
 import "../../logic/net.js" as Net
 import "../../logic/tray.js" as Tray
+import "../../logic/trayorder.js" as Order
 import ".."
 
 // Other apps' tray icons (`tray`), apart from uQ's own Status island: as many as fit the
 // island's width, and when they don't all fit, a "+N" button listing the rest. Icons uQ shows
 // elsewhere stay out (logic/tray.js: nm-applet beside uQ's network icon, noti-fi's icon while it
-// is the bell, oysterAV's while the bar has a Security island). While this island is on the bar, Status shows no tray icons. Hidden outside
+// is the bell, oysterAV's while the bar has a Security island). Drag an icon sideways to give it
+// another place (the order is shared with the Status island, logic/trayorder.js). While this island is on the bar, Status shows no tray icons. Hidden outside
 // edit mode while no app has an icon in the tray.
 Island {
     id: root
@@ -22,7 +24,8 @@ Island {
     readonly property var items: {
         var all = SystemTray.items.values;
         var bell = Tray.notifiBell(NotifBackend.backend, Tray.find(all, Tray.NOTIFI));
-        return Tray.shownItems(all, { notifiBell: bell, securityIcon: BarLayout.placed("security") });
+        return Order.sorted(Tray.shownItems(all, { notifiBell: bell, securityIcon: BarLayout.placed("security") }),
+                            Order.trayKey, BarLayout.trayOrder);
     }
     readonly property var fit: Tray.fit(items.length, room, cell, Theme.gapIn)
     readonly property var shownItems: items.slice(0, fit.shown)
@@ -39,7 +42,10 @@ Island {
         Repeater {
             model: root.shownItems
             delegate: TrayIcon {
+                required property int index
                 cell: root.cell
+                reorderable: true
+                onDropped: function (dx) { root.reorder(index, dx); }
                 iconSize: root.iconSize
                 Layout.preferredWidth: root.cell
                 Layout.preferredHeight: root.cell
@@ -69,6 +75,16 @@ Island {
                 onClicked: root.showMore()
             }
         }
+    }
+
+    // The icon at `from` was dragged `dx` pixels.
+    function reorder(from, dx) {
+        var n = shownItems.length;
+        var shown = [];
+        for (var i = 0; i < n; i++)
+            shown.push(i);
+        BarLayout.setTrayOrder(Order.moved(BarLayout.trayOrder, items.map(Order.trayKey), shown, from,
+                                           Order.steps(dx, cell + Theme.gapIn, from, n)));
     }
 
     function showMore() {
