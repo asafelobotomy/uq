@@ -225,6 +225,34 @@ impl Default for StatusOptions {
     }
 }
 
+/// The most entries `shell.bar.options.tray.order` keeps.
+pub const MAX_TRAY_ORDER: usize = 64;
+
+/// The order of the icons from other apps, as the user dragged them: in the Tray island and in
+/// the Status island (tray icons and widgets alike). `w:<widget id>` names a widget,
+/// `t:<StatusNotifierItem id>` a tray icon. Icons not listed follow the listed ones, in their
+/// own order.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TrayOptions {
+    pub order: Vec<String>,
+}
+
+/// A `tray.order` entry: `w:` and a widget id (`[a-z0-9-]{1,40}`), or `t:` and a tray icon's
+/// id (1 to 120 characters, no control characters).
+pub fn valid_tray_key(k: &str) -> bool {
+    if let Some(id) = k.strip_prefix("w:") {
+        (1..=40).contains(&id.len())
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    } else if let Some(id) = k.strip_prefix("t:") {
+        (1..=120).contains(&id.chars().count()) && !id.chars().any(char::is_control)
+    } else {
+        false
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct BarOptions {
@@ -239,10 +267,11 @@ pub struct BarOptions {
     pub security: SecurityOptions,
     pub system: SystemOptions,
     pub status: StatusOptions,
+    pub tray: TrayOptions,
 }
 
 impl BarOptions {
-    pub const FIELDS: [&str; 11] = [
+    pub const FIELDS: [&str; 12] = [
         "all",
         "clock",
         "stocks",
@@ -254,5 +283,6 @@ impl BarOptions {
         "security",
         "system",
         "status",
+        "tray",
     ];
 }

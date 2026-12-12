@@ -16,6 +16,12 @@ Item {
     required property var modelData
     property int cell: 26
     property int iconSize: 18
+    // Whether it can be dragged to another place (ReorderGrip); `dropped(dx)` says how far.
+    property bool reorderable: false
+    signal dropped(real dx)
+    readonly property bool dragging: grip.dragging
+    z: dragging ? 10 : 0
+    transform: Translate { x: grip.shift }
 
     implicitWidth: cell
     implicitHeight: cell
@@ -84,7 +90,7 @@ Item {
         implicitWidth: tipText.implicitWidth + Theme.gapIn * 2
         implicitHeight: tipText.implicitHeight + Theme.gapIn * 2
         color: "transparent"
-        visible: trayMouse.containsMouse && !trayItem.menuOpen && tipText.text !== ""
+        visible: trayMouse.containsMouse && !trayItem.menuOpen && !trayItem.dragging && tipText.text !== ""
         Rectangle {
             anchors.fill: parent
             color: Theme.surface
@@ -98,5 +104,10 @@ Item {
                 text: trayItem.title
             }
         }
+    }
+    ReorderGrip {
+        id: grip
+        allowed: trayItem.reorderable
+        onDropped: function (dx) { trayItem.dropped(dx); }
     }
 }

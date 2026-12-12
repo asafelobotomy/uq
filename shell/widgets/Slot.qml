@@ -26,6 +26,9 @@ Item {
     readonly property bool hiddenByWidget: loaded && loader.item.hidden === true
     // An unloaded or hidden slot takes no room.
     readonly property bool shown: loaded && !hiddenByWidget
+    // Loaded and not hidden, but left off the bar for want of room (WidgetHost lists it under
+    // "…" instead): it takes no room and its view counts as hidden.
+    property bool parked: false
     readonly property var item: loaded ? loader.item : null
     // The widget's optional `popup` Component (bar popup or quick detail view).
     readonly property var popup: item && item.popup !== undefined ? item.popup : null
@@ -40,7 +43,7 @@ Item {
     width: kind === "bar" ? cell : implicitWidth
     height: kind === "bar" ? cell : rowHeight
     clip: true
-    visible: shown
+    visible: shown && !parked
 
     WidgetContext {
         id: context

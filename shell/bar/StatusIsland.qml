@@ -15,6 +15,7 @@ import "../logic/barparts.js" as Parts
 import "../logic/edges.js" as Edges
 import "../logic/net.js" as Net
 import "../logic/tray.js" as Tray
+import "../logic/trayorder.js" as Order
 import "../notif"
 import "../quick"
 import "islands"
@@ -72,12 +73,22 @@ Island {
     readonly property bool showMedia: size === "large" && player !== null && !BarLayout.placed("media") && Parts.on(opts, "media")
         && afterWidgets >= cell + Theme.gapIn
     readonly property int trayRoom: Math.max(0, Math.floor((afterWidgets - (showMedia ? cell + Theme.gapIn : 0)) / (cell + Theme.gapIn)))
-    readonly property var trayShown: {
+    readonly property var trayAll: {
         if (size !== "large" || BarLayout.placed("tray"))
             return [];
         var all = SystemTray.items.values;
         var bell = Tray.notifiBell(NotifBackend.backend, Tray.find(all, Tray.NOTIFI));
-        return Tray.shownItems(all, { notifiBell: bell, securityIcon: BarLayout.placed("security") }).slice(0, trayRoom);
+        return Order.sorted(Tray.shownItems(all, { notifiBell: bell, securityIcon: BarLayout.placed("security") }),
+                            Order.trayKey, BarLayout.trayOrder);
+    }
+    readonly property var trayShown: trayAll.slice(0, trayRoom)
+    // A tray icon here was dragged `dx` pixels (the order is the Tray island's too).
+    function reorderTray(from, dx) {
+        var n = trayShown.length, shown = [];
+        for (var i = 0; i < n; i++)
+            shown.push(i);
+        BarLayout.setTrayOrder(Order.moved(BarLayout.trayOrder, trayAll.map(Order.trayKey), shown, from,
+                                           Order.steps(dx, cell + Theme.gapIn, from, n)));
     }
 
     // --- media: the playing player, else the first (as Now playing), so a paused track can be
@@ -178,61 +189,10 @@ Island {
             ipLookupOn: root.ipLookupOn
         }
     }
-    Component {
-        id: netDrop
-        DropFrame {
-            id: netFrame
-            settingsLabel: "Network settings…"
-            settingsPage: "network"
-            emptyText: "No network device found."
-            onDismissed: drop.hide()
-            NetworkGroup {
-                Layout.fillWidth: true
-                active: true
-                onSetupRequested: netFrame.openSettings()
-            }
-            VpnGroup {
-                Layout.fillWidth: true
-                active: true
-            }
-        }
-    }
-    Component {
-        id: btDrop
-        DropFrame {
-            id: btFrame
-            settingsLabel: "Bluetooth settings…"
-            settingsPage: "bluetooth"
-            emptyText: "No Bluetooth adapter found."
-            onDismissed: drop.hide()
-            BluetoothGroup {
-                Layout.fillWidth: true
-                onSetupRequested: btFrame.openSettings()
-            }
-        }
-    }
-    Component {
-        id: soundDrop
-        DropFrame {
-            settingsLabel: "Sound settings…"
-            settingsPage: "sound"
-            onDismissed: drop.hide()
-            AudioGroup {
-                Layout.fillWidth: true
-                active: true
-            }
-        }
-    }
-    Component {
-        id: powerDrop
-        DropFrame {
-            settingsLabel: "Power settings…"
-            settingsPage: "power"
-            onDismissed: drop.hide()
-            PowerGroup {
-                Layout.fillWidth: true
-            }
-        }
+    // The network, Bluetooth, sound and power dropdowns (status/StatusDrops.qml).
+    StatusDrops {
+        id: drops
+        onDismissed: drop.hide()
     }
     Component {
         id: mediaDrop
@@ -259,11 +219,18 @@ Island {
         anchors.centerIn: parent
         spacing: Theme.gapIn
 
-        // Widgets from other apps (Phase 4 spec §2.2): up to 4 icons, the rest under "…".
+        // Widgets from other apps (Phase 4 spec §2.2): as many as fit, the rest under "…"; drag
+        // one sideways to give it another place.
         WidgetHost {
             id: widgetHost
             kind: "bar"
             cell: root.cell
+            // As many icons as the island has room for (before media and tray icons); "…" only
+            // when they don't all fit.
+            fitCells: Math.max(1, Math.floor(root.spare / (root.cell + Theme.gapIn)))
+            order: BarLayout.trayOrder
+            reorderable: true
+            onReordered: function (order) { BarLayout.setTrayOrder(order); }
             readonly property bool wanted: loadedCount > 0 || overflow.length > 0
             visible: root.showWidgets
             Layout.preferredWidth: implicitWidth
@@ -297,7 +264,10 @@ Island {
         Repeater {
             model: root.trayShown
             delegate: TrayIcon {
+                required property int index
                 cell: root.cell
+                reorderable: true
+                onDropped: function (dx) { root.reorderTray(index, dx); }
                 iconSize: root.iconSize
                 Layout.preferredWidth: root.cell
                 Layout.preferredHeight: root.cell
@@ -333,7 +303,7 @@ Island {
             open: root.dropOpen(netItem)
             name: "Network: " + (!root.netDevice ? "not connected"
                 : (root.netDevice.type === DeviceType.Wifi ? "Wi-Fi" : "wired"))
-            onClicked: root.toggleDrop(netItem, netDrop)
+            onClicked: root.toggleDrop(netItem, drops.net)
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
@@ -366,7 +336,7 @@ Island {
             cell: root.cell
             open: root.dropOpen(btItem)
             name: root.btConnected ? "Bluetooth: a device is connected" : "Bluetooth: on"
-            onClicked: root.toggleDrop(btItem, btDrop)
+            onClicked: root.toggleDrop(btItem, drops.bt)
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
@@ -385,7 +355,7 @@ Island {
             open: root.dropOpen(audioItem)
             name: "Sound: " + (root.sinkAudio ? (root.sinkAudio.muted ? "muted"
                 : Math.round(root.sinkAudio.volume * 100) + "%") : "no output")
-            onClicked: root.toggleDrop(audioItem, soundDrop)
+            onClicked: root.toggleDrop(audioItem, drops.sound)
             onMiddleClicked: if (root.sinkAudio) root.sinkAudio.muted = !root.sinkAudio.muted
             onWheeled: (d) => { root.wheelAcc.volume = Edges.runWheelSteps(root.wheelAcc.volume, d, () => { if (root.sinkAudio) root.sinkAudio.volume = Net.stepVolume(root.sinkAudio.volume, d); }); }
             IconImage {
@@ -412,7 +382,7 @@ Island {
             cell: root.cell
             open: root.dropOpen(batteryItem)
             name: "Battery: " + (root.battery ? Net.batteryPct(root.battery.percentage) + "%" : "")
-            onClicked: root.toggleDrop(batteryItem, powerDrop)
+            onClicked: root.toggleDrop(batteryItem, drops.power)
             IconImage {
                 implicitSize: root.iconSize
                 Layout.preferredWidth: root.iconSize
