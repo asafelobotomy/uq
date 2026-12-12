@@ -120,7 +120,7 @@ min = { uq = "0.3.86" }
 [package.scale_tail]
 repo = "asafelobotomy/scale_tail"
 aur = ["scale_tail"]
-pkgbuild = ["packaging/aur/PKGBUILD"]
+pkgbuild = ["packaging/aur/scale_tail/PKGBUILD"]
 needs = { uq-api = 3, uq-desktop = 1 }
 
 [package.crumbs]
