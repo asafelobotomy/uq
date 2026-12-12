@@ -430,6 +430,9 @@ pub(super) fn lenient_bar<'de, D: serde::Deserializer<'de>>(
         security: lenient(part("security")),
         system: lenient(part("system")),
         status: lenient(part("status")),
+        tray: TrayOptions {
+            order: strings(part("tray"), "order").unwrap_or_default(),
+        },
     };
     Ok(Some(
         BarLayout {

@@ -181,8 +181,10 @@ anything in the widgets directory changes.
 
 ### Slots
 
-- **`bar`**: a 26 × 26 px cell in the Status island, left of the status icons. Up to four show;
-  the rest are listed under a "…" button.
+- **`bar`**: a 26 × 26 px cell in the Status island, left of the status icons. As many show as
+  the island has room for (widgets that hide themselves don't count); the rest are listed under a
+  "…" button. They stand in `order`, unless the user dragged them elsewhere
+  (`shell.bar.options.tray.order`, shared with other apps' tray icons).
 - **`quick`**: a full-width 32 px row in the **Apps** group at the bottom of quick settings, the
   size of the toggle rows. The group is hidden while no tile has loaded.
 

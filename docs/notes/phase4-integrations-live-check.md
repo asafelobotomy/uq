@@ -7,7 +7,7 @@
   app action and rules file that the installed companion apps ship, and says why any is hidden.
 - [ ] **2. Bar widget.** Install an app with a widget (scale_tail, scdr): its icon appears in the
   Status island within a few seconds, with no log out. Remove the package: it goes. With more
-  than four, the rest sit under "…".
+  than fit, the rest sit under "…"; one dragged sideways keeps its new place.
 - [ ] **3. Quick-settings tile.** A tile from an app shows in the **Apps** group of quick settings
   and acts.
 - [ ] **4. Broken widget.** Put a widget with a QML error in `/usr/share/uq/shell/widgets/`

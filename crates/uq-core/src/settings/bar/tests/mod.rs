@@ -8,3 +8,4 @@ fn ids(z: &[BarItem]) -> Vec<&str> {
 
 mod items;
 mod load;
+mod tray;

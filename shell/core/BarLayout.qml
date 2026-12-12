@@ -87,6 +87,7 @@ QtObject {
             root.error = "";
         }).catch(function (e) {
             root.error = String(e);
+            root.trayOrderPending = null;
             console.warn("uq[BAR-001] bar layout refused: " + e);
         });
     }
@@ -206,6 +207,19 @@ QtObject {
 
     function setOptions(island, opts) {
         return save(L.withOptions(layout, island, opts));
+    }
+
+    // The order of other apps' icons as dragged on the bar (logic/trayorder.js keys), with a
+    // drag's result in use at once, before uqd's SettingsChanged brings it back.
+    property var trayOrderPending: null
+    readonly property var trayOrder: trayOrderPending !== null ? trayOrderPending
+        : (options.tray && options.tray.order ? options.tray.order : [])
+    onOptionsChanged: trayOrderPending = null
+    function setTrayOrder(order) {
+        if (order === null || order === undefined)
+            return false;
+        trayOrderPending = order;
+        return setOptions("tray", { order: order });
     }
 
     // Back to a new user's bar; the islands' options stay.

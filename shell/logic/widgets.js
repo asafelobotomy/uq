@@ -104,6 +104,16 @@ function barLayout(list, max) {
     return { shown: all.slice(0, m), overflow: all.slice(m) };
 }
 
+// How many of `count` bar icons (loaded, not hidden) show in the island; the rest are listed
+// under "…". With `fit` (the cells the island has room for, -1 for none given) they fill the
+// room, one cell kept for "…" when they don't all fit; without it, at most `max`, "…" beside.
+function barCap(count, max, fit) {
+    if (fit !== undefined && fit >= 0)
+        return count <= fit ? count : Math.max(0, fit - 1);
+    var m = max === undefined ? BAR_MAX : max;
+    return Math.min(count, m);
+}
+
 // The Apps group shows only when at least one quick tile loaded.
 function appsGroupVisible(loadedCount) {
     return loadedCount > 0;

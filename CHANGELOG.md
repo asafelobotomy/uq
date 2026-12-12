@@ -7,7 +7,13 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Drag other apps' icons to put them in the order you like.** Press on an icon in the Tray island or in the Status island (a tray icon or an app's widget, such as scdr or hauler) and drag it sideways; it takes its new place when you let go. A click still does what it did. The order is saved in `shell.bar.options.tray.order` and is the same in both islands, so an icon keeps its place when the Tray island comes or goes.
+
 ### Fixed
+
+- **scdr's icon no longer turns into "…".** The Status island showed at most four widgets from other apps and counted the ones that were hidden (bindleUP with nothing to update, uQbit while it isn't running), so the fifth one, often scdr, moved under the "…" button as other apps came and went. Widgets now fill the room the island has, hidden ones don't count, and "…" only shows when they really don't fit.
 
 - **Prebuilt -bin packages survive a version bump by hand.** `packaging/aur-bin/mkbin.sh` writes the file to unpack as `${source[N]%%::*}` and the provided version as `$pkgver`, so a -bin PKGBUILD whose `pkgver`, `source` and `sha256sums` were changed by hand no longer unpacks the previous release's file (`bsdtar: Failed to open ...` in `package()`).
 

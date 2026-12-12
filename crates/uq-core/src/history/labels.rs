@@ -51,6 +51,7 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("shell", "bar.options.status.sound") => "Status island: sound",
         ("shell", "bar.options.status.battery") => "Status island: battery",
         ("shell", "bar.options.status.media") => "Status island: what is playing",
+        ("shell", "bar.options.tray.order") => "Tray icons: order",
         ("shell", "providers") => "Launcher search providers",
         ("shell", "clock_24h") => "24-hour clock",
         ("shell", "date_format") => "Date format",
