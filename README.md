@@ -393,6 +393,12 @@ replaces a system file with the same name. Each row says where the app came from
 won't start if it won't (hidden, not for this desktop, not installed, needs a terminal, or its
 command can't be read).
 
+Turning off an app whose file is in your own folder (and not in a system folder) moves the file
+to `~/.local/share/uq/autostart-off`, and turning it on moves it back. So an app's own "start at
+login" switch (emobie, uQbit, appOFholding, oysterAV, or an app that asked through the Background
+portal) always agrees with the page, and whichever you changed last decides. A system entry is
+turned off with a hidden copy in your folder, as before.
+
 uQ's login runner starts the apps once per session, after the shell is up (or 20 seconds after
 uqd starts if it never hears from the shell). Each app starts in its own scope under `app.slice`
 and its output goes to the journal under `uq-autostart-<id>`, so restarting uqd never stops an

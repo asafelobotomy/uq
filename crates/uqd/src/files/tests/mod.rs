@@ -121,5 +121,6 @@ fn off(id: &str) -> Autostart {
 
 use uq_core::autostart::Autostart;
 
+mod aside;
 mod env_flags;
 mod overrides;

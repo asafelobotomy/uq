@@ -8,6 +8,7 @@ fn scan_user_file_shadows_system() {
         id: "x.desktop".into(),
         user: Some((format!("{USER}/x.desktop").into(), entry("user-x", ""))),
         system: Some((format!("{SYS}/x.desktop").into(), entry("sys-x", ""))),
+        aside: None,
     };
     let r = one(f, &Autostart::default());
     assert_eq!(r.source, Source::Yours);

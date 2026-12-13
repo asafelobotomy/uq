@@ -9,7 +9,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use uq_core::autostart::Added;
-use uq_core::autostart::scan::{Plan, Resolved, known_ids, read_capped, read_folders, resolve};
+use uq_core::autostart::scan::{Plan, Resolved, known_ids, read_capped, resolve};
 use uq_core::desktop_entry::{find_in_dirs, read_entry, valid_desktop_id, valid_override_source};
 use uq_core::env::{environment_d_lines, session_env};
 use uq_core::profile;
@@ -57,7 +57,7 @@ impl Desktop {
     /// is its absolute, existing `Path=`, else the home folder.
     pub(crate) fn autostart_plan(&self) -> (Vec<Resolved>, Vec<(String, String)>) {
         let paths = &self.paths.startup;
-        let found = read_folders(&paths.user_autostart(), &paths.system_autostart());
+        let found = files::found_with_aside(paths);
         let app_dirs = paths.app_dirs();
         let apps = |id: &str| -> Option<(PathBuf, String)> {
             if !valid_desktop_id(id) {
@@ -110,7 +110,7 @@ impl Desktop {
     /// read, under the lock) or added. A profile's other ids are left out.
     pub(crate) fn startup_known(&self, state: &State) -> BTreeSet<String> {
         let paths = &self.paths.startup;
-        let found = read_folders(&paths.user_autostart(), &paths.system_autostart());
+        let found = files::found_with_aside(paths);
         known_ids(&found, &state.autostart)
     }
 
@@ -298,13 +298,33 @@ impl Desktop {
     }
 
     fn sync_autostart_copies(&mut self) {
+        self.settle_own_switches();
         let paths = &self.paths.startup;
-        let found = read_folders(&paths.user_autostart(), &paths.system_autostart());
+        let found = files::found_with_aside(paths);
         let now = files::sync_hidden_copies(paths, &found, &self.state.autostart);
         if let Some(m) = new_failure(&self.files.autostart, &now) {
             tracing::warn!("[START-004] {m}");
         }
         self.files.autostart = now;
+    }
+
+    /// Startup-page switches for files of the user's own that are still waiting (a move that
+    /// failed, or a state from before uQ moved such files), and set-aside copies an app's newer
+    /// file replaced. The state is saved quietly when a choice is settled.
+    fn settle_own_switches(&mut self) {
+        let mut autostart = self.state.autostart.clone();
+        let (changed, failed) = files::apply_own_switches(&self.paths.startup, &mut autostart);
+        if let Some(m) = &failed {
+            tracing::warn!("[START-004] {m}");
+        }
+        if changed {
+            let mut next = self.state.clone();
+            next.autostart = autostart;
+            match next.save(&self.paths.state_file) {
+                Ok(()) => self.state = next,
+                Err(e) => tracing::warn!("[START-004] saving the startup choices: {e}"),
+            }
+        }
     }
 
     /// `Explain` for `env`, `compat` and `autostart`. For `compat`, `generic` holds the

@@ -20,7 +20,9 @@ use uq_core::env::{ENVIRONMENT_D_HEADER, environment_d};
 use uq_core::paths::StartupPaths;
 use uq_core::startup_explain::BrowserFile;
 
+mod aside;
 mod sync;
+pub(crate) use aside::{apply_own_switches, found_with_aside};
 pub(crate) use sync::{
     marked_overrides, override_source, override_target, remove_overrides, sync_hidden_copies,
     sync_overrides,

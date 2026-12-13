@@ -10,6 +10,7 @@ fn scan_marked_copy_is_ignored_and_orphan_reported() {
         id: "a.desktop".into(),
         user: Some((format!("{USER}/a.desktop").into(), copy.clone())),
         system: Some((format!("{SYS}/a.desktop").into(), text.clone())),
+        aside: None,
     };
     // The copy's Hidden=true is uQ's own; the state decides.
     let r = one(both.clone(), &Autostart::default());

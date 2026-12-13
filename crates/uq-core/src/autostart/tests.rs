@@ -42,6 +42,7 @@ fn sys(id: &str, text: &str) -> Found {
         id: id.into(),
         user: None,
         system: Some((PathBuf::from(format!("{SYS}/{id}")), text.into())),
+        aside: None,
     }
 }
 
@@ -50,6 +51,7 @@ fn user(id: &str, text: &str) -> Found {
         id: id.into(),
         user: Some((PathBuf::from(format!("{USER}/{id}")), text.into())),
         system: None,
+        aside: None,
     }
 }
 

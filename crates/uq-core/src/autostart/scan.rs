@@ -15,6 +15,7 @@ use std::fs::OpenOptions;
 use std::io::Read;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
+pub mod aside;
 mod asked;
 mod copies;
 pub use copies::*;
@@ -51,6 +52,8 @@ pub struct Found {
     pub user: Option<(PathBuf, String)>,
     /// The first system folder's file of this id.
     pub system: Option<(PathBuf, String)>,
+    /// A file of the user's own that uQ set aside to turn it off ([`aside`]).
+    pub aside: Option<(PathBuf, String)>,
 }
 
 /// Where an entry comes from, as the page says it.
@@ -137,7 +140,7 @@ pub fn read_capped_if(
 }
 
 /// The readable `<valid id>.desktop` files of one folder, by name, at most [`MAX_PER_FOLDER`].
-fn read_folder(dir: &Path) -> Vec<(String, PathBuf, String)> {
+pub(crate) fn read_folder(dir: &Path) -> Vec<(String, PathBuf, String)> {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
@@ -183,6 +186,7 @@ fn empty(id: &str) -> Found {
         id: id.to_string(),
         user: None,
         system: None,
+        aside: None,
     }
 }
 
@@ -309,10 +313,12 @@ fn resolve_found(
 ) -> Option<Resolved> {
     let stem = f.id.strip_suffix(".desktop").unwrap_or(&f.id);
     let own = f.user.as_ref().filter(|(_, t)| !is_marked(t));
-    let (source, (path, text)) = match (own, &f.system) {
-        (Some(u), _) => (Source::Yours, u),
-        (None, Some(s)) => (Source::System, s),
-        (None, None) => {
+    let set_aside = f.user.is_none() && f.system.is_none();
+    let (source, (path, text)) = match (own, &f.system, &f.aside) {
+        (Some(u), _, _) => (Source::Yours, u),
+        (None, Some(s), _) => (Source::System, s),
+        (None, None, Some(a)) if set_aside => (Source::Yours, a),
+        (None, None, _) => {
             // Only uQ's hidden copy is left: its system entry is gone.
             let (path, text) = f.user.as_ref()?;
             let e = read_entry(text);
@@ -347,9 +353,10 @@ fn resolve_found(
         name: clean_display(e.name.as_deref().unwrap_or(stem), MAX_NAME_CHARS),
         icon,
         source,
+        // A file uQ set aside is off until it is back in the folder.
         enabled: choice
             .and_then(|c| c.enabled)
-            .unwrap_or(e.gnome_enabled.unwrap_or(true)),
+            .unwrap_or(!set_aside && e.gnome_enabled.unwrap_or(true)),
         delay: choice
             .and_then(|c| c.delay)
             .unwrap_or(e.gnome_delay.unwrap_or(0).min(MAX_DELAY)),
