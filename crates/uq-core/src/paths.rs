@@ -118,6 +118,12 @@ impl StartupPaths {
         self.config_home.join("autostart")
     }
 
+    /// Where uQ keeps a file of the user's own autostart folder while it is turned off on the
+    /// Startup page, so the app's own "start at login" switch sees it off too.
+    pub fn autostart_off(&self) -> PathBuf {
+        self.data_home.join("uq/autostart-off")
+    }
+
     /// The system autostart folders, in lookup order.
     pub fn system_autostart(&self) -> Vec<PathBuf> {
         self.config_dirs

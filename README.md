@@ -393,6 +393,12 @@ replaces a system file with the same name. Each row says where the app came from
 won't start if it won't (hidden, not for this desktop, not installed, needs a terminal, or its
 command can't be read).
 
+Turning off an app whose file is in your own folder (and not in a system folder) moves the file
+to `~/.local/share/uq/autostart-off`, and turning it on moves it back. So an app's own "start at
+login" switch (emobie, uQbit, appOFholding, oysterAV, or an app that asked through the Background
+portal) always agrees with the page, and whichever you changed last decides. A system entry is
+turned off with a hidden copy in your folder, as before.
+
 uQ's login runner starts the apps once per session, after the shell is up (or 20 seconds after
 uqd starts if it never hears from the shell). Each app starts in its own scope under `app.slice`
 and its output goes to the journal under `uq-autostart-<id>`, so restarting uqd never stops an
@@ -462,8 +468,9 @@ app through D-Bus when it isn't running.
 **Which program answers each portal.** The session runs with `XDG_CURRENT_DESKTOP=uQ:Hyprland`
 (`uq-session` sets it when the login screen doesn't), so xdg-desktop-portal reads uQ's
 `/usr/share/xdg-desktop-portal/uq-portals.conf` before Hyprland's own file. It sends the file
-picker and "Open with" to uQportal (the GTK dialogs where uQportal isn't installed), Background,
-Settings and Notification to uqd, Secret to GNOME Keyring, screenshots, screen sharing and global shortcuts to Hyprland's
+picker, "Open with", permission questions, "Send by email", sharing your details, "Install as
+app" and printing to uQportal (the GTK dialogs where uQportal isn't installed), Background,
+Settings, Notification and Inhibit to uqd, Secret to GNOME Keyring, screenshots, screen sharing and global shortcuts to Hyprland's
 backend, and the rest to the GTK backend. To change a route, copy the file to
 `~/.config/xdg-desktop-portal/uq-portals.conf`, edit the copy, and log in again. A
 `~/.config/xdg-desktop-portal/hyprland-portals.conf` would hide uQ's file, so at login uqd

@@ -68,7 +68,16 @@ impl Desktop {
 
     /// The one save point: write `state.toml`, adopt `next`, and record what changed. Journal and
     /// restore-point failures are logged and never fail the write.
-    pub(crate) fn persist(&mut self, next: State, origin: Origin) -> Result<(), DesktopError> {
+    pub(crate) fn persist(&mut self, mut next: State, origin: Origin) -> Result<(), DesktopError> {
+        // A Startup-page switch for a file of the user's own moves the file instead of
+        // overriding it, so the app's own switch agrees (`files::apply_own_switches`).
+        if next.autostart != self.state.autostart {
+            let (_, failed) =
+                crate::files::apply_own_switches(&self.paths.startup, &mut next.autostart);
+            if let Some(m) = failed {
+                tracing::warn!("[START-004] {m}");
+            }
+        }
         next.save(&self.paths.state_file)
             .map_err(io_err("saving state"))?;
         let old = std::mem::replace(&mut self.state, next);

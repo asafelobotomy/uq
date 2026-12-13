@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.99] - 2026-12-13
+
+uQportal's permission, email, account, "Install as app" and print windows now open on uQ, and an app's own "start at login" switch agrees with Settings › Startup.
+
+### Fixed
+
+- **An app's own "start at login" switch and Settings › Startup no longer disagree.** Turning off an app on the Startup page kept a choice that overrode its file, so emobie's, uQbit's or appOFholding's own switch still said on, and turning it on there did nothing while uQ kept it off. For a file in your own autostart folder, the page now moves the file to `~/.local/share/uq/autostart-off` to turn it off and back to turn it on, so both always show the same, and whichever you changed last wins. An app that is off from an earlier version is moved the same way at login.
+
+- **Apps asking for a permission, to send by email, for your details, to install a web app or to print get uQportal's windows, not GTK's.** uQ's portal routing sent only the file picker and Open with to uQportal, so the five windows it added on 2026-12-08 were never used on uQ. They now go to uQportal (GTK's where uQportal isn't installed). An old `hyprland-portals.conf` written by a newer `uqportal enable` is now recognised as uQportal's in full when uqd tidies it at login.
+
 ## [0.3.98] - 2026-12-12
 
 scdr's bar icon stays put, and you can drag other apps' icons into the order you like.

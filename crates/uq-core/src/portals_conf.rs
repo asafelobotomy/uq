@@ -17,8 +17,16 @@ pub const NOTIFY_MARK: &str = "# managed by notify:";
 pub const MOVED_MARK: &str = "# Made by uQ from hyprland-portals.conf: uQ's routing (/usr/share/xdg-desktop-portal/uq-portals.conf) with your own lines from that file at the end.";
 
 const PREFIX: &str = "org.freedesktop.impl.portal.";
-/// What `uqportal enable` routes to its backend.
-const UQPORTAL_KEYS: [&str; 2] = ["FileChooser", "AppChooser"];
+/// What `uqportal enable` routes to its backend (uqportal's `conf::interfaces`).
+const UQPORTAL_KEYS: [&str; 7] = [
+    "FileChooser",
+    "AppChooser",
+    "Access",
+    "Email",
+    "Account",
+    "DynamicLauncher",
+    "Print",
+];
 /// The `default=` lines the two programs wrote when Hyprland's file was missing.
 const FALLBACK_DEFAULTS: [&str; 2] = ["default=hyprland;gtk", "default=*"];
 

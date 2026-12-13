@@ -36,6 +36,7 @@ sys_cleanup() {
     SYS_ADDED=()
 }
 # own_rm NAME DIR: remove a test file of ours (always named uqlive-*).
+OFF_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/uq/autostart-off
 own_rm() { case "$1" in "$LIVE_PREFIX"*) rm -f -- "${2:?}/${1:?}" ;; esac; }
 desktop() { printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\n%s' "$1" "$2" "${3:-}"; }
 autostart_row() { bus ListAutostart | jq -c --arg i "$1" '.[] | select(.id == $i)'; }
@@ -56,7 +57,7 @@ env_of() {
 gen_lua() { cat "$CFG/hypr/uq/generated.lua" 2>/dev/null; }
 ENVD=$CFG/environment.d/60-uq.conf
 
-check SD2 "A system startup entry turned off and on; 'Not for this desktop'; your own file untouched" sd2
+check SD2 "A system startup entry turned off and on; 'Not for this desktop'; your own file set aside and back" sd2
 sd2() {
     sys_dirs || { na "needs the sandbox's system folders or root"; return; }
     local r mine=${LIVE_PREFIX}-mine.desktop sys=${LIVE_PREFIX}-sys.desktop f sum
@@ -76,13 +77,20 @@ sd2() {
     else
         bad "turning off a system entry wrote no $f"
     fi
-    expect_eq "your own file after turning it off" "$sum" "$(sha256sum "$AUTOSTART_DIR/$mine")"
+    # Your own file is moved aside whole, so the app's own switch sees it off too.
+    [ -e "$AUTOSTART_DIR/$mine" ] && bad "turning your own file off left it in $AUTOSTART_DIR"
+    expect_eq "your own file, set aside" "${sum%% *}" "$(sha256sum <"$OFF_DIR/$mine" 2>/dev/null | cut -d' ' -f1)"
     expect_eq "your own entry's status" off "$(autostart_row "$mine" | jq -r .status)"
+    expect_eq "your own entry's choice, carried by the file" "" "$(section autostart | jq -r ".files[] | select(.id == \"$mine\") | .enabled // empty")"
+    r=$(merge autostart ".files += [{id: \"$mine\", enabled: true, delay: null}]") || bad "turning yours on: $r"
+    expect_eq "your own file after turning it on" "$sum" "$(sha256sum "$AUTOSTART_DIR/$mine" 2>/dev/null)"
+    [ -e "$OFF_DIR/$mine" ] && bad "turning your own file on left it in $OFF_DIR"
     expect_eq "the GNOME-only entry's reason" "Not for this desktop" "$(autostart_row "${LIVE_PREFIX}-gnome.desktop" | jq -r .reason)"
     note "History: $(newest | jq -r .summary)"
     r=$(merge autostart "(.files[] | select(.id == \"$sys\") | .enabled) = true") || bad "turning it on: $r"
     [ -e "$f" ] && bad "turning the system entry back on left $f"
     own_rm "$mine" "$AUTOSTART_DIR"
+    own_rm "$mine" "$OFF_DIR"
     sys_cleanup
 }
 

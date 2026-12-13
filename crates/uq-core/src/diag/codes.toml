@@ -205,7 +205,7 @@ fix = "Nothing breaks; close or minimise the window."
 id = "START-004"
 severity = "warn"
 title = "A startup file couldn't be written"
-means = "uQ couldn't write a file it keeps for startup (environment, app flags, launcher files, the startup record)."
+means = "uQ couldn't write a file it keeps for startup (environment, app flags, launcher files, the startup record, or an app's own login file it moves to turn it off or on)."
 fix = "The message names the file. Check the folder is writable."
 
 [[code]]
