@@ -462,8 +462,9 @@ app through D-Bus when it isn't running.
 **Which program answers each portal.** The session runs with `XDG_CURRENT_DESKTOP=uQ:Hyprland`
 (`uq-session` sets it when the login screen doesn't), so xdg-desktop-portal reads uQ's
 `/usr/share/xdg-desktop-portal/uq-portals.conf` before Hyprland's own file. It sends the file
-picker and "Open with" to uQportal (the GTK dialogs where uQportal isn't installed), Background,
-Settings and Notification to uqd, Secret to GNOME Keyring, screenshots, screen sharing and global shortcuts to Hyprland's
+picker, "Open with", permission questions, "Send by email", sharing your details, "Install as
+app" and printing to uQportal (the GTK dialogs where uQportal isn't installed), Background,
+Settings, Notification and Inhibit to uqd, Secret to GNOME Keyring, screenshots, screen sharing and global shortcuts to Hyprland's
 backend, and the rest to the GTK backend. To change a route, copy the file to
 `~/.config/xdg-desktop-portal/uq-portals.conf`, edit the copy, and log in again. A
 `~/.config/xdg-desktop-portal/hyprland-portals.conf` would hide uQ's file, so at login uqd

@@ -22,6 +22,15 @@ fn uqportals_own_file_is_removed() {
          org.freedesktop.impl.portal.AppChooser=uq\ndefault=hyprland;gtk\n"
     );
     assert_eq!(migrate(&user, HYPRLAND, UQ), Migration::Remove);
+    // A newer enable routes its permission, email, account, launcher and print dialogs too.
+    let newer = format!(
+        "{UQPORTAL_HEADER}\n[preferred]\norg.freedesktop.impl.portal.FileChooser=uq\n\
+         org.freedesktop.impl.portal.AppChooser=uq\norg.freedesktop.impl.portal.Access=uq\n\
+         org.freedesktop.impl.portal.Email=uq\norg.freedesktop.impl.portal.Account=uq\n\
+         org.freedesktop.impl.portal.DynamicLauncher=uq\norg.freedesktop.impl.portal.Print=uq\n\
+         default=hyprland;gtk\n"
+    );
+    assert_eq!(migrate(&newer, HYPRLAND, UQ), Migration::Remove);
     // Its fallback when Hyprland's file was missing too.
     assert_eq!(migrate(&user, "", UQ), Migration::Remove);
 }
@@ -124,6 +133,10 @@ fn uqs_file_routes_what_uq_serves() {
         Some("uq;gtk")
     );
     assert_eq!(get("org.freedesktop.impl.portal.Background"), Some("uqd"));
+    // Everything uqportal serves goes to it, as `uqportal enable` would route it.
+    for k in UQPORTAL_KEYS {
+        assert_eq!(get(&format!("{PREFIX}{k}")), Some("uq;gtk"), "{k}");
+    }
     let mut names: Vec<&str> = keys.iter().map(|(k, _)| *k).collect();
     names.sort();
     names.dedup();
