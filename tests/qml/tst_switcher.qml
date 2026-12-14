@@ -39,6 +39,13 @@ TestCase {
         compare(S.step(-1, 5, "right", 3), 1);
     }
 
+    function test_an_alt_release_that_overtook_the_shortcut_still_switches() {
+        verify(S.altAlreadyUp(1100, 1000, 250));
+        verify(!S.altAlreadyUp(1300, 1000, 250), "an old release is someone else's");
+        verify(!S.altAlreadyUp(1000, 0, 250), "no release waiting");
+        verify(!S.altAlreadyUp(900, 1000, 250));
+    }
+
     function test_labels() {
         compare(S.label({ title: "  ", cls: "kyko" }), "kyko");
         compare(S.where({ minimised: true }), "Minimised");

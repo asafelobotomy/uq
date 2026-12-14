@@ -18,6 +18,10 @@ Typing now works the same with a controller or a mouse alone, on the desktop, th
 - **An on-screen keyboard on the lock and login screens.** Click the keyboard button on the card, press Down from the password field, or press X on a controller; the arrows move over the keys, Enter types, Esc puts it away. It types straight into the field, nothing outside the lock screen sees it. It opens by itself when you start using a controller there.
 - **Controllers work on the login screen**: the login screen starts uqpad, so the d-pad, A, B and X move, log in, cancel and bring up the keyboard.
 
+### Fixed
+
+- **A quick Alt+Tab sometimes did nothing.** When Alt came up before the shortcut reached the shell, the switcher opened and missed the release; it now switches at once.
+
 ## [0.3.104] - 2026-12-14
 
 The desktop now works the same from the keyboard alone and from a controller alone, with the things other desktops offer and uQ lacked.

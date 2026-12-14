@@ -74,3 +74,10 @@ function where(w) {
         return "Minimised";
     return w.ws > 0 ? "Workspace " + w.ws : "";
 }
+
+// Whether Alt came up just before Alt+Tab reached the shell (the release travels on Hyprland's
+// event socket, the shortcut on the global-shortcuts protocol, and the first can overtake the
+// second): then the switcher picks as soon as it opens. `altUpAt` 0 means no release waiting.
+function altAlreadyUp(now, altUpAt, grace) {
+    return altUpAt > 0 && now >= altUpAt && now - altUpAt < grace;
+}
