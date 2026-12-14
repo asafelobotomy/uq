@@ -58,11 +58,12 @@ PanelWindow {
     exclusiveZone: islandHeight + Math.max(0, WindowLook.windowGap - WindowLook.gapTop)
     color: "transparent"
 
-    // Stay awake (quick settings), or an app asking through the Inhibit portal (AppsAwake):
-    // blocks every idle stage while on. One per bar; any one held inhibits idle for the session.
+    // Stay awake (quick settings), an app asking through the Inhibit portal (AppsAwake), or a
+    // controller used in the last two minutes (PadLink.inUse, games included): blocks every idle
+    // stage while on. One per bar; any one held inhibits idle for the session.
     IdleInhibitor {
         window: bar
-        enabled: StayAwake.enabled || AppsAwake.held
+        enabled: StayAwake.enabled || AppsAwake.held || PadLink.inUse
     }
 
     function component(id) {
@@ -363,11 +364,14 @@ PanelWindow {
         id: islandSettings
     }
 
-    // The controller's walk along this bar (a tap of Select; see osk/BarWalker.qml).
+    // The walk along this bar, by controller (a tap of Select) or keyboard (SUPER+B); see
+    // osk/BarWalker.qml.
     BarWalker {
+        id: walker
         window: bar
         barScreen: bar.modelData
     }
+    BarKeys { walker: walker }
 
     // The Bar editor dialog: opens with edit mode, on the screen editing started on.
     BarEditor {

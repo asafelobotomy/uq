@@ -72,4 +72,35 @@ TestCase {
         compare(sent[1].open, false);
         PadLink.writer = null;
     }
+
+    Item {
+        id: tapped
+        TapHandler {}
+    }
+    Item {
+        id: hovered
+        HoverHandler {}
+    }
+
+    function test_a_tap_handler_makes_an_item_a_stop() {
+        verify(W.tappable(tapped));
+        verify(!W.tappable(hovered));
+        verify(!W.tappable(null));
+    }
+
+    function test_pad_use_holds_the_screen_awake_and_the_guide_reaches_the_shell() {
+        var got = [];
+        var conn = function (what, verb, dir) { got.push(what + ":" + verb); };
+        PadLink.event.connect(conn);
+        PadLink.inUse = false;
+        PadLink.feed('{"ev":"activity"}');
+        verify(PadLink.inUse);
+        verify(PadLink.useTimer.running);
+        PadLink.feed('{"ev":"guide","do":"show"}');
+        PadLink.feed('{"ev":"guide","do":"hide"}');
+        compare(got, ["guide:show", "guide:hide"]);
+        PadLink.event.disconnect(conn);
+        PadLink.linkDown();
+        verify(!PadLink.inUse);
+    }
 }

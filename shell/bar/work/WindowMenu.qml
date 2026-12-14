@@ -8,6 +8,7 @@ import Quickshell.Widgets
 import "../../core"
 import "../../services"
 import "../../notif"
+import "../../osk"
 import "../islands"
 import "../../logic/minimise.js" as Min
 import "../../logic/work.js" as Work
@@ -55,6 +56,20 @@ ColumnLayout {
         Layout.fillWidth: true
         text: mcol.ipc["floating"] === true ? "Tile" : "Float"
         onActivated: { root.act(mcol.w, "toggle_float"); mcol.done(); }
+    }
+    // The arrange key mode (SUPER+R): the arrows move the window, Tab switches to resizing. Its
+    // card has buttons for the same keys, so the mouse alone can do it too.
+    MenuRow {
+        visible: mcol.w !== null && !mcol.w.minimised
+        Layout.fillWidth: true
+        text: "Move or resize with the arrow keys"
+        onActivated: {
+            var addr = mcol.w.address;
+            mcol.done();
+            Bridge.call("Dispatch", ["focus_window", { address: addr, keep_pointer: true }])
+                .then(function () { PadLink.send({ cmd: "arrange" }); })
+                .catch(function (e) { console.warn("uq[WIN-001] arrange a window: " + e); });
+        }
     }
     MenuRow {
         visible: mcol.w !== null && Dock.canPin({ id: root.appOf(mcol.w.cls).id || "class:" })

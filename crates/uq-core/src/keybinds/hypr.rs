@@ -81,7 +81,7 @@ pub const MODIFIERS: [(&str, u8, &[&str]); 4] = [
 pub const REFUSED_MODIFIERS: [&str; 4] = ["CAPS", "MOD2", "MOD3", "MOD5"];
 
 /// The `GlobalShortcut` names the shell registers (`appid: "uq"`).
-pub const SHELL_NAMES: [&str; 16] = [
+pub const SHELL_NAMES: [&str; 21] = [
     "lookseedo",
     "emoji",
     "calc",
@@ -98,6 +98,11 @@ pub const SHELL_NAMES: [&str; 16] = [
     "mic-mute",
     "bright-up",
     "bright-down",
+    "osk",
+    "bar-focus",
+    "switcher",
+    "switcher-back",
+    "window-menu",
 ];
 
 /// The dispatchers uQ renders (`hl.dsp.<name>`), from `LuaBindingsDispatchers.cpp`.
@@ -183,6 +188,8 @@ mod tests {
         for f in [
             "shell/launcher/LauncherRoutes.qml",
             "shell/osd/OsdRoutes.qml",
+            "shell/osk/OskRoutes.qml",
+            "shell/input/InputRoutes.qml",
         ] {
             let text = std::fs::read_to_string(repo().join(f)).expect(f);
             // One GlobalShortcut block: collect its `appid` and `name`.

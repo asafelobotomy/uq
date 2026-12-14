@@ -7,6 +7,25 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.104] - 2026-12-14
+
+The desktop now works the same from the keyboard alone and from a controller alone, with the things other desktops offer and uQ lacked.
+
+### Added
+
+- **Alt+Tab window switcher.** Hold Alt and press Tab to go through your windows, newest first, then let go of Alt to switch. Alt+Shift+Tab goes the other way, the arrow keys move in the grid, Esc closes it, and the mouse can click a window too. On a controller, the home button opens it.
+- **Move or resize a window with the arrow keys.** Super+R (or "Move or resize with the arrow keys" in a window's menu) moves the window with the arrows; Tab switches to resizing, Shift+arrows always resize, Enter or Esc ends it. A small panel at the bottom says what the keys do and has buttons for the mouse and the controller.
+- **Alt+Space opens the window's menu**, the one a right-click on its bar icon shows.
+- **Super+B takes the keyboard to the bar.** Left and Right (or Tab) go along its icons, Enter or Space opens one, Menu or Shift+F10 right-clicks it, Up and Down scroll it, Esc goes back.
+- **Super+Ctrl+O shows or hides the on-screen keyboard.**
+- **Controller button guide.** Hold Select (Back/View) for half a second to see what every button does; let go to hide it. A tap still walks the bar as before.
+- **Using a controller keeps the screen awake**, also in games that don't stop the screen from dimming themselves.
+
+### Fixed
+
+- **A controller used through Steam no longer acts twice.** uqpad skips the virtual pad Steam Input makes and reads the real one.
+- **Bar icons that only answer a tap can be reached** by the controller's walk and the keyboard's.
+
 ## [0.3.103] - 2026-12-14
 
 Four appearance options from KDE: your own accent colour (or one taken from the wallpaper), a theme for day and one for night, saving your look as a theme, and how text is drawn.

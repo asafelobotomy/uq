@@ -23,6 +23,8 @@ use table::BarStep;
 
 /// Both stick buttons held this long switch controller control off or on.
 pub const PAUSE_HOLD_MS: u64 = 700;
+/// Select held this long on its own shows the button guide.
+pub const GUIDE_HOLD_MS: u64 = 550;
 /// A held direction on the on-screen keyboard or the bar repeats after this long, then this often.
 const NAV_DELAY_MS: u64 = 380;
 const NAV_REPEAT_MS: u64 = 110;
@@ -67,6 +69,10 @@ pub struct Mapper {
     nav: Option<(Dir, u64)>,
     /// When both stick buttons went down, until the chord fires or one comes up.
     chord_since: Option<u64>,
+    /// When Select went down, while it is held.
+    select_since: Option<u64>,
+    /// The button guide is showing (Select held on its own).
+    guide: bool,
 }
 
 impl Mapper {
@@ -127,6 +133,11 @@ impl Mapper {
     /// A pad went away or control stopped: release what the buttons held.
     pub fn drop_held(&mut self, out: &mut Vec<Action>) {
         out.extend(self.releases.drain(..).map(|(_, a)| a));
+        self.select_since = None;
+        if self.guide {
+            self.guide = false;
+            out.push(Action::Shell(ShellEvent::Guide(false)));
+        }
         self.held = 0;
         self.nav = None;
         self.chord_since = None;
@@ -160,6 +171,7 @@ impl Mapper {
         let b = table::positional(raw, self.tuning.confirm_east);
         if raw == Button::Select {
             self.select_used = false;
+            self.select_since = Some(now);
             return;
         }
         if self.is_held(Button::Select) {
@@ -269,6 +281,15 @@ impl Mapper {
         {
             self.nav = None;
         }
+        if raw == Button::Select {
+            self.select_since = None;
+            if self.guide {
+                // Select was held to read the guide: letting go only hides it.
+                self.guide = false;
+                out.push(Action::Shell(ShellEvent::Guide(false)));
+                return;
+            }
+        }
         // A tap of Select on its own starts the bar walk.
         if raw == Button::Select && !self.paused && !self.select_used {
             if self.bar {
@@ -304,7 +325,10 @@ impl Mapper {
     /// Whether [`tick`](Self::tick) has anything to do: a stick is off centre, a direction is
     /// held, or the pause chord is counting.
     pub fn wants_tick(&self) -> bool {
-        self.chord_since.is_some() || self.nav.is_some() || (!self.paused && self.sticks.active())
+        self.chord_since.is_some()
+            || self.nav.is_some()
+            || (!self.paused && self.sticks.active())
+            || self.guide_due().is_some()
     }
 
     /// Called every few milliseconds while [`wants_tick`](Self::wants_tick): `dt` is the time
@@ -319,6 +343,10 @@ impl Mapper {
         }
         if self.paused {
             return;
+        }
+        if self.guide_due().is_some_and(|at| now >= at) {
+            self.guide = true;
+            out.push(Action::Shell(ShellEvent::Guide(true)));
         }
         if let Some((d, at)) = self.nav
             && now >= at
@@ -337,6 +365,14 @@ impl Mapper {
         {
             out.push(Action::Scroll { dx, dy });
         }
+    }
+
+    /// When the button guide shows, if Select is held on its own and the guide isn't up yet.
+    fn guide_due(&self) -> Option<u64> {
+        if self.paused || self.guide || self.select_used {
+            return None;
+        }
+        self.select_since.map(|t| t + GUIDE_HOLD_MS)
     }
 
     /// Every button, for tests and `uqpad status`.

@@ -1,0 +1,32 @@
+pragma Singleton
+import QtQuick
+
+// What the keyboard and the controller ask of the shell beyond its own surfaces: the window
+// switcher, walking the bar, the window's menu and arranging a window. InputRoutes.qml turns
+// shortcuts, uqpad's events and Hyprland's custom events into these; the surfaces listen. Pure
+// QML, so it loads under qmltestrunner.
+QtObject {
+    id: root
+
+    // The switcher: "next" (Alt+Tab; opens it on the window used before), "prev"
+    // (Alt+Shift+Tab), "toggle" (the controller's home button: open and stay open), "pick"
+    // (Alt came up) or "cancel".
+    signal switcher(string how)
+    // SUPER+B: walk the bar on the focused monitor with the arrow keys.
+    signal barFocus()
+    // Alt+Space: open the focused window's menu (the Open windows island's, on the focused
+    // monitor's bar).
+    signal windowMenu()
+    // A keyboard-only surface (the switcher cancelled, the bar walk left) has gone: the keyboard
+    // goes back to `address`, the window that had it. Hyprland would give it to whatever window
+    // is under the pointer, which by keyboard alone is anywhere.
+    signal giveBack(string address)
+
+    // A window is being moved or resized with the arrow keys (the uq_arrange key mode), and
+    // whether the arrows move it ("move") or resize it ("size").
+    property bool arranging: false
+    property string arrangeMode: "move"
+
+    // The switcher is showing: the bar walk and the window menu keep out of its way.
+    property bool switching: false
+}

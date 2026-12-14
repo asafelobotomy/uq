@@ -63,7 +63,10 @@ pub fn normal(b: Button) -> Option<Action> {
             button: Mouse::Middle,
             down: true,
         },
-        Button::Start | Button::Guide => Action::Shell(ShellEvent::Surface("appmenu")),
+        Button::Start => Action::Shell(ShellEvent::Surface("appmenu")),
+        // The home button switches windows, like Alt+Tab. (On a pad without one, the bar walk
+        // reaches the same windows: their tabs on the bar.)
+        Button::Guide => Action::Shell(ShellEvent::Surface("switcher")),
         _ => return None,
     })
 }

@@ -423,6 +423,9 @@ Island {
         menuPopup.show(anchor, menuBody);
     }
 
+    // Alt+Space (or the switcher's Menu key): the focused window's menu (work/WindowMenuKey.qml).
+    WindowMenuKey { island: root }
+
     Connections {
         target: Hyprland.toplevels
         function onValuesChanged() { root.rebuild(); }

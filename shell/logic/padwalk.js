@@ -89,3 +89,15 @@ function step(list, from, dir) {
     }
     return best;
 }
+
+// Whether `item` is made clickable by a TapHandler of its own: handlers sit in an item's
+// `resources`, not its children, and a TapHandler is the only one with both of these.
+function tappable(item) {
+    var res = item && item.resources ? item.resources : [];
+    for (var i = 0; i < res.length; i++) {
+        var h = res[i];
+        if (h && h.gesturePolicy !== undefined && h.tapCount !== undefined && h.enabled !== false)
+            return true;
+    }
+    return false;
+}

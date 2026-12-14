@@ -20,6 +20,7 @@ import "services"
 import "desktop"
 import "clip"
 import "osk"
+import "input"
 
 ShellRoot {
     // NotifBackend is a lazily created singleton: this binding touches it so it picks a backend
@@ -128,6 +129,13 @@ ShellRoot {
     OskRoutes {}
     Osk {}
     PadToast {}
+
+    // The same desktop from the keyboard alone or a controller (input/): the window switcher
+    // (Alt+Tab, the home button), the arrange card (SUPER+R) and the button guide (hold Select).
+    InputRoutes {}
+    Switcher {}
+    ArrangeHud {}
+    PadGuide {}
 
     // Welcome in Settings, once, on the first login (Phase 5 spec §5.1).
     WelcomeTrigger {}
