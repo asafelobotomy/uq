@@ -37,7 +37,7 @@ cat >"$tmp/hypr.lua" <<LUA
 require([[$root/config/hypr/base.lua]])
 dofile([[$root/crates/uq-core/src/lua/input.lua]])
 hl.monitor({ output = "", mode = "1280x720", position = "auto", scale = 1 })
-hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
+hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true }, debug = { disable_logs = false } })
 LUA
 env XDG_RUNTIME_DIR="$rt" LIBGL_ALWAYS_SOFTWARE=1 UQ_DEV_SESSION=1 Hyprland -c "$tmp/hypr.lua" >"$tmp/hypr.log" 2>&1 &
 pids+=($!)
@@ -123,11 +123,13 @@ expect_active c "Alt+Shift+Tab"
 # Esc while Alt is held: nothing changes.
 send "mod alt down" "sleep 60" "key Tab" "sleep 300" "key Escape" "sleep 200" "mod alt up"; drain; sleep 0.7
 expect_active c "Alt+Tab then Esc"
+expect_keys c "Alt+Tab then Esc"
 layer uq-switcher && check "Esc left the switcher up"
 
 # Super+R: the arrow keys move the window (floated here) until Enter.
 chord super v 0.8
 t=$(active)
+expect_keys "$t" "floated"
 geo() { clients | jq -r --arg t "$t" ".[] | select(.title == \$t) | $1"; }
 x0=$(geo '.at[0]'); h0=$(geo '.size[1]')
 chord super r 0.6
@@ -161,7 +163,8 @@ expect_keys "$t" "Esc closes the menu"
 
 if [ "$bad" != 0 ]; then
     grep -h "uq-input\|uq\[" "$tmp/qs.log" | tail -n 40 | sed 's/^/    shell: /'
-    grep -iE "focus|layer" "$rt"/hypr/*/hyprland.log 2>/dev/null | tail -n 60 | cut -c1-200 | sed 's/^/    hyprland: /'
+    echo "    pointer: $(hc cursorpos)"
+    find "$rt/hypr" -name 'hyprland.log' -exec grep -iE "focus|layer|keyboard" {} + 2>/dev/null | tail -n 80 | cut -c1-200 | sed 's/^/    hyprland: /'
 fi
 [ "$bad" = 0 ] && echo "input-live: all passed"
 exit "$bad"
