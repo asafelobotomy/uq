@@ -1,0 +1,123 @@
+#!/bin/bash
+# uq-boot-splash: draw uQ's boot splash ("Framed") for Plymouth from /etc/uq/boot-splash.conf,
+# then, when uQ's splash is the Plymouth theme in use, rebuild the initramfs that carries it.
+# Run as root by uq-boot-splash.service (uq-boot-splash.path starts it when the file changes;
+# uq-settings-helper writes the file when your theme or uQ wallpaper changes).
+#
+# Only root-owned inputs are read: the shipped theme colours (tokens.json), uQ's own generated
+# wallpapers and splash/Render.qml. The conf only names them, and each name is checked here.
+# The drawing itself runs as nobody.
+set -u
+
+ROOT=${UQ_SPLASH_ROOT:-}
+CONF=$ROOT/etc/uq/boot-splash.conf
+SHARE=$ROOT/usr/share/uq
+OUT=${UQ_SPLASH_OUT:-$ROOT/var/lib/uq/splash}
+QML=${UQ_SPLASH_QML:-/usr/lib/qt6/bin/qml}
+REBUILD=${UQ_SPLASH_REBUILD:-mkinitcpio -P}
+CURRENT_THEME=${UQ_SPLASH_CURRENT:-plymouth-set-default-theme}
+RUN_AS=${UQ_SPLASH_RUN_AS-setpriv --reuid=nobody --regid=nobody --clear-groups --no-new-privs}
+WIDTH=2560
+HEIGHT=1440
+STYLES=" orbit islands contour aurora weave "
+
+say() { echo "uq-boot-splash: $*"; }
+
+# KEY from the conf, if it is a plain lowercase name.
+value() {
+    local v
+    v=$(sed -n "s/^$1=\([a-z0-9][a-z0-9-]\{0,47\}\)\$/\1/p" "$CONF" 2>/dev/null | tail -n1)
+    printf '%s' "$v"
+}
+
+# A colour from the colors block of tokens.json, as #rrggbb.
+colour() {
+    local c
+    c=$(sed -n "s/^ *\"$2\": *\"\(#[0-9a-fA-F]\{6\}\)\".*/\1/p" "$1" | head -n1)
+    [ -n "$c" ] || return 1
+    printf '%s' "$c"
+}
+
+# "#rrggbb" as Plymouth's 0..1 channels: conf.NAME_r = ...; and so on.
+channels() {
+    local hex=${2#\#}
+    local c i=0
+    for c in r g b; do
+        printf 'conf.%s_%s = %s;\n' "$1" "$c" \
+            "$(awk -v n=$((16#${hex:i:2})) 'BEGIN { printf "%.4f", n / 255 }')"
+        i=$((i + 2))
+    done
+}
+
+render() {
+    local theme variant style tokens wall
+    theme=$(value theme)
+    variant=$(value variant)
+    style=$(value style)
+    [ "$variant" = light ] || variant=dark
+    case "$STYLES" in *" $style "*) ;; *) style=orbit ;; esac
+    tokens=$SHARE/themes/rendered/$theme-$variant/tokens.json
+    if [ -z "$theme" ] || [ ! -f "$tokens" ]; then
+        theme=graphite
+        tokens=$SHARE/themes/rendered/$theme-$variant/tokens.json
+    fi
+    [ -f "$tokens" ] || { say "no theme colours at $tokens"; return 1; }
+    wall=$SHARE/wallpapers/uq/$theme-$variant/$style.jpg
+    [ -f "$wall" ] || wall=$SHARE/wallpapers/uq/graphite-$variant/$style.jpg
+    [ -f "$wall" ] || wall=
+
+    local bg surface border text accent
+    bg=$(colour "$tokens" bg) && surface=$(colour "$tokens" surface) &&
+        border=$(colour "$tokens" border) && text=$(colour "$tokens" text) &&
+        accent=$(colour "$tokens" accent) || { say "$tokens lacks a colour"; return 1; }
+
+    local work
+    work=$(mktemp -d /tmp/uq-boot-splash.XXXXXX) || return 1
+    chmod 0755 "$work"
+    mkdir "$work/out" "$work/home"
+    [ -z "$RUN_AS" ] || chown nobody:nobody "$work/out" "$work/home"
+    # shellcheck disable=SC2086
+    if ! HOME=$work/home XDG_RUNTIME_DIR=$work/home QT_QPA_PLATFORM=offscreen \
+        QT_QUICK_BACKEND=software timeout 60 $RUN_AS "$QML" "$SHARE/splash/Render.qml" -- \
+        "$work/out" "$WIDTH" "$HEIGHT" "$bg" "$surface" "$border" "$text" "$accent" $wall \
+        >"$work/log" 2>&1; then
+        say "drawing failed:"; cat "$work/log"; rm -rf "$work"; return 1
+    fi
+    local f
+    for f in background.png dot.png; do
+        # A PNG, and only that: the files go into the initramfs and Plymouth reads them as root.
+        if [ "$(head -c 8 "$work/out/$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')" != 89504e470d0a1a0a ]; then
+            say "$f was not drawn"; rm -rf "$work"; return 1
+        fi
+    done
+    {
+        echo "# Written by uq-boot-splash for $theme-$variant, $style. Do not edit."
+        channels bg "$bg"
+        channels text "$text"
+        channels accent "$accent"
+        cat "$SHARE/splash/uq.script"
+    } >"$work/uq.script"
+
+    mkdir -p "$OUT"
+    install -m 0644 "$work/out/background.png" "$OUT/.background.png.new"
+    install -m 0644 "$work/out/dot.png" "$OUT/.dot.png.new"
+    install -m 0644 "$work/uq.script" "$OUT/.uq.script.new"
+    mv -f "$OUT/.background.png.new" "$OUT/background.png"
+    mv -f "$OUT/.dot.png.new" "$OUT/dot.png"
+    mv -f "$OUT/.uq.script.new" "$OUT/uq.script"
+    rm -rf "$work"
+    say "drew $theme-$variant with $style"
+}
+
+# Redraw until the conf stops changing under us (the path unit doesn't start a second run
+# while this one is going).
+for _ in 1 2 3 4 5; do
+    before=$(cat "$CONF" 2>/dev/null)
+    render || exit 1
+    if [ "$($CURRENT_THEME 2>/dev/null)" = uq ]; then
+        say "rebuilding the initramfs"
+        # shellcheck disable=SC2086
+        nice -n 19 $REBUILD || { say "the initramfs rebuild failed"; exit 1; }
+    fi
+    [ "$(cat "$CONF" 2>/dev/null)" = "$before" ] && exit 0
+done

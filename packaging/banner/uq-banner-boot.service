@@ -4,6 +4,8 @@ DefaultDependencies=no
 After=systemd-vconsole-setup.service
 Before=sysinit.target
 ConditionPathExists=/dev/console
+# With the boot splash on (Plymouth, "splash" on the kernel command line) the splash says it.
+ConditionKernelCommandLine=!splash
 # Settings → Login screen → Startup banner creates this file to turn the banner off.
 ConditionPathExists=!/etc/uq/banner-off
 

@@ -126,6 +126,9 @@ package() {
   install -Dm644 packaging/kio/uq-set-wallpaper.desktop "$pkgdir/usr/share/kio/servicemenus/uq-set-wallpaper.desktop"
   install -Dm644 packaging/uq.desktop "$pkgdir/usr/share/wayland-sessions/uq.desktop"
   install -Dm644 config/hypr/base.lua "$pkgdir/usr/share/uq/hypr/base.lua"
+  # Hyprland for start-hyprland: uQ's recovery in place of Hyprland's safe mode after a crash.
+  install -Dm755 packaging/uq-hyprland "$pkgdir/usr/lib/uq/uq-hyprland"
+  install -Dm644 config/hypr/recovery.lua "$pkgdir/usr/share/uq/hypr/recovery.lua"
   install -dm755 "$pkgdir/usr/share/uq"
   cp -r --no-preserve=ownership themes templates "$pkgdir/usr/share/uq/"
   # templates/ also holds the integration templates (widget, settings page, provider) as
@@ -170,6 +173,15 @@ package() {
   install -Dm755 packaging/banner/uq-banner "$pkgdir/usr/lib/uq/uq-banner"
   install -Dm644 packaging/banner/uq-banner-boot.service "$pkgdir/usr/lib/systemd/system/uq-banner-boot.service"
   install -Dm644 packaging/banner/uq-banner-shutdown.service "$pkgdir/usr/lib/systemd/system/uq-banner-shutdown.service"
+  # The boot splash ("Framed"): uQ's Plymouth theme, drawn by root from your theme and uQ
+  # wallpaper (uq-boot-splash.path watches /etc/uq/boot-splash.conf). Plymouth itself, the
+  # initramfs hook and the quiet kernel line come from Bindle's boot-splash module.
+  install -Dm644 splash/Render.qml "$pkgdir/usr/share/uq/splash/Render.qml"
+  install -Dm644 splash/uq.script "$pkgdir/usr/share/uq/splash/uq.script"
+  install -Dm644 splash/uq.plymouth "$pkgdir/usr/share/plymouth/themes/uq/uq.plymouth"
+  install -Dm755 packaging/splash/uq-boot-splash "$pkgdir/usr/lib/uq/uq-boot-splash"
+  install -Dm644 packaging/splash/uq-boot-splash.path "$pkgdir/usr/lib/systemd/system/uq-boot-splash.path"
+  install -Dm644 packaging/splash/uq-boot-splash.service "$pkgdir/usr/lib/systemd/system/uq-boot-splash.service"
   # ROM and retro-platform file types: names, extensions and icons for file managers and xdg-open.
   # pacman's shared-mime-info and icon-cache hooks refresh the databases after the install.
   install -Dm644 packaging/mime/uq-roms.xml "$pkgdir/usr/share/mime/packages/uq-roms.xml"

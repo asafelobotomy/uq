@@ -6,6 +6,8 @@
 #    problem it reports goes to ~/.local/state/uq/session.log, and the session starts anyway: a
 #    failed setup must never keep the user out of their desktop.
 # 2. exec Hyprland, through start-hyprland (Hyprland's watchdog launcher) when it's installed.
+#    start-hyprland runs /usr/lib/uq/uq-hyprland, which replaces Hyprland's safe mode after a
+#    crash (Hyprland's teardrop wallpaper and dialog) with uQ's own recovery.
 #
 # Runs as the logged-in user, never as root.
 set -u
@@ -53,7 +55,9 @@ case ":${XDG_CURRENT_DESKTOP:-}:" in
 *) export XDG_CURRENT_DESKTOP=uQ:Hyprland ;;
 esac
 
+uq_hyprland=${UQ_SESSION_HYPRLAND:-/usr/lib/uq/uq-hyprland}
 if command -v start-hyprland >/dev/null 2>&1; then
+    [ -x "$uq_hyprland" ] && exec start-hyprland --path "$uq_hyprland"
     exec start-hyprland
 fi
 exec Hyprland

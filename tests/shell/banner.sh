@@ -45,7 +45,10 @@ for hook in post_install post_upgrade; do
         bad "$hook doesn't enable the banner units"
     : > "$t/present"
     run_hook "$hook" "$t/present"
-    [ ! -s "$t/systemctl.log" ] || bad "$hook enabled the banner although it was switched off"
+    ! grep -q 'uq-banner' "$t/systemctl.log" 2>/dev/null || bad "$hook enabled the banner although it was switched off"
+    # The boot splash's path unit is enabled either way (it acts only with Plymouth).
+    grep -q 'enable --quiet uq-boot-splash.path' "$t/systemctl.log" 2>/dev/null ||
+        bad "$hook doesn't enable uq-boot-splash.path"
 done
 # Removing the package takes the links away again, whether or not the banner was switched off.
 for marker in "$t/absent" "$t/present"; do
