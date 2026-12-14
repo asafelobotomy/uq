@@ -47,6 +47,8 @@ pub struct Config {
     pub not_games: Vec<String>,
     /// Bring the on-screen keyboard up when an app's text field takes the keyboard.
     pub osk_auto: OskAuto,
+    /// uqRadial's ring, from the top round clockwise ([`crate::radial`]).
+    pub radial: Vec<String>,
 }
 
 impl Default for Config {
@@ -62,6 +64,7 @@ impl Default for Config {
             games: Vec::new(),
             not_games: Vec::new(),
             osk_auto: OskAuto::Pad,
+            radial: crate::radial::default_ring(),
         }
     }
 }

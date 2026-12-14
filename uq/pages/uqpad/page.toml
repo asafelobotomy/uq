@@ -62,6 +62,16 @@ label = "Open the on-screen keyboard by itself"
 keywords = ["virtual keyboard", "text field", "automatic", "type"]
 
 [[setting]]
+id = "radial"
+label = "uqRadial, the ring of shortcuts"
+keywords = ["radial", "wheel", "ring", "shortcuts", "pin", "quick", "favourites", "uqradial"]
+
+[[setting]]
+id = "radial_add"
+label = "Add to uqRadial"
+keywords = ["radial", "pin", "app", "command", "shortcut"]
+
+[[setting]]
 id = "buttons"
 label = "What each button does"
 keywords = ["map", "layout", "help", "shortcuts"]
@@ -135,5 +145,42 @@ timeout_ms = 5000
 [[command]]
 id = "osk-toggle"
 argv = ["/usr/bin/uqctl", "osk", "toggle"]
+output = "none"
+timeout_ms = 5000
+
+[[command]]
+id = "radial"
+argv = ["/usr/bin/uqctl", "pad", "radial", "list", "--json"]
+output = "json"
+timeout_ms = 5000
+watch = { files = ["~/.config/uq/uqpad.toml"] }
+
+[[command]]
+id = "radial-add"
+argv = ["/usr/bin/uqctl", "pad", "radial", "add"]
+output = "none"
+timeout_ms = 5000
+args = [{ name = "item", pattern = "^([a-z][a-z-]{0,31}|app:[A-Za-z0-9][A-Za-z0-9._+-]{0,254}|cmd:[^\\n]{1,508})$" }]
+
+[[command]]
+id = "radial-remove"
+argv = ["/usr/bin/uqctl", "pad", "radial", "remove"]
+output = "none"
+timeout_ms = 5000
+args = [{ name = "item", pattern = "^([a-z][a-z-]{0,31}|app:[A-Za-z0-9][A-Za-z0-9._+-]{0,254}|cmd:[^\\n]{1,508})$" }]
+
+[[command]]
+id = "radial-move"
+argv = ["/usr/bin/uqctl", "pad", "radial", "move"]
+output = "none"
+timeout_ms = 5000
+args = [
+  { name = "item", pattern = "^([a-z][a-z-]{0,31}|app:[A-Za-z0-9][A-Za-z0-9._+-]{0,254}|cmd:[^\\n]{1,508})$" },
+  { name = "to", pattern = "^[0-9]{1,2}$" },
+]
+
+[[command]]
+id = "radial-reset"
+argv = ["/usr/bin/uqctl", "pad", "radial", "reset"]
 output = "none"
 timeout_ms = 5000

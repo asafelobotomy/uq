@@ -131,11 +131,13 @@ ShellRoot {
     PadToast {}
 
     // The same desktop from the keyboard alone or a controller (input/): the window switcher
-    // (Alt+Tab, the home button), the arrange card (SUPER+R) and the button guide (hold Select).
+    // (Alt+Tab, the home button), the arrange card (SUPER+R), the button guide (hold Select) and
+    // uqRadial, the ring of shortcuts (SUPER+`, the left stick's click).
     InputRoutes {}
     Switcher {}
     ArrangeHud {}
     PadGuide {}
+    Radial {}
 
     // Welcome in Settings, once, on the first login (Phase 5 spec §5.1).
     WelcomeTrigger {}

@@ -94,6 +94,7 @@ hl.bind("SUPER + Escape", hl.dsp.global("uq:power-menu"), { description = "uq:uq
 hl.bind("SUPER + ALT + B", hl.dsp.global("uq:edit-bar"), { description = "uq:uq.edit-bar" })
 hl.bind("SUPER + CTRL + O", hl.dsp.global("uq:osk"), { description = "uq:uq.osk" })
 hl.bind("SUPER + B", hl.dsp.global("uq:bar-focus"), { description = "uq:uq.bar-focus" })
+hl.bind("SUPER + grave", hl.dsp.global("uq:radial"), { description = "uq:uq.radial" })
 hl.bind("Print", hl.dsp.exec_cmd("uq-screenshot print"), { description = "uq:uq.screenshot.area" })
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("uq-screenshot screen"), { description = "uq:uq.screenshot.screen" })
 hl.bind("SUPER + Print", hl.dsp.exec_cmd("uq-screenshot window"), { description = "uq:uq.screenshot.window" })

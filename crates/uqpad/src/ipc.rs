@@ -5,7 +5,7 @@
 //! gets a line `{"ev": "...", ...}` for every event (the shell keeps one such connection for the
 //! on-screen keyboard and the bar walk, and sends its commands down the same one).
 
-use crate::map::{Dir, ShellEvent};
+use crate::map::{Dir, RadialDo, ShellEvent};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -66,6 +66,11 @@ pub enum Request {
     Panel {
         open: bool,
     },
+    /// uqRadial opened (from the keyboard, say) or closed in the shell: the controller's buttons
+    /// work it while it is open.
+    Radial {
+        open: bool,
+    },
     /// Switch controller control off or on by hand.
     Pause {
         paused: bool,
@@ -121,5 +126,14 @@ pub fn shell_event(e: ShellEvent) -> Value {
         ShellEvent::PanelNav(d) => nav("panel", d),
         ShellEvent::Surface(name) => json!({"ev": "shell", "do": "toggle", "dir": name}),
         ShellEvent::Guide(on) => json!({"ev": "guide", "do": if on { "show" } else { "hide" }}),
+        ShellEvent::Radial(r) => match r {
+            RadialDo::Open => json!({"ev": "radial", "do": "open"}),
+            RadialDo::Close => json!({"ev": "radial", "do": "close"}),
+            RadialDo::Pick => json!({"ev": "radial", "do": "pick"}),
+            RadialDo::Aim(deg) => json!({"ev": "radial", "do": "aim", "dir": deg.to_string()}),
+            RadialDo::Step(next) => {
+                json!({"ev": "radial", "do": "step", "dir": if next { "next" } else { "prev" }})
+            }
+        },
     }
 }

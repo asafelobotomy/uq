@@ -32,6 +32,12 @@ Scope {
     }
     GlobalShortcut {
         appid: "uq"
+        name: "radial"
+        description: "Open uqRadial, the ring of shortcuts"
+        onPressed: if (!Bridge.locked) InputBus.radial("toggle")
+    }
+    GlobalShortcut {
+        appid: "uq"
         name: "window-menu"
         description: "Open the window's menu"
         onPressed: {
@@ -58,6 +64,21 @@ Scope {
         function onGiveBack(address) {
             root.backTo = address || "";
             backSoon.restart();
+        }
+    }
+
+    // uqRadial's items, by the names of the shortcuts (InputBus.shortcut).
+    Connections {
+        target: InputBus
+        function onShortcut(name) {
+            if (Bridge.locked)
+                return;
+            if (name === "switcher")
+                InputBus.switcher("toggle");
+            else if (name === "window-menu")
+                InputBus.windowMenu();
+            else if (name === "osk")
+                OskState.toggle();
         }
     }
 
