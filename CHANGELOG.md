@@ -7,12 +7,23 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+The desktop now works the same from the keyboard alone and from a controller alone, with the things other desktops offer and uQ lacked. Startup and shutdown get uQ's own boot splash, and Hyprland's teardrop is gone.
+
 ### Added
 
+- **Alt+Tab window switcher.** Hold Alt and press Tab to go through your windows, newest first, then let go of Alt to switch. Alt+Shift+Tab goes the other way, the arrow keys move in the grid, Esc closes it, and the mouse can click a window too. On a controller, the home button opens it.
+- **Move or resize a window with the arrow keys.** Super+R (or "Move or resize with the arrow keys" in a window's menu) moves the window with the arrows; Tab switches to resizing, Shift+arrows always resize, Enter or Esc ends it. A small panel at the bottom says what the keys do and has buttons for the mouse and the controller.
+- **Alt+Space opens the window's menu**, the one a right-click on its bar icon shows.
+- **Super+B takes the keyboard to the bar.** Left and Right (or Tab) go along its icons, Enter or Space opens one, Menu or Shift+F10 right-clicks it, Up and Down scroll it, Esc goes back.
+- **Super+Ctrl+O shows or hides the on-screen keyboard.**
+- **Controller button guide.** Hold Select (Back/View) for half a second to see what every button does; let go to hide it. A tap still walks the bar as before.
+- **Using a controller keeps the screen awake**, also in games that don't stop the screen from dimming themselves.
 - **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
 
 ### Fixed
 
+- **A controller used through Steam no longer acts twice.** uqpad skips the virtual pad Steam Input makes and reads the real one.
+- **Bar icons that only answer a tap can be reached** by the controller's walk and the keyboard's.
 - **The Hyprland teardrop no longer shows on a uQ desktop.** Hyprland puts its own logo wallpaper (or its anime one) and its own dialog on screen whenever it runs without uQ's settings: after a crash, when start-hyprland restarts it in "safe mode", and when uQ's base config fails to load. uQ now starts Hyprland through `/usr/lib/uq/uq-hyprland`: after a first crash your own uQ desktop comes straight back, and after a second within 5 minutes you get uQ's recovery desktop (uQ's colours, a terminal, Super+Shift+E to log out) instead of Hyprland's safe mode. The generated config also repeats "no Hyprland logo" and paints the theme's background behind the wallpaper, so the moment before the shell draws one shows your theme instead of grey.
 - **The shutdown banner shows up.** It printed while Hyprland still owned the screen, so it was never seen; it now waits for the desktop and login screen to stop. Both banners stay quiet when the boot splash is on.
 

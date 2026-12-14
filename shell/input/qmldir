@@ -1,0 +1,7 @@
+module input
+singleton InputBus 1.0 InputBus.qml
+InputRoutes 1.0 InputRoutes.qml
+Switcher 1.0 Switcher.qml
+SwitcherCard 1.0 SwitcherCard.qml
+ArrangeHud 1.0 ArrangeHud.qml
+PadGuide 1.0 PadGuide.qml

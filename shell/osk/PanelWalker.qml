@@ -35,6 +35,9 @@ Item {
         // A MouseArea, a button or switch (QtQuick.Controls), a slider, a text field.
         if (item.acceptedButtons !== undefined && item.pressedButtons !== undefined)
             return (item.acceptedButtons & Qt.LeftButton) ? "area" : "";
+        // A plain item made clickable by a TapHandler (it sits in the item's resources).
+        if (W.tappable(item))
+            return "area";
         if (item.checkable !== undefined && item.down !== undefined)
             return "button";
         if (item.visualPosition !== undefined && item.stepSize !== undefined)

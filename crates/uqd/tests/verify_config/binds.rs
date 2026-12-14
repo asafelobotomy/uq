@@ -67,9 +67,10 @@ fn hostile_binds_run_as_one_call_each() {
         .expect(&text);
     let after = &lines[unbind..];
     let calls = after.iter().filter(|l| **l == "hl.bind").count();
-    // 75 defaults, two mouse hooks, the capture submap's placeholder bind, the Esc hook
-    // (esc.lua) and two binds per hostile name.
-    assert_eq!(calls, 79 + 2 * hostile.len(), "{text}");
+    // 81 defaults, two mouse hooks, the capture submap's placeholder bind, the Esc hook
+    // (esc.lua), input.lua's Alt release and the arrange submap's 13 keys, and two binds per
+    // hostile name.
+    assert_eq!(calls, 99 + 2 * hostile.len(), "{text}");
     assert_eq!(bind_lines(&text).len(), calls, "{text}");
     assert!(!text.contains("hl.exec_cmd:x"), "{text}");
     assert!(!text.contains("hl.exec_cmd:\"x"), "{text}");

@@ -506,6 +506,9 @@ hl.bind(mainMod .. " + L",       hl.dsp.global("uq:lock"))
 hl.bind(mainMod .. " + Escape",  hl.dsp.global("uq:power-menu"))
 -- SUPER+ALT+B: edit the bar (move, resize, add and remove islands; Esc finishes).
 hl.bind(mainMod .. " + ALT + B", hl.dsp.global("uq:edit-bar"))
+-- SUPER+CTRL+O: the on-screen keyboard. SUPER+B: walk the bar with the arrow keys (Esc leaves).
+hl.bind(mainMod .. " + CTRL + O", hl.dsp.global("uq:osk"))
+hl.bind(mainMod .. " + B",       hl.dsp.global("uq:bar-focus"))
 -- Screenshots (uq-screenshot): Print does what Settings > Input > Print key says (an area by
 -- default, picked in the shell); Ctrl+Print the screen; Super+Print the focused window. Each is
 -- saved to ~/Pictures/Screenshots, copied, and shown in the shell's floating preview.
@@ -545,6 +548,12 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 -- Full or back (Half in the scrolling layout), move the window, make it narrower or wider. What
 -- move and resize mean is the layout's (uq.move and uq.resize, above).
 hl.bind(mainMod .. " + F",              hl.dsp.window.fullscreen({ mode = "maximized" }))
+-- Alt+Tab switches windows (letting go of Alt picks), Alt+Space opens the window's menu, and
+-- SUPER+R moves or resizes the window with the arrow keys (uq.arrange, in generated.lua).
+hl.bind("ALT + Tab",                    hl.dsp.global("uq:switcher"))
+hl.bind("SHIFT + ALT + Tab",            hl.dsp.global("uq:switcher-back"))
+hl.bind("ALT + Space",                  hl.dsp.global("uq:window-menu"))
+hl.bind(mainMod .. " + R",              function() uq.arrange() end)
 hl.bind(mainMod .. " + SHIFT + left",   function() uq.move("left") end)
 hl.bind(mainMod .. " + SHIFT + right",  function() uq.move("right") end)
 hl.bind(mainMod .. " + SHIFT + up",     function() uq.move("up") end)

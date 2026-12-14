@@ -53,6 +53,15 @@ impl Compositor for Lua {
     }
 }
 
+/// What reached the shell, less the "a pad is in use" lines.
+fn shell(c: &Core<Rec, Lua>) -> Vec<&str> {
+    c.outbox
+        .iter()
+        .map(String::as_str)
+        .filter(|l| !l.contains("\"activity\""))
+        .collect()
+}
+
 fn core(config: Config) -> Core<Rec, Lua> {
     let mut c = Core::new(Rec::default(), Lua::default(), config);
     c.outbox.clear();
@@ -92,7 +101,7 @@ fn buttons_reach_the_keyboard_the_compositor_and_the_shell() {
     tap(&mut c, Button::Start, 180);
     tap(&mut c, Button::West, 200);
     assert_eq!(
-        c.outbox,
+        shell(&c),
         [
             r#"{"dir":"appmenu","do":"toggle","ev":"shell"}"#,
             r#"{"do":"toggle","ev":"osk"}"#
@@ -140,7 +149,7 @@ fn the_keyboard_open_over_a_game_takes_the_controller_until_it_closes() {
     c.sink.0.clear();
     tap(&mut c, Button::Right, 0);
     tap(&mut c, Button::West, 100);
-    assert_eq!(c.outbox, [r#"{"dir":"right","do":"nav","ev":"osk"}"#]);
+    assert_eq!(shell(&c), [r#"{"dir":"right","do":"nav","ev":"osk"}"#]);
     assert_eq!(c.sink.0, ["key BackSpace 0 down", "key BackSpace 0 up"]);
     // Closed: the game has the controller again.
     let reply = c.request(Request::Osk { open: false });
@@ -254,7 +263,7 @@ fn requests_from_the_shell() {
     assert_eq!(c.request(Request::Osk { open: true })["osk"], true);
     c.outbox.clear();
     tap(&mut c, Button::Right, 0);
-    assert_eq!(c.outbox, [r#"{"dir":"right","do":"nav","ev":"osk"}"#]);
+    assert_eq!(shell(&c), [r#"{"dir":"right","do":"nav","ev":"osk"}"#]);
     let reply = c.request(Request::Pause { paused: true });
     assert_eq!(
         (reply["paused"].clone(), reply["why"].clone()),
@@ -345,4 +354,55 @@ fn a_window_whose_program_has_a_controller_open_is_found_through_proc() {
         "uqpad itself never counts"
     );
     assert!(!focus::holds_pad(proc_dir.path(), 0, 999));
+}
+
+#[test]
+fn pad_use_reaches_the_shell_at_most_every_twenty_seconds_even_in_a_game() {
+    use uqpad::pad::Stick;
+    use uqpad::server::ACTIVITY_EVERY_MS;
+    let mut c = core(Config::default());
+    let activity = |c: &Core<Rec, Lua>| {
+        c.outbox
+            .iter()
+            .filter(|l| l.contains("\"activity\""))
+            .count()
+    };
+    // A stick resting just off centre (drift) is not use.
+    c.pad(PadEvent::Stick(Stick::Left, 0.2, 0.1), 0);
+    assert_eq!(activity(&c), 0);
+    c.pad(PadEvent::Button(Button::South, true), 10);
+    c.pad(PadEvent::Button(Button::South, false), 40);
+    c.pad(PadEvent::Button(Button::South, true), 5_000);
+    assert_eq!(activity(&c), 1);
+    c.focus(
+        Some(Window {
+            class: "steam_app_1".into(),
+            ..Window::default()
+        }),
+        false,
+    );
+    c.pad(
+        PadEvent::Stick(Stick::Right, 0.9, 0.0),
+        10 + ACTIVITY_EVERY_MS,
+    );
+    assert_eq!(activity(&c), 2);
+}
+
+#[test]
+fn the_shell_can_click_and_start_arranging_the_window() {
+    let mut c = core(Config::default());
+    let r: Request = serde_json::from_str(r#"{"cmd":"click","button":"right"}"#).unwrap();
+    assert_eq!(c.request(r)["ok"], true);
+    c.request(serde_json::from_str(r#"{"cmd":"click"}"#).unwrap());
+    assert_eq!(
+        c.sink.0,
+        [
+            "click Right true",
+            "click Right false",
+            "click Left true",
+            "click Left false"
+        ]
+    );
+    c.request(serde_json::from_str(r#"{"cmd":"arrange"}"#).unwrap());
+    assert_eq!(c.compositor.0, [uqpad::server::ARRANGE]);
 }

@@ -15,8 +15,15 @@ QtObject {
     property string why: ""         // "" | "off" | "you" | "game"
     property string game: ""
     property var pads: []
+    // A controller was used in the last two minutes (uqpad says so at most every 20 s, games
+    // included): each bar's IdleInhibitor holds the screen awake meanwhile.
+    property bool inUse: false
+    property Timer useTimer: Timer {
+        interval: 120000
+        onTriggered: root.inUse = false
+    }
 
-    // An event from uqpad: `what` is "osk", "bar" or "shell", `verb` its "do", and `dir` a
+    // An event from uqpad: `what` is "osk", "bar", "shell" or "guide", `verb` its "do", and `dir` a
     // direction, "on" or "off" (the keyboard's Shift), a surface's name (shell), or "".
     signal event(string what, string verb, string dir)
     // Controller control was paused or resumed (not sent for the first state after connecting).
@@ -70,7 +77,10 @@ QtObject {
         } else if (m.ev === "panel") {
             if (m["do"] === "nav" && root.panels.length > 0)
                 root.panels[root.panels.length - 1].nav(String(m.dir || ""));
-        } else if (m.ev === "osk" || m.ev === "bar" || m.ev === "shell") {
+        } else if (m.ev === "activity") {
+            root.inUse = true;
+            root.useTimer.restart();
+        } else if (m.ev === "osk" || m.ev === "bar" || m.ev === "shell" || m.ev === "guide") {
             root.event(m.ev, String(m["do"] || ""), String(m.dir || ""));
         }
     }
@@ -83,5 +93,6 @@ QtObject {
     }
     function linkDown() {
         root.writer = null;
+        root.inUse = false;
     }
 }

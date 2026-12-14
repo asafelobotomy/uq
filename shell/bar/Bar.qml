@@ -49,6 +49,8 @@ PanelWindow {
     }
 
     WlrLayershell.namespace: "uq-bar"
+    // Walking the bar with the keyboard (SUPER+B): the arrow keys come here until it ends.
+    WlrLayershell.keyboardFocus: walker.keys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { top: true; left: true; right: true }
     // Spaced as windows are (WindowLook): the bar's ends line up with the window frames below
     // it, and as much space is left between the bar and the windows as between two windows.
@@ -58,11 +60,12 @@ PanelWindow {
     exclusiveZone: islandHeight + Math.max(0, WindowLook.windowGap - WindowLook.gapTop)
     color: "transparent"
 
-    // Stay awake (quick settings), or an app asking through the Inhibit portal (AppsAwake):
-    // blocks every idle stage while on. One per bar; any one held inhibits idle for the session.
+    // Stay awake (quick settings), an app asking through the Inhibit portal (AppsAwake), or a
+    // controller used in the last two minutes (PadLink.inUse, games included): blocks every idle
+    // stage while on. One per bar; any one held inhibits idle for the session.
     IdleInhibitor {
         window: bar
-        enabled: StayAwake.enabled || AppsAwake.held
+        enabled: StayAwake.enabled || AppsAwake.held || PadLink.inUse
     }
 
     function component(id) {
@@ -363,8 +366,10 @@ PanelWindow {
         id: islandSettings
     }
 
-    // The controller's walk along this bar (a tap of Select; see osk/BarWalker.qml).
+    // The walk along this bar, by controller (a tap of Select) or keyboard (SUPER+B); see
+    // osk/BarWalker.qml.
     BarWalker {
+        id: walker
         window: bar
         barScreen: bar.modelData
     }

@@ -56,8 +56,11 @@ pub enum ShellEvent {
     /// Step to the next thing that way in the open panel.
     PanelNav(Dir),
     /// Open or close one of the shell's surfaces: "lookseedo", "appmenu", "quicksettings",
-    /// "notifcentre" or "powermenu".
+    /// "notifcentre", "powermenu" or "switcher".
     Surface(&'static str),
+    /// Select has been held on its own for a moment: show the card of what the buttons do, or
+    /// hide it when Select comes up.
+    Guide(bool),
 }
 
 #[derive(Debug, Clone, PartialEq)]

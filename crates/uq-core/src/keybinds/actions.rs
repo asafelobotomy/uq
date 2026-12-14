@@ -240,6 +240,11 @@ impl Action {
                 "mute" => "Mutes the sound",
                 "mic-mute" => "Mutes the microphone",
                 "bright-up" => "Turns the brightness up",
+                "osk" => "Shows or hides the on-screen keyboard",
+                "bar-focus" => "Moves around the bar with the keyboard",
+                "switcher" => "Switches windows",
+                "switcher-back" => "Switches windows, backwards",
+                "window-menu" => "Opens the window's menu",
                 _ => "Turns the brightness down",
             }
             .into(),

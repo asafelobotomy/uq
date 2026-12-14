@@ -57,6 +57,12 @@ fn bit(bits: &[u8], n: usize) -> bool {
     bits.get(n / 8).is_some_and(|b| b & (1 << (n % 8)) != 0)
 }
 
+/// Steam's "Steam Virtual Gamepad" (Valve's vendor id, product 0x11ff), the pad Steam Input
+/// makes from a real one. The Steam Deck's own controls (0x1205) are a real pad.
+pub const fn is_steam_virtual(vendor: u16, product: u16) -> bool {
+    vendor == 0x28de && product == 0x11ff
+}
+
 impl Device {
     /// Open `path` if it is a gamepad (it has the south face button and at least one stick axis).
     /// `Ok(None)` for keyboards, mice and everything else under /dev/input.
@@ -84,6 +90,11 @@ impl Device {
         unsafe {
             libc::ioctl(fd, ioc_read(0x06, name.len()), name.as_mut_ptr());
             libc::ioctl(fd, ioc_read(0x02, std::mem::size_of::<InputId>()), &mut id);
+        }
+        if is_steam_virtual(id.vendor, id.product) {
+            // Steam Input's copy of a pad it already reads: uqpad reads the real one, so this
+            // one would make every button act twice while Steam runs.
+            return Ok(None);
         }
         let end = name.iter().position(|&b| b == 0).unwrap_or(name.len());
         let name = String::from_utf8_lossy(&name[..end]).trim().to_string();

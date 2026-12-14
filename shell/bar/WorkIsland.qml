@@ -8,6 +8,7 @@ import "../core"
 import "../services"
 import "../notif"
 import "islands"
+import "../input"
 import "../logic/minimise.js" as Min
 import "../logic/work.js" as Work
 import "../logic/dock.js" as Dock
@@ -421,6 +422,19 @@ Island {
     function openMenu(anchor, w) {
         menuWindow = w;
         menuPopup.show(anchor, menuBody);
+    }
+
+    // Alt+Space (or the switcher's Menu key): the focused window's menu, from the bar on the
+    // focused monitor.
+    Connections {
+        target: InputBus
+        function onWindowMenu() {
+            var m = Hyprland.focusedMonitor, f = Work.normAddr(root.focusedAddr);
+            if (!m || m.name !== root.monitorName || InputBus.switching)
+                return;
+            var w = root.windows.find(function (x) { return Work.normAddr(x.address) === f; });
+            if (w) root.openMenu(root, w);
+        }
     }
 
     Connections {

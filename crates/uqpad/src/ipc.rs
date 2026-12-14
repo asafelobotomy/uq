@@ -41,6 +41,15 @@ pub enum Request {
         w: u32,
         h: u32,
     },
+    /// Click where the pointer is: "left" (the default), "right" or "middle". The keyboard's walk
+    /// along the bar clicks this way, as the controller's does.
+    Click {
+        #[serde(default)]
+        button: Option<String>,
+    },
+    /// Start moving or resizing the focused window with the arrow keys (`uq.arrange()`): the
+    /// window's menu offers it.
+    Arrange,
     /// Turn the wheel where the pointer is: negative is up (a slider goes up), positive down.
     Wheel {
         steps: i32,
@@ -83,6 +92,11 @@ fn nav(what: &str, d: Dir) -> Value {
     json!({"ev": what, "do": "nav", "dir": d.name()})
 }
 
+/// A pad is in use (the shell holds the idle timers off for a while).
+pub fn activity() -> Value {
+    json!({"ev": "activity"})
+}
+
 /// A shell event as its line.
 pub fn shell_event(e: ShellEvent) -> Value {
     match e {
@@ -101,5 +115,6 @@ pub fn shell_event(e: ShellEvent) -> Value {
         ShellEvent::BarLeave => json!({"ev": "bar", "do": "leave"}),
         ShellEvent::PanelNav(d) => nav("panel", d),
         ShellEvent::Surface(name) => json!({"ev": "shell", "do": "toggle", "dir": name}),
+        ShellEvent::Guide(on) => json!({"ev": "guide", "do": if on { "show" } else { "hide" }}),
     }
 }

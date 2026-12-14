@@ -5,7 +5,7 @@ use crate::config::Config;
 use crate::focus::{self, Window};
 use crate::hypr::Compositor;
 use crate::ipc::{self, KeyState, Request};
-use crate::map::{Action, Mapper};
+use crate::map::{Action, Mapper, Mouse};
 use crate::pad::PadEvent;
 use crate::wl::Sink;
 use serde_json::{Value, json};
@@ -48,7 +48,15 @@ pub struct Core<S: Sink, C: Compositor> {
     /// Lines waiting to go to every watching connection.
     pub outbox: Vec<String>,
     osk_open: bool,
+    /// When the shell may next hear that a pad is in use (it keeps the screen awake).
+    next_activity: u64,
 }
+
+/// The Lua that starts arranging the focused window (crates/uq-core/src/lua/input.lua).
+pub const ARRANGE: &str = "uq.arrange()";
+
+/// How often, at most, pad use is reported to the shell.
+pub const ACTIVITY_EVERY_MS: u64 = 20_000;
 
 impl<S: Sink, C: Compositor> Core<S, C> {
     pub fn new(sink: S, compositor: C, config: Config) -> Self {
@@ -65,6 +73,7 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             choice: None,
             outbox: Vec::new(),
             osk_open: false,
+            next_activity: 0,
         };
         core.sync_pause();
         core
@@ -150,6 +159,17 @@ impl<S: Sink, C: Compositor> Core<S, C> {
     }
 
     pub fn pad(&mut self, ev: PadEvent, now: u64) {
+        // Someone is playing or working with a pad, paused for a game or not: tell the shell, at
+        // most every ACTIVITY_EVERY_MS, so the screen doesn't dim, lock or sleep under them. A
+        // stick resting near its centre (drift) doesn't count.
+        let used = match ev {
+            PadEvent::Button(_, down) => down,
+            PadEvent::Stick(_, x, y) => x.abs().max(y.abs()) >= 0.5,
+        };
+        if used && now >= self.next_activity {
+            self.next_activity = now + ACTIVITY_EVERY_MS;
+            self.outbox.push(ipc::activity().to_string());
+        }
         let mut out = Vec::new();
         self.mapper.event(ev, now, &mut out);
         self.run(out);
@@ -217,6 +237,16 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             }
             Request::Text { text } => self.sink.text(&text),
             Request::Pointer { x, y, w, h } => self.sink.motion_to(x, y, w, h),
+            Request::Click { button } => {
+                let b = match button.as_deref() {
+                    Some("right") => Mouse::Right,
+                    Some("middle") => Mouse::Middle,
+                    _ => Mouse::Left,
+                };
+                self.sink.click(b, true);
+                self.sink.click(b, false);
+            }
+            Request::Arrange => self.compositor.eval(ARRANGE),
             Request::Wheel { steps } => self.sink.wheel(steps.clamp(-10, 10)),
             Request::Osk { open } => {
                 self.osk_open = open;
