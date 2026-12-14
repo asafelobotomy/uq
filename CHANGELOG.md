@@ -17,6 +17,11 @@ look=see>do_ opens a calculator when you type maths, and emoji, paths and web ad
 - **Maths in words and in the usual signs.** `what is 15 percent of 240`, `5 squared`, `square root of 81`, `12 divided by 4 times 3`, `2x3`, `1920 x 1080`, `√9`, `2²`, a trailing `=`, and functions without brackets (`sqrt 16`, `sin 30°`). Words the calculator doesn't know (`7-zip`, `c++`) stay searches, and so does a bare number.
 - **Each kind of result brings its own panel.** Emoji from a `:` search show as a grid you move through with the arrow keys, with the chosen one's name underneath. A typed path shows as steps you can click to go back up. A web address gets Open in browser and Copy address buttons. The pill's icon shows what look=see>do_ is doing: calculator, terminal, emoji, folder, browser or search.
 
+### Changed
+
+- **Settings pages open at once.** Settings used to build each page the moment you clicked it, which held the window up for a tenth to almost half a second on the bigger pages, and it kept only the last eight pages, so going round the sidebar built most of them again. It now builds the pages you haven't opened yet in the background a moment after the window opens, a little at a time so the window never stutters, the pages you open most first, and keeps every page once built. Resting the pointer on a page in the sidebar, or moving to it with the arrow keys, gets that page ready first.
+- **No more pages filling in in front of you.** A page that is still waiting for its first answers (an app's page asking its app, a page reading from the system) is no longer shown with empty rows that fill in a moment later: the page you were on stays until the new one has its answers, for at most 0.4 s, and then the new page fades in, whole. A page that was built and read in the background is shown at once and not read again if it read in the last few seconds.
+
 ### Fixed
 
 - **The picker's last row said "Remove from the pinned root.squares".** It says "Remove from the pinned squares" again.
@@ -29,11 +34,6 @@ uQ's own boot splash, and no more Hyprland teardrop.
 ### Added
 
 - **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
-
-### Changed
-
-- **Settings pages open at once.** Settings used to build each page the moment you clicked it, which held the window up for a tenth to almost half a second on the bigger pages, and it kept only the last eight pages, so going round the sidebar built most of them again. It now builds the pages you haven't opened yet in the background a moment after the window opens, a little at a time so the window never stutters, the pages you open most first, and keeps every page once built. Resting the pointer on a page in the sidebar, or moving to it with the arrow keys, gets that page ready first.
-- **No more pages filling in in front of you.** A page that is still waiting for its first answers (an app's page asking its app, a page reading from the system) is no longer shown with empty rows that fill in a moment later: the page you were on stays until the new one has its answers, for at most 0.4 s, and then the new page fades in, whole. A page that was built and read in the background is shown at once and not read again if it read in the last few seconds.
 
 ### Fixed
 
