@@ -34,7 +34,11 @@ Scope {
         appid: "uq"
         name: "window-menu"
         description: "Open the window's menu"
-        onPressed: if (!Bridge.locked) InputBus.windowMenu()
+        onPressed: {
+            console.log("uq-input: window menu key");
+            if (!Bridge.locked)
+                InputBus.windowMenu();
+        }
     }
 
     Connections {

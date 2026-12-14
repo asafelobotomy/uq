@@ -204,8 +204,11 @@ hl.bind("Escape", function() uq.esc() end, { non_consuming = true, description =
 -- The same desktop from the keyboard alone and from a controller (shell/input/).
 --
 -- The window switcher (Alt+Tab, the shell's `uq:switcher`) picks the highlighted window when Alt
--- comes up. The bind leaves the key to the app as well, so Alt still works everywhere.
-hl.bind("ALT + Alt_L", hl.dsp.event("uq-switch:pick"), { release = true, non_consuming = true, description = "uq:switch-pick" })
+-- comes up (either Alt). The bind leaves the key to the app as well, so Alt still works everywhere.
+-- Any modifier may still be down (Shift after Alt+Shift+Tab), hence ignore_mods.
+for _, k in ipairs({ "Alt_L", "Alt_R" }) do
+    hl.bind(k, hl.dsp.event("uq-switch:pick"), { release = true, non_consuming = true, ignore_mods = true, description = "uq:switch-pick" })
+end
 
 -- Arrange: move or resize the focused window with the arrow keys (SUPER+R, the window's menu,
 -- or the controller, whose d-pad is the arrow keys). Tab switches between moving and resizing,

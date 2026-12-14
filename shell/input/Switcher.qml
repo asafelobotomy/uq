@@ -21,6 +21,8 @@ PanelWindow {
     property bool open: false
     property var wins: []
     property int index: -1
+    // When it opened: the pointer that happens to rest on a card then doesn't move the highlight.
+    property double openedAt: 0
     readonly property int count: wins.length
     readonly property real cardW: Math.round(Theme.fontSize * 15)
     readonly property real cardH: Math.round(Theme.fontSize * 10.5)
@@ -78,10 +80,12 @@ PanelWindow {
             if (Surfaces.open !== "closed")
                 Surfaces.close();
             root.index = S.start(root.count, how === "prev");
+            root.openedAt = Date.now();
             root.open = true;
             InputBus.switching = true;
             card.forceActiveFocus();
             HyprRefresh.request();
+            console.log("uq-input: switcher open, " + root.count + " windows, on " + root.index);
         } else {
             var at = keep ? root.wins.findIndex(function (w) { return w.address === keep.address; }) : -1;
             root.index = S.step(at, root.count, how === "prev" ? "prev" : "next");
@@ -96,6 +100,7 @@ PanelWindow {
     function pick(thenMenu) {
         var w = root.index >= 0 ? root.wins[root.index] : null;
         root.close();
+        console.log("uq-input: switch to " + (w ? w.title : "nothing") + " (" + root.index + " of " + root.count + ")");
         if (!w)
             return;
         var call = w.minimised
@@ -223,7 +228,7 @@ PanelWindow {
                     width: root.cardW
                     height: root.cardH
                     selected: index === root.index
-                    onHoveredIn: root.index = index
+                    onHoveredIn: if (Date.now() - root.openedAt > 300) root.index = index
                     onActivated: { root.index = index; root.pick(false); }
                 }
             }

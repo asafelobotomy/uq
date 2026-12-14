@@ -49,8 +49,6 @@ PanelWindow {
     }
 
     WlrLayershell.namespace: "uq-bar"
-    // Walking the bar with the keyboard (SUPER+B): the arrow keys come here until it ends.
-    WlrLayershell.keyboardFocus: walker.keys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { top: true; left: true; right: true }
     // Spaced as windows are (WindowLook): the bar's ends line up with the window frames below
     // it, and as much space is left between the bar and the windows as between two windows.
@@ -373,6 +371,7 @@ PanelWindow {
         window: bar
         barScreen: bar.modelData
     }
+    BarKeys { walker: walker }
 
     // The Bar editor dialog: opens with edit mode, on the screen editing started on.
     BarEditor {

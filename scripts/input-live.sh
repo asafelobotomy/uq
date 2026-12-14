@@ -122,36 +122,41 @@ layer uq-switcher && check "Esc left the switcher up"
 
 # Super+R: the arrow keys move the window (floated here) until Enter.
 chord super v 0.8
-read -r x0 _ < <(clients | jq -r '.[] | select(.title == "c") | "\(.at[0]) \(.size[1])"')
-h0=$(clients | jq -r '.[] | select(.title == "c") | .size[1]')
+t=$(active)
+geo() { clients | jq -r --arg t "$t" ".[] | select(.title == \$t) | $1"; }
+x0=$(geo '.at[0]'); h0=$(geo '.size[1]')
 chord super r 0.6
 [ "$(submap)" = uq_arrange ] && echo "ok: Super+R starts arranging" || check "Super+R: submap is '$(submap)'"
 layer uq-arrange && echo "ok: the arrange panel is up" || check "no arrange panel"
 still arrange
 key Right 0.25; key Right 0.25; key Right 0.4
-x1=$(clients | jq -r '.[] | select(.title == "c") | .at[0]')
+x1=$(geo '.at[0]')
 [ "$((x1 - x0))" = 120 ] && echo "ok: three Rights moved it 120" || check "three Rights moved it $((x1 - x0)), not 120"
 key Tab 0.3; key Down 0.5
-h1=$(clients | jq -r '.[] | select(.title == "c") | .size[1]')
+h1=$(geo '.size[1]')
 [ "$((h1 - h0))" = 40 ] && echo "ok: Tab then Down made it 40 taller" || check "Tab then Down: height changed by $((h1 - h0)), not 40"
 key Return 0.6
 [ -z "$(submap)" ] || [ "$(submap)" = default ] && echo "ok: Enter ends arranging" || check "Enter: submap is still '$(submap)'"
 layer uq-arrange && check "the arrange panel stayed up"
-expect_keys c "after arranging"
+expect_keys "$t" "after arranging"
 
 # Super+B: the bar takes the keyboard until Esc.
 chord super b 0.8
 still bar
 got=$(who); [ "$got" = nobody ] && echo "ok: Super+B: the bar has the keyboard" || check "Super+B: $got still got the typing"
 key Escape 0.6
-expect_keys c "Esc leaves the bar"
+expect_keys "$t" "Esc leaves the bar"
 
 # Alt+Space: the window's menu has the keyboard until Esc.
 chord alt space 0.9
 still menu
 got=$(who); [ "$got" = nobody ] && echo "ok: Alt+Space: the menu has the keyboard" || check "Alt+Space: $got still got the typing"
 key Escape 0.7
-expect_keys c "Esc closes the menu"
+expect_keys "$t" "Esc closes the menu"
 
+if [ "$bad" != 0 ]; then
+    grep -h "uq-input\|uq\[" "$tmp/qs.log" | tail -n 40 | sed 's/^/    shell: /'
+    grep -iE "error|lua" "$tmp/hypr.log" | tail -n 15 | sed 's/^/    hyprland: /'
+fi
 [ "$bad" = 0 ] && echo "input-live: all passed"
 exit "$bad"

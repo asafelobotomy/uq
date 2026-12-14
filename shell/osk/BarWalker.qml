@@ -106,14 +106,15 @@ Item {
                 return;
             }
             walker.enter();
-            if (walker.walking) {
+            if (walker.walking)
                 walker.keys = true;
-                walker.forceActiveFocus();
-            }
+            console.log("uq-input: bar keys " + walker.keys + " (" + walker.stops.length + " stops)");
         }
     }
 
-    Keys.onPressed: function (ev) {
+    // A key while walking by keyboard, from BarKeys (the bar's own surface can't take the keyboard
+    // once it is mapped: Hyprland gives a layer's exclusive keyboard only when it maps).
+    function key(ev) {
         if (!walker.keys)
             return;
         var k = ev.key, shift = (ev.modifiers & Qt.ShiftModifier) !== 0;
@@ -133,7 +134,6 @@ Item {
             return;
         ev.accepted = true;
     }
-    onActiveFocusChanged: if (!activeFocus && walker.keys) walker.leaveKeys()
 
     Connections {
         target: PadLink
