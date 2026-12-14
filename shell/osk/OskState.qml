@@ -30,6 +30,8 @@ QtObject {
     property real posY: -1
     // Locked while the session is: the lock screen has the keyboard to itself.
     property bool locked: false
+    // Up because a text field took the keyboard (uqpad's osk_auto); it goes when the field does.
+    property bool auto: false
 
     // Settings › Accessibility › On-screen keyboard: up now and at every login. Closing it
     // (its own button, the controller, the Control Center) only puts it away for now.
@@ -50,6 +52,7 @@ QtObject {
     }
     function hide() {
         release();
+        auto = false;
         open = false;
     }
     function toggle() {
@@ -133,6 +136,15 @@ QtObject {
                 root.toggle();
             else if (verb === "close")
                 root.hide();
+            else if (verb === "auto-show") {
+                if (!root.open) {
+                    root.show();
+                    root.auto = root.open;
+                }
+            } else if (verb === "auto-hide") {
+                if (root.auto)
+                    root.hide();
+            }
             else if (!root.open)
                 return;
             else if (verb === "nav")

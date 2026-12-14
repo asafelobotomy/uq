@@ -340,6 +340,7 @@ ShellRoot {
             }
 
             Loader {
+                id: formLoader
                 anchors.fill: parent
                 focus: true
                 active: win.isMain
@@ -360,6 +361,12 @@ ShellRoot {
                         if (root.endedUser !== "")
                             conversation.notify({ text: G.ENDED_EARLY_TEXT, error: true });
                     }
+                }
+            }
+            AuthPad {
+                onOsk: verb => {
+                    if (formLoader.item)
+                        formLoader.item.padEvent(verb);
                 }
             }
         }

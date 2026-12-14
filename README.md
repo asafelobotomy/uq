@@ -789,8 +789,17 @@ app menu, popups and Settings. There is nothing to set up.
   whether the keyboard is open, `paused`, `pads`, and `osk_in_games: true`, meaning the controller
   drives the keyboard while it is open even when the app counts as a game). romforge's fullscreen
   search uses it this way.
-- Not yet: the lock screen and the login screen have no on-screen keyboard, so a password still
-  needs a real keyboard.
+- **It opens by itself** when a text field gets the keyboard while you are using a controller (a
+  pad used in the last five minutes), and goes away with the field, unless you opened it yourself.
+  Settings › Controller › On-screen keyboard › **Open it by itself** sets never, with a controller
+  (the default) or always (`osk_auto = "off" | "pad" | "always"` in `uqpad.toml`). uqpad hears
+  about text fields through the Wayland input-method protocol (apps report them through
+  text-input), and leaves that protocol alone when Fcitx, IBus, kime or Maliit is running.
+- **The lock and login screens have a keyboard of their own**: the keyboard button on the card,
+  Down from the password field, or X on a controller. The arrows move over its keys, Enter or Space
+  types, Esc puts it away; a click types too and leaves the field focused. It types straight into
+  the field and nothing outside the lock or login screen sees the keys. The login screen starts
+  uqpad itself, so a controller can log in.
 
 ### Notifications
 

@@ -4,7 +4,7 @@
 use clap::Subcommand;
 use std::process::{Command, ExitCode};
 use uqpad::clients::call;
-use uqpad::config::{Config, Confirm, config_path, socket_path};
+use uqpad::config::{Config, Confirm, OskAuto, config_path, socket_path};
 use uqpad::ipc::Request;
 
 #[derive(Subcommand)]
@@ -145,6 +145,14 @@ pub fn apply(cfg: &mut Config, cmd: &ConfigCmd) -> Result<(), String> {
                     "south" => Confirm::South,
                     "east" => Confirm::East,
                     _ => return Err("confirm must be auto, south or east".into()),
+                }
+            }
+            "osk_auto" => {
+                cfg.osk_auto = match value.as_str() {
+                    "off" => OskAuto::Off,
+                    "pad" => OskAuto::Pad,
+                    "always" => OskAuto::Always,
+                    _ => return Err("osk_auto must be off, pad or always".into()),
                 }
             }
             other => return Err(format!("unknown setting {other}")),
@@ -294,6 +302,9 @@ mod tests {
         set(&mut cfg, "pointer_speed", "1.5").unwrap();
         set(&mut cfg, "confirm", "east").unwrap();
         set(&mut cfg, "enabled", "off").unwrap();
+        set(&mut cfg, "osk_auto", "always").unwrap();
+        assert_eq!(cfg.osk_auto, OskAuto::Always);
+        assert!(set(&mut cfg, "osk_auto", "sometimes").is_err());
         assert_eq!(
             (cfg.pointer_speed, cfg.confirm, cfg.enabled),
             (1.5, Confirm::East, false)

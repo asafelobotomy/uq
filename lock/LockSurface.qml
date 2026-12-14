@@ -73,6 +73,9 @@ WlSessionLockSurface {
     AuthCard {
         id: card
         anchors.centerIn: parent
+        // Up just far enough to clear the on-screen keyboard while it is open.
+        anchors.verticalCenterOffset: keys.open
+            ? Math.min(0, keys.y - Theme.gapOut - (parent.height + height) / 2) : 0
         width: Math.min(380, parent.width - Theme.gapOut * 2)
         height: form.implicitHeight + Theme.gapOut * 4
     }
@@ -112,6 +115,13 @@ WlSessionLockSurface {
             Keys.onEscapePressed: event => {
                 event.accepted = surface.auth.cancel();
             }
+            // Down (the controller's d-pad too) moves onto the on-screen keyboard.
+            onKeyed: event => {
+                if (event.key === Qt.Key_Down) {
+                    keys.show(true);
+                    event.accepted = true;
+                }
+            }
         }
 
         MessageView {
@@ -126,6 +136,29 @@ WlSessionLockSurface {
             message: surface.auth.fprintMessage
             fallback: "Or touch the fingerprint sensor"
         }
+    }
+
+    KeysButton {
+        anchors.left: card.right
+        anchors.leftMargin: Theme.gapOut
+        anchors.bottom: card.bottom
+        open: keys.open
+        onActivated: keys.toggle()
+    }
+
+    AuthKeys {
+        id: keys
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.max(Theme.gapOut * 2, parent.height * 0.06)
+        anchors.horizontalCenter: parent.horizontalCenter
+        // At most 640 wide and 30% of the screen high (five rows of keys half as tall as wide).
+        width: Math.min(640, parent.width - Theme.gapOut * 2, parent.height * 0.3 * 2)
+        height: implicitHeight
+        fields: [field]
+    }
+
+    AuthPad {
+        onOsk: verb => keys.padEvent(verb)
     }
 
     Component.onCompleted: field.forceActiveFocus()

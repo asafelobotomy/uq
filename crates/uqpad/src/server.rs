@@ -50,7 +50,16 @@ pub struct Core<S: Sink, C: Compositor> {
     osk_open: bool,
     /// When the shell may next hear that a pad is in use (it keeps the screen awake).
     next_activity: u64,
+    /// When a pad was last used (ms on the daemon's clock).
+    last_pad_use: Option<u64>,
+    /// The on-screen keyboard is up because a text field took the keyboard (it goes when it does).
+    auto_shown: bool,
 }
+
+/// "A controller is in use" for `osk_auto = "pad"`: one was used this recently.
+pub const PAD_RECENT_MS: u64 = 5 * 60_000;
+/// text-input-v3's content purpose for a terminal: it has its own keys, no keyboard pops up.
+const PURPOSE_TERMINAL: u32 = 13;
 
 /// The Lua that starts arranging the focused window (crates/uq-core/src/lua/input.lua).
 pub const ARRANGE: &str = "uq.arrange()";
@@ -74,6 +83,8 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             outbox: Vec::new(),
             osk_open: false,
             next_activity: 0,
+            last_pad_use: None,
+            auto_shown: false,
         };
         core.sync_pause();
         core
@@ -166,6 +177,9 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             PadEvent::Button(_, down) => down,
             PadEvent::Stick(_, x, y) => x.abs().max(y.abs()) >= 0.5,
         };
+        if used {
+            self.last_pad_use = Some(now);
+        }
         if used && now >= self.next_activity {
             self.next_activity = now + ACTIVITY_EVERY_MS;
             self.outbox.push(ipc::activity().to_string());
@@ -173,6 +187,36 @@ impl<S: Sink, C: Compositor> Core<S, C> {
         let mut out = Vec::new();
         self.mapper.event(ev, now, &mut out);
         self.run(out);
+    }
+
+    /// An app's text field took the keyboard or let it go (crate::im): bring the on-screen
+    /// keyboard up or put it away, as `osk_auto` says.
+    pub fn text_field(&mut self, field: crate::im::Field, now: u64) {
+        use crate::config::OskAuto;
+        use crate::im::Field;
+        match field {
+            Field::On { purpose } => {
+                let wanted = match self.config.osk_auto {
+                    OskAuto::Off => false,
+                    OskAuto::Always => true,
+                    OskAuto::Pad => {
+                        !self.pads.is_empty()
+                            && self
+                                .last_pad_use
+                                .is_some_and(|t| now.saturating_sub(t) <= PAD_RECENT_MS)
+                    }
+                };
+                if wanted && purpose != PURPOSE_TERMINAL && !self.osk_open {
+                    self.auto_shown = true;
+                    self.outbox.push(ipc::auto_osk(true).to_string());
+                }
+            }
+            Field::Off => {
+                if std::mem::take(&mut self.auto_shown) && self.osk_open {
+                    self.outbox.push(ipc::auto_osk(false).to_string());
+                }
+            }
+        }
     }
 
     /// Nothing is watching any more: what the shell had open (its keyboard, a bar walk, a panel)
@@ -250,6 +294,7 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             Request::Wheel { steps } => self.sink.wheel(steps.clamp(-10, 10)),
             Request::Osk { open } => {
                 self.osk_open = open;
+                self.auto_shown &= open;
                 self.mapper.set_osk(open);
                 self.sync_pause();
             }

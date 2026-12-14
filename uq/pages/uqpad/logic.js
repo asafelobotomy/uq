@@ -67,6 +67,15 @@ function confirmIndex(config) {
     return i < 0 ? 0 : i;
 }
 
+var OSK_AUTO = ["off", "pad", "always"];
+var OSK_AUTO_LABELS = ["Never", "When a text field gets focus while you use a controller",
+    "Whenever a text field gets focus"];
+
+function oskAutoIndex(config) {
+    var i = OSK_AUTO.indexOf(config && config.osk_auto ? config.osk_auto : "pad");
+    return i < 0 ? 1 : i;
+}
+
 // The button reference, as [title, [[buttons, what], …]] groups.
 var BUTTONS = [
     ["On the desktop", [

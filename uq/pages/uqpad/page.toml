@@ -57,6 +57,11 @@ label = "On-screen keyboard"
 keywords = ["virtual keyboard", "touch", "type"]
 
 [[setting]]
+id = "osk_auto"
+label = "Open the on-screen keyboard by itself"
+keywords = ["virtual keyboard", "text field", "automatic", "type"]
+
+[[setting]]
 id = "buttons"
 label = "What each button does"
 keywords = ["map", "layout", "help", "shortcuts"]
@@ -83,7 +88,7 @@ argv = ["/usr/bin/uqctl", "pad", "config", "set"]
 output = "none"
 timeout_ms = 5000
 args = [
-  { name = "key", pattern = "^(enabled|pause_in_games|pointer_speed|scroll_speed|deadzone|confirm)$" },
+  { name = "key", pattern = "^(enabled|pause_in_games|pointer_speed|scroll_speed|deadzone|confirm|osk_auto)$" },
   { name = "value", pattern = "^[a-z0-9.]{1,8}$" },
 ]
 

@@ -111,6 +111,20 @@ FocusScope {
         function onModeChanged() { Qt.callLater(greeter.focusField); }
     }
     Keys.onEscapePressed: cancel()
+    // Down from a field (the controller's d-pad too) moves onto the on-screen keyboard; the user
+    // list and the session picker take their own Down first.
+    Keys.onDownPressed: event => {
+        var f = greeter.Window.activeFocusItem;
+        if (f && keys.fields.indexOf(f.parent) >= 0)
+            keys.show(true);
+        else
+            event.accepted = false;
+    }
+
+    // uqpad's on-screen keyboard events (greeter/shell.qml listens on its socket).
+    function padEvent(verb) {
+        keys.padEvent(verb);
+    }
 
     // Theme.bg scrim (~40%) behind the clock so Theme.text stays readable on any wallpaper.
     Item {
@@ -136,6 +150,9 @@ FocusScope {
     AuthCard {
         id: card
         anchors.centerIn: parent
+        // Up just far enough to clear the on-screen keyboard while it is open.
+        anchors.verticalCenterOffset: keys.open
+            ? Math.min(0, keys.y - Theme.gapOut - (parent.height + height) / 2) : 0
         width: Math.min(Math.max(380, userList.implicitWidth + Theme.gapOut * 4), parent.width - Theme.gapOut * 2)
         height: form.implicitHeight + Theme.gapOut * 4
     }
@@ -236,7 +253,28 @@ FocusScope {
         }
     }
 
+    KeysButton {
+        anchors.left: card.right
+        anchors.leftMargin: Theme.gapOut
+        anchors.bottom: card.bottom
+        open: keys.open
+        onActivated: keys.toggle()
+    }
+
+    AuthKeys {
+        id: keys
+        objectName: "authKeys"
+        anchors.bottom: bottomRow.top
+        anchors.bottomMargin: Theme.gapOut * 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        // At most 640 wide and 30% of the screen high (five rows of keys half as tall as wide).
+        width: Math.min(640, parent.width - Theme.gapOut * 2, parent.height * 0.3 * 2)
+        height: implicitHeight
+        fields: [mainField, nameField, visibleField, newField, confirmField]
+    }
+
     Row {
+        id: bottomRow
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottomMargin: Theme.gapOut * 2

@@ -10,7 +10,9 @@
 #                               text greeter) on the same VT, so a broken greeter never locks
 #                               anyone out.
 #   uq-greeter-session --shell  Run inside that Hyprland (its hyprland.start hook): run the
-#                               greeter (Quickshell), then make Hyprland exit. A greeter that isn't
+#                               greeter (Quickshell) and uqpad (the controller daemon, if
+#                               installed, so a game controller can log in), then make Hyprland
+#                               exit. A greeter that isn't
 #                               up within 30 s is stopped and counts as a failure.
 #
 # The greeter writes "ready" and then "launched" to $UQ_GREETER_STATUS; that file, not an exit
@@ -26,6 +28,7 @@ hyprland=${UQ_GREETER_HYPRLAND:-Hyprland}
 hyprctl=${UQ_GREETER_HYPRCTL:-hyprctl}
 qs=${UQ_GREETER_QS:-quickshell}
 agreety=${UQ_GREETER_AGREETY:-agreety}
+uqpad=${UQ_GREETER_UQPAD:-/usr/bin/uqpad}
 uqctl=${UQ_GREETER_UQCTL:-/usr/bin/uqctl}
 monitors_file=${UQ_GREETER_MONITORS:-/etc/uq/greeter-monitors.toml}
 ready_timeout=${UQ_GREETER_READY_TIMEOUT:-30}
@@ -38,6 +41,13 @@ say() { printf 'uq-greeter-session: %s\n' "$*" >&2; }
 if [ "${1:-}" = --shell ]; then
     status=${UQ_GREETER_STATUS:-}
     [ -n "$status" ] || { say "UQ_GREETER_STATUS is not set"; "$hyprctl" dispatch 'hl.dsp.exit()' >/dev/null 2>&1; exit 1; }
+    # The controller: the d-pad and buttons type arrows, Enter and Esc, X opens the on-screen
+    # keyboard. It stops with the greeter.
+    pad_pid=
+    if [ -x "$uqpad" ]; then
+        "$uqpad" >/dev/null 2>&1 &
+        pad_pid=$!
+    fi
     "$qs" -p "$greeter_dir" > >(grep --line-buffered -v 'quickshell\.service\.greetd' >&2) 2>&1 &
     qs_pid=$!
     ticks=0
@@ -53,6 +63,7 @@ if [ "${1:-}" = --shell ]; then
     done
     wait "$qs_pid"
     rc=$?
+    [ -n "$pad_pid" ] && kill "$pad_pid" 2>/dev/null
     grep -qx launched "$status" 2>/dev/null || say "the greeter exited ($rc) without starting a session"
     "$hyprctl" dispatch 'hl.dsp.exit()' >/dev/null 2>&1
     exit 0
