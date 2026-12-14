@@ -37,7 +37,10 @@ Item {
     }
 
     function schedule() {
-        Qt.callLater(flow.place);
+        // Made in the background (PageWarmer's incubator), a change can arrive before the
+        // functions are there; Component.onCompleted places the cards then.
+        if (typeof flow.place === "function")
+            Qt.callLater(flow.place);
     }
 
     function place() {
@@ -73,8 +76,8 @@ Item {
     }
 
     height: implicitHeight
-    onChildrenChanged: flow.watch()
-    onWidthChanged: flow.schedule()
-    onColumnsChanged: flow.schedule()
+    onChildrenChanged: if (typeof flow.watch === "function") flow.watch()
+    onWidthChanged: if (typeof flow.schedule === "function") flow.schedule()
+    onColumnsChanged: if (typeof flow.schedule === "function") flow.schedule()
     Component.onCompleted: flow.watch()
 }

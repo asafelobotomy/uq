@@ -34,6 +34,17 @@ Kirigami.ApplicationWindow {
     property bool welcomeAtStart: false
     /// Built-in pages that failed to load this run (see showCurrent).
     property var failedPages: []
+    /// How often each page was opened (kept in `windowState`): PageWarmer makes those first.
+    property var visits: {
+        try {
+            return JSON.parse(windowState.visits || "{}");
+        } catch (e) {
+            return {};
+        }
+    }
+    /// `--bench-pages` (BenchWalker) and `--no-prewarm`: hidden flags for measuring page opening.
+    readonly property bool benchRun: App.bench
+    readonly property bool prewarm: App.screenshotDir === "" && !App.plainPages
 
     /// Welcome's Finish: close the window it opened, or go back to the pages.
     function finishWelcome() {
@@ -72,15 +83,33 @@ Kirigami.ApplicationWindow {
             root.stateRestored = true;
     }
 
+    /// The properties a plugin page is made with.
+    function pluginProps(page, extra) {
+        return Object.assign({ source: page.qml, pageId: page.id, host: PluginHost, theme: Qt.binding(() => JSON.parse(App.themeJson || "{}")), highlight: Qt.binding(() => App.highlight) }, extra || {});
+    }
+
+    /// Start making `page` in the background (PageWarmer): an incubator, or null when its file
+    /// doesn't compile (it is then made, and its error shown, when it is opened).
+    function makeIncubator(page, parent, props) {
+        const comp = Qt.createComponent(Qt.resolvedUrl(page.plugin ? "PluginPage.qml" : page.qml));
+        if (comp.status !== Component.Ready)
+            return null;
+        const all = page.plugin ? root.pluginProps(page, Object.assign({ background: true }, props)) : props;
+        return comp.incubateObject(parent, all, Qt.Asynchronous);
+    }
+
     function showCurrent() {
         const page = root.pages.find(p => p.id === App.page);
         if (!page)
             return;
+        // Being made in the background right now: finish that one instead of making a second.
+        warmer.claim(page.id);
+        root.visits[page.id] = (root.visits[page.id] || 0) + 1;
         // A plugin page is loaded by PluginPage, which turns a QML error into a card.
         if (page.plugin) {
             stack.show(page.id, page.qml, parent => {
                 const comp = Qt.createComponent(Qt.resolvedUrl("PluginPage.qml"));
-                return comp.createObject(parent, { source: page.qml, pageId: page.id, host: PluginHost, theme: Qt.binding(() => JSON.parse(App.themeJson || "{}")), highlight: Qt.binding(() => App.highlight) });
+                return comp.createObject(parent, root.pluginProps(page));
             });
             return;
         }
@@ -123,6 +152,9 @@ Kirigami.ApplicationWindow {
     onPagesChanged: {
         if (stack.retain((key, tag) => root.pages.some(p => p.id === key && p.qml === tag)))
             root.showCurrent();
+        // New pages (an app installed meanwhile) are warmed too.
+        if (warmer.started)
+            warmer.begin(1500);
     }
 
     // Coming back to the window re-reads the page: user.lua or the live session may have changed
@@ -145,6 +177,8 @@ Kirigami.ApplicationWindow {
         property int height: 0
         property alias maximized: root.maximized
         property string lastPage
+        /// `{pageId: times opened}`, as JSON.
+        property string visits
     }
 
     onWidthChanged: {
@@ -329,6 +363,7 @@ Kirigami.ApplicationWindow {
                 current: App.page
                 focus: true
                 onChosen: pageId => App.showPage(pageId, "")
+                onLeaning: pageId => warmer.prefetch(pageId)
             }
             Kirigami.Separator {
                 Layout.fillHeight: true
@@ -342,8 +377,13 @@ Kirigami.ApplicationWindow {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Pane
                 Accessible.name: "Page"
+                // Every page stays once made (they are few, and each is a few MB at most);
                 // `--screenshots` shows each page once, as it loads from scratch.
-                keep: App.screenshotDir === "" ? 8 : 1
+                // `--no-prewarm` measures the old way: 8 kept, no warming, no hold.
+                keep: App.screenshotDir !== "" ? 1 : root.prewarm ? 64 : 8
+                holdMs: root.prewarm ? 400 : 0
+                // A page warmed a moment ago has just read; no need to read it again.
+                freshMs: root.prewarm ? 4000 : 0
                 Component.onCompleted: {
                     // A page named on the command line or by ShowPage has set
                     // `App.pageRequested` by now, and wins over the remembered one.
@@ -351,6 +391,8 @@ Kirigami.ApplicationWindow {
                     root.welcomeAtStart = App.welcome;
                     if (!root.restorePage())
                         root.showCurrent();
+                    // After the first page has drawn and read, not in its way.
+                    warmer.begin(800);
                 }
             }
         }
@@ -360,8 +402,10 @@ Kirigami.ApplicationWindow {
         target: App
         function onPageChanged() {
             root.showCurrent();
-            if (App.screenshotDir === "")
+            if (App.screenshotDir === "" && !root.benchRun) {
                 windowState.lastPage = App.page;
+                windowState.visits = JSON.stringify(root.visits);
+            }
         }
         function onUqdUpChanged() {
             if (App.uqdUp)
@@ -376,6 +420,25 @@ Kirigami.ApplicationWindow {
             root.raise();
             root.requestActivate();
         }
+    }
+
+    // The pages not opened yet are made in the background once the window has settled, the
+    // ones opened most often first; the sidebar's pointer and keyboard bring a page forward.
+    PageWarmer {
+        id: warmer
+        cache: stack
+        pages: root.pages
+        enabled: root.prewarm
+        order: Object.keys(root.visits).sort((a, b) => root.visits[b] - root.visits[a])
+        make: root.makeIncubator
+    }
+    // `--bench-pages`: see BenchWalker.
+    BenchWalker {
+        pages: root.pages
+        stack: stack
+        main: root
+        warmer: warmer
+        running: root.benchRun
     }
 
     // `--screenshots <dir>` (and `--shot-tabs`): see ShotWalker.
