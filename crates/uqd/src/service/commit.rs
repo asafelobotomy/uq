@@ -306,7 +306,11 @@ impl Desktop {
         // Every section is rendered into the config just installed, so no rejection is pending.
         self.last_rejected = None;
         // The boot splash shows the theme and the uQ wallpaper (`crate::splash`).
-        crate::splash::sync(&theme.id, theme.variant.as_str(), &self.state.settings.wallpaper);
+        crate::splash::sync(
+            &theme.id,
+            theme.variant.as_str(),
+            &self.state.settings.wallpaper,
+        );
 
         match change {
             Change::Quiet => {}

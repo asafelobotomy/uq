@@ -108,8 +108,7 @@ async fn main() -> ExitCode {
     }
     if let Cmd::Greeter {
         cmd:
-            cmd
-            @ (greeter_cmd::GreeterCmd::SyncTheme { .. }
+            cmd @ (greeter_cmd::GreeterCmd::SyncTheme { .. }
             | greeter_cmd::GreeterCmd::SyncClock { .. }
             | greeter_cmd::GreeterCmd::SyncSplash { .. }),
     } = &cli.cmd

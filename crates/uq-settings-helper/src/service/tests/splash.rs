@@ -11,7 +11,10 @@ async fn boot_splash_writes_checked_names_once() {
         .unwrap();
     let path = f.path("etc/uq/boot-splash.conf");
     let body = fs::read_to_string(&path).unwrap();
-    assert!(body.ends_with("theme=forest\nvariant=dark\nstyle=contour\n"), "{body}");
+    assert!(
+        body.ends_with("theme=forest\nvariant=dark\nstyle=contour\n"),
+        "{body}"
+    );
     assert_eq!(f.checks(), [(":1.5".to_string(), Action::GreeterTheme)]);
 
     // The same values leave the file as it is, so the path unit doesn't redraw.
@@ -32,7 +35,10 @@ async fn boot_splash_writes_checked_names_once() {
         ("forest", "dark", "sunset"),
         ("../x", "dark", "orbit"),
     ] {
-        assert!(f.helper.sync_boot_splash(":1.5", t, v, s).await.is_err(), "{t} {v} {s}");
+        assert!(
+            f.helper.sync_boot_splash(":1.5", t, v, s).await.is_err(),
+            "{t} {v} {s}"
+        );
     }
     assert_eq!(f.checks().len(), n);
     assert!(fs::read_to_string(&path).unwrap().contains("style=contour"));

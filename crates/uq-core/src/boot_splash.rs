@@ -45,7 +45,9 @@ fn style_of_path(p: &Path) -> Option<&'static str> {
 /// Whether `s` is a name `uq-boot-splash` accepts: lowercase letters, digits and dashes.
 pub fn valid_name(s: &str) -> bool {
     (1..=48).contains(&s.len())
-        && s.bytes().next().is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        && s.bytes()
+            .next()
+            .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
         && s.bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
@@ -53,9 +55,17 @@ pub fn valid_name(s: &str) -> bool {
 /// The text of [`CONF`]. User themes aren't shipped to root, so they take Graphite in the same
 /// variant (as the wallpaper pack does).
 pub fn conf(theme_id: &str, variant: &str, style: &str) -> String {
-    let theme = if valid_name(theme_id) { theme_id } else { "graphite" };
+    let theme = if valid_name(theme_id) {
+        theme_id
+    } else {
+        "graphite"
+    };
     let variant = if variant == "light" { "light" } else { "dark" };
-    let style = if STYLES.contains(&style) { style } else { DEFAULT_STYLE };
+    let style = if STYLES.contains(&style) {
+        style
+    } else {
+        DEFAULT_STYLE
+    };
     format!(
         "# uQ's boot splash: written by uq-settings-helper when your theme or uQ wallpaper\n\
          # changes; uq-boot-splash draws from it.\ntheme={theme}\nvariant={variant}\nstyle={style}\n"
@@ -81,7 +91,10 @@ mod tests {
     fn a_uq_wallpaper_gives_its_style() {
         let w = with_image("*", "/usr/share/uq/wallpapers/uq/{theme}/contour.jpg");
         assert_eq!(style_of(&w), "contour");
-        let w = with_image("DP-1", "/usr/share/uq/wallpapers/uq/rosewood-dark/weave.jpg");
+        let w = with_image(
+            "DP-1",
+            "/usr/share/uq/wallpapers/uq/rosewood-dark/weave.jpg",
+        );
         assert_eq!(style_of(&w), "weave");
     }
 
@@ -104,9 +117,15 @@ mod tests {
     #[test]
     fn conf_names_only_safe_values() {
         let c = conf("rosewood", "dark", "contour");
-        assert!(c.ends_with("theme=rosewood\nvariant=dark\nstyle=contour\n"), "{c}");
+        assert!(
+            c.ends_with("theme=rosewood\nvariant=dark\nstyle=contour\n"),
+            "{c}"
+        );
         let c = conf("user:Mine", "light", "../x");
-        assert!(c.ends_with("theme=graphite\nvariant=light\nstyle=orbit\n"), "{c}");
+        assert!(
+            c.ends_with("theme=graphite\nvariant=light\nstyle=orbit\n"),
+            "{c}"
+        );
         assert!(!valid_name("") && !valid_name("-a") && !valid_name("A") && valid_name("a-1"));
     }
 }
