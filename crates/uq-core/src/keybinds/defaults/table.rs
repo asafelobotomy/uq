@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DEFAULTS: [Default; 83] = [
+pub(crate) static DEFAULTS: [Default; 84] = [
     Default {
         id: "uq.terminal",
         label: "Open a terminal",
@@ -188,6 +188,17 @@ pub(crate) static DEFAULTS: [Default; 83] = [
         group: Group::AppsAndDesktop,
         combo: Some("SUPER + B"),
         action: DefaultAction::Global("bar-focus"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.radial",
+        label: "Open uqRadial, the ring of shortcuts",
+        group: Group::AppsAndDesktop,
+        combo: Some("SUPER + grave"),
+        action: DefaultAction::Global("radial"),
         locked: false,
         repeating: false,
         release: false,

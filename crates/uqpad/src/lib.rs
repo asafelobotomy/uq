@@ -17,5 +17,6 @@ pub mod ipc;
 pub mod keymap;
 pub mod map;
 pub mod pad;
+pub mod radial;
 pub mod server;
 pub mod wl;

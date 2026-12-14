@@ -120,6 +120,10 @@ SettingsPage {
         }
     }
 
+    RadialTab {
+        page: page
+    }
+
     SettingsTab {
         title: "Games"
         iconName: "applications-games"

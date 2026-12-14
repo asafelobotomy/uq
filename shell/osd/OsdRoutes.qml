@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import "../brightness"
 import "../core"
+import "../input"
 import "../logic/quick.js" as Q
 
 // The volume, mic and brightness keys, routed from Hyprland global shortcuts (base.lua binds
@@ -52,6 +53,17 @@ Scope {
         const a = node ? node.audio : null;
         if (a)
             a.muted = !a.muted;
+    }
+
+    // uqRadial's items run these by name, as the keys do.
+    Connections {
+        target: InputBus
+        function onShortcut(name) {
+            if (name === "mute")
+                root.toggleMute(root.sink);
+            else if (name === "mic-mute")
+                root.toggleMute(root.source);
+        }
     }
 
     GlobalShortcut {

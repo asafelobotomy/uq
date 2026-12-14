@@ -138,7 +138,7 @@ mod tests {
             l[3],
             "hl.bind(\"SUPER + Return\", hl.dsp.exec_cmd(\"uqctl launch --terminal 2>/dev/null || systemd-run --user --scope --quiet --collect --slice=app.slice --unit=app-uq-terminal-$$ -- sh -c 'for t in kyko kitty foot alacritty ghostty konsole xterm; do command -v $t >/dev/null && exec $t; done'\"), { description = \"uq:uq.terminal\" })"
         );
-        assert_eq!(out.matches("hl.bind(").count(), 84);
+        assert_eq!(out.matches("hl.bind(").count(), 85);
         assert!(!out.contains("uq.profile.next"));
         assert!(out.ends_with('\n'));
     }
@@ -222,7 +222,7 @@ mod tests {
         assert!(out.contains("hl.bind(\"SUPER + K\", hl.dsp.global(\"uq:lookseedo\")"));
         assert!(!out.contains("\"SUPER + Space\""));
         assert!(!out.contains("uq:uq.close"));
-        assert_eq!(out.matches("hl.bind(").count(), 83);
+        assert_eq!(out.matches("hl.bind(").count(), 84);
     }
 
     #[test]
@@ -239,7 +239,7 @@ mod tests {
         assert!(out.contains(
             "hl.bind(\"SUPER + ALT + P\", hl.dsp.exec_cmd(\"uqctl profile next\"), { description = \"uq:uq.profile.next\" })"
         ));
-        assert_eq!(out.matches("hl.bind(").count(), 85);
+        assert_eq!(out.matches("hl.bind(").count(), 86);
     }
 
     #[test]
@@ -323,7 +323,7 @@ mod tests {
             let out = emit_binds(&kb);
             let l = lines(&out);
             let base = l.len() - 2;
-            assert_eq!(out.matches("hl.bind(").count(), 86, "{h:?}");
+            assert_eq!(out.matches("hl.bind(").count(), 87, "{h:?}");
             for (line, is_command) in [(l[base], true), (l[base + 1], false)] {
                 assert!(line.starts_with("hl.bind(\"SUPER + F"), "{line}");
                 let arg_at = line.find("hl.dsp.exec_cmd(").unwrap() + "hl.dsp.exec_cmd(".len();

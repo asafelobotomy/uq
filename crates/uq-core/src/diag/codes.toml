@@ -338,6 +338,13 @@ title = "A character couldn't be typed"
 means = "uqpad couldn't send the keymap for a character outside the US layout, so the on-screen keyboard skipped it."
 fix = "Try again. If it keeps happening, report it with `uqctl report`."
 
+[[code]]
+id = "PAD-005"
+severity = "warn"
+title = "A uqRadial item couldn't run"
+means = "An item picked on uqRadial, the ring of shortcuts, failed: an app that couldn't start, or a window item with no window to act on."
+fix = "Check the item in Settings › Controller › uqRadial, or with `uqctl pad radial list`. A pinned app that was uninstalled drops off the ring by itself."
+
 # ---- HELPER: the root helper behind Settings ----------------------------------------------------
 [[code]]
 id = "HELPER-001"

@@ -1,6 +1,7 @@
 //! `uqctl pad` and `uqctl osk`: talk to `uqpad` (game controllers) and the shell's on-screen
 //! keyboard.
 
+use crate::pad_radial::{self, RadialCmd};
 use clap::Subcommand;
 use std::process::{Command, ExitCode};
 use uqpad::clients::call;
@@ -26,6 +27,11 @@ pub enum PadCmd {
     },
     /// Make uqpad read its settings file again.
     Reload,
+    /// uqRadial, the ring of shortcuts the left stick's click opens: list it or change it.
+    Radial {
+        #[command(subcommand)]
+        cmd: RadialCmd,
+    },
 }
 
 #[derive(Subcommand)]
@@ -71,6 +77,8 @@ On the desktop
   R2 / L2             click / right click (hold R2 to drag)
   Right stick click   middle click
   Left stick          scroll
+  Left stick click    uqRadial, the ring of shortcuts: hold it, point a stick at one and
+                      let go; or tap it, aim with a stick, the d-pad or L1/R1, A runs, B closes
   Start               app menu
   Select (tap)        walk the bar: left and right step along it, A clicks, X opens its menu,
                       up and down turn the wheel on it, B leaves
@@ -239,6 +247,22 @@ fn run(cmd: PadCmd) -> Result<(), String> {
             apply(&mut cfg, &cmd)?;
             save(&cfg)?;
             // Not running is fine: it reads the file when it starts.
+            let _ = call(&socket_path(), &Request::Reload);
+        }
+        PadCmd::Radial {
+            cmd: RadialCmd::List { json },
+        } => {
+            let cfg = Config::load(&config_path());
+            if json {
+                println!("{}", pad_radial::listing(&cfg, &pad_radial::apps()));
+            } else {
+                print!("{}", pad_radial::describe(&cfg));
+            }
+        }
+        PadCmd::Radial { cmd } => {
+            let mut cfg = Config::load(&config_path());
+            pad_radial::apply(&mut cfg, &cmd)?;
+            save(&cfg)?;
             let _ = call(&socket_path(), &Request::Reload);
         }
     }

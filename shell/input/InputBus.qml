@@ -22,6 +22,15 @@ QtObject {
     // is under the pointer, which by keyboard alone is anywhere.
     signal giveBack(string address)
 
+    // uqRadial, the ring of shortcuts (SUPER+` or a controller's left-stick click): "toggle",
+    // "open" or "close".
+    signal radial(string how)
+    // Run one of the shell's own doors by the name of its `uq:<name>` global shortcut
+    // ("appmenu", "mute", "media-next"…): uqRadial's items. The route that owns the shortcut
+    // listens.
+    signal shortcut(string name)
+    property bool radialOpen: false
+
     // A window is being moved or resized with the arrow keys (the uq_arrange key mode), and
     // whether the arrows move it ("move") or resize it ("size").
     property bool arranging: false

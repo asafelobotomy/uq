@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
+import "../input"
 import "../logic/quick.js" as Q
 
 // The media keys, routed from Hyprland global shortcuts (base.lua and the Shortcuts page bind
@@ -20,6 +21,19 @@ Scope {
         const m = Q.mediaKeyMethod(p, key);
         if (m !== "")
             p[m]();
+    }
+
+    // uqRadial's items run these by name, as the keys do.
+    Connections {
+        target: InputBus
+        function onShortcut(name) {
+            if (name === "media-next")
+                root.press("next");
+            else if (name === "media-play-pause")
+                root.press("play-pause");
+            else if (name === "media-previous")
+                root.press("previous");
+        }
     }
 
     GlobalShortcut {

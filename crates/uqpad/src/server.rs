@@ -7,6 +7,7 @@ use crate::hypr::Compositor;
 use crate::ipc::{self, KeyState, Request};
 use crate::map::{Action, Mapper, Mouse};
 use crate::pad::PadEvent;
+use crate::radial;
 use crate::wl::Sink;
 use serde_json::{Value, json};
 
@@ -148,6 +149,8 @@ impl<S: Sink, C: Compositor> Core<S, C> {
         self.mapper.tuning = self.config.tuning(self.pad_confirms_east);
         self.sync_pause();
         self.outbox.push(self.status().to_string());
+        self.outbox
+            .push(radial::items_event(&self.config.radial).to_string());
     }
 
     /// Focus moved (or the same window is looked at again): `holds_pad` as in [`focus::is_game`].
@@ -226,6 +229,7 @@ impl<S: Sink, C: Compositor> Core<S, C> {
         self.mapper.set_osk(false);
         self.mapper.set_bar(false);
         self.mapper.set_panel(false);
+        self.mapper.set_radial(false);
     }
 
     /// Every pad is gone, or one of several went: let go of what was held.
@@ -269,7 +273,11 @@ impl<S: Sink, C: Compositor> Core<S, C> {
     /// One request from a connection; the reply line.
     pub fn request(&mut self, req: Request) -> Value {
         match req {
-            Request::Watch | Request::Status => {}
+            // A shell that starts watching gets the ring to draw.
+            Request::Watch => self
+                .outbox
+                .push(radial::items_event(&self.config.radial).to_string()),
+            Request::Status => {}
             Request::Key { key, mods, state } => {
                 let mods = ipc::mods_of(&mods);
                 if state != Some(KeyState::Up) {
@@ -300,6 +308,7 @@ impl<S: Sink, C: Compositor> Core<S, C> {
             }
             Request::Bar { active } => self.mapper.set_bar(active),
             Request::Panel { open } => self.mapper.set_panel(open),
+            Request::Radial { open } => self.mapper.set_radial(open),
             Request::Pause { paused } => {
                 self.choice = match (paused, self.game && self.config.pause_in_games) {
                     (true, _) => Some(true),

@@ -245,6 +245,7 @@ impl Action {
                 "switcher" => "Switches windows",
                 "switcher-back" => "Switches windows, backwards",
                 "window-menu" => "Opens the window's menu",
+                "radial" => "Opens uqRadial, the ring of shortcuts",
                 _ => "Turns the brightness down",
             }
             .into(),

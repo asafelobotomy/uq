@@ -763,6 +763,15 @@ app menu, popups and Settings. There is nothing to set up.
 - **Select**, tapped, walks the bar: the pointer jumps to the first thing on it, left and right
   step to the next, **A** clicks it, **X** opens its menu, up and down turn the wheel on it (volume),
   **B** leaves. With Select held, the left stick click opens notifications and the right one quick settings.
+- **uqRadial**, the ring of shortcuts: click the **left stick** and a ring of up to twelve shortcuts
+  and pinned apps opens in the middle of the screen. Hold the click, point either stick at one and
+  let go to run it; or tap the click, aim with a stick, the d-pad or **L1**/**R1**, and press **A**
+  (**B** closes). It starts with the app menu, look=see>do_, the on-screen keyboard, a screenshot,
+  notifications, quick settings, the power menu and the window switcher. Settings › Controller ›
+  uqRadial changes what is on it: two dozen built-in actions (media, mute, lock, close or float the
+  window…), any app, or a command of your own; `uqctl pad radial list|add|remove|move|reset` does
+  the same. SUPER+` opens it from the keyboard (arrows aim, Enter runs, number keys pick) and the
+  pointer aims and clicks on it too.
 - **Inside a popup** (an island's popup, a status dropdown, a tray menu, the Control Center, the
   notification centre, the power menu, a password prompt) the d-pad steps from one thing to the
   next and **A** clicks what the ring is on. On a slider, left and right change it. **B** closes.

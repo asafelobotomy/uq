@@ -61,6 +61,21 @@ pub enum ShellEvent {
     /// Select has been held on its own for a moment: show the card of what the buttons do, or
     /// hide it when Select comes up.
     Guide(bool),
+    /// uqRadial, the ring of shortcuts the left stick's click opens.
+    Radial(RadialDo),
+}
+
+/// What happens on uqRadial's ring.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RadialDo {
+    Open,
+    Close,
+    /// Run the item that is aimed at, and close.
+    Pick,
+    /// Aim at the item at this angle: degrees clockwise from the top.
+    Aim(u16),
+    /// Aim at the next item round (true) or the one before.
+    Step(bool),
 }
 
 #[derive(Debug, Clone, PartialEq)]

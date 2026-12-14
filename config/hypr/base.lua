@@ -509,6 +509,8 @@ hl.bind(mainMod .. " + ALT + B", hl.dsp.global("uq:edit-bar"))
 -- SUPER+CTRL+O: the on-screen keyboard. SUPER+B: walk the bar with the arrow keys (Esc leaves).
 hl.bind(mainMod .. " + CTRL + O", hl.dsp.global("uq:osk"))
 hl.bind(mainMod .. " + B",       hl.dsp.global("uq:bar-focus"))
+-- SUPER+`: uqRadial, the ring of shortcuts (a controller's left-stick click opens it too).
+hl.bind(mainMod .. " + grave",   hl.dsp.global("uq:radial"))
 -- Screenshots (uq-screenshot): Print does what Settings > Input > Print key says (an area by
 -- default, picked in the shell); Ctrl+Print the screen; Super+Print the focused window. Each is
 -- saved to ~/Pictures/Screenshots, copied, and shown in the shell's floating preview.

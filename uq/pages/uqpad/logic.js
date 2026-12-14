@@ -88,6 +88,7 @@ var BUTTONS = [
         ["R2 / L2", "Click / right click (hold R2 to drag)"],
         ["Left stick", "Scroll"],
         ["Start", "App menu"],
+        ["Left stick click", "uqRadial: hold, point a stick at a shortcut and let go; or tap, aim, press A"],
         ["Select", "Walk the bar: left and right step along it, A clicks, B leaves"],
         ["In a popup", "D-pad steps over what is in it, A clicks, B closes; left and right change a slider"]
     ]],
@@ -114,3 +115,35 @@ var BUTTONS = [
         ["Both stick clicks, held", "Pause or resume the controller"]
     ]]
 ];
+
+// uqRadial (`uqctl pad radial list --json`): the ring, the actions and apps not on it yet, and
+// whether there is room for another.
+function radialRing(listing) {
+    return listing && Array.isArray(listing.ring) ? listing.ring : [];
+}
+
+function radialFree(listing, key) {
+    var on = {};
+    radialRing(listing).forEach(function (it) { on[it.id] = true; });
+    var list = listing && Array.isArray(listing[key]) ? listing[key] : [];
+    return list.filter(function (it) { return !on[it.id]; });
+}
+
+function radialFull(listing) {
+    return !!listing && radialRing(listing).length >= (listing.max || 12);
+}
+
+// Where slot i sits, in words: the ring runs clockwise from the top.
+function radialWhere(i, count) {
+    if (count <= 0)
+        return "";
+    var names = ["top", "top right", "right", "bottom right", "bottom", "bottom left", "left", "top left"];
+    var a = (i * 360 / count) % 360;
+    return names[Math.round(a / 45) % 8];
+}
+
+// Whether a command can go on the ring (page.toml's pattern for cmd: items).
+function validCommand(text) {
+    var t = String(text).trim();
+    return t.length > 0 && t.length <= 508 && t.indexOf("\n") < 0;
+}

@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 const src = readFileSync(new URL("../../uq/pages/uqpad/logic.js", import.meta.url), "utf8")
     .replace(/^\.pragma library/m, "");
 const L = new Function(`${src}; return { problemOf, describe, pausedByHand, classes, validClass, number,
-    CONFIRM, CONFIRM_LABELS, confirmIndex, OSK_AUTO, OSK_AUTO_LABELS, oskAutoIndex, BUTTONS };`)();
+    CONFIRM, CONFIRM_LABELS, confirmIndex, OSK_AUTO, OSK_AUTO_LABELS, oskAutoIndex, BUTTONS, radialRing,
+    radialFree, radialFull, radialWhere, validCommand };`)();
 const toml = readFileSync(new URL("../../uq/pages/uqpad/page.toml", import.meta.url), "utf8");
 
 test("problemOf ignores success and cancel", () => {
@@ -81,4 +82,33 @@ test("the button reference has no empty rows", () => {
         for (const [buttons, what] of rows)
             assert.ok(buttons.length > 0 && what.length > 0);
     }
+});
+
+test("uqRadial: free choices leave out what is on the ring, places read as words", () => {
+    const listing = {
+        ring: [{ id: "appmenu" }, { id: "app:x.desktop" }],
+        actions: [{ id: "appmenu" }, { id: "mute" }],
+        apps: [{ id: "app:x.desktop" }, { id: "app:y.desktop" }],
+        max: 2
+    };
+    assert.deepEqual(L.radialFree(listing, "actions").map(a => a.id), ["mute"]);
+    assert.deepEqual(L.radialFree(listing, "apps").map(a => a.id), ["app:y.desktop"]);
+    assert.equal(L.radialFull(listing), true);
+    assert.equal(L.radialFull(null), false);
+    assert.deepEqual(L.radialRing(null), []);
+    assert.equal(L.radialWhere(0, 8), "top");
+    assert.equal(L.radialWhere(2, 8), "right");
+    assert.equal(L.radialWhere(1, 4), "right");
+    assert.equal(L.radialWhere(7, 8), "top left");
+});
+
+test("uqRadial items and commands match page.toml's pattern", () => {
+    const item = new RegExp(toml.match(/name = "item", pattern = "([^"]+)"/)[1].replace(/\\\\/g, "\\"));
+    for (const it of ["appmenu", "screenshot-screen", "app:org.kde.dolphin.desktop", "cmd:kyko --hold htop"])
+        assert.ok(item.test(it), it);
+    for (const it of ["-x", "app:", "app:../x", "cmd:", "Appmenu"])
+        assert.ok(!item.test(it), it);
+    assert.ok(L.validCommand(" kyko "));
+    assert.ok(!L.validCommand("  "));
+    assert.ok(!L.validCommand("a\nb"));
 });

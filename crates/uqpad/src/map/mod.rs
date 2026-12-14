@@ -7,14 +7,18 @@
 //! - walking the bar ([`table::bar`]);
 //! - the on-screen keyboard is up ([`table::osk`]), else the desktop ([`table::normal`]).
 //!
+//! uqRadial's ring ([`radial`]) comes before all but the pause: while it is open it has every
+//! button.
+//!
 //! Whatever a button started when it went down is what ends when it comes up, even if the
 //! situation changed in between (Enter opened a window; its release is still Enter's).
 
 pub mod action;
+pub mod radial;
 mod sticks;
 pub mod table;
 
-pub use action::{Action, Dir, Mouse, ShellEvent, mods};
+pub use action::{Action, Dir, Mouse, RadialDo, ShellEvent, mods};
 
 use crate::pad::layout::ALL_BUTTONS;
 use crate::pad::{Button, PadEvent, Stick};
@@ -73,6 +77,7 @@ pub struct Mapper {
     select_since: Option<u64>,
     /// The button guide is showing (Select held on its own).
     guide: bool,
+    radial: radial::RadialState,
 }
 
 impl Mapper {
@@ -123,6 +128,10 @@ impl Mapper {
         self.paused = paused;
         if paused {
             self.drop_held(out);
+            if self.radial.open {
+                self.set_radial(false);
+                out.push(Action::Shell(ShellEvent::Radial(RadialDo::Close)));
+            }
             if self.bar {
                 self.bar = false;
                 out.push(Action::Shell(ShellEvent::BarLeave));
@@ -169,6 +178,9 @@ impl Mapper {
             return;
         }
         let b = table::positional(raw, self.tuning.confirm_east);
+        if self.radial_press(raw, b, out) {
+            return;
+        }
         if raw == Button::Select {
             self.select_used = false;
             self.select_since = Some(now);
@@ -268,6 +280,7 @@ impl Mapper {
         if matches!(raw, Button::L3 | Button::R3) {
             self.chord_since = None;
         }
+        self.radial_lift(raw, out);
         let mut i = 0;
         while i < self.releases.len() {
             if self.releases[i].0 == raw {
@@ -303,7 +316,14 @@ impl Mapper {
 
     fn stick(&mut self, s: Stick, x: f32, y: f32, now: u64, out: &mut Vec<Action>) {
         let flick = self.sticks.set(s, x, y, self.tuning.deadzone);
-        if self.paused || s != Stick::Left {
+        if self.paused {
+            return;
+        }
+        if self.radial.open {
+            self.radial_stick(x, y, out);
+            return;
+        }
+        if s != Stick::Left {
             return;
         }
         match flick {
@@ -353,6 +373,9 @@ impl Mapper {
         {
             self.nav = Some((d, now + NAV_REPEAT_MS));
             out.push(self.nav_action(d));
+        }
+        if self.radial.open {
+            return;
         }
         let dt = dt_ms.min(50) as f32 / 1000.0;
         if let Some((dx, dy)) = self.sticks.pointer(dt, self.tuning.pointer_speed) {

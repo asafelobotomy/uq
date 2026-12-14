@@ -11,6 +11,7 @@ mod keys_cmd;
 mod launch_cmd;
 mod lockguard;
 mod pad_cmd;
+mod pad_radial;
 mod profile_cmd;
 mod render_themes;
 mod reset_cmd;

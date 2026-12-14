@@ -54,6 +54,7 @@ import "file:$root/shell/core"
 import "file:$root/shell/quick"
 import "file:$root/shell/launcher"
 import "file:$root/shell/osk"
+import "file:$root/shell/input"
 import "file:$root/shell/logic/osk.js" as K
 ShellRoot {
     id: shellRoot
@@ -64,6 +65,8 @@ ShellRoot {
     OskRoutes {}
     Osk {}
     PadToast {}
+    InputRoutes {}
+    Radial { id: radial }
     function fill() {
         BarLayout.values = { shell: { bar: {
             start: [{ id: "clock", size: "medium" }, { id: "sysmon", size: "small" }],
@@ -106,7 +109,7 @@ ShellRoot {
             var s = "osk=" + OskState.open + " key=" + key + " surf=" + Surfaces.open
                 + " popup=" + (BarLayout.activePopup ? "y" : "n") + " paused=" + PadLink.paused
                 + " link=" + PadLink.connected + " ring=" + (b ? shellRoot.ring(b.contentItem) : "-")
-                + " walk=" + shellRoot.walk();
+                + " walk=" + shellRoot.walk() + " radial=" + radial.open + " slot=" + radial.index;
             if (s !== shellRoot.was) {
                 shellRoot.was = s;
                 console.log("STATE", s);
@@ -182,7 +185,7 @@ pad_live_setup() {
 
     session=(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus"
         XDG_STATE_HOME="$tmp/state" XDG_CONFIG_HOME="$tmp/config" PATH="$tmp/bin:$PATH"
-        QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
+        QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8 QS_ICON_THEME="${QS_ICON_THEME:-breeze}")
     [ -n "$sig" ] && session+=(HYPRLAND_INSTANCE_SIGNATURE="$sig")
     # uqctl as the session sees it, for the script and for what Hyprland and the shell run.
     printf '#!/bin/sh\nexec %s "$@"\n' "$(printf '%q ' "${session[@]}" "$uqctl_bin")" >"$tmp/bin/uqctl"

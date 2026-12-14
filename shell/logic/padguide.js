@@ -16,6 +16,7 @@ var DESKTOP = [
     ["RB  /  LB", "Next  /  previous (Tab)"],
     ["Start", "App menu"],
     ["Home", "Switch windows"],
+    ["Left stick in", "uqRadial: hold, point, let go"],
     ["Tap Select", "Walk the bar"],
     ["Hold both sticks in", "Pause the controller"]
 ];

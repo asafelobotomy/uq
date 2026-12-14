@@ -7,6 +7,7 @@ import "../clip"
 import "../notif"
 import "../session"
 import "../osk"
+import "../input"
 
 // Everything that opens the launchers from outside the bar, routed to Surfaces: the Hyprland
 // global shortcuts (base.lua binds `uq:lookseedo`, `uq:emoji`, `uq:calc`, `uq:appmenu`, `uq:quick-settings` and
@@ -136,6 +137,26 @@ Scope {
                 NotifBackend.toggleCentre();
             else
                 Surfaces.ipc("toggle", name);
+        }
+    }
+
+    // uqRadial's items, by the names of the shortcuts above (InputBus.shortcut).
+    Connections {
+        target: InputBus
+        function onShortcut(name) {
+            if (Bridge.locked && name !== "lock")
+                return;
+            switch (name) {
+            case "lookseedo": Surfaces.ipc("toggle", "lookseedo"); break;
+            case "emoji": Surfaces.openWith("lookseedo", ":"); break;
+            case "calc": Surfaces.openWith("lookseedo", "="); break;
+            case "clip": ClipState.toggle(); break;
+            case "appmenu": Surfaces.ipc("toggle", "appmenu"); break;
+            case "quick-settings": Surfaces.ipc("toggle", "quicksettings"); break;
+            case "notif-centre": NotifBackend.toggleCentre(); break;
+            case "lock": Session.lock(); break;
+            case "power-menu": Surfaces.ipc("toggle", "powermenu"); break;
+            }
         }
     }
 

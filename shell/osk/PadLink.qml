@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import "../logic/radial.js" as R
 
 // The shell's line to uqpad (the controller daemon, which also types for the on-screen
 // keyboard). Pure QML so it loads under qmltestrunner; the socket lives in PadLinkIo.qml, which
@@ -15,6 +16,8 @@ QtObject {
     property string why: ""         // "" | "off" | "you" | "game"
     property string game: ""
     property var pads: []
+    // uqRadial's ring as uqpad last sent it ({ id, kind, arg, label, icon }), checked.
+    property var radialItems: []
     // A controller was used in the last two minutes (uqpad says so at most every 20 s, games
     // included): each bar's IdleInhibitor holds the screen awake meanwhile.
     property bool inUse: false
@@ -23,8 +26,9 @@ QtObject {
         onTriggered: root.inUse = false
     }
 
-    // An event from uqpad: `what` is "osk", "bar", "shell" or "guide", `verb` its "do", and `dir` a
-    // direction, "on" or "off" (the keyboard's Shift), a surface's name (shell), or "".
+    // An event from uqpad: `what` is "osk", "bar", "shell", "guide" or "radial", `verb` its "do",
+    // and `dir` a direction, "on" or "off" (the keyboard's Shift), a surface's name (shell), an
+    // angle or "next"/"prev" (radial), or "".
     signal event(string what, string verb, string dir)
     // Controller control was paused or resumed (not sent for the first state after connecting).
     signal pauseChanged()
@@ -80,7 +84,9 @@ QtObject {
         } else if (m.ev === "activity") {
             root.inUse = true;
             root.useTimer.restart();
-        } else if (m.ev === "osk" || m.ev === "bar" || m.ev === "shell" || m.ev === "guide") {
+        } else if (m.ev === "radial" && m["do"] === "items") {
+            root.radialItems = R.clean(m.items);
+        } else if (m.ev === "osk" || m.ev === "bar" || m.ev === "shell" || m.ev === "guide" || m.ev === "radial") {
             root.event(m.ev, String(m["do"] || ""), String(m.dir || ""));
         }
     }

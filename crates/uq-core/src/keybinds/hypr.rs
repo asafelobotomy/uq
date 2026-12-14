@@ -81,7 +81,7 @@ pub const MODIFIERS: [(&str, u8, &[&str]); 4] = [
 pub const REFUSED_MODIFIERS: [&str; 4] = ["CAPS", "MOD2", "MOD3", "MOD5"];
 
 /// The `GlobalShortcut` names the shell registers (`appid: "uq"`).
-pub const SHELL_NAMES: [&str; 21] = [
+pub const SHELL_NAMES: [&str; 22] = [
     "lookseedo",
     "emoji",
     "calc",
@@ -103,6 +103,7 @@ pub const SHELL_NAMES: [&str; 21] = [
     "switcher",
     "switcher-back",
     "window-menu",
+    "radial",
 ];
 
 /// The dispatchers uQ renders (`hl.dsp.<name>`), from `LuaBindingsDispatchers.cpp`.
