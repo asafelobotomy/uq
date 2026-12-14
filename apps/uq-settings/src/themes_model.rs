@@ -67,6 +67,10 @@ pub mod qobject {
         #[qinvokable]
         fn use_theme(self: Pin<&mut ThemesModel>, id: &QString);
 
+        /// Save the look in use as a new theme called `name`; `accent` is the accent shown now.
+        #[qinvokable]
+        fn save_look(self: Pin<&mut ThemesModel>, name: &QString, accent: &QString);
+
         /// `{dark: {tokens, problems}, light: {…}, ok, nameProblem, authorProblem}` for a draft.
         /// Synchronous, no request to uqd, never busy, never sets `error`.
         #[qinvokable]
@@ -206,6 +210,11 @@ impl ThemesModel {
 
     fn use_theme(self: Pin<&mut Self>, id: &QString) {
         model_core::start(self, Op::Use { id: id.to_string() });
+    }
+
+    fn save_look(self: Pin<&mut Self>, name: &QString, accent: &QString) {
+        let (name, accent) = (name.to_string(), accent.to_string());
+        model_core::start(self, Op::SaveLook { name, accent });
     }
 
     fn preview(&self, draft_json: &QString) -> QString {

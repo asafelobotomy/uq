@@ -51,6 +51,11 @@ fn request_parse_accepts_get_section_and_shell_ready() {
 #[test]
 fn pick_done_checks_arity() {
     assert!(Request::parse("PickDone", &[json!("t"), json!("click")]).is_ok());
+    assert!(Request::parse("SetWallpaperColors", &[json!(["#112233", "#445566"])]).is_ok());
+    assert!(Request::parse("SetWallpaperColors", &[json!([])]).is_ok());
+    assert!(Request::parse("SetWallpaperColors", &[json!("#112233")]).is_err());
+    assert!(Request::parse("SetWallpaperColors", &[json!([1, 2])]).is_err());
+    assert!(Request::parse("SetWallpaperColors", &[json!(vec!["#000000"; 65])]).is_err());
     assert!(Request::parse("PickDone", &[]).is_err());
     assert!(Request::parse("PickDone", &[json!("t")]).is_err());
     assert!(Request::parse("PickDone", &[json!("t"), json!(1)]).is_err());

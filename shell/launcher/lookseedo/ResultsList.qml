@@ -15,6 +15,7 @@ import "../../logic/quickui.js" as QuickUi
 import "../../logic/shellprefs.js" as ShellPrefs
 import "../../logic/failure.js" as F
 import "../../logic/lookhome.js" as H
+import "../../logic/panels.js" as Panels
 
 Flickable {
     id: flick
@@ -51,6 +52,14 @@ Flickable {
                 id: sec
                 required property var modelData
                 required property int index
+                // The panel this group gets beside (or instead of) its rows (panels.js).
+                readonly property string kind: Panels.kind(modelData.provider, root.searched)
+                readonly property bool firstOfKind: {
+                    for (var i = 0; i < sec.index; i++)
+                        if (Panels.kind(root.sections[i].provider, root.searched) === sec.kind)
+                            return false;
+                    return true;
+                }
                 width: results.width
                 spacing: 2
 
@@ -59,13 +68,40 @@ Flickable {
                     visible: text !== ""
                     leftPadding: Theme.gapIn
                     topPadding: sec.index > 0 ? Theme.gapIn : 0
-                    text: sec.modelData.top ? "Top hit" : sec.modelData.providerName
+                    text: sec.kind === "calc" ? "" : (sec.modelData.top ? "Top hit" : sec.modelData.providerName)
                     color: Theme.textMuted
                     font.pixelSize: Math.max(1, Theme.fontSize - 1)
                 }
 
+                // Maths: the calculator, in place of its row.
+                Loader {
+                    active: sec.kind === "calc"
+                    visible: active
+                    width: results.width
+                    sourceComponent: CalcPanel {
+                        root: flick.root
+                        keys: flick.root.calcKeys
+                        item: sec.modelData.items[0]
+                        selected: flick.root.selection.group === sec.index
+                    }
+                }
+                // A typed path: its steps, over the first group of path rows.
+                Loader {
+                    active: sec.kind === "path" && sec.firstOfKind
+                    visible: active
+                    width: results.width
+                    sourceComponent: PathCrumbs { root: flick.root; field: flick.root.searchField }
+                }
+                // Emoji: a grid of tiles, in place of rows.
+                Loader {
+                    active: sec.kind === "emoji"
+                    visible: active
+                    width: results.width
+                    sourceComponent: EmojiGrid { root: flick.root; section: sec.modelData; group: sec.index }
+                }
+
                 Repeater {
-                    model: sec.modelData.items
+                    model: sec.kind === "calc" || sec.kind === "emoji" ? [] : sec.modelData.items
                     delegate: UqPick {
                         id: row
                         required property var modelData
@@ -141,6 +177,13 @@ Flickable {
                             }
                         }
                     }
+                }
+                // A web address: open it, or copy it.
+                Loader {
+                    active: sec.kind === "web" && sec.firstOfKind
+                    visible: active
+                    width: results.width
+                    sourceComponent: WebActions { root: flick.root; item: sec.modelData.items[0]; group: sec.index }
                 }
             }
         }

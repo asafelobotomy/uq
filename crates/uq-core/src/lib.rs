@@ -18,6 +18,7 @@ pub mod dupe_apps;
 pub mod env;
 pub mod filemanager1;
 pub mod flatpak;
+pub mod fontconfig;
 pub mod fuzzy;
 pub mod gestures;
 pub mod history;

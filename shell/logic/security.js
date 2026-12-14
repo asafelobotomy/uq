@@ -92,6 +92,54 @@ function facts(s) {
     return rows;
 }
 
+// A line with its first letter in capitals: oysterAV writes its reasons and details in lower case.
+function sentence(t) {
+    var s = String(t === null || t === undefined ? "" : t);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// oysterAV's reasons that a row of the popup already shows: the scan, findings and signature ones
+// are the Last scan, Open findings and Virus signatures rows, and a check's warning is on its row.
+var SHOWN_BY_ROWS = [/^virus signatures are \d+ hours old$/, /^no virus signatures found$/,
+    /^\d+ unresolved findings? in the last scan$/, /^no scan has run yet$/, /^the last scan failed$/];
+
+// The reasons no row shows (scanner errors, anything a newer oysterAV adds), as sentences, at most
+// four. The popup lists these above its rows, so nothing is said twice.
+function extraReasons(s) {
+    var reasons = s && Array.isArray(s.reasons) ? s.reasons.slice(0, 8) : [];
+    var details = (s && Array.isArray(s.checks) ? s.checks.slice(0, 8) : []).map(function (c) {
+        return String(c && c.detail || "");
+    });
+    return reasons.map(function (r) { return String(r || "").slice(0, 200); }).filter(function (r) {
+        if (r === "" || details.indexOf(r) >= 0)
+            return false;
+        return !SHOWN_BY_ROWS.some(function (re) { return re.test(r); });
+    }).slice(0, 4).map(sentence);
+}
+
+// The longest label of the rows, so the labels share one column and the values line up.
+function longestLabel(rows) {
+    return (rows || []).reduce(function (a, r) {
+        return String(r.label).length > a.length ? String(r.label) : a;
+    }, "");
+}
+
+// `oyst-cli updates definitions --json`: {state "done" | "failed" | "old", message}. "old" is an
+// oysterAV without that command (before 0.25.0).
+function definitionsResult(code, out, err) {
+    var d = null;
+    try {
+        d = JSON.parse(String(out || ""));
+    } catch (e) {
+    }
+    if (/No such command/.test(String(err || "")))
+        return { state: "old", message: "Update oysterAV to 0.25 or later to do this from here." };
+    var msg = d && typeof d.message === "string" ? d.message.slice(0, 160) : "";
+    if (code === 0 && d && d.ok === true)
+        return { state: "done", message: sentence(msg) };
+    return { state: "failed", message: sentence(msg || "The update didn't finish. Open oysterAV for details.") };
+}
+
 var CHECK_NAMES = { firewall: "Firewall", boot_guard: "Boot images", protection: "Tamper protection" };
 
 // The system checks: [{label, value, state}]; unknown ones (not installed) say so quietly.
@@ -102,7 +150,7 @@ function checks(s) {
         var st = String(c && c.state);
         return {
             label: CHECK_NAMES[id] || "Check",
-            value: String(c && c.detail || "").slice(0, 120),
+            value: sentence(String(c && c.detail || "").slice(0, 120)),
             state: st === "ok" ? "ok" : (st === "warning" ? "warning" : "muted")
         };
     });

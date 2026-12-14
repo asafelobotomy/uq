@@ -8,6 +8,7 @@ import org.uq.settings
 import "../../components"
 
 SettingsTab {
+    id: tab
     // Passed in from AppearancePage.qml.
     property var am
     property var confirmDelete
@@ -140,6 +141,10 @@ SettingsTab {
         }
     }
 
+    AccentCard {
+        page: tab.page
+    }
+
     SettingsCard {
         title: "Light or dark"
         iconName: "weather-clear-night"
@@ -194,6 +199,10 @@ SettingsTab {
             highlight: App.highlight
             enabled: page.ready
             onApply: json => am.setSchedule(json)
+            Layout.fillWidth: true
+        }
+        DayNightRows {
+            page: tab.page
             Layout.fillWidth: true
         }
     }

@@ -31,6 +31,8 @@ pub(crate) fn tokenize(s: &str) -> Option<Vec<Tok>> {
         .collect();
     let mut out = Vec::new();
     let mut i = 0;
+    // Bare functions (`sqrt 16`) still waiting for their value.
+    let mut bare = 0usize;
     while i < chars.len() {
         let c = chars[i];
         match c {
@@ -104,19 +106,44 @@ pub(crate) fn tokenize(s: &str) -> Option<Vec<Tok>> {
                     "mod" => Tok::Bin('%'),
                     w => {
                         let idx = FUNCTIONS.iter().position(|f| *f == w)?;
-                        // Function calls need parentheses.
                         let mut j = i;
                         while chars.get(j).is_some_and(|c| c.is_whitespace()) {
                             j += 1;
                         }
+                        // `sqrt 16`, `sin 30°`: a function without brackets takes the one
+                        // value after it. round/floor/ceil are everyday words: they need ().
                         if chars.get(j) != Some(&'(') {
-                            return None;
+                            if !BARE_FUNCTIONS.contains(&w) {
+                                return None;
+                            }
+                            out.push(Tok::Func(idx));
+                            out.push(Tok::LParen);
+                            bare += 1;
+                            continue;
                         }
                         Tok::Func(idx)
                     }
                 });
             }
             _ => return None,
+        }
+        if bare > 0 {
+            match out.last() {
+                Some(Tok::Num(_) | Tok::Const(_)) => {
+                    let mut j = i;
+                    while chars.get(j).is_some_and(|c| c.is_whitespace()) {
+                        j += 1;
+                    }
+                    if chars.get(j) == Some(&'°') {
+                        out.push(Tok::Deg);
+                        i = j + 1;
+                    }
+                    out.extend(std::iter::repeat_n(Tok::RParen, bare));
+                    bare = 0;
+                }
+                Some(Tok::Bin('-' | '+') | Tok::LParen | Tok::Func(_)) => {}
+                _ => return None,
+            }
         }
     }
     Some(out)

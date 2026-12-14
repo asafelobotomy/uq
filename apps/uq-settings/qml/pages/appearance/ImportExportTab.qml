@@ -42,6 +42,60 @@ SettingsTab {
                 }
             }
         }
+        SettingRow {
+            settingId: "theme-save-look"
+            iconName: "document-save-as"
+            label: "Save my look as a theme"
+            help: "Makes a theme of your own from what you see now: the theme's colours with your accent, fonts, cursor, icons and corners, and the window gaps and effects. Share it or switch back to it any time."
+            highlight: App.highlight
+            enabled: page.idle
+            Layout.fillWidth: true
+            QQC2.Button {
+                objectName: "saveLookButton"
+                text: "Save…"
+                icon.name: "document-save-as"
+                Accessible.name: "Save my look as a theme"
+                onClicked: saveLook.open()
+            }
+        }
+    }
+
+    Kirigami.PromptDialog {
+        id: saveLook
+        objectName: "saveLookDialog"
+        title: "Save my look as a theme"
+        standardButtons: Kirigami.Dialog.Cancel
+        customFooterActions: [
+            Kirigami.Action {
+                text: "Save"
+                icon.name: "document-save"
+                enabled: lookName.text.trim() !== "" && page.idle
+                onTriggered: {
+                    tm.saveLook(lookName.text.trim(), (page.tokens.colors && page.tokens.colors.accent) || "");
+                    saveLook.close();
+                }
+            }
+        ]
+        onOpened: {
+            lookName.text = page.currentThemeName !== "" ? "My " + page.currentThemeName : "My look";
+            lookName.selectAll();
+            lookName.forceActiveFocus();
+        }
+        ColumnLayout {
+            UqLabel {
+                text: "Name"
+                Layout.fillWidth: true
+            }
+            QQC2.TextField {
+                id: lookName
+                objectName: "saveLookName"
+                maximumLength: 64
+                Accessible.name: "Name of the theme"
+                Layout.fillWidth: true
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+                onAccepted: if (text.trim() !== "") saveLook.customFooterActions[0].trigger()
+            }
+        }
     }
     SettingsCard {
         title: "Share themes"

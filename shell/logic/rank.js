@@ -178,6 +178,11 @@ function merge(apps, providerGroups, generation, order) {
         groups.push(live[j]);
 
     var topHit = null;
+    // Maths (the bridge only sends a calculator row for a sum) is what was meant: the
+    // calculator leads, even over an app's name.
+    for (var c = 0; c < groups.length && topHit === null; c++)
+        if (groups[c].provider === "calc" && groups[c].items.length > 0)
+            topHit = { provider: "calc", providerName: groups[c].providerName, item: groups[c].items[0] };
     // A clear web address or a typed path that exists (score 1) is what was meant: it leads, even
     // over an app's name.
     for (var w = 0; w < groups.length && topHit === null; w++)

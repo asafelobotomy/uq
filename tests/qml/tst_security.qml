@@ -101,4 +101,33 @@ TestCase {
         compare(S.alarmWord("missing"), "oysterAV missing");
         compare(S.alarmWord("off"), "Protection is off");
     }
+
+    function test_extra_reasons_skip_what_rows_show() {
+        var s = { reasons: ["virus signatures are 75 hours old", "the last scan had scanner errors",
+                            "virus signatures are 3 days old; an update was started",
+                            "2 unresolved findings in the last scan", "no scan has run yet"],
+                  checks: [{ id: "protection", state: "warning",
+                             detail: "virus signatures are 3 days old; an update was started" }] };
+        compare(S.extraReasons(s), ["The last scan had scanner errors"]);
+        compare(S.extraReasons(null), []);
+        compare(S.checks(s)[0].value, "Virus signatures are 3 days old; an update was started");
+    }
+
+    function test_longest_label() {
+        compare(S.longestLabel([{ label: "Firewall" }, { label: "Tamper protection" }]), "Tamper protection");
+        compare(S.longestLabel([]), "");
+    }
+
+    function test_definitions_result() {
+        var r = S.definitionsResult(0, '{"ok":true,"message":"definitions and signatures are up to date (4 of 4 sets)"}', "");
+        compare(r.state, "done");
+        compare(r.message, "Definitions and signatures are up to date (4 of 4 sets)");
+        r = S.definitionsResult(2, '{"ok":false,"message":"Some definitions did not update: yara"}', "");
+        compare(r.state, "failed");
+        compare(r.message, "Some definitions did not update: yara");
+        r = S.definitionsResult(2, "", "Error: No such command 'definitions'.");
+        compare(r.state, "old");
+        compare(S.definitionsResult(-1, "", "").state, "failed", "oyst-cli didn't start");
+        verify(S.definitionsResult(-1, "", "").message.length > 0);
+    }
 }

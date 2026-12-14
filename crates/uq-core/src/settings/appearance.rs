@@ -4,6 +4,11 @@ use super::{SettingError, invalid};
 use crate::qtstyle::QtStyle;
 use serde::{Deserialize, Serialize};
 
+mod accent;
+mod rendering;
+pub use accent::Accent;
+pub use rendering::{FontRendering, Hinting, Subpixel};
+
 const MAX_FONT_CHARS: usize = 100;
 
 /// Unknown keys are ignored on load (a newer uqd's state.toml still loads) and rejected by
@@ -31,6 +36,18 @@ pub struct Appearance {
     /// were changed elsewhere (qt6ct's or KDE's settings app), keeping a copy first. Off leaves
     /// every app's own settings alone.
     pub theme_apps: bool,
+    /// The accent colour: the theme's, the wallpaper's, or one picked.
+    pub accent: Accent,
+    /// The theme light means and the theme dark means, for the light/dark switch and the
+    /// schedule; `None` keeps the theme in use.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub day_theme: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub night_theme: Option<String>,
+    /// Smooth the edges of letters.
+    pub font_antialias: bool,
+    pub font_hinting: Hinting,
+    pub font_subpixel: Subpixel,
 }
 
 impl Default for Appearance {
@@ -44,6 +61,12 @@ impl Default for Appearance {
             icon_theme: None,
             qt_style: QtStyle::default(),
             theme_apps: true,
+            accent: Accent::Theme,
+            day_theme: None,
+            night_theme: None,
+            font_antialias: true,
+            font_hinting: Hinting::default(),
+            font_subpixel: Subpixel::default(),
         }
     }
 }
@@ -84,6 +107,22 @@ fn theme_name(key: &str, v: &Option<String>) -> Result<(), SettingError> {
     }
 }
 
+/// A theme id (`graphite`, `user-ocean`): lower-case letters, digits and `-`, 1 to 64.
+fn theme_id(key: &str, v: &Option<String>) -> Result<(), SettingError> {
+    let Some(s) = v else { return Ok(()) };
+    let ok = (1..=64).contains(&s.len())
+        && s.bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    if ok {
+        Ok(())
+    } else {
+        Err(invalid(
+            key,
+            "must be a theme id like graphite or user-ocean",
+        ))
+    }
+}
+
 pub(super) fn ranged(key: &str, v: Option<u8>, lo: u8, hi: u8) -> Result<(), SettingError> {
     match v {
         Some(n) if !(lo..=hi).contains(&n) => {
@@ -95,7 +134,7 @@ pub(super) fn ranged(key: &str, v: Option<u8>, lo: u8, hi: u8) -> Result<(), Set
 
 impl Appearance {
     /// Every key the API accepts.
-    pub const FIELDS: [&str; 8] = [
+    pub const FIELDS: [&str; 14] = [
         "ui_font",
         "mono_font",
         "font_size",
@@ -104,7 +143,29 @@ impl Appearance {
         "icon_theme",
         "qt_style",
         "theme_apps",
+        "accent",
+        "day_theme",
+        "night_theme",
+        "font_antialias",
+        "font_hinting",
+        "font_subpixel",
     ];
+
+    /// The theme that `variant` means, when one is picked for it.
+    pub fn paired_theme(&self, variant: crate::theme::Variant) -> Option<&str> {
+        match variant {
+            crate::theme::Variant::Light => self.day_theme.as_deref(),
+            crate::theme::Variant::Dark => self.night_theme.as_deref(),
+        }
+    }
+
+    pub fn font_rendering(&self) -> FontRendering {
+        FontRendering {
+            antialias: self.font_antialias,
+            hinting: self.font_hinting,
+            subpixel: self.font_subpixel,
+        }
+    }
 
     pub fn validate(&self) -> Result<(), SettingError> {
         font("appearance.ui_font", &self.ui_font)?;
@@ -112,130 +173,11 @@ impl Appearance {
         ranged("appearance.font_size", self.font_size, 6, 32)?;
         theme_name("appearance.cursor_theme", &self.cursor_theme)?;
         ranged("appearance.cursor_size", self.cursor_size, 16, 96)?;
-        theme_name("appearance.icon_theme", &self.icon_theme)
+        theme_name("appearance.icon_theme", &self.icon_theme)?;
+        theme_id("appearance.day_theme", &self.day_theme)?;
+        theme_id("appearance.night_theme", &self.night_theme)
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::super::Settings;
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn defaults_are_unset_and_uqs_qt_style() {
-        let a = Appearance::default();
-        assert_eq!(
-            (
-                a.ui_font,
-                a.mono_font,
-                a.font_size,
-                a.cursor_theme,
-                a.cursor_size,
-                a.icon_theme
-            ),
-            (None, None, None, None, None, None)
-        );
-        assert_eq!(a.qt_style, QtStyle::Uq);
-        assert!(a.theme_apps);
-        let a: Appearance = serde_json::from_value(json!({})).unwrap();
-        assert_eq!(a, Appearance::default());
-    }
-
-    #[test]
-    fn kvantum_settings_load_as_uqs_style() {
-        for old in [
-            json!({"kvantum": false}),
-            json!({"kvantum": true, "qt_style": "kvantum"}),
-        ] {
-            let a: Appearance = serde_json::from_value(old.clone()).unwrap();
-            assert_eq!(a, Appearance::default(), "{old}");
-        }
-        let mut s = Settings::default();
-        assert!(
-            s.set_section("appearance", json!({"kvantum": true}))
-                .is_err()
-        );
-    }
-
-    #[test]
-    fn qt_style_names_a_known_style() {
-        let mut s = Settings::default();
-        s.set_section("appearance", json!({"qt_style": "fusion"}))
-            .unwrap();
-        assert_eq!(s.appearance.qt_style, QtStyle::Fusion);
-        assert!(
-            s.set_section("appearance", json!({"qt_style": "breeze"}))
-                .is_err()
-        );
-        assert_eq!(s.appearance.qt_style, QtStyle::Fusion);
-    }
-
-    #[test]
-    fn rejects_bad_names() {
-        let mut s = Settings::default();
-        for bad in ["..", ".", "", "a/b", "caf\u{e9}", "x\ny", &"a".repeat(65)] {
-            assert!(
-                s.set_section("appearance", json!({"cursor_theme": bad}))
-                    .is_err(),
-                "{bad:?}"
-            );
-            assert!(
-                s.set_section("appearance", json!({"icon_theme": bad}))
-                    .is_err(),
-                "{bad:?}"
-            );
-        }
-        assert!(
-            s.set_section("appearance", json!({"ui_font": "Inter\nX"}))
-                .is_err()
-        );
-        assert!(s.set_section("appearance", json!({"ui_font": ""})).is_err());
-        assert!(
-            s.set_section("appearance", json!({"mono_font": "a".repeat(101)}))
-                .is_err()
-        );
-        assert!(s.set_section("appearance", json!({"bogus": 1})).is_err());
-        s.set_section(
-            "appearance",
-            json!({"cursor_theme": "Bibata-Modern_Ice+1.x", "ui_font": "Noto Sans CJK"}),
-        )
-        .unwrap();
-        assert_eq!(
-            s.appearance.cursor_theme.as_deref(),
-            Some("Bibata-Modern_Ice+1.x")
-        );
-    }
-
-    #[test]
-    fn font_and_cursor_ranges() {
-        let mut s = Settings::default();
-        for (key, bad) in [
-            ("font_size", 5),
-            ("font_size", 33),
-            ("cursor_size", 15),
-            ("cursor_size", 97),
-        ] {
-            assert!(
-                s.set_section("appearance", json!({ key: bad })).is_err(),
-                "{key} {bad}"
-            );
-        }
-        assert!(
-            s.set_section("appearance", json!({"font_size": 300}))
-                .is_err()
-        );
-        assert!(
-            s.set_section("appearance", json!({"font_size": -1}))
-                .is_err()
-        );
-        s.set_section("appearance", json!({"font_size": 6, "cursor_size": 96}))
-            .unwrap();
-        s.set_section("appearance", json!({"font_size": 32, "cursor_size": 16}))
-            .unwrap();
-        assert_eq!(
-            (s.appearance.font_size, s.appearance.cursor_size),
-            (Some(32), Some(16))
-        );
-    }
-}
+mod tests;

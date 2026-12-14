@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.104] - 2026-12-14
+
 The desktop now works the same from the keyboard alone and from a controller alone, with the things other desktops offer and uQ lacked.
 
 ### Added
@@ -24,6 +26,52 @@ The desktop now works the same from the keyboard alone and from a controller alo
 - **A controller used through Steam no longer acts twice.** uqpad skips the virtual pad Steam Input makes and reads the real one.
 - **Bar icons that only answer a tap can be reached** by the controller's walk and the keyboard's.
 
+## [0.3.103] - 2026-12-14
+
+Four appearance options from KDE: your own accent colour (or one taken from the wallpaper), a theme for day and one for night, saving your look as a theme, and how text is drawn.
+
+### Added
+
+- **Pick your own accent colour, or take it from the wallpaper.** Settings › Appearance › Theme has an Accent colour card: the theme's own, From wallpaper, or a colour you pick. uQ nudges a picked or wallpaper colour until it is easy to see against the theme's background, and From wallpaper follows the wallpaper as it changes (a grey wallpaper keeps the theme's own accent).
+
+- **Use one theme by day and another by night.** Under the light and dark schedule, choose a Day theme and a Night theme. When the schedule or the light and dark switch flips, uQ moves to that theme as well as to its light or dark look. Leave them on "The theme in use" to keep today's behaviour.
+
+- **Save my look as a theme.** Appearance › Import and export saves the theme in use with your rounding, font changes and accent colour baked in, as a new theme under your own name, so you can come back to it or share it.
+
+- **Choose how text is drawn.** Appearance › Fonts has Text drawing: smooth edges on or off, how strongly letters snap to pixels (none, slight, medium, full) and colour stripes (sub-pixel) for your screen. uQ writes it for fontconfig, GNOME and KDE apps alike; open apps change when they restart.
+
+## [0.3.102] - 2026-12-14
+
+The Security island's dropdown is tidied, and it can update oysterAV's definitions and signatures itself.
+
+### Added
+
+- **Update definitions & signatures, from the Security island.** The dropdown's first action fetches every set oysterAV uses (ClamAV and its extra feeds, YARA rules, maldet's signatures) without opening oysterAV or Settings, and without a password. It keeps going if you close the dropdown, says Updating…, Done or Not updated with oysterAV's own words, and sends a notification if something fails. Needs oysterAV 0.25.0 or later; an older one says so.
+
+### Changed
+
+- **The Security island's dropdown reads like the other islands'.** Every line used to be centred on its own, so labels and values zig-zagged and long values wrapped in the middle. It is now left-aligned, with the labels in one column and the values lined up beside them, the system checks a step below the status rows, and a warning that has its own row is no longer said a second time above it.
+
+## [0.3.101] - 2026-12-14
+
+look=see>do_ opens a calculator when you type maths, and emoji, paths and web addresses get panels of their own.
+
+### Added
+
+- **look=see>do_ opens a calculator when you type maths.** Any sum, with or without `=`, becomes a panel with the sum, its answer and a scientific block and number pad. Click a key to type it; keys you type on the keyboard light up on the pad. A sum still being typed keeps the panel (`12 *` shows 12, open brackets are closed for you), `=` on the pad carries on from the answer, and C starts again at 0.
+- **Maths in words and in the usual signs.** `what is 15 percent of 240`, `5 squared`, `square root of 81`, `12 divided by 4 times 3`, `2x3`, `1920 x 1080`, `√9`, `2²`, a trailing `=`, and functions without brackets (`sqrt 16`, `sin 30°`). Words the calculator doesn't know (`7-zip`, `c++`) stay searches, and so does a bare number.
+- **Each kind of result brings its own panel.** Emoji from a `:` search show as a grid you move through with the arrow keys, with the chosen one's name underneath. A typed path shows as steps you can click to go back up. A web address gets Open in browser and Copy address buttons. The pill's icon shows what look=see>do_ is doing: calculator, terminal, emoji, folder, browser or search.
+
+### Changed
+
+- **Settings pages open at once.** Settings used to build each page the moment you clicked it, which held the window up for a tenth to almost half a second on the bigger pages, and it kept only the last eight pages, so going round the sidebar built most of them again. It now builds the pages you haven't opened yet in the background a moment after the window opens, a little at a time so the window never stutters, the pages you open most first, and keeps every page once built. Resting the pointer on a page in the sidebar, or moving to it with the arrow keys, gets that page ready first.
+- **No more pages filling in in front of you.** A page that is still waiting for its first answers (an app's page asking its app, a page reading from the system) is no longer shown with empty rows that fill in a moment later: the page you were on stays until the new one has its answers, for at most 0.4 s, and then the new page fades in, whole. A page that was built and read in the background is shown at once and not read again if it read in the last few seconds.
+
+### Fixed
+
+- **The picker's last row said "Remove from the pinned root.squares".** It says "Remove from the pinned squares" again.
+- **look=see>do_'s hint line said "Tab next group" while Tab was completing a path.** It now says what Tab, Enter and Shift+Enter do for the result chosen.
+
 ## [0.3.100] - 2026-12-14
 
 uQ's own boot splash, and no more Hyprland teardrop.
@@ -31,11 +79,6 @@ uQ's own boot splash, and no more Hyprland teardrop.
 ### Added
 
 - **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
-
-### Changed
-
-- **Settings pages open at once.** Settings used to build each page the moment you clicked it, which held the window up for a tenth to almost half a second on the bigger pages, and it kept only the last eight pages, so going round the sidebar built most of them again. It now builds the pages you haven't opened yet in the background a moment after the window opens, a little at a time so the window never stutters, the pages you open most first, and keeps every page once built. Resting the pointer on a page in the sidebar, or moving to it with the arrow keys, gets that page ready first.
-- **No more pages filling in in front of you.** A page that is still waiting for its first answers (an app's page asking its app, a page reading from the system) is no longer shown with empty rows that fill in a moment later: the page you were on stays until the new one has its answers, for at most 0.4 s, and then the new page fades in, whole. A page that was built and read in the background is shown at once and not read again if it read in the last few seconds.
 
 ### Fixed
 

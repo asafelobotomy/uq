@@ -49,6 +49,8 @@ ShellRoot {
         model: Quickshell.screens
         delegate: Wallpaper {}
     }
+    // "From wallpaper" accents: the main screen's wallpaper colours, sent to uqd.
+    AccentSampler {}
 
     // The clipboard history (uqlip), on SUPER+SHIFT+V.
     ClipPopup {}

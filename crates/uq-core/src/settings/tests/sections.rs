@@ -17,7 +17,9 @@ fn section_round_trip() {
     let a = s.section("appearance").unwrap();
     assert_eq!(
         a,
-        json!({"cursor_theme": "Adwaita", "qt_style": "fusion", "theme_apps": true})
+        json!({"cursor_theme": "Adwaita", "qt_style": "fusion", "theme_apps": true,
+            "accent": "theme", "font_antialias": true, "font_hinting": "slight",
+            "font_subpixel": "none"})
     );
     let w = s.section("wallpaper").unwrap();
     let mut t = Settings::default();
