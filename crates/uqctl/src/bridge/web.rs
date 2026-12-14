@@ -145,6 +145,7 @@ pub fn item(query: &str, a: &Address) -> ProviderItem {
         },
         score: if a.strong { 1.0 } else { 0.45 },
         actions: Vec::new(),
+        pending: false,
     }
 }
 

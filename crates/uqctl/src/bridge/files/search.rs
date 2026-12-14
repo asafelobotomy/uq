@@ -98,6 +98,7 @@ pub fn row(kind: Kind, path: &str, score: f64) -> ProviderItem {
         icon: kind.icon().into(),
         score,
         actions: Vec::new(),
+        pending: false,
     }
 }
 

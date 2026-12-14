@@ -16,6 +16,11 @@ import "../logic/security.js" as Sec
 // and protection isn't on, it is "off" (security.js alarm). Each is logged once (SEC-001, SEC-002,
 // for Settings, Problems) and sends one critical notification.
 //
+// "Update definitions & signatures" (the popup's row) runs `oyst-cli updates definitions --json`
+// here, so it carries on when the popup closes: `definitions` is "", "running", "done", "failed"
+// or "old" (an oysterAV without the command), with oysterAV's own words in `definitionsMessage`.
+// A failure also sends a notification; either way the summary is read again when it ends.
+//
 // Notifications (`notify-send`): one when the state gets worse than the last one sent, and one
 // when first-time setup is needed. If the notification server isn't up yet (it takes its name a
 // few seconds after the shell starts) it tries again, every 10 s, up to 6 times.
@@ -183,6 +188,61 @@ Singleton {
                 root.missingAt = Date.now();
             }
             didStart = false;
+        }
+    }
+
+    property string definitions: ""
+    property string definitionsMessage: ""
+    function updateDefinitions() {
+        if (defsRun.running)
+            return;
+        definitions = "running";
+        definitionsMessage = "";
+        defsRun.running = true;
+    }
+    // Done once it has exited and both its outputs have ended, whichever comes last.
+    property Process defsRun: Process {
+        id: defsRun
+        property int code: -1
+        property int ends: 0
+        command: ["oyst-cli", "updates", "definitions", "--json"]
+        stdout: StdioCollector {
+            id: defsOut
+            onStreamFinished: defsRun.ended()
+        }
+        stderr: StdioCollector {
+            id: defsErr
+            onStreamFinished: defsRun.ended()
+        }
+        onExited: function (code) {
+            defsRun.code = code;
+            defsRun.ended();
+        }
+        // Never started (no oyst-cli): no stream ends and it never exits, so it ends here.
+        property bool didStart: false
+        onStarted: didStart = true
+        onRunningChanged: {
+            if (running)
+                return;
+            if (!didStart)
+                finish();
+            didStart = false;
+        }
+        function ended() {
+            ends += 1;
+            if (ends === 3)
+                finish();
+        }
+        function finish() {
+            var r = Sec.definitionsResult(code, defsOut.text, defsErr.text);
+            root.definitions = r.state;
+            root.definitionsMessage = r.message;
+            code = -1;
+            ends = 0;
+            if (r.state !== "done")
+                Quickshell.execDetached(["notify-send", "--app-name=oysterAV", "--icon=security-low",
+                    "Security: definitions not updated", r.message.replace(/[^A-Za-z0-9 ,.'()\/:-]/g, " ")]);
+            root.refresh();
         }
     }
 

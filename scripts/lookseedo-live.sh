@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # look=see>do_ on a real (headless) Hyprland with the real shell, driven by a virtual keyboard and
 # pointer (tests/live/tools/uqinput): Recents and the five pinned squares, what hides when typing
-# starts, filling a square, a typed path (Tab fills it in; Enter opens the folder in the file manager
-# or the file in its default app), and the terminal that drops from the pill for a `>` command and stays
+# starts, filling a square, the calculator panel (a key clicked on the pad, Enter copies), a typed
+# path (Tab fills it in; Enter opens the folder in the file manager or the file in its default
+# app), and the terminal that drops from the pill for a `>` command and stays
 # docked under it: a click on it keeps look=see>do_, the next command is a new tab, closing tucks
 # it away and opening brings it back.
 #
@@ -167,6 +168,23 @@ wait_layers 0 || check "Shift+Enter on a file did not close look=see>do_"
 grep -qx "dolphin --select $tmp/home/Documents/cv-final.odt" "$tmp/opened.log" 2>/dev/null \
     || check "Shift+Enter did not show the file in its folder ($(cat "$tmp/opened.log" 2>/dev/null))"
 echo "opened: $(tr '\n' ';' <"$tmp/opened.log" 2>/dev/null)"
+
+# --- 3d. maths: the calculator panel; a key clicked on the pad types it, Enter copies -----------
+ipc open >/dev/null; wait_layers 1 || fail "look=see>do_ did not reopen for the calculator"
+sleep 1
+send "type what is 6 times" "sleep 900"; drain; still 5g-calc-pending
+send "type  7" "sleep 900"; drain; still 5h-calc
+# The pad's = (bottom right, under the 640-wide pill) puts the answer in the field: =42.
+send "move $((lx + 584)) $((ly + 282))" "sleep 300" "button 272 down" "sleep 80" "button 272 up" "sleep 900"; drain
+still 5i-calc-equals
+send "key Return" "sleep 900"; drain
+if command -v wl-paste >/dev/null 2>&1; then
+    got=$(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" timeout 3 wl-paste --no-newline 2>/dev/null)
+    [ "$got" = 42 ] || check "Enter on the calculator did not copy 42 (clipboard: $got)"
+fi
+[ "$(layers)" = 1 ] || check "copying the answer closed look=see>do_"
+send "key Escape" "sleep 600"; drain
+wait_layers 0 || check "Escape did not close look=see>do_ after the calculator"
 
 # --- 4. a > command drops the terminal; Enter docks it under the pill --------------------------
 ipc open >/dev/null; wait_layers 1 || fail "look=see>do_ did not reopen"

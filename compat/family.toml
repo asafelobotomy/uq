@@ -131,7 +131,7 @@ needs = { uq-api = 2 }
 
 [package.scdr]
 repo = "asafelobotomy/scdr"
-aur = ["scdr", "scx-devbox"]
+aur = ["scdr", "scx-uq"]
 pkgbuild = ["packaging/aur/scdr/PKGBUILD"]
 needs = { uq-api = 3, uq-diag = 1 }
 

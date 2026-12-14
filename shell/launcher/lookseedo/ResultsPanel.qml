@@ -15,6 +15,7 @@ import "../../logic/quickui.js" as QuickUi
 import "../../logic/shellprefs.js" as ShellPrefs
 import "../../logic/failure.js" as F
 import "../../logic/lookhome.js" as H
+import "../../logic/panels.js" as Panels
 import ".."
 
 Rectangle {
@@ -127,9 +128,10 @@ Rectangle {
             visible: root.termState !== "sent" && !root.dockStrip
             text: root.pinSlot >= 0 ? "Enter pins the app   Esc goes back"
                 : (root.runMode ? "Enter runs it in " + root.termName + "   Shift+Enter runs it in the background"
-                : (root.fileRow ? "Enter opens it   Shift+Enter shows it in its folder"
-                : (root.homeShown ? "Alt+1 to 5 open a pinned app   = maths   > terminal   : emoji"
-                : "= maths   > terminal   : emoji   Tab next group")))
+                : (Panels.hint(root.chosenKind, root.selectedSection() ? root.selectedSection().items[root.selection.index] : null)
+                   || (root.fileRow ? "Enter opens it   Shift+Enter shows it in its folder"
+                : (root.homeShown ? "Alt+1 to 5 open a pinned app   2+2 or = maths   > terminal   : emoji"
+                : "2+2 or = maths   > terminal   : emoji   Tab next group"))))
             color: Theme.textMuted
             font.pixelSize: Math.max(1, Theme.fontSize - 1)
         }

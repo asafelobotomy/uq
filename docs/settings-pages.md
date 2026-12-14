@@ -297,11 +297,31 @@ grouped, before the person confirms. If the preview fails, nothing runs and the 
 - Give each app's destructive command a `--dry-run --json` that prints this document, so the
   window and the command line say the same thing.
 
-### Going back to a page: `refresh()` and `keepAlive`
+### Pages are made before they are opened; going back: `refresh()` and `keepAlive`
 
-Settings keeps the pages shown most recently (eight, the one on show included) alive while
-another page is shown, so going back to one shows what it last read at once instead of an empty
-page that reads from scratch. Two optional members on the page's root item go with this:
+Settings keeps every page alive once it is made, while another page is shown, so going back to
+one shows what it last read at once instead of an empty page that reads from scratch. And since
+uQ 0.3.100 it makes the pages nobody has opened yet in the background, a few seconds after the
+window opens: one page at a time, the ones opened most often first, each waiting for the one
+before it to finish reading (so at most one app command runs at a time). Resting the pointer on
+a page in the sidebar, or moving to it with the keyboard, makes it next. So your page is usually
+built and has read before it is first shown. Write it so that this is harmless:
+
+- Your page's first reads run when it is made, which may be before anyone opens it. Keep reads
+  that start with the page cheap and read-only (they already must be: `requires`, `run` on
+  load). Never start something with side effects, ask a question or open a window from
+  `Component.onCompleted`.
+- A page made in the background is made with an asynchronous incubator. A property-change
+  handler on an object in the page can run before that object's own functions exist: guard such
+  a handler with `if (typeof fn === "function")`, and do the first layout in
+  `Component.onCompleted`.
+- A page that is still waiting for its first answers (a `run`, `stream` or D-Bus request in
+  flight) when it is opened isn't shown half-read: the page before it stays on screen until
+  your answers are in, for at most 0.4 s, and then your page fades in. Read the values the page
+  needs to look right in your first requests; a slow read beyond that shows your own loading
+  state as before.
+
+Two optional members on the page's root item go with this:
 
 ```qml
 Item {
@@ -311,8 +331,8 @@ Item {
 }
 ```
 
-- `refresh()` is called each time Settings shows the page again: back from another page, or
-  when the window comes back to the front. Run your reads again there and replace what is shown
+- `refresh()` is called each time Settings shows the page again (unless the page was made or
+  read in the last 4 s): back from another page, or when the window comes back to the front. Run your reads again there and replace what is shown
   when the answers come, without clearing it first, so the page shows the last values while it
   reads (stale while it revalidates). Pages before this had no `refresh()` and read only when
   they were made; they still work, and show what they read the first time.
@@ -320,7 +340,9 @@ Item {
   `watch` (below): watches keep running while the page is kept hidden, so the page is already
   up to date when it is shown.
 - `keepAlive: false` closes the page as soon as another is shown, as before: for a page that
-  must not keep running while nobody sees it. A page that failed to load is never kept.
+  must not keep running while nobody sees it. Settings can't see this before the page is made,
+  so a page made in the background with `keepAlive: false` is made, then closed again at once;
+  its reads still ran. A page that failed to load is never kept.
 - A page whose app is uninstalled, or whose `page.toml` changes, is closed and loaded afresh.
 
 ### Following changes: `watch` and `ctx.command.watch(id, callback)`

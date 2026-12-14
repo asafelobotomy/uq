@@ -46,6 +46,12 @@ pub mod qobject {
         /// `--shot-tabs` with `--screenshots`: every tab of every page, scrolled down a screen
         /// at a time, not only each page's first view.
         #[qproperty(bool, screenshot_tabs)]
+        /// `--bench-pages`: QML opens every page twice and prints how long each took.
+        #[qproperty(bool, bench)]
+        /// `--bench-shots DIR`: the bench also saves each page, as shown, to DIR.
+        #[qproperty(QString, bench_shots)]
+        /// `--no-prewarm`: pages open as before they were warmed (to measure against).
+        #[qproperty(bool, plain_pages)]
         /// Welcome (Phase 5 spec §5.1) is on show in place of the pages: `--welcome`,
         /// `ShowPage("welcome", "")` or Settings → About → Show Welcome.
         #[qproperty(bool, welcome)]
@@ -106,6 +112,9 @@ pub struct AppRust {
     screenshot_dir: QString,
     screenshot_size: QString,
     screenshot_tabs: bool,
+    bench: bool,
+    bench_shots: QString,
+    plain_pages: bool,
     theme_json: QString,
     welcome: bool,
     welcome_full: bool,
@@ -129,6 +138,9 @@ impl Default for AppRust {
             screenshot_dir: QString::default(),
             screenshot_size: QString::default(),
             screenshot_tabs: false,
+            bench: false,
+            bench_shots: QString::default(),
+            plain_pages: false,
             theme_json: QString::from(&startup_tokens()),
             welcome: false,
             welcome_full: false,
@@ -211,6 +223,13 @@ pub enum Event {
     ScreenshotSize(String),
     /// `--shot-tabs`.
     ScreenshotTabs,
+    /// `--bench-pages`, whether `--no-prewarm` was given and `--bench-shots` ("" for none).
+    Bench {
+        plain: bool,
+        shots: String,
+    },
+    /// `--no-prewarm` without the bench.
+    PlainPages,
     /// The plugin pages to show changed (one was installed or removed, or the bus name it
     /// waits for came or went).
     Plugins(Vec<plugins::PluginPage>),
@@ -293,6 +312,12 @@ impl App {
             Event::ScreenshotDir(dir) => self.set_screenshot_dir(QString::from(&dir)),
             Event::ScreenshotSize(s) => self.set_screenshot_size(QString::from(&s)),
             Event::ScreenshotTabs => self.set_screenshot_tabs(true),
+            Event::Bench { plain, shots } => {
+                self.as_mut().set_plain_pages(plain);
+                self.as_mut().set_bench_shots(QString::from(&shots));
+                self.set_bench(true);
+            }
+            Event::PlainPages => self.set_plain_pages(true),
             Event::Plugins(pages) => self.set_plugins(&pages),
             Event::ThemeChanged => {
                 let tokens = read_tokens();

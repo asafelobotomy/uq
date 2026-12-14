@@ -141,12 +141,12 @@ fn limits() {
 #[test]
 fn errors() {
     assert_eq!(ev("1/0"), None);
-    assert_eq!(ev("2+"), None);
     assert_eq!(ev("foo(1)"), None);
     assert_eq!(ev("()"), None);
     assert_eq!(ev("sqrt(-1)"), None);
     assert_eq!(ev("asin(2)"), None);
-    assert_eq!(ev("sqrt 4"), None);
+    assert_eq!(ev("round 4.5"), None);
+    assert_eq!(ev("2+3)"), None);
     assert_eq!(ev("2 ^ * 3"), None);
 }
 

@@ -150,6 +150,7 @@ fn row(path: &Path, is_dir: bool, score: f64, t: &Typed, manager: &str) -> Optio
         icon: kind.icon().into(),
         score,
         actions: Vec::new(),
+        pending: false,
     })
 }
 
