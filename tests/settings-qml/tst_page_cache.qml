@@ -33,6 +33,25 @@ TestCase {
         }
     }
 
+    // A page that reads like a page model: busy until `done()`.
+    Component {
+        id: readingComp
+        Item {
+            property int refreshes: 0
+            function refresh() {
+                refreshes += 1;
+            }
+            QtObject {
+                id: model
+                property string stateJson: ""
+                property bool busy: true
+            }
+            function done() {
+                model.busy = false;
+            }
+        }
+    }
+
     Component {
         id: closedComp
         Item {
@@ -145,5 +164,94 @@ TestCase {
         compare(cache.show("b", "b.qml", parent => null), null);
         compare(cache.currentItem, a);
         verify(a.visible);
+    }
+
+    function test_adopted_page_is_kept_hidden_and_shown_without_a_second_make() {
+        const cache = createTemporaryObject(cacheComp, tc);
+        const a = cache.show("a", "a.qml", maker("a"));
+        const w = pageComp.createObject(cache, { name: "w" });
+        verify(cache.adopt("w", "w.qml", w));
+        verify(!w.visible, "kept hidden");
+        compare(cache.keys, ["w", "a"], "goes in as the page shown longest ago");
+        verify(cache.has("w", "w.qml"));
+        verify(!cache.has("w", "other.qml"));
+        compare(cache.show("w", "w.qml", maker("w")), w);
+        compare(tc.made, 1, "the adopted page was used");
+        verify(w.visible && !a.visible);
+        const again = pageComp.createObject(cache, { name: "w2" });
+        verify(!cache.adopt("w", "w.qml", again), "a second copy is refused");
+    }
+
+    function test_adopt_refuses_pages_that_must_not_stay_alive() {
+        const cache = createTemporaryObject(cacheComp, tc);
+        verify(!cache.adopt("net", "net.qml", closedComp.createObject(cache)));
+        compare(cache.keys, []);
+    }
+
+    function test_fresh_page_is_not_read_again() {
+        const cache = createTemporaryObject(cacheComp, tc, { freshMs: 60000 });
+        const a = cache.show("a", "a.qml", maker("a"));
+        cache.show("b", "b.qml", maker("b"));
+        cache.show("a", "a.qml", maker("a"));
+        compare(a.refreshes, 0, "read a moment ago");
+    }
+
+    function test_page_still_reading_waits_behind_the_one_on_show() {
+        const cache = createTemporaryObject(cacheComp, tc, { holdMs: 5000 });
+        const a = cache.show("a", "a.qml", maker("a"));
+        const r = cache.show("r", "r.qml", parent => readingComp.createObject(parent));
+        compare(cache.currentItem, r);
+        verify(cache.loading(r));
+        compare(r.opacity, 0, "not shown half-read");
+        verify(a.visible, "the page before stays on screen");
+        r.done();
+        tryVerify(() => !a.visible, 1000, "hidden once the new page has read");
+        tryCompare(r, "opacity", 1, 1000);
+    }
+
+    function test_page_reading_too_long_is_shown_after_holdMs() {
+        const cache = createTemporaryObject(cacheComp, tc, { holdMs: 100 });
+        const a = cache.show("a", "a.qml", maker("a"));
+        const r = cache.show("r", "r.qml", parent => readingComp.createObject(parent));
+        tryCompare(r, "opacity", 1, 1000);
+        verify(!a.visible);
+        verify(cache.loading(r), "still reading, shown with its own states");
+    }
+
+    function test_kept_page_is_shown_at_once_even_while_it_reads_again() {
+        const cache = createTemporaryObject(cacheComp, tc, { holdMs: 5000 });
+        const r = cache.show("r", "r.qml", parent => readingComp.createObject(parent));
+        r.done();
+        tryCompare(r, "opacity", 1, 1000);
+        cache.show("b", "b.qml", maker("b"));
+        cache.show("r", "r.qml", parent => readingComp.createObject(parent));
+        compare(r.opacity, 1, "it has its last answers: no wait");
+        verify(r.visible);
+    }
+
+    function test_switching_during_a_hold_ends_it() {
+        const cache = createTemporaryObject(cacheComp, tc, { holdMs: 5000 });
+        const a = cache.show("a", "a.qml", maker("a"));
+        const r = cache.show("r", "r.qml", parent => readingComp.createObject(parent));
+        const b = cache.show("b", "b.qml", maker("b"));
+        verify(b.visible);
+        verify(!a.visible);
+        verify(!r.visible);
+        compare(cache.leaving, null);
+    }
+
+    function test_revalidate_reads_a_hidden_stale_page_once() {
+        const cache = createTemporaryObject(cacheComp, tc, { freshMs: 60000 });
+        const a = cache.show("a", "a.qml", maker("a"));
+        cache.show("b", "b.qml", maker("b"));
+        verify(!cache.revalidate("a"), "read a moment ago");
+        cache.freshMs = 0;
+        verify(cache.revalidate("a"));
+        compare(a.refreshes, 1);
+        verify(!cache.revalidate("b"), "not the page on show");
+        verify(!cache.revalidate("nope"));
+        cache.freshMs = 60000;
+        cache.show("a", "a.qml", maker("a"));
+        compare(a.refreshes, 1, "not read again at the click");
     }
 }
