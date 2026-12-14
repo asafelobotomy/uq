@@ -7,6 +7,21 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.101] - 2026-12-14
+
+look=see>do_ opens a calculator when you type maths, and emoji, paths and web addresses get panels of their own.
+
+### Added
+
+- **look=see>do_ opens a calculator when you type maths.** Any sum, with or without `=`, becomes a panel with the sum, its answer and a scientific block and number pad. Click a key to type it; keys you type on the keyboard light up on the pad. A sum still being typed keeps the panel (`12 *` shows 12, open brackets are closed for you), `=` on the pad carries on from the answer, and C starts again at 0.
+- **Maths in words and in the usual signs.** `what is 15 percent of 240`, `5 squared`, `square root of 81`, `12 divided by 4 times 3`, `2x3`, `1920 x 1080`, `√9`, `2²`, a trailing `=`, and functions without brackets (`sqrt 16`, `sin 30°`). Words the calculator doesn't know (`7-zip`, `c++`) stay searches, and so does a bare number.
+- **Each kind of result brings its own panel.** Emoji from a `:` search show as a grid you move through with the arrow keys, with the chosen one's name underneath. A typed path shows as steps you can click to go back up. A web address gets Open in browser and Copy address buttons. The pill's icon shows what look=see>do_ is doing: calculator, terminal, emoji, folder, browser or search.
+
+### Fixed
+
+- **The picker's last row said "Remove from the pinned root.squares".** It says "Remove from the pinned squares" again.
+- **look=see>do_'s hint line said "Tab next group" while Tab was completing a path.** It now says what Tab, Enter and Shift+Enter do for the result chosen.
+
 ## [0.3.100] - 2026-12-14
 
 uQ's own boot splash, and no more Hyprland teardrop.

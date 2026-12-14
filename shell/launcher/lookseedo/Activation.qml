@@ -80,6 +80,9 @@ QtObject {
             root.openInTerminal(sec.items[root.selection.index]);
             return;
         }
+        // The calculator before anything is typed (`=` alone): nothing to copy yet.
+        if (sec.provider === "calc" && String(sec.items[root.selection.index].subtitle || "") === "")
+            return;
         var a = L.activation(sec.provider, sec.items[root.selection.index], alt === true);
         if (a === null)
             return;

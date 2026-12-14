@@ -47,6 +47,7 @@ pub(crate) fn run_item(query: &str, generation: u64, state: &mut RunState) -> Op
         icon: "utilities-terminal".into(),
         score: 1.0,
         actions: vec!["terminal".into(), "run".into()],
+        pending: false,
     })
 }
 
