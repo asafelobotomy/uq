@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
+
 ### Fixed
 
 - **The Hyprland teardrop no longer shows on a uQ desktop.** Hyprland puts its own logo wallpaper (or its anime one) and its own dialog on screen whenever it runs without uQ's settings: after a crash, when start-hyprland restarts it in "safe mode", and when uQ's base config fails to load. uQ now starts Hyprland through `/usr/lib/uq/uq-hyprland`: after a first crash your own uQ desktop comes straight back, and after a second within 5 minutes you get uQ's recovery desktop (uQ's colours, a terminal, Super+Shift+E to log out) instead of Hyprland's safe mode. The generated config also repeats "no Hyprland logo" and paints the theme's background behind the wallpaper, so the moment before the shell draws one shows your theme instead of grey.

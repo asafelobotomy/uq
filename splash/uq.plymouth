@@ -1,0 +1,10 @@
+[Plymouth Theme]
+Name=uQ
+Description=uQ's boot splash: your uQ wallpaper in a card on your theme's colours
+ModuleName=script
+
+[script]
+# uq-boot-splash draws the pictures and writes the script here (root only), from your uQ theme
+# and wallpaper. mkinitcpio's plymouth hook copies this folder into the initramfs.
+ImageDir=/var/lib/uq/splash
+ScriptFile=/var/lib/uq/splash/uq.script

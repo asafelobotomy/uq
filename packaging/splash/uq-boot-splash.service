@@ -1,0 +1,14 @@
+[Unit]
+Description=Draw uQ's boot splash
+# Draws from /etc/uq/boot-splash.conf (written by uq-settings-helper), then rebuilds the
+# initramfs when uQ's splash is the Plymouth theme in use.
+ConditionPathExists=/etc/uq/boot-splash.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/uq/uq-boot-splash
+Nice=19
+IOSchedulingClass=idle
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
