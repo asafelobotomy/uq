@@ -597,13 +597,26 @@ See [`docs/companion-pages.md`](docs/companion-pages.md).
   (folders first; hidden ones once you type a `.`). Tab fills in the chosen row, and on a folder
   steps into it. Enter opens a file in its default app and a folder in the file manager (the one
   set for folders in Settings › Default apps; Dolphin when none is set).
+  Over the rows, the path shows as steps (~ › Documents › Taxes): click one to go back up to it.
 - `SUPER+.` opens look=see>do_ at `:`, the emoji search. It needs an emoji provider (emobie);
-  without one look=see>do_ says "No emoji provider installed".
-- The keyboard's Calculator key opens look=see>do_ at `=`, the calculator. It takes
-  `+ - * / ^ mod`, `×` and `÷`, `2pi` and `3(1+1)`, `18% of 2450` and `2450 + 18%`, `5!`,
-  `sin(30°)`, `1,234`, `1e3`, `0xff`, `255 in hex|bin|oct`, `ans` (the last result you copied)
-  and sqrt, cbrt, sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, ln, log, log2, exp, abs,
-  round, floor and ceil. Enter copies the result.
+  without one look=see>do_ says "No emoji provider installed". The emoji show as a grid: the
+  arrow keys move, the chosen one's name shows underneath, Enter copies it and Shift+Enter types it.
+- A web address (`example.com`) gets Open in browser and Copy address buttons under its row.
+- The pill's icon says what look=see>do_ is doing with what you typed: a calculator, a terminal,
+  emoji, a folder, the browser, or the magnifying glass for a search.
+- Maths is recognised as you type, with or without `=`: `2+2`, `12*3`, `what is 15 percent of
+  240`, `5 squared`, `square root of 81`, `2x3`, `√9`, `2²`, `sqrt 16`, `sin 30°`. A bare
+  number, a leading minus and words the calculator doesn't know (`7-zip`, `c++`, `half-life 2`)
+  stay searches. The keyboard's Calculator key opens look=see>do_ at `=`, the calculator at 0.
+  A sum becomes the calculator panel: the sum as it reads it and the answer, a scientific block
+  and a number pad. Clicking a key types it into the field; a key you type on the keyboard lights
+  the same key on the pad. A sum still being typed keeps the panel: `12 *` shows 12 (greyed) and
+  open brackets are closed for you. `=` on the pad puts the answer in the field to carry on from
+  it, C starts again at 0. It takes `+ - * / ^ mod`, `×` and `÷`, plus, minus, times, divided by,
+  `2pi` and `3(1+1)`, `18% of 2450` and `2450 + 18%`, `5!`, `sin(30°)`, `1,234`, `1e3`,
+  `0xff`, `255 in hex|bin|oct`, `ans` (the last result you copied) and sqrt, cbrt, sin, cos,
+  tan, asin, acos, atan, sinh, cosh, tanh, ln, log, log2, exp (these also without brackets),
+  abs, round, floor and ceil. Enter copies the result.
 - Tapping `SUPER` (left SUPER, pressed and released alone) opens or closes the app menu. It
   doesn't open when you press and release another key or mouse button while SUPER is held. On
   Hyprland 0.56 it can still open if you release SUPER while that other key is still down.

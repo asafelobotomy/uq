@@ -70,7 +70,10 @@ FocusScope {
     Accessible.role: Accessible.Pane
     Accessible.name: page.title
 
-    Component.onCompleted: Qt.callLater(page.restore)
+    Component.onCompleted: {
+        Qt.callLater(page.restore);
+        bar.remeasure();
+    }
     // A tab that stops being available while shown (the touchpad was unplugged).
     onShownTabsChanged: {
         const cur = page.tabList[stack.currentIndex];
@@ -150,15 +153,23 @@ FocusScope {
             Flow {
                 id: bar
                 objectName: "pageTabs"
-                // The width of every tab side by side.
-                readonly property real oneLineWidth: {
+                // The width of every tab side by side. Worked out again whenever a tab button is
+                // made, removed or changes width, not as a binding over itemAt(): on a page made
+                // in the background (PageWarmer's incubator) the buttons come after the binding
+                // first ran, and it never saw them.
+                property real oneLineWidth: 0
+                function measure() {
                     let w = 0;
                     for (let i = 0; i < tabRepeater.count; i++) {
                         const b = tabRepeater.itemAt(i);
                         if (b)
                             w += b.implicitWidth + (w > 0 ? bar.spacing : 0);
                     }
-                    return w;
+                    bar.oneLineWidth = w;
+                }
+                function remeasure() {
+                    if (typeof bar.measure === "function")
+                        Qt.callLater(bar.measure);
                 }
                 visible: page.shownTabs.length > 1
                 spacing: Kirigami.Units.smallSpacing
@@ -175,6 +186,8 @@ FocusScope {
                 Repeater {
                     id: tabRepeater
                     model: page.shownTabs
+                    onItemAdded: bar.remeasure()
+                    onItemRemoved: bar.remeasure()
                     QQC2.ToolButton {
                         id: tabButton
                         required property var modelData
@@ -187,6 +200,7 @@ FocusScope {
                         leftPadding: Kirigami.Units.largeSpacing
                         rightPadding: Kirigami.Units.largeSpacing
                         onClicked: page.show(modelData)
+                        onImplicitWidthChanged: bar.remeasure()
                         Keys.onLeftPressed: page.step(-1)
                         Keys.onRightPressed: page.step(1)
                         contentItem: RowLayout {

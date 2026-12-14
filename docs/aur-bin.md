@@ -23,8 +23,8 @@ is kept by hand:
   bumped that way kept unpacking the previous version's file and failed to build;
 - the same version and pkgrel as the source package, `arch=('x86_64')`.
 
-A split source PKGBUILD (scdr and scx-devbox, xzram and xzram-gui) gives one split -bin
-PKGBUILD: pkgbase `scdr-bin`, packages `scdr-bin` and `scx-devbox-bin`.
+A split source PKGBUILD (scdr and scx-uq, xzram and xzram-gui) gives one split -bin
+PKGBUILD: pkgbase `scdr-bin`, packages `scdr-bin` and `scx-uq-bin`.
 
 ## How a release makes one
 

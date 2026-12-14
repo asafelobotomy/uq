@@ -57,6 +57,7 @@ QtObject {
     }
 
     function edited(text) {
+        root.calcKeys.edited(root.query, text);
         root.query = text;
         // Typing again starts over: a terminal opened for the last command stays on screen, but
         // the drop-down is for the command being typed now.
@@ -69,6 +70,9 @@ QtObject {
 
     function runSearch() {
         Surfaces.nextGeneration();
+        // The calculator stays up while a sum is typed: its last answer holds the place until
+        // the bridge's new one comes (it always does before Search returns, or the sum ended).
+        var lastCalc = root.providerResults.calc;
         root.providerResults = ({});
         root.gotExternal = false;
         root.deadlinePassed = false;
@@ -88,19 +92,30 @@ QtObject {
         var cmds = q !== "" && L.classify(q) === "search"
             && ShellPrefs.providerEnabled(Settings.values.shell, "commands")
             ? Commands.search(q, root.profiles) : [];
+        var pr = {};
+        if (lastCalc && L.classify(q) !== "run" && L.classify(q) !== "emoji" && q !== "")
+            pr.calc = { generation: root.generation, provider: "calc", provider_name: lastCalc.provider_name,
+                        items: lastCalc.items, carried: true };
         if (wins.length > 0 || cmds.length > 0) {
-            var pr = {};
             if (wins.length > 0)
                 pr.windows = { generation: root.generation, provider: "windows", provider_name: "Windows", items: wins };
             if (cmds.length > 0)
                 pr.commands = { generation: root.generation, provider: "commands", provider_name: "Commands", items: cmds };
-            root.providerResults = pr;
         }
+        root.providerResults = pr;
         root.rebuild(true);
         // Always sent, even when empty, so the bridge drops a stale run command.
         var reply = Bridge.call("Search", [q, root.generation]);
+        var gen = root.generation;
         reply.then(function () {
             root.searchError = "";
+            // No new answer came: it isn't a sum any more.
+            var c = root.providerResults.calc;
+            if (c && c.carried && root.generation === gen) {
+                delete root.providerResults.calc;
+                root.providerResults = root.providerResults;
+                root.rebuild(false);
+            }
         }).catch(function (e) {
             var text = F.failureText("Search isn't working", e);
             if (text !== root.searchError)
@@ -152,7 +167,7 @@ QtObject {
                        pick: true, items: items });
         if (LauncherState.pins[root.pinSlot] !== "")
             out.push({ provider: "apps", providerName: "", top: false, pick: true,
-                       items: [{ id: "", name: "Remove from the pinned root.squares", icon: "list-remove",
+                       items: [{ id: "", name: "Remove from the pinned squares", icon: "list-remove",
                                  comment: "", remove: true }] });
         return out;
     }
@@ -162,9 +177,14 @@ QtObject {
             root.sections = root.pickSections();
         else if (root.searched === "")
             root.sections = root.homeSections();
-        else
-            root.sections = L.sections(Rank.merge(root.apps, root.providerResults, root.generation,
-                ShellPrefs.providerOrder(Settings.values.shell)));
+        else {
+            var merged = Rank.merge(root.apps, root.providerResults, root.generation,
+                ShellPrefs.providerOrder(Settings.values.shell));
+            // Emoji show as one grid: none is taken out of it as a top hit.
+            if (L.classify(root.searched) === "emoji")
+                merged.topHit = null;
+            root.sections = L.sections(merged);
+        }
         // Nothing is chosen on the home view, so Enter never opens a recent app by accident.
         root.selection = reset && root.pinSlot < 0 && root.searched === "" ? ({ group: -1, index: -1 })
             : L.clampSelection(reset ? null : root.selection, root.sections);
