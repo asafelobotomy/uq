@@ -7,10 +7,19 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
+
 ### Changed
 
 - **Settings pages open at once.** Settings used to build each page the moment you clicked it, which held the window up for a tenth to almost half a second on the bigger pages, and it kept only the last eight pages, so going round the sidebar built most of them again. It now builds the pages you haven't opened yet in the background a moment after the window opens, a little at a time so the window never stutters, the pages you open most first, and keeps every page once built. Resting the pointer on a page in the sidebar, or moving to it with the arrow keys, gets that page ready first.
 - **No more pages filling in in front of you.** A page that is still waiting for its first answers (an app's page asking its app, a page reading from the system) is no longer shown with empty rows that fill in a moment later: the page you were on stays until the new one has its answers, for at most 0.4 s, and then the new page fades in, whole. A page that was built and read in the background is shown at once and not read again if it read in the last few seconds.
+
+### Fixed
+
+- **The Hyprland teardrop no longer shows on a uQ desktop.** Hyprland puts its own logo wallpaper (or its anime one) and its own dialog on screen whenever it runs without uQ's settings: after a crash, when start-hyprland restarts it in "safe mode", and when uQ's base config fails to load. uQ now starts Hyprland through `/usr/lib/uq/uq-hyprland`: after a first crash your own uQ desktop comes straight back, and after a second within 5 minutes you get uQ's recovery desktop (uQ's colours, a terminal, Super+Shift+E to log out) instead of Hyprland's safe mode. The generated config also repeats "no Hyprland logo" and paints the theme's background behind the wallpaper, so the moment before the shell draws one shows your theme instead of grey.
+- **The shutdown banner shows up.** It printed while Hyprland still owned the screen, so it was never seen; it now waits for the desktop and login screen to stop. Both banners stay quiet when the boot splash is on.
 
 ## [0.3.99] - 2026-12-13
 
