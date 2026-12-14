@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.105] - 2026-12-14
+
+Typing now works the same with a controller or a mouse alone, on the desktop, the lock screen and the login screen.
+
 ### Added
 
 - The uq-nav kit for apps (`native/uq-nav`): `UqTapArea` (a click target that Tab reaches and Return, Space or the Menu key presses), `UqFocusRing` (the keyboard's mark) and `check-uq-nav.sh`, which fails CI on a click target the keyboard can't reach. With it an app's own window works from the keyboard alone and from a controller alone.
