@@ -150,6 +150,7 @@ pub(crate) fn clamp(item: RawItem) -> ProviderItem {
         },
         score: score * EXTERNAL_SCALE,
         actions: clamp_actions(&actions),
+        pending: false,
     }
 }
 

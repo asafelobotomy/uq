@@ -8,6 +8,7 @@ import "../logic/keys.js" as KeyRules
 Item {
     id: root
     property alias text: input.text
+    property alias cursorPosition: input.cursorPosition
     property string placeholder: ""
     property bool secret: false
     // No box of its own: for a field that sits inside a surface that already draws one.

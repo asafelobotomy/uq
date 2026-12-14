@@ -152,6 +152,7 @@ pub fn search(rows: &[Row], query: &str) -> Vec<ProviderItem> {
             },
             score: band,
             actions: Vec::new(),
+            pending: false,
         })
         .collect()
 }

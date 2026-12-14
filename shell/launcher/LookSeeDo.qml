@@ -14,6 +14,7 @@ import "../logic/quickui.js" as QuickUi
 import "../logic/shellprefs.js" as ShellPrefs
 import "../logic/failure.js" as F
 import "../logic/lookhome.js" as H
+import "../logic/panels.js" as Panels
 import "lookseedo"
 
 // Super+Space search box: a top hit, then results grouped by type: apps, a typed web address,
@@ -107,6 +108,16 @@ PanelWindow {
     readonly property bool emojiHint: L.showEmojiHint(searched, gotExternal, deadlinePassed)
     readonly property var appList: L.appEntries(DesktopEntries.applications.values, StaleApps.hidden)
 
+    // --- the panels a result group can bring (panels.js): calculator, emoji grid, path, web ---
+    readonly property alias calcKeys: calcKeys
+    readonly property alias searchField: field
+    // The panel of the chosen group ("" for plain rows), for the hint line and the arrow keys.
+    readonly property string chosenKind: selection.group >= 0 && sections[selection.group] !== undefined
+        ? Panels.kind(sections[selection.group].provider, searched) : ""
+    // How many emoji a line of the grid holds (EmojiGrid sets it), for Up and Down.
+    property int emojiColumns: 1
+    function showCopied() { copied.restart(); }
+
     visible: shown
     screen: target
     color: "transparent"
@@ -132,6 +143,12 @@ PanelWindow {
             if (list[i].name === monitor.name)
                 return list[i];
         return null;
+    }
+
+    CalcKeys {
+        id: calcKeys
+        root: root
+        field: field
     }
 
     SearchState {
@@ -444,7 +461,8 @@ PanelWindow {
                 anchors.leftMargin: Theme.gapOut + Theme.gapIn
                 anchors.verticalCenter: parent.verticalCenter
                 implicitSize: 18
-                source: root.pinSlot >= 0 ? root.iconSource("list-add") : root.iconSource("system-search")
+                source: root.iconSource(root.pinSlot >= 0 ? "list-add"
+                    : Panels.pillIcon(root.query, root.sections.length > 0 ? root.sections[0].provider : ""))
                 opacity: 0.8
             }
 
@@ -459,9 +477,11 @@ PanelWindow {
                 implicitHeight: 32
                 maximumLength: 256
                 placeholder: root.pinSlot >= 0 ? "Choose an app for square " + (root.pinSlot + 1)
-                    : "Search apps, files, settings, windows, or type a path or web address"
+                    : "Search apps, files, settings and windows, do maths, or type a path or web address"
                 Accessible.name: "look=see>do_ search"
                 onEdited: function (text) { root.edited(text); }
+                // The calculator lights the key that was typed.
+                onKeyed: function (event) { calcKeys.keyed(event); }
                 Keys.onPressed: function (event) {
                     var alt = (event.modifiers & Qt.AltModifier) !== 0;
                     if (event.key === Qt.Key_Escape) {
@@ -472,6 +492,9 @@ PanelWindow {
                             Surfaces.close();
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         root.activate((event.modifiers & Qt.ShiftModifier) !== 0);
+                    } else if (root.chosenKind === "emoji" && Panels.arrow(event.key) !== "") {
+                        root.selection = Panels.moveGrid(root.selection, root.sections, Panels.arrow(event.key),
+                                                         root.emojiColumns);
                     } else if (event.key === Qt.Key_Down) {
                         root.moveSelection("down");
                     } else if (event.key === Qt.Key_Up) {
