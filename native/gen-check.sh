@@ -20,6 +20,7 @@ kits=(
     "uq-qtapp native/uq-qtapp uqsettings.h uqsettings.h uqsettings.cpp uqmimeapps.h uqmimeapps.cpp"
     "uq-aur native/uq-aur aur-files.sh aur-files.sh"
     "uq-copy native/uq-copy UqCopy.qml UqCopy.qml UqErrorLine.qml UqCopyAction.qml uq_copy.py"
+    "uq-nav native/uq-nav UqTapArea.qml UqTapArea.qml UqFocusRing.qml check-uq-nav.sh"
     "uq-pagetest templates/settings-page-tests FakeContext.qml FakeContext.qml tst_components.qml toml-lite.mjs load-logic.mjs stub/org/uq/settings/ErrorCard.qml stub/org/uq/settings/HelpTip.qml stub/org/uq/settings/SettingRow.qml stub/org/uq/settings/SettingsCard.qml stub/org/uq/settings/SettingsPage.qml stub/org/uq/settings/SettingsTab.qml stub/org/uq/settings/SwitchRow.qml stub/org/uq/settings/UqAppIcon.qml stub/org/uq/settings/UqComboBox.qml stub/org/uq/settings/UqLabel.qml stub/org/uq/settings/ValueSlider.qml stub/org/uq/settings/qmldir"
 )
 all=""

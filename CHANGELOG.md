@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The uq-nav kit for apps (`native/uq-nav`): `UqTapArea` (a click target that Tab reaches and Return, Space or the Menu key presses), `UqFocusRing` (the keyboard's mark) and `check-uq-nav.sh`, which fails CI on a click target the keyboard can't reach. With it an app's own window works from the keyboard alone and from a controller alone.
+
 ## [0.3.104] - 2026-12-14
 
 The desktop now works the same from the keyboard alone and from a controller alone, with the things other desktops offer and uQ lacked.
