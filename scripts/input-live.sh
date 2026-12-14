@@ -93,7 +93,12 @@ who() {
     local got; got=$(grep -ho "qml: [a-z0-9-]*:[^ ]*$w" "$tmp"/w-*.log 2>/dev/null | head -n1 | sed 's/^qml: //; s/:.*//')
     echo "${got:-nobody}"
 }
-expect_keys() { local got; got=$(who); if [ "$got" = "$1" ]; then echo "ok: $2: $1 has the keyboard"; else check "$2: $got has the keyboard, not $1"; still "fail-$words"; fi; }
+layers_now() { hc layers -j | jq -c '[.. | objects | select(.namespace?) | .namespace] | unique'; }
+expect_keys() {
+    local got; got=$(who)
+    if [ "$got" = "$1" ]; then echo "ok: $2: $1 has the keyboard"
+    else check "$2: $got has the keyboard, not $1 (active: '$(active)', layers: $(layers_now))"; still "fail-$words"; fi
+}
 expect_active() { local got; got=$(active); if [ "$got" = "$1" ]; then echo "ok: $2: $1 is active"; else check "$2: '$got' is active, not $1"; still "fail-active-$1"; fi; }
 
 open_win a; open_win b; open_win c
@@ -143,14 +148,14 @@ expect_keys "$t" "after arranging"
 # Super+B: the bar takes the keyboard until Esc.
 chord super b 0.8
 still bar
-got=$(who); [ "$got" = nobody ] && echo "ok: Super+B: the bar has the keyboard" || check "Super+B: $got still got the typing"
+got=$(who); [ "$got" = nobody ] && echo "ok: Super+B: the bar has the keyboard" || check "Super+B: $got still got the typing (layers: $(layers_now))"
 key Escape 0.6
 expect_keys "$t" "Esc leaves the bar"
 
 # Alt+Space: the window's menu has the keyboard until Esc.
 chord alt space 0.9
 still menu
-got=$(who); [ "$got" = nobody ] && echo "ok: Alt+Space: the menu has the keyboard" || check "Alt+Space: $got still got the typing"
+got=$(who); [ "$got" = nobody ] && echo "ok: Alt+Space: the menu has the keyboard" || check "Alt+Space: $got still got the typing (layers: $(layers_now))"
 key Escape 0.7
 expect_keys "$t" "Esc closes the menu"
 

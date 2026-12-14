@@ -18,7 +18,6 @@ PanelWindow {
     implicitHeight: 1
     anchors { top: true; left: true }
     exclusionMode: ExclusionMode.Ignore
-    mask: Region {}
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "uq-bar-keys"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -29,7 +28,11 @@ PanelWindow {
         focus: true
         Keys.onPressed: function (ev) { root.walker.key(ev); }
         // Another surface took the keyboard (a click elsewhere): the walk ends.
-        onActiveFocusChanged: if (!activeFocus && root.walker.keys) root.walker.leaveKeys()
+        onActiveFocusChanged: {
+            console.log("uq-input: bar keys focus " + activeFocus);
+            if (!activeFocus && root.walker.keys)
+                root.walker.leaveKeys();
+        }
     }
     onVisibleChanged: if (visible) catcher.forceActiveFocus()
 }

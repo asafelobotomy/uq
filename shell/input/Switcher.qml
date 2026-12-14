@@ -29,7 +29,9 @@ PanelWindow {
     readonly property real sw: screen ? screen.width : 1280
     readonly property int cols: Math.max(1, Math.min(count, Math.floor((sw * 0.8) / (cardW + Theme.gapIn))))
 
-    visible: open || card.visible
+    // Gone at once when it closes: while a mapped layer drops the keyboard, Hyprland hands it
+    // back to the window that had it before, which would undo the switch.
+    visible: open
     screen: screenFor(Hyprland.focusedMonitor)
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -97,19 +99,35 @@ PanelWindow {
         InputBus.switching = false;
     }
 
+    // The switch waits for the switcher to be gone (see visible), so Hyprland's own refocus
+    // as the layer goes comes first and the window picked has the last word.
+    property var pending: null
+    property bool pendingMenu: false
     function pick(thenMenu) {
         var w = root.index >= 0 ? root.wins[root.index] : null;
         root.close();
         console.log("uq-input: switch to " + (w ? w.title : "nothing") + " (" + root.index + " of " + root.count + ")");
-        if (!w)
-            return;
-        var call = w.minimised
-            ? ["restore", { address: w.address, to_ws: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1 }]
-            : ["focus_window", { address: w.address, keep_pointer: true }];
-        Bridge.call("Dispatch", call).then(function () {
-            if (thenMenu)
-                menuSoon.restart();
-        }).catch(function (e) { console.warn("uq[WIN-001] switch to a window: " + e); });
+        root.pending = w;
+        root.pendingMenu = thenMenu;
+        if (w)
+            switchSoon.restart();
+    }
+    Timer {
+        id: switchSoon
+        interval: 80
+        onTriggered: {
+            var w = root.pending, thenMenu = root.pendingMenu;
+            root.pending = null;
+            if (!w)
+                return;
+            var call = w.minimised
+                ? ["restore", { address: w.address, to_ws: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1 }]
+                : ["focus_window", { address: w.address, keep_pointer: true }];
+            Bridge.call("Dispatch", call).then(function () {
+                if (thenMenu)
+                    menuSoon.restart();
+            }).catch(function (e) { console.warn("uq[WIN-001] switch to a window: " + e); });
+        }
     }
 
     Timer {
