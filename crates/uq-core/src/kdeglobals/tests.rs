@@ -134,6 +134,7 @@ fn look(icons: &str) -> Look<'_> {
         mono_font: "JetBrains Mono",
         size: 11,
         style: "uq",
+        rendering: crate::settings::FontRendering::SYSTEM,
     }
 }
 

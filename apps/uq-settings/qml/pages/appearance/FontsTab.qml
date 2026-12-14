@@ -8,6 +8,7 @@ import org.uq.settings
 import "../../components"
 
 SettingsTab {
+    id: fontsTab
     // Passed in from AppearancePage.qml.
     property var am
     property var page
@@ -62,6 +63,10 @@ SettingsTab {
             onChosen: v => page.field("font_size", v)
             Layout.fillWidth: true
         }
+    }
+
+    TextDrawingCard {
+        page: fontsTab.page
     }
 
     // The chosen fonts at the chosen size, so a change shows before it reaches the apps.

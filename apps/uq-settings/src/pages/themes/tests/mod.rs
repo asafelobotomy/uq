@@ -89,4 +89,5 @@ fn fixture(name: &str) -> Value {
 }
 
 mod editor;
+mod save_look;
 mod store;

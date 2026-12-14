@@ -71,6 +71,7 @@ fn state_round_trip() {
             enabled: vec!["romforge.emulators".into()],
         },
         schedule_mark: None,
+        wallpaper_accent: None,
         welcome: Welcome {
             done: true,
             version: 1,

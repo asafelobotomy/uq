@@ -69,7 +69,7 @@ fn muted(text: Color, bg: Color, surface: Color) -> Color {
 
 /// Text on the accent: the base theme's if it still reads, else black or white, whichever reads
 /// better.
-fn accent_text(kept: Color, accent: Color) -> Color {
+pub(crate) fn accent_text(kept: Color, accent: Color) -> Color {
     if passes(kept, accent) {
         return kept;
     }

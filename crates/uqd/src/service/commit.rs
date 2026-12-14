@@ -145,20 +145,8 @@ impl Desktop {
     /// Render `next`, write the candidate `generated.lua` and have Hyprland verify it. The
     /// candidate stays on disk for `install`; a rejected one is removed.
     pub(crate) async fn render_candidate(&self, next: &State) -> Result<Candidate, DesktopError> {
-        let theme = self
-            .themes
-            .get(&next.theme, next.variant)
-            .ok_or_else(|| DesktopError::UnknownTheme(next.theme.clone()))?
-            .clone();
-        // The user's appearance overrides win over the theme's fonts, cursor and icons.
-        let mut theme = theme
-            .with_appearance(&next.settings.appearance)
-            .follow_icons(&self.paths.startup.icon_dirs());
-        // Windows' corners set on the Look page are every app's corners too: the shell, uQ's
-        // apps (tokens.json), Qt (uQ's style) and GTK all draw with the radius Hyprland rounds to.
-        if let Some(r) = next.settings.look.rounding {
-            theme.ui.radius = r;
-        }
+        // The user's appearance overrides win over the theme's fonts, cursor, icons and accent.
+        let theme = self.resolved_theme(next)?;
         // tokens.json carries Reduce motion, so uQ's native apps follow it too.
         let motion = Motion::new(next.settings.ui.reduce_motion);
         let files = render_with(&theme, &self.paths.templates_dir, motion)
@@ -342,6 +330,7 @@ impl Desktop {
                     if let Err(e) = self.sys.apply(&theme) {
                         tracing::warn!("[THEME-003] system settings: {e}");
                     }
+                    self.sync_text_drawing();
                     // Every Qt and GTK app follows the theme without a manual step: create
                     // the per-app config files that are missing (never replacing one the user
                     // wrote), then write the look into them, with the Qt style chosen in
@@ -424,6 +413,7 @@ impl Desktop {
             mono_font: &theme.fonts.mono,
             size: theme.fonts.size,
             style: style.name(),
+            rendering: self.state.settings.appearance.font_rendering(),
         };
         match uq_core::kdeglobals::sync_look(&self.paths, &look, true) {
             // Open KDE/Qt windows reload kdeglobals only when told to.

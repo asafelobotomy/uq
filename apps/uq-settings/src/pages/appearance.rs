@@ -13,17 +13,8 @@ use crate::pages::restore::bindle::{self, Run};
 use crate::pages::runner::{ORIGIN, PageLogic, parse_json, patch_section, sources};
 use crate::system_lists;
 
-/// The `appearance` section's fields that [`Op::SetField`] may change.
-const FIELDS: [&str; 8] = [
-    "ui_font",
-    "mono_font",
-    "font_size",
-    "cursor_theme",
-    "cursor_size",
-    "icon_theme",
-    "qt_style",
-    "theme_apps",
-];
+/// The `appearance` section's fields that [`Op::SetField`] may change: all of them.
+const FIELDS: [&str; 14] = uq_core::settings::Appearance::FIELDS;
 
 /// What the page asks for.
 #[derive(Debug, Clone)]
@@ -375,6 +366,12 @@ mod tests {
             ("icon_theme", json!("Papirus")),
             ("qt_style", json!("uq")),
             ("theme_apps", json!(false)),
+            ("accent", json!("#3584e4")),
+            ("day_theme", json!("matcha")),
+            ("night_theme", json!("dracula")),
+            ("font_antialias", json!(false)),
+            ("font_hinting", json!("full")),
+            ("font_subpixel", json!("rgb")),
         ] {
             writes.push((
                 field(name, value.clone()),

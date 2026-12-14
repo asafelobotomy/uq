@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
+pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 21] = [
     entry(
         "theme",
         "Theme",
@@ -19,6 +19,29 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
         &["schedule", "sunrise", "sunset", "time", "auto"],
     ),
     entry(
+        "accent",
+        "Accent colour",
+        &[
+            "accent",
+            "highlight",
+            "color",
+            "colour",
+            "wallpaper",
+            "tint",
+            "selection",
+        ],
+    ),
+    entry(
+        "day-theme",
+        "Day theme",
+        &["light theme", "morning", "sunrise", "day", "global theme"],
+    ),
+    entry(
+        "night-theme",
+        "Night theme",
+        &["dark theme", "evening", "sunset", "night", "global theme"],
+    ),
+    entry(
         "ui-font",
         "Interface font",
         &["typeface", "text", "system font"],
@@ -32,6 +55,41 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
         "font-size",
         "Font size",
         &["text size", "scale", "bigger text"],
+    ),
+    entry(
+        "font-antialias",
+        "Smooth edges",
+        &[
+            "antialiasing",
+            "anti-aliasing",
+            "smooth text",
+            "font rendering",
+            "jagged",
+        ],
+    ),
+    entry(
+        "font-hinting",
+        "Snap letters to pixels",
+        &[
+            "hinting",
+            "hint style",
+            "crisp text",
+            "font rendering",
+            "sharp",
+        ],
+    ),
+    entry(
+        "font-subpixel",
+        "Colour stripes",
+        &[
+            "subpixel",
+            "sub-pixel",
+            "rgb",
+            "bgr",
+            "cleartype",
+            "font rendering",
+            "lcd",
+        ],
     ),
     entry("cursor-theme", "Cursor theme", &["mouse", "pointer"]),
     entry(
@@ -71,6 +129,18 @@ pub(crate) static APPEARANCE_SETTINGS: [SearchEntry; 14] = [
         "theme-new",
         "New theme from this one",
         &["custom", "create", "colours", "colors", "edit", "make"],
+    ),
+    entry(
+        "theme-save-look",
+        "Save my look as a theme",
+        &[
+            "global theme",
+            "save",
+            "custom",
+            "create",
+            "current look",
+            "make",
+        ],
     ),
     entry(
         "theme-import",

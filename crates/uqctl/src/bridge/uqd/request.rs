@@ -28,6 +28,8 @@ pub(crate) enum Request {
     /// Replace `shell.bar` (the bar's layout, edited from the bar's own menu), keeping the
     /// rest of the `shell` section as uqd has it.
     SetBarLayout(String),
+    /// The main colours of the wallpaper on the main screen, for "From wallpaper" accents.
+    SetWallpaperColors(Vec<String>),
     /// The bridge's own calls; the shell can't make them (`handle()` doesn't pass them on;
     /// `GetWelcome` reaches the shell only inside `Hello` and `WelcomeStatus`).
     GetSection(String),
@@ -107,6 +109,15 @@ impl Request {
                     2,
                     Request::SetSetting(string_arg(args, 0, "key")?, args[1].to_string()),
                 )
+            }
+            "SetWallpaperColors" => {
+                arity(call, args, 1)?;
+                let colors = args[0]
+                    .as_array()
+                    .filter(|a| a.len() <= 64)
+                    .and_then(|a| a.iter().map(|v| v.as_str().map(str::to_owned)).collect())
+                    .ok_or("argument 1 (colours) must be a list of up to 64 strings")?;
+                (1, Request::SetWallpaperColors(colors))
             }
             "RecordLaunch" => {
                 arity(call, args, 1)?;
@@ -190,6 +201,7 @@ impl Request {
             Request::SetSetting(k, j) => unit(proxy.call("SetSetting", &(k, j, ORIGIN)).await),
             Request::PickDone(t, o) => unit(proxy.call("PickDone", &(t, o)).await),
             Request::RecordLaunch(id) => unit(proxy.call("RecordLaunch", &(id,)).await),
+            Request::SetWallpaperColors(c) => unit(proxy.call("SetWallpaperColors", &(c,)).await),
             // Profile writes take no origin: uqd journals them as `profile:<id>`.
             Request::ListProfiles => {
                 let s: String = proxy.call("ListProfiles", &()).await.map_err(describe)?;

@@ -123,7 +123,7 @@ async fn handle(s: &Services, call: &str, args: &[Value]) -> Result<Value, Strin
         "GetTheme" | "SetTheme" | "ListThemes" | "ListThemeInfo" | "GetLayouts" | "SetLayout"
         | "GetSchedule" | "SetSchedule" | "Reload" | "GetSettings" | "SetSetting"
         | "GetLaunchCounts" | "RecordLaunch" | "ListProfiles" | "ApplyProfile" | "ProfileOff"
-        | "ListOutputs" | "PickDone" | "SetBarLayout" | "IdleInhibitors" => {
+        | "ListOutputs" | "PickDone" | "SetBarLayout" | "IdleInhibitors" | "SetWallpaperColors" => {
             link.call(call, args).await
         }
         "Launch" if args.first().is_some_and(|a| a.get("app_action").is_some()) => {

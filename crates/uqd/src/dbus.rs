@@ -392,6 +392,13 @@ impl DesktopIface {
             .await?)
     }
 
+    /// The main colours of the wallpaper on the main screen (`#rrggbb`), read by the shell: the
+    /// accent's source while Appearance › Accent is "From wallpaper". Never journalled.
+    async fn set_wallpaper_colors(&self, colors: Vec<String>) -> Result<(), UqError> {
+        let mut desktop = self.desktop.lock().await;
+        Ok(desktop.set_wallpaper_colors(&colors).await?)
+    }
+
     /// Remove one of the user's themes. Returns `{switched, profiles}` as JSON.
     async fn delete_theme(&self, id: &str, origin: &str) -> Result<String, UqError> {
         let out = self

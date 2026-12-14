@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+Four appearance options from KDE: your own accent colour (or one taken from the wallpaper), a theme for day and one for night, saving your look as a theme, and how text is drawn.
+
+### Added
+
+- **Pick your own accent colour, or take it from the wallpaper.** Settings › Appearance › Theme has an Accent colour card: the theme's own, From wallpaper, or a colour you pick. uQ nudges a picked or wallpaper colour until it is easy to see against the theme's background, and From wallpaper follows the wallpaper as it changes (a grey wallpaper keeps the theme's own accent).
+
+- **Use one theme by day and another by night.** Under the light and dark schedule, choose a Day theme and a Night theme. When the schedule or the light and dark switch flips, uQ moves to that theme as well as to its light or dark look. Leave them on "The theme in use" to keep today's behaviour.
+
+- **Save my look as a theme.** Appearance › Import and export saves the theme in use with your rounding, font changes and accent colour baked in, as a new theme under your own name, so you can come back to it or share it.
+
+- **Choose how text is drawn.** Appearance › Fonts has Text drawing: smooth edges on or off, how strongly letters snap to pixels (none, slight, medium, full) and colour stripes (sub-pixel) for your screen. uQ writes it for fontconfig, GNOME and KDE apps alike; open apps change when they restart.
+
 ## [0.3.99] - 2026-12-13
 
 uQportal's permission, email, account, "Install as app" and print windows now open on uQ, and an app's own "start at login" switch agrees with Settings › Startup.

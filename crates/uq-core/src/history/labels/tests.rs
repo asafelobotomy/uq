@@ -46,6 +46,8 @@ fn populated() -> Vec<State> {
     let a = &mut s.appearance;
     a.ui_font = Some("Inter".into());
     a.mono_font = Some("Iosevka".into());
+    a.day_theme = Some("matcha".into());
+    a.night_theme = Some("dracula".into());
     a.font_size = Some(11);
     a.cursor_theme = Some("Adwaita".into());
     a.cursor_size = Some(24);

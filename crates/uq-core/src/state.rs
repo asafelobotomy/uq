@@ -48,6 +48,10 @@ pub struct State {
     /// The scheduled transition uqd last applied; a manual change holds until a newer one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule_mark: Option<jiff::Timestamp>,
+    /// The accent the wallpaper on the main screen gives (see `SetWallpaperColors`);
+    /// bookkeeping, not a setting: never journalled.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wallpaper_accent: Option<crate::theme::Color>,
     /// Whether Welcome is still due (spec §5.1). Bookkeeping, not a setting: never journalled.
     #[serde(deserialize_with = "crate::welcome::lenient")]
     pub welcome: Welcome,
@@ -100,6 +104,7 @@ impl Default for State {
             autostart: Autostart::default(),
             integration_rules: IntegrationRules::default(),
             schedule_mark: None,
+            wallpaper_accent: None,
             welcome: Welcome::default(),
             settings: Settings::default(),
             launch_counts: BTreeMap::new(),

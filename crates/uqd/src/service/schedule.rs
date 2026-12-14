@@ -25,10 +25,7 @@ impl Desktop {
             .map(|(at, _)| at.timestamp());
         next.schedule = s;
         let change = match wanted {
-            Some(v) if v != next.variant => {
-                next.variant = v;
-                Change::Theme
-            }
+            Some(v) if self.switch_side(&mut next, v) => Change::Theme,
             _ => Change::Quiet,
         };
         self.commit(next, change, origin).await
@@ -53,16 +50,27 @@ impl Desktop {
         }
         let mut next = self.state.clone();
         next.schedule_mark = Some(at);
-        if v == next.variant {
-            self.commit(next, Change::Quiet, Origin::Schedule)
-                .await
-                .map(|()| false)
-        } else {
-            next.variant = v;
+        if self.switch_side(&mut next, v) {
             self.commit(next, Change::Theme, Origin::Schedule)
                 .await
                 .map(|()| true)
+        } else {
+            self.commit(next, Change::Quiet, Origin::Schedule)
+                .await
+                .map(|()| false)
         }
+    }
+
+    /// Move `next` to the `v` side: that variant, and the theme picked for it (day or night)
+    /// when there is one. Returns whether anything changed.
+    fn switch_side(&self, next: &mut State, v: Variant) -> bool {
+        let theme = self
+            .paired_theme(&next.settings.appearance, v)
+            .unwrap_or_else(|| next.theme.clone());
+        let changed = v != next.variant || theme != next.theme;
+        next.variant = v;
+        next.theme = theme;
+        changed
     }
 
     /// When `tick_schedule_at` next has something to do: the next scheduled transition after
