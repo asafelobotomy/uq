@@ -39,7 +39,11 @@ echo '[]' >"$tmp/oyst/checks"
 cat >"$tmp/bin/oyst-cli" <<SH
 #!/bin/sh
 d="$tmp/oyst"
+echo "\$*" >>"\$d/calls"
 case "\$1 \$2" in
+"updates definitions")
+    echo '{"ok":true,"steps":[],"message":"Definitions and signatures are up to date (4 of 4 sets)"}'
+    ;;
 "status summary")
     p=\$(cat "\$d/pct")
     if [ "\$p" -ge 0 ]; then
@@ -151,9 +155,13 @@ word | grep -q 'Protected' || check "idle island should read Protected, reads: $
 sleep 1; still 1-idle
 
 click() { send "move $1 $2" "sleep 300" "button 272 down" "sleep 80" "button 272 up" "sleep 900"; drain; }
-# The popup's first row (Run a quick scan) has focus: Enter starts the scan and closes the popup.
+# The popup's first action (Update definitions & signatures) has focus: Enter runs it and the
+# popup stays open. Down then moves to Run a quick scan: Enter starts the scan and closes it.
 click $cx $cy
-send "key Return" "sleep 500"; drain
+send "key Return" "sleep 1500"; drain
+grep -q '^updates definitions' "$tmp/oyst/calls" 2>/dev/null || check "Update definitions & signatures never ran oyst-cli updates definitions"
+still 1-definitions
+send "key Down" "sleep 200" "key Return" "sleep 500"; drain
 wait_word 'Scanning' 12 || check "the island never said Scanning, reads: $(word)"
 sleep 6; still 2-scanning
 wait_word 'Scanning [0-9]+%' 12 || check "the island never showed a percentage, reads: $(word)"

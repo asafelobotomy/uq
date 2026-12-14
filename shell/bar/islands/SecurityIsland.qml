@@ -12,7 +12,7 @@ import "../../logic/security.js" as Sec
 // --deep --json`: ok, warning or threat, with the reasons). Icon: oysterAV's own icon (a coloured
 // ring when it isn't installed), green, yellow or red by the state; oysterAV's tray icon stays out
 // of the Tray island while this island is on the bar. Small, Medium and Large add the word. A
-// click lists why and opens oysterAV's Security page in Settings. Until oysterAV's first-time
+// click lists why, updates every set of definitions and opens oysterAV's Security page in Settings. Until oysterAV's first-time
 // setup has run (the summary says `setup_completed: false`) the island is red and reads "Set up",
 // and a click opens the Setup tab of that page instead of the popup. The reading and its
 // notifications (setup needed; the state got worse) are services/SecurityStatus.qml, shared by
@@ -131,14 +131,29 @@ Island {
             : (st === "warning" ? Theme.warning : Theme.textMuted));
     }
 
+    // The popup, left-aligned like the other islands' popups: the state, what needs a look, the
+    // rows (labels in one column, values lined up beside them), then the actions.
     Component {
         id: details
         ColumnLayout {
+            id: box
             spacing: Theme.gapIn
             width: Theme.fontSize * 26
+            readonly property var facts: root.alarm === "missing" ? [] : Sec.facts(root.summary)
+            readonly property var checks: root.alarm === "missing" ? [] : Sec.checks(root.summary)
+            readonly property var extra: root.alarm === "missing" ? [] : Sec.extraReasons(root.summary)
+            readonly property bool busy: SecurityStatus.definitions === "running"
+
+            TextMetrics {
+                id: labelSize
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.fontSize
+                text: Sec.longestLabel(box.facts.concat(box.checks))
+            }
 
             RowLayout {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.gapIn
                 spacing: Theme.gapIn
                 Rectangle {
                     Layout.preferredWidth: 10
@@ -149,6 +164,7 @@ Island {
                 UqText {
                     text: root.word
                     baseBold: true
+                    Layout.fillWidth: true
                 }
             }
             UqText {
@@ -157,7 +173,7 @@ Island {
                     ? "oysterAV was protecting this computer and its program is gone. If you didn't remove it, treat this as a warning sign and put it back."
                     : "The scanners and their settings aren't guarded. Turning protection on asks for an administrator's password."
                 Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
+                Layout.leftMargin: Theme.gapIn
                 wrapMode: Text.Wrap
             }
             MenuRow {
@@ -174,26 +190,18 @@ Island {
                     }
                 }
                 Component.onCompleted: {
-                    textItem.horizontalAlignment = Text.AlignHCenter;
                     if (visible)
                         forceActiveFocus();
                 }
             }
-            UqText {
-                visible: root.reasons.length === 0 && root.alarm === ""
-                text: "Everything oysterAV checks is fine."
-                color: Theme.textMuted
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-            }
             Repeater {
-                model: root.alarm === "missing" ? [] : root.reasons
+                model: box.extra
                 delegate: UqText {
                     required property string modelData
                     text: modelData
+                    color: root.tint
                     Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
+                    Layout.leftMargin: Theme.gapIn
                     wrapMode: Text.Wrap
                 }
             }
@@ -201,6 +209,8 @@ Island {
             // The running scan: a flat bar with how far it has got and which scanner is at work.
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.leftMargin: Theme.gapIn
+                Layout.rightMargin: Theme.gapIn
                 visible: root.scanning && root.alarm !== "missing"
                 spacing: Theme.gapIn
                 Rectangle {
@@ -220,7 +230,6 @@ Island {
                 }
                 UqText {
                     Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
                     color: Theme.textMuted
                     text: root.scan === null ? "" : (root.scan.known ? root.scan.percent + "%" : "Scan running\u2026")
                         + (root.scan !== null && root.scan.pack !== "" ? " \u00b7 " + root.scan.pack : "")
@@ -229,40 +238,29 @@ Island {
 
             Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border; visible: root.alarm !== "missing" }
 
+            // What oysterAV knows, then its system checks: a label column and a value column.
             Repeater {
-                model: root.alarm === "missing" ? [] : Sec.facts(root.summary)
+                model: box.facts.concat(box.checks)
                 delegate: RowLayout {
                     required property var modelData
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: Theme.gapIn
+                    required property int index
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Theme.gapIn
+                    Layout.rightMargin: Theme.gapIn
+                    // A little room between the facts and the checks.
+                    Layout.topMargin: index === box.facts.length && index > 0 ? Theme.gapIn : 0
+                    spacing: Theme.gapOut
                     UqText {
                         text: modelData.label
                         color: Theme.textMuted
+                        Layout.preferredWidth: Math.ceil(labelSize.advanceWidth)
+                        Layout.alignment: Qt.AlignTop
                     }
                     UqText {
                         text: modelData.value
                         color: root.tintOf(modelData.state === "muted" ? "" : modelData.state)
-                        Layout.maximumWidth: Theme.fontSize * 16
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.Wrap
-                    }
-                }
-            }
-            Repeater {
-                model: root.alarm === "missing" ? [] : Sec.checks(root.summary)
-                delegate: RowLayout {
-                    required property var modelData
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: Theme.gapIn
-                    UqText {
-                        text: modelData.label
-                        color: Theme.textMuted
-                    }
-                    UqText {
-                        text: modelData.value
-                        color: root.tintOf(modelData.state === "muted" ? "" : modelData.state)
-                        Layout.maximumWidth: Theme.fontSize * 16
-                        horizontalAlignment: Text.AlignHCenter
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
                         wrapMode: Text.Wrap
                     }
                 }
@@ -270,6 +268,28 @@ Island {
 
             Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border; visible: root.alarm !== "missing" }
 
+            // Every set of definitions oysterAV uses, without opening it; no password. The popup
+            // stays open and the row says how it went; it carries on if the popup closes.
+            MenuRow {
+                Layout.fillWidth: true
+                visible: root.alarm !== "missing"
+                text: "Update definitions & signatures"
+                detail: box.busy ? "Updating\u2026" : (SecurityStatus.definitions === "done" ? "Done"
+                    : (SecurityStatus.definitions === "" ? "" : "Not updated"))
+                onActivated: SecurityStatus.updateDefinitions()
+                Component.onCompleted: {
+                    if (root.alarm === "")
+                        forceActiveFocus();
+                }
+            }
+            UqText {
+                visible: root.alarm !== "missing" && !box.busy && SecurityStatus.definitionsMessage !== ""
+                text: SecurityStatus.definitionsMessage
+                color: SecurityStatus.definitions === "done" ? Theme.textMuted : Theme.warning
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.gapIn
+                wrapMode: Text.Wrap
+            }
             MenuRow {
                 Layout.fillWidth: true
                 visible: root.alarm !== "missing"
@@ -280,11 +300,6 @@ Island {
                     Quickshell.execDetached(["oyst-cli", "scan", "--profile", "quick"]);
                     SecurityStatus.refreshSoon();
                 }
-                Component.onCompleted: {
-                    textItem.horizontalAlignment = Text.AlignHCenter;
-                    if (root.alarm === "")
-                        forceActiveFocus();
-                }
             }
             MenuRow {
                 Layout.fillWidth: true
@@ -294,14 +309,12 @@ Island {
                     popup.hide();
                     Quickshell.execDetached(["oysterav"]);
                 }
-                Component.onCompleted: textItem.horizontalAlignment = Text.AlignHCenter
             }
             MenuRow {
                 Layout.fillWidth: true
                 // oysterAV's page goes with oysterAV.
                 visible: root.alarm !== "missing"
                 text: "Open Security settings\u2026"
-                Component.onCompleted: textItem.horizontalAlignment = Text.AlignHCenter
                 onActivated: {
                     popup.hide();
                     Quickshell.execDetached(["uq-settings", "--page", "oysterav-security"]);
