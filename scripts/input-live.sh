@@ -86,16 +86,18 @@ open_win() {
     for _ in $(seq 1 80); do [ -n "$(addr_of "$1")" ] && { sleep 0.8; return 0; }; sleep 0.1; done
     fail "$1 never opened ($(tail -n 3 "$tmp/w-$1.log"))"
 }
+# Who has the keyboard: type a word nobody has typed yet and name the field that got it. Sets
+# `holder`; never call it inside $(...), where the word count would not move on.
 words=0
 who() {
     words=$((words + 1)); local w="q${words}z"
     send "type $w" "sleep 350"; drain
-    local got; got=$(grep -ho "qml: [a-z0-9-]*:[^ ]*$w" "$tmp"/w-*.log 2>/dev/null | head -n1 | sed 's/^qml: //; s/:.*//')
-    echo "${got:-nobody}"
+    holder=$(grep -ho "qml: [a-z0-9-]*:[^ ]*$w" "$tmp"/w-*.log 2>/dev/null | head -n1 | sed 's/^qml: //; s/:.*//')
+    holder=${holder:-nobody}
 }
 layers_now() { hc layers -j | jq -c '[.. | objects | select(.namespace?) | .namespace] | unique'; }
 expect_keys() {
-    local got; got=$(who)
+    who; local got=$holder
     if [ "$got" = "$1" ]; then echo "ok: $2: $1 has the keyboard"
     else check "$2: $got has the keyboard, not $1 (active: '$(active)', layers: $(layers_now))"; still "fail-$words"; fi
 }
@@ -150,14 +152,14 @@ expect_keys "$t" "after arranging"
 # Super+B: the bar takes the keyboard until Esc.
 chord super b 0.8
 still bar
-got=$(who); [ "$got" = nobody ] && echo "ok: Super+B: the bar has the keyboard" || check "Super+B: $got still got the typing (layers: $(layers_now))"
+who; got=$holder; [ "$got" = nobody ] && echo "ok: Super+B: the bar has the keyboard" || check "Super+B: $got still got the typing (layers: $(layers_now))"
 key Escape 0.6
 expect_keys "$t" "Esc leaves the bar"
 
 # Alt+Space: the window's menu has the keyboard until Esc.
 chord alt space 0.9
 still menu
-got=$(who); [ "$got" = nobody ] && echo "ok: Alt+Space: the menu has the keyboard" || check "Alt+Space: $got still got the typing (layers: $(layers_now))"
+who; got=$holder; [ "$got" = nobody ] && echo "ok: Alt+Space: the menu has the keyboard" || check "Alt+Space: $got still got the typing (layers: $(layers_now))"
 key Escape 0.7
 expect_keys "$t" "Esc closes the menu"
 
