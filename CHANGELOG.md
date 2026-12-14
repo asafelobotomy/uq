@@ -7,6 +7,11 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Hyprland teardrop no longer shows on a uQ desktop.** Hyprland puts its own logo wallpaper (or its anime one) and its own dialog on screen whenever it runs without uQ's settings: after a crash, when start-hyprland restarts it in "safe mode", and when uQ's base config fails to load. uQ now starts Hyprland through `/usr/lib/uq/uq-hyprland`: after a first crash your own uQ desktop comes straight back, and after a second within 5 minutes you get uQ's recovery desktop (uQ's colours, a terminal, Super+Shift+E to log out) instead of Hyprland's safe mode. The generated config also repeats "no Hyprland logo" and paints the theme's background behind the wallpaper, so the moment before the shell draws one shows your theme instead of grey.
+- **The shutdown banner shows up.** It printed while Hyprland still owned the screen, so it was never seen; it now waits for the desktop and login screen to stop. Both banners stay quiet when the boot splash is on.
+
 ## [0.3.99] - 2026-12-13
 
 uQportal's permission, email, account, "Install as app" and print windows now open on uQ, and an app's own "start at login" switch agrees with Settings › Startup.

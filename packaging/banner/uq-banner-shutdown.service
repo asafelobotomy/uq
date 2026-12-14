@@ -2,6 +2,11 @@
 Description=uQ shutdown banner
 DefaultDependencies=no
 Before=shutdown.target
+# Print once the desktop and the login screen have let go of the screen: while Hyprland still owns
+# it, the banner lands on a console nobody sees. Stop jobs run in reverse order, so this waits.
+After=greetd.service display-manager.service
+# With the boot splash on (Plymouth, "splash" on the kernel command line) the splash says it.
+ConditionKernelCommandLine=!splash
 ConditionPathExists=/dev/console
 # Settings → Login screen → Startup banner creates this file to turn the banner off.
 ConditionPathExists=!/etc/uq/banner-off

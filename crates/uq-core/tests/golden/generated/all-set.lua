@@ -38,6 +38,7 @@ hl.config({
             text_color_inactive = "rgba(a9a9acff)",
         },
     },
+    misc = { disable_hyprland_logo = true, force_default_wallpaper = 0, background_color = "rgba(1f1f22ff)" },
     animations = { enabled = true },
     dwindle = { preserve_split = true, smart_split = false, force_split = 2 },
     master = { mfact = 0.6, new_status = "inherit", orientation = "right" },

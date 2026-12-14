@@ -126,6 +126,9 @@ package() {
   install -Dm644 packaging/kio/uq-set-wallpaper.desktop "$pkgdir/usr/share/kio/servicemenus/uq-set-wallpaper.desktop"
   install -Dm644 packaging/uq.desktop "$pkgdir/usr/share/wayland-sessions/uq.desktop"
   install -Dm644 config/hypr/base.lua "$pkgdir/usr/share/uq/hypr/base.lua"
+  # Hyprland for start-hyprland: uQ's recovery in place of Hyprland's safe mode after a crash.
+  install -Dm755 packaging/uq-hyprland "$pkgdir/usr/lib/uq/uq-hyprland"
+  install -Dm644 config/hypr/recovery.lua "$pkgdir/usr/share/uq/hypr/recovery.lua"
   install -dm755 "$pkgdir/usr/share/uq"
   cp -r --no-preserve=ownership themes templates "$pkgdir/usr/share/uq/"
   # templates/ also holds the integration templates (widget, settings page, provider) as
