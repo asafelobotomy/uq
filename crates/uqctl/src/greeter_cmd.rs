@@ -42,6 +42,17 @@ pub enum GreeterCmd {
         #[arg(long, action = clap::ArgAction::Set)]
         h24: bool,
     },
+    /// Draw the boot splash from this theme and uQ wallpaper style (uqd runs this when either
+    /// changes and Plymouth is installed); root's uq-boot-splash does the drawing.
+    #[command(hide = true)]
+    SyncSplash {
+        #[arg(long)]
+        theme: String,
+        #[arg(long)]
+        variant: String,
+        #[arg(long)]
+        style: String,
+    },
 }
 
 /// Written by uq-settings-helper's `SetGreeterMonitors`.
@@ -244,7 +255,9 @@ pub fn main(cmd: &GreeterCmd) -> ExitCode {
     let res = match cmd {
         GreeterCmd::Enable => enable(&root, uid, &mut SystemRunner),
         GreeterCmd::Disable => disable(&root, uid, &mut SystemRunner),
-        GreeterCmd::SyncTheme { .. } | GreeterCmd::SyncClock { .. } => {
+        GreeterCmd::SyncTheme { .. }
+        | GreeterCmd::SyncClock { .. }
+        | GreeterCmd::SyncSplash { .. } => {
             unreachable!("handled by sync in main")
         }
         GreeterCmd::MonitorsLua { file } => {
@@ -283,10 +296,11 @@ mod tests;
 trait Helper {
     fn sync_greeter_theme(&self, theme: &str, variant: &str) -> zbus::Result<()>;
     fn sync_greeter_clock(&self, clock_24h: bool) -> zbus::Result<()>;
+    fn sync_boot_splash(&self, theme: &str, variant: &str, style: &str) -> zbus::Result<()>;
 }
 
-/// `sync-theme` and `sync-clock`: ask uq-settings-helper (system bus, polkit-checked) to write
-/// the login screen's file.
+/// `sync-theme`, `sync-clock` and `sync-splash`: ask uq-settings-helper (system bus,
+/// polkit-checked) to write the login screen's or the boot splash's file.
 pub async fn sync(cmd: &GreeterCmd) -> ExitCode {
     let res: zbus::Result<()> = async {
         let conn = zbus::Connection::system().await?;
@@ -296,6 +310,11 @@ pub async fn sync(cmd: &GreeterCmd) -> ExitCode {
                 helper.sync_greeter_theme(theme, variant).await
             }
             GreeterCmd::SyncClock { h24 } => helper.sync_greeter_clock(*h24).await,
+            GreeterCmd::SyncSplash {
+                theme,
+                variant,
+                style,
+            } => helper.sync_boot_splash(theme, variant, style).await,
             _ => Ok(()),
         }
     }
@@ -303,7 +322,11 @@ pub async fn sync(cmd: &GreeterCmd) -> ExitCode {
     match res {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("uqctl: the login screen was not changed: {e}");
+            let what = match cmd {
+                GreeterCmd::SyncSplash { .. } => "boot splash",
+                _ => "login screen",
+            };
+            eprintln!("uqctl: the {what} was not changed: {e}");
             ExitCode::FAILURE
         }
     }

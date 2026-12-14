@@ -7,9 +7,9 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-Four appearance options from KDE: your own accent colour (or one taken from the wallpaper), a theme for day and one for night, saving your look as a theme, and how text is drawn.
-
 ### Added
+
+- **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
 
 - **Pick your own accent colour, or take it from the wallpaper.** Settings › Appearance › Theme has an Accent colour card: the theme's own, From wallpaper, or a colour you pick. uQ nudges a picked or wallpaper colour until it is easy to see against the theme's background, and From wallpaper follows the wallpaper as it changes (a grey wallpaper keeps the theme's own accent).
 
@@ -18,6 +18,11 @@ Four appearance options from KDE: your own accent colour (or one taken from the 
 - **Save my look as a theme.** Appearance › Import and export saves the theme in use with your rounding, font changes and accent colour baked in, as a new theme under your own name, so you can come back to it or share it.
 
 - **Choose how text is drawn.** Appearance › Fonts has Text drawing: smooth edges on or off, how strongly letters snap to pixels (none, slight, medium, full) and colour stripes (sub-pixel) for your screen. uQ writes it for fontconfig, GNOME and KDE apps alike; open apps change when they restart.
+
+### Fixed
+
+- **The Hyprland teardrop no longer shows on a uQ desktop.** Hyprland puts its own logo wallpaper (or its anime one) and its own dialog on screen whenever it runs without uQ's settings: after a crash, when start-hyprland restarts it in "safe mode", and when uQ's base config fails to load. uQ now starts Hyprland through `/usr/lib/uq/uq-hyprland`: after a first crash your own uQ desktop comes straight back, and after a second within 5 minutes you get uQ's recovery desktop (uQ's colours, a terminal, Super+Shift+E to log out) instead of Hyprland's safe mode. The generated config also repeats "no Hyprland logo" and paints the theme's background behind the wallpaper, so the moment before the shell draws one shows your theme instead of grey.
+- **The shutdown banner shows up.** It printed while Hyprland still owned the screen, so it was never seen; it now waits for the desktop and login screen to stop. Both banners stay quiet when the boot splash is on.
 
 ## [0.3.99] - 2026-12-13
 

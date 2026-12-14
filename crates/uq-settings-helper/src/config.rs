@@ -14,6 +14,9 @@ pub const GREETER_MONITORS: &str = "etc/uq/greeter-monitors.toml";
 /// Present while the boot and shutdown banner is switched off in Settings; the banner units
 /// start only when it is absent. An update never touches it.
 pub const BANNER_OFF: &str = "etc/uq/banner-off";
+/// What uQ's boot splash shows (theme, variant, wallpaper style); `uq-boot-splash.path` watches
+/// it and root's `uq-boot-splash` draws from it.
+pub const BOOT_SPLASH: &str = "etc/uq/boot-splash.conf";
 /// uQ's greetd config; the helper edits only its `[initial_session]` table.
 pub const GREETD_TOML: &str = "etc/uq/greetd.toml";
 /// The greeter's wallpaper: a byte copy of the user's image, never decoded here.
@@ -67,6 +70,10 @@ impl Config {
 
     pub fn banner_off(&self) -> PathBuf {
         self.at(BANNER_OFF)
+    }
+
+    pub fn boot_splash(&self) -> PathBuf {
+        self.at(BOOT_SPLASH)
     }
 
     pub fn greetd_toml(&self) -> PathBuf {

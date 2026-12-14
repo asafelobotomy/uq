@@ -3,7 +3,8 @@
 #   - first run (no hyprland.lua): runs `uqctl setup --quiet --apps`, then execs the compositor
 #   - second run (the stub is in place): doesn't run setup again
 #   - a failing setup is written to ~/.local/state/uq/session.log and the session still starts
-#   - start-hyprland is preferred; plain Hyprland when start-hyprland isn't installed
+#   - start-hyprland is preferred (with --path uq-hyprland when that is installed); plain
+#     Hyprland when start-hyprland isn't installed
 # It never starts a real compositor.
 set -u
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -49,6 +50,12 @@ grep -q '^start-hyprland ' "$tmp/calls" || { echo "FAIL: session not started: $(
 run
 grep -q '^uqctl' "$tmp/calls" && { echo "FAIL: setup ran again: $(cat "$tmp/calls")"; fail=1; }
 grep -q '^start-hyprland ' "$tmp/calls" || { echo "FAIL: second run did not start the session"; fail=1; }
+
+# 2b. uQ's start-hyprland wrapper is passed with --path when installed (uq-hyprland).
+printf '#!/bin/sh\n' > "$tmp/uq-hyprland"; chmod +x "$tmp/uq-hyprland"
+: > "$tmp/calls"
+run UQ_SESSION_HYPRLAND="$tmp/uq-hyprland"
+grep -q "^start-hyprland [0-9]* --path $tmp/uq-hyprland\$" "$tmp/calls" || { echo "FAIL: start-hyprland not given uq-hyprland: $(cat "$tmp/calls")"; fail=1; }
 
 # 3. exec: the compositor replaces the script (same PID).
 : > "$tmp/calls"

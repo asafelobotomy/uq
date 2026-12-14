@@ -2,6 +2,7 @@
 pub mod atomic;
 pub mod autostart;
 pub mod backlight;
+pub mod boot_splash;
 pub mod client;
 pub mod clock;
 pub mod compat;
