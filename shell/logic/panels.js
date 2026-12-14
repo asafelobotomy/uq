@@ -90,7 +90,8 @@ function hint(kindNow, item) {
     case "calc":
         return "Enter copies the answer   = carries on from it   Esc closes";
     case "emoji": {
-        var what = item && item.subtitle ? String(item.title || "") + " " + String(item.subtitle) + "   " : "";
+        // The name only: the emoji itself shows in colour in its tile (this line is uQ's font).
+        var what = item && item.subtitle ? String(item.subtitle) + "   " : "";
         return what + "Arrows move   Enter copies   Shift+Enter types it";
     }
     case "path":

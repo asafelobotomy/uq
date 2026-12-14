@@ -13,6 +13,7 @@ Flow {
     property int group: -1
 
     readonly property int tile: 44
+    readonly property string emojiFont: "Noto Color Emoji"
     objectName: "lookseedoEmoji"
     spacing: 0
     // How many tiles a line holds, for Up and Down.
@@ -33,6 +34,9 @@ Flow {
             Accessible.name: String(modelData.subtitle || modelData.title || "")
             UqText {
                 anchors.centerIn: parent
+                // The emoji themselves, in colour: never uQ's text font or its theme colour
+                // (noto-fonts-emoji is one of uQ's dependencies).
+                baseFamily: grid.emojiFont
                 text: String(t.modelData.title || "")
                 font.pixelSize: Math.round(grid.tile * 0.55)
             }

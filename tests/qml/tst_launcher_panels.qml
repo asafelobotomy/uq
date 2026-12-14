@@ -112,7 +112,7 @@ TestCase {
 
     function test_hints() {
         verify(Panels.hint("calc", null).indexOf("Enter copies") === 0);
-        verify(Panels.hint("emoji", { title: "😀", subtitle: "grinning face" }).indexOf("😀 grinning face") === 0);
+        verify(Panels.hint("emoji", { title: "😀", subtitle: "grinning face" }).indexOf("grinning face   Arrows") === 0);
         verify(Panels.hint("path", null).indexOf("Tab completes") === 0);
         compare(Panels.hint("", null), "");
     }
