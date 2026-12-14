@@ -33,6 +33,7 @@ hl.config({
             text_color_inactive = "rgba(a9a9acff)",
         },
     },
+    misc = { disable_hyprland_logo = true, force_default_wallpaper = 0, background_color = "rgba(1f1f22ff)" },
     input = {
         sensitivity = 0.0,
         natural_scroll = false,

@@ -1,0 +1,118 @@
+# uQ's boot splash, "Framed" (Plymouth script module). uq-boot-splash writes the conf.* lines
+# above this one (the theme's colours) and draws background.png (the theme background, a uQ
+# wallpaper in a rounded card and the uQ wordmark) and dot.png with splash/Render.qml.
+# The layout is designed at 1080 pixels high and scaled to the screen.
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+wx = Window.GetX();
+wy = Window.GetY();
+
+Window.SetBackgroundTopColor(conf.bg_r, conf.bg_g, conf.bg_b);
+Window.SetBackgroundBottomColor(conf.bg_r, conf.bg_g, conf.bg_b);
+
+# The picture fills the screen's height (or width, on a screen narrower than it); the theme
+# colour fills the rest, so it matches the picture's own edges.
+bg.raw = Image("background.png");
+bg.s = Math.Min(sw / bg.raw.GetWidth(), sh / bg.raw.GetHeight());
+bg.image = bg.raw.Scale(bg.raw.GetWidth() * bg.s, bg.raw.GetHeight() * bg.s);
+bg.sprite = Sprite(bg.image);
+bg.x = wx + (sw - bg.image.GetWidth()) / 2;
+bg.y = wy + (sh - bg.image.GetHeight()) / 2;
+bg.sprite.SetPosition(bg.x, bg.y, -100);
+k = bg.image.GetHeight() / 1080;
+cx = wx + sw / 2;
+fun py(f) { return bg.y + bg.image.GetHeight() * f; }
+
+mode = Plymouth.GetMode();
+if (mode == "shutdown")
+    status.text = "Shutting down";
+else if (mode == "reboot")
+    status.text = "Restarting";
+else if (mode == "updates" || mode == "system-upgrade" || mode == "firmware-upgrade")
+    status.text = "Installing updates";
+else
+    status.text = "Starting up";
+
+fun text_image(s, size, alpha)
+  {
+    return Image.Text(s, conf.text_r, conf.text_g, conf.text_b, alpha, "Inter " + Math.Int(size * k));
+  }
+
+fun place(sprite, image, y)
+  {
+    sprite.SetPosition(cx - image.GetWidth() / 2, y - image.GetHeight() / 2, 20);
+  }
+
+status.image = text_image(status.text, 15, 0.7);
+status.sprite = Sprite(status.image);
+place(status.sprite, status.image, py(0.88));
+
+message.sprite = Sprite();
+fun message_callback(text)
+  {
+    message.image = text_image(text, 13, 0.55);
+    message.sprite.SetImage(message.image);
+    place(message.sprite, message.image, py(0.88) + 30 * k);
+  }
+Plymouth.SetMessageFunction(message_callback);
+
+# Three dots in the accent colour, breathing one after another.
+dots.raw = Image("dot.png");
+dots.image = dots.raw.Scale(dots.raw.GetWidth() * bg.s, dots.raw.GetHeight() * bg.s);
+for (i = 0; i < 3; i++)
+  {
+    dots.sprite[i] = Sprite(dots.image);
+    dots.sprite[i].SetPosition(cx + (i - 1) * 22 * k - dots.image.GetWidth() / 2, py(0.79) - dots.image.GetHeight() / 2, 15);
+  }
+
+t = 0;
+fun refresh_callback()
+  {
+    t++;
+    for (i = 0; i < 3; i++)
+        dots.sprite[i].SetOpacity(0.25 + 0.75 * Math.Max(0, Math.Cos(t / 12 - i * 0.9)));
+  }
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# Disk passwords and questions take the status line's place, with bullets under them.
+prompt.sprite = Sprite();
+answer.sprite = Sprite();
+
+fun display_normal_callback()
+  {
+    prompt.sprite.SetOpacity(0);
+    answer.sprite.SetOpacity(0);
+    status.sprite.SetOpacity(1);
+  }
+
+fun show_prompt(text, shown)
+  {
+    status.sprite.SetOpacity(0);
+    prompt.image = text_image(text, 15, 0.9);
+    prompt.sprite.SetImage(prompt.image);
+    prompt.sprite.SetOpacity(1);
+    place(prompt.sprite, prompt.image, py(0.88));
+    if (shown == "") shown = " ";
+    answer.image = Image.Text(shown, conf.accent_r, conf.accent_g, conf.accent_b, 1, "Inter " + Math.Int(20 * k));
+    answer.sprite.SetImage(answer.image);
+    answer.sprite.SetOpacity(1);
+    place(answer.sprite, answer.image, py(0.88) + 36 * k);
+  }
+
+fun display_password_callback(text, bullets)
+  {
+    s = "";
+    for (i = 0; i < bullets; i++) s += "•";
+    if (text == "") text = "Password";
+    show_prompt(text, s);
+  }
+
+fun display_question_callback(text, entry)
+  {
+    show_prompt(text, entry);
+  }
+
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetDisplayQuestionFunction(display_question_callback);

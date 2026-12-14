@@ -9,12 +9,15 @@ All notable changes to uQ are listed here. The format follows
 
 ### Added
 
+- **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
 - **look=see>do_ opens a calculator when you type maths.** Any sum, with or without `=`, becomes a panel with the sum, its answer and a scientific block and number pad. Click a key to type it; keys you type on the keyboard light up on the pad. A sum still being typed keeps the panel (`12 *` shows 12, open brackets are closed for you), `=` on the pad carries on from the answer, and C starts again at 0.
 - **Maths in words and in the usual signs.** `what is 15 percent of 240`, `5 squared`, `square root of 81`, `12 divided by 4 times 3`, `2x3`, `1920 x 1080`, `√9`, `2²`, a trailing `=`, and functions without brackets (`sqrt 16`, `sin 30°`). Words the calculator doesn't know (`7-zip`, `c++`) stay searches, and so does a bare number.
 - **Each kind of result brings its own panel.** Emoji from a `:` search show as a grid you move through with the arrow keys, with the chosen one's name underneath. A typed path shows as steps you can click to go back up. A web address gets Open in browser and Copy address buttons. The pill's icon shows what look=see>do_ is doing: calculator, terminal, emoji, folder, browser or search.
 
 ### Fixed
 
+- **The Hyprland teardrop no longer shows on a uQ desktop.** Hyprland puts its own logo wallpaper (or its anime one) and its own dialog on screen whenever it runs without uQ's settings: after a crash, when start-hyprland restarts it in "safe mode", and when uQ's base config fails to load. uQ now starts Hyprland through `/usr/lib/uq/uq-hyprland`: after a first crash your own uQ desktop comes straight back, and after a second within 5 minutes you get uQ's recovery desktop (uQ's colours, a terminal, Super+Shift+E to log out) instead of Hyprland's safe mode. The generated config also repeats "no Hyprland logo" and paints the theme's background behind the wallpaper, so the moment before the shell draws one shows your theme instead of grey.
+- **The shutdown banner shows up.** It printed while Hyprland still owned the screen, so it was never seen; it now waits for the desktop and login screen to stop. Both banners stay quiet when the boot splash is on.
 - **The picker's last row said "Remove from the pinned root.squares".** It says "Remove from the pinned squares" again.
 - **look=see>do_'s hint line said "Tab next group" while Tab was completing a path.** It now says what Tab, Enter and Shift+Enter do for the result chosen.
 
