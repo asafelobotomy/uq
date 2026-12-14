@@ -112,6 +112,11 @@ jobs:
         run: |
           QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-copy/test/qml
           QT_QPA_PLATFORM=offscreen python3 native/uq-copy/test/test_uq_copy.py
+      - name: uq-nav (every click has a keyboard path)
+        run: |
+          QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-nav/test/qml
+          QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-nav/test/plain
+          bash native/uq-nav/test/test_check.sh
       - name: uq-handoff (oysterAV and hauler hand-offs)
         run: |
           cargo test --manifest-path native/uq-handoff/test/Cargo.toml --locked

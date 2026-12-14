@@ -1,0 +1,4 @@
+singleton Theme Theme.qml
+UqThemeBase UqThemeBase.qml
+UqFocusRing UqFocusRing.qml
+UqTapArea UqTapArea.qml

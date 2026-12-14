@@ -14,6 +14,7 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 | [`uq-page`](uq-page/) | 1.0.0 | `uq-page.js`: the helpers every Settings page's `logic.js` had (`isCancelled`, `isObject`, `plural`, `clip`, `withNote`) |
 | [`uq-wheel`](uq-wheel/) | 1.0.0 | the mouse wheel only scrolls: it never changes a combo box, slider, spin box or tab it passes over (Qt Quick, Qt Widgets, Python) |
 | [`uq-copy`](uq-copy/) | 1.0.0 | "Copy to clipboard" beside every error, problem code or id: `UqCopy.qml` and `UqErrorLine.qml` (Qt Quick), `UqCopyAction.qml` (a Kirigami message's action), `uq_copy.py` (GTK 4, Qt Widgets) |
+| [`uq-nav`](uq-nav/) | 1.0.0 | every click has a keyboard path, so the keyboard alone and a controller alone do all a mouse does: `UqTapArea.qml` (a MouseArea that Tab reaches and Return/Space/Menu press), `UqFocusRing.qml` (the keyboard's mark), `check-uq-nav.sh` (CI names any click target the keyboard can't reach) |
 | [`uq-qml`](uq-qml/) | 1.0.0 | the controls every native Qt Quick app drew for itself: `UqMenuItem` (a menu or drop-down row with a choice's look), `UqCombo`, `IconButton`, `PillButton`, `ThemedSwitch`, `Toast`, built on `Theme` (a `UqThemeBase`), `UqPick` and `UqCopy` |
 | [`uq-handoff`](uq-handoff/) | 1.0.0 | handing a virus check to oysterAV and a download to hauler: the paths, exit codes, busy wait and how the answer reads (Rust, C++) |
 | [`uq-qtapp`](uq-qtapp/) | 1.0.0 | what every native Qt app wrote for itself: its settings file (`uqsettings`: keys, checks, `config show`) and being the default app (`uqmimeapps`: mimeapps.list) |
@@ -60,6 +61,10 @@ files = ["cpp/uqwheel.h", "cpp/uqwheel_quick.cpp"]
 [uq-copy]
 version = "1.0.0"
 files = ["qml/UqCopy.qml", "qml/UqErrorLine.qml"]
+
+[uq-nav]
+version = "1.0.0"
+files = ["qml/UqTapArea.qml", "qml/UqFocusRing.qml", "scripts/check-uq-nav.sh"]
 
 [uq-pagetest]
 version = "1.0.0"
