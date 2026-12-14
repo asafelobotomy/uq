@@ -7,13 +7,20 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.106] - 2026-12-14
+
+uqRadial: click the left stick (or press Super+`) for a ring of shortcuts and pinned apps.
+
+### Added
+
+- **uqRadial, a ring of shortcuts for controllers.** Click the left stick and up to twelve shortcuts and pinned apps sit in a ring in the middle of the screen: hold the click, point a stick at one and let go, or tap it and pick with the d-pad and A. Settings › Controller › uqRadial puts your own apps, commands and two dozen built-in actions on it (`uqctl pad radial` from a terminal). SUPER+` opens it from the keyboard, and the mouse works on it too.
+
 ## [0.3.105] - 2026-12-14
 
 Typing now works the same with a controller or a mouse alone, on the desktop, the lock screen and the login screen.
 
 ### Added
 
-- **uqRadial, a ring of shortcuts for controllers.** Click the left stick and up to twelve shortcuts and pinned apps sit in a ring in the middle of the screen: hold the click, point a stick at one and let go, or tap it and pick with the d-pad and A. Settings › Controller › uqRadial puts your own apps, commands and two dozen built-in actions on it (`uqctl pad radial` from a terminal). SUPER+` opens it from the keyboard, and the mouse works on it too.
 - The uq-nav kit for apps (`native/uq-nav`): `UqTapArea` (a click target that Tab reaches and Return, Space or the Menu key presses), `UqFocusRing` (the keyboard's mark) and `check-uq-nav.sh`, which fails CI on a click target the keyboard can't reach. With it an app's own window works from the keyboard alone and from a controller alone.
 - **The on-screen keyboard opens by itself when a text field gets focus** while you use a controller, and goes away when the field does. Settings › Controller › On-screen keyboard › "Open it by itself" chooses never, while you use a controller (the default), or always. uqpad learns about text fields through the Wayland input-method protocol, and stands aside when another input method (Fcitx, IBus, Maliit) is running.
 - **An on-screen keyboard on the lock and login screens.** Click the keyboard button on the card, press Down from the password field, or press X on a controller; the arrows move over the keys, Enter types, Esc puts it away. It types straight into the field, nothing outside the lock screen sees it. It opens by itself when you start using a controller there.
