@@ -28,6 +28,10 @@ Item {
     /// Not a page that failed, so the next visit tries it again, nor one whose root item says
     /// `keepAlive: false`.
     readonly property bool keepAlive: !failed && !(loader.item && loader.item.keepAlive === false)
+    /// The page is still waiting for answers from its app (PageCache shows it once it has them).
+    readonly property bool loading: loader.status === Loader.Loading || context.inFlight > 0
+    /// Made in the background (PageWarmer): the page file is compiled across frames too.
+    property bool background: false
 
     /// Settings shows the page again (from the kept pages, or the window came back to the
     /// front): the page's own `refresh()`, if its root item has one, reads again.
@@ -47,7 +51,7 @@ Item {
     Loader {
         id: loader
         anchors.fill: parent
-        asynchronous: false
+        asynchronous: page.background
         visible: status === Loader.Ready
         onLoaded: {
             // Bound, so a theme change while the page is open reaches it.

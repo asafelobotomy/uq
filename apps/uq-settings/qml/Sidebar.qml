@@ -26,6 +26,9 @@ QQC2.ScrollView {
     QQC2.ScrollBar.vertical.policy: compact ? QQC2.ScrollBar.AlwaysOff : QQC2.ScrollBar.AsNeeded
     readonly property ListModel pageModel: ListModel {}
     signal chosen(string pageId)
+    /// The person is probably about to open `pageId` (the pointer rests on it, it was pressed,
+    /// or the keyboard moved to it): Settings gets it ready.
+    signal leaning(string pageId)
 
     function indexOf(id) {
         for (let i = 0; i < pageModel.count; ++i) {
@@ -59,6 +62,10 @@ QQC2.ScrollView {
         Accessible.role: Accessible.List
         Accessible.name: "Settings pages"
 
+        onCurrentIndexChanged: {
+            if (list.activeFocus && list.currentIndex >= 0)
+                sidebar.leaning(sidebar.pageModel.get(list.currentIndex).pageId);
+        }
         Keys.onReturnPressed: sidebar.openCurrent()
         Keys.onEnterPressed: sidebar.openCurrent()
         Keys.onSpacePressed: sidebar.openCurrent()
@@ -123,6 +130,11 @@ QQC2.ScrollView {
                 Accessible.role: Accessible.ListItem
                 Accessible.name: name
                 Accessible.selected: pageId === sidebar.current
+                onHoveredChanged: {
+                    if (item.hovered)
+                        sidebar.leaning(pageId);
+                }
+                onPressed: sidebar.leaning(pageId)
                 onClicked: {
                     list.currentIndex = row.index;
                     sidebar.chosen(pageId);

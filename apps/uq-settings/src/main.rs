@@ -85,6 +85,17 @@ struct Args {
     /// `<page>--<n>-<tab>[-<m>].png` (a visual audit of the whole app).
     #[arg(long, hide = true, requires = "screenshots")]
     shot_tabs: bool,
+    /// Open every page twice and print how long each took (components/BenchWalker.qml), then
+    /// quit.
+    #[arg(long, hide = true, conflicts_with = "screenshots")]
+    bench_pages: bool,
+    /// With --bench-pages: also save each page, as shown on the second visit, to this directory.
+    #[arg(long, hide = true, requires = "bench_pages", value_name = "DIR")]
+    bench_shots: Option<PathBuf>,
+    /// Open pages as Settings did before pages were warmed (8 kept, none made early, none held
+    /// back while reading), to measure against.
+    #[arg(long, hide = true)]
+    no_prewarm: bool,
     /// Read plugin pages from this directory instead of /usr/share/uq/settings/pages.
     #[arg(long, hide = true, value_name = "DIR")]
     plugin_dir: Option<PathBuf>,
@@ -124,6 +135,18 @@ fn main() -> ExitCode {
         unsafe { std::env::set_var("QT_QPA_PLATFORM", "offscreen") };
     }
 
+    if args.bench_pages {
+        app::post(Event::Bench {
+            plain: args.no_prewarm,
+            shots: args
+                .bench_shots
+                .as_ref()
+                .map(|d| d.display().to_string())
+                .unwrap_or_default(),
+        });
+    } else if args.no_prewarm {
+        app::post(Event::PlainPages);
+    }
     // Queued before the bus is up, so a forwarded ShowPage lands after it.
     app::post(Event::Show {
         page: args.page.clone(),
@@ -170,6 +193,11 @@ fn main() -> ExitCode {
                     .ok()
             }
         }
+        // A measuring run beside the real window: its own process, never forwarded to it.
+        None if args.bench_pages => runtime
+            .block_on(session::follow_only())
+            .map_err(|e| eprintln!("uq-settings: no session bus for the bench ({e})"))
+            .ok(),
         None => match runtime.block_on(session::start(&args.page, &args.setting)) {
             Ok(Some(session)) => Some(session),
             Ok(None) => return ExitCode::SUCCESS, // the running instance shows the page

@@ -33,6 +33,9 @@ QtObject {
     property var streams: ({})
     /// watch id -> {id, callback, running, again}: this page's followed commands.
     property var watches: ({})
+    /// How many of this page's requests are still waiting for their answer (Settings shows a
+    /// page that is still reading only once it has its answers, or after a short wait).
+    property int inFlight: 0
 
     /// A command of this page asks to be confirmed: show `text` and call answer(request, …).
     /// `plan` is the previewed plan ({summary, changes, more, would_refuse, reason}) or null.
@@ -65,6 +68,7 @@ QtObject {
 
     function track(request, callback) {
         context.callbacks[request] = callback;
+        context.inFlight += 1;
         return request;
     }
 
@@ -178,6 +182,7 @@ QtObject {
                 return;
             const callback = context.callbacks[request];
             delete context.callbacks[request];
+            context.inFlight = Math.max(0, context.inFlight - 1);
             delete context.streams[request];
             let result;
             try {

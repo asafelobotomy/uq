@@ -7,6 +7,11 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Settings pages open at once.** Settings used to build each page the moment you clicked it, which held the window up for a tenth to almost half a second on the bigger pages, and it kept only the last eight pages, so going round the sidebar built most of them again. It now builds the pages you haven't opened yet in the background a moment after the window opens, a little at a time so the window never stutters, the pages you open most first, and keeps every page once built. Resting the pointer on a page in the sidebar, or moving to it with the arrow keys, gets that page ready first.
+- **No more pages filling in in front of you.** A page that is still waiting for its first answers (an app's page asking its app, a page reading from the system) is no longer shown with empty rows that fill in a moment later: the page you were on stays until the new one has its answers, for at most 0.4 s, and then the new page fades in, whole. A page that was built and read in the background is shown at once and not read again if it read in the last few seconds.
+
 ## [0.3.99] - 2026-12-13
 
 uQportal's permission, email, account, "Install as app" and print windows now open on uQ, and an app's own "start at login" switch agrees with Settings › Startup.
