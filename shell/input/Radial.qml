@@ -26,7 +26,7 @@ PanelWindow {
     readonly property int count: items.length
     readonly property var current: index >= 0 && index < count ? items[index] : null
     readonly property real slotSize: Math.round(Theme.fontSize * 5.2)
-    readonly property real ringR: Math.round(Math.max(slotSize * 1.9, slotSize * count / 4.2))
+    readonly property real ringR: Math.round(Math.max(slotSize * 2.1, slotSize * count / 4))
 
     visible: open || ring.reveal > 0
     screen: {
@@ -258,7 +258,7 @@ PanelWindow {
         // The middle: what the aimed slot does, and how to run it.
         Column {
             anchors.centerIn: parent
-            width: root.ringR * 1.25
+            width: (root.ringR - root.slotSize / 2) * 2 - Theme.gapOut * 2
             spacing: Theme.gapIn
             UqText {
                 width: parent.width
@@ -275,7 +275,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 color: Theme.textMuted
                 baseSize: Math.max(1, Theme.fontSize - 1)
-                text: PadLink.inUse ? "Point a stick · A runs · B closes" : "Arrows or pointer · Enter runs · Esc closes"
+                text: PadLink.inUse ? "A runs · B closes" : "Enter runs · Esc closes"
             }
         }
     }

@@ -42,7 +42,7 @@ pub const BUILTINS: [Builtin; 24] = [
     b(
         "appmenu",
         "App menu",
-        "view-app-grid",
+        "applications-all",
         Run::Shell("appmenu"),
     ),
     b(

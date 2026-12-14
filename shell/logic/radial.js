@@ -6,7 +6,7 @@
 // without uqpad).
 
 var FALLBACK = [
-    { id: "appmenu", kind: "shell", arg: "appmenu", label: "App menu", icon: "view-app-grid" },
+    { id: "appmenu", kind: "shell", arg: "appmenu", label: "App menu", icon: "applications-all" },
     { id: "lookseedo", kind: "shell", arg: "lookseedo", label: "look=see>do_", icon: "system-search" },
     { id: "osk", kind: "shell", arg: "osk", label: "On-screen keyboard", icon: "input-keyboard" },
     { id: "screenshot", kind: "exec", arg: ["uq-screenshot", "print"], label: "Screenshot", icon: "applets-screenshooter" },

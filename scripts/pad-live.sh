@@ -4,7 +4,8 @@
 # the d-pad, A, the shift trigger, the signs layer and a character outside the US layout all type
 # what they show; Select walks the bar and A opens the island under the ring, B closes it; the
 # right stick moves the pointer; Select + d-pad moves focus and Select + B closes a window; Start
-# opens the app menu; and a game taking focus pauses it all until focus leaves.
+# opens the app menu; the left stick's click opens uqRadial (hold, point, let go runs an item; a
+# tap leaves it open for the d-pad, the bumpers and A); and a game taking focus pauses it all until focus leaves.
 #
 #   scripts/pad-live.sh
 #
@@ -91,6 +92,37 @@ else
     pad "press start"
     expect "Start closes it again" surf closed
 fi
+
+# --- uqRadial ----------------------------------------------------------------------------------
+# Hold the left stick's click, point the right stick, let go: the item runs. The default ring
+# from the top round clockwise: app menu, look=see>do_, keyboard, screenshot, ...
+pad "down l3"
+expect "the left stick's click opens uqRadial" radial true
+pad "stick right 1 0"
+expect "the right stick aims at the slot on the right" slot 2
+still 8-radial-aimed
+pad "stick right 0 0" "sleep 80" "up l3"
+expect "letting go closes the ring" radial false
+expect "and runs the item: the on-screen keyboard" osk true
+pad "press east"
+expect "B closes the keyboard again" osk false
+# A tap leaves it open: the d-pad and bumpers aim, A runs.
+pad "press l3"
+expect "a tap leaves uqRadial open" radial true
+pad "press up"
+expect "up on the d-pad aims at the top" slot 0
+pad "press r1"
+expect "R1 steps round" slot 1
+pad "press l1"
+expect "L1 steps back" slot 0
+still 9-radial-tapped
+pad "press south"
+expect "A runs the item: the app menu" surf appmenu
+if [ -z "$sway" ]; then pad "press east"; else pad "press start"; fi
+expect "the app menu closes" surf closed
+pad "press l3" "sleep 150" "press east"
+expect "B closes uqRadial without running anything" radial false
+expect "nothing opened" surf closed
 
 if [ -z "$sway" ]; then
     # --- the pointer ---------------------------------------------------------------------------

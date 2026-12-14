@@ -9,7 +9,7 @@ import "logic.js" as Logic
 SettingsTab {
     id: tab
     title: "uqRadial"
-    iconName: "view-app-grid"
+    iconName: "view-grid"
 
     // The Controller page: its ctx, highlight and done().
     required property var page
@@ -39,7 +39,7 @@ SettingsTab {
 
     SettingsCard {
         title: "uqRadial"
-        iconName: "view-app-grid"
+        iconName: "view-grid"
         help: "A ring of shortcuts and your own apps in the middle of the screen. On a controller, click the left stick: hold it, point a stick at one and let go, or tap it and pick with the d-pad and A. SUPER+` opens it from the keyboard, and the pointer works on it too."
         SettingRow {
             settingId: "radial"
