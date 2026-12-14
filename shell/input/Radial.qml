@@ -28,7 +28,9 @@ PanelWindow {
     readonly property real slotSize: Math.round(Theme.fontSize * 5.2)
     readonly property real ringR: Math.round(Math.max(slotSize * 2.1, slotSize * count / 4))
 
-    visible: open || ring.reveal > 0
+    // Gone at once when it closes (no fade out): a layer still mapped as what the item opens
+    // takes the keyboard would hand it back to the window under the pointer as it goes.
+    visible: open
     screen: {
         var m = Hyprland.focusedMonitor, list = Quickshell.screens;
         if (m)
