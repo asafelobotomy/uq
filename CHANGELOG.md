@@ -9,21 +9,15 @@ All notable changes to uQ are listed here. The format follows
 
 ## [0.3.102] - 2026-12-14
 
-uQ's own boot splash and no more Hyprland teardrop, and a tidier Security island that can update oysterAV's definitions and signatures itself.
+The Security island's dropdown is tidied, and it can update oysterAV's definitions and signatures itself.
 
 ### Added
 
-- **uQ's boot splash, "Framed".** With Plymouth on (Bindle's boot splash module installs it and quietens the boot), startup and shutdown show your theme's colours with your uQ wallpaper in a rounded card, the uQ wordmark, three breathing dots in your accent colour and "Starting up", "Shutting down" or "Restarting"; a disk password is asked in the same picture. It follows your theme and your uQ wallpaper's style (Orbit when the wallpaper isn't one of uQ's own or is a slideshow): uqd asks uq-settings-helper to note them in `/etc/uq/boot-splash.conf`, and root's `uq-boot-splash` redraws the picture (as `nobody`, from uQ's own files only) and rebuilds the initramfs in the background.
 - **Update definitions & signatures, from the Security island.** The dropdown's first action fetches every set oysterAV uses (ClamAV and its extra feeds, YARA rules, maldet's signatures) without opening oysterAV or Settings, and without a password. It keeps going if you close the dropdown, says Updating…, Done or Not updated with oysterAV's own words, and sends a notification if something fails. Needs oysterAV 0.25.0 or later; an older one says so.
 
 ### Changed
 
 - **The Security island's dropdown reads like the other islands'.** Every line used to be centred on its own, so labels and values zig-zagged and long values wrapped in the middle. It is now left-aligned, with the labels in one column and the values lined up beside them, the system checks a step below the status rows, and a warning that has its own row is no longer said a second time above it.
-
-### Fixed
-
-- **The Hyprland teardrop no longer shows on a uQ desktop.** Hyprland puts its own logo wallpaper (or its anime one) and its own dialog on screen whenever it runs without uQ's settings: after a crash, when start-hyprland restarts it in "safe mode", and when uQ's base config fails to load. uQ now starts Hyprland through `/usr/lib/uq/uq-hyprland`: after a first crash your own uQ desktop comes straight back, and after a second within 5 minutes you get uQ's recovery desktop (uQ's colours, a terminal, Super+Shift+E to log out) instead of Hyprland's safe mode. The generated config also repeats "no Hyprland logo" and paints the theme's background behind the wallpaper, so the moment before the shell draws one shows your theme instead of grey.
-- **The shutdown banner shows up.** It printed while Hyprland still owned the screen, so it was never seen; it now waits for the desktop and login screen to stop. Both banners stay quiet when the boot splash is on.
 
 ## [0.3.99] - 2026-12-13
 
