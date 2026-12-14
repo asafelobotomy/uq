@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.102] - 2026-12-14
+
+The Security island's dropdown is tidied, and it can update oysterAV's definitions and signatures itself.
+
+### Added
+
+- **Update definitions & signatures, from the Security island.** The dropdown's first action fetches every set oysterAV uses (ClamAV and its extra feeds, YARA rules, maldet's signatures) without opening oysterAV or Settings, and without a password. It keeps going if you close the dropdown, says Updating…, Done or Not updated with oysterAV's own words, and sends a notification if something fails. Needs oysterAV 0.25.0 or later; an older one says so.
+
+### Changed
+
+- **The Security island's dropdown reads like the other islands'.** Every line used to be centred on its own, so labels and values zig-zagged and long values wrapped in the middle. It is now left-aligned, with the labels in one column and the values lined up beside them, the system checks a step below the status rows, and a warning that has its own row is no longer said a second time above it.
+
 ## [0.3.101] - 2026-12-14
 
 look=see>do_ opens a calculator when you type maths, and emoji, paths and web addresses get panels of their own.
