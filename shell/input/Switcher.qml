@@ -83,6 +83,7 @@ PanelWindow {
                 Surfaces.close();
             root.index = S.start(root.count, how === "prev");
             root.openedAt = Date.now();
+            root.opener = Hyprland.activeToplevel ? Work.normAddr(Hyprland.activeToplevel.address) : "";
             root.open = true;
             InputBus.switching = true;
             card.forceActiveFocus();
@@ -94,9 +95,17 @@ PanelWindow {
         }
     }
 
+    // The window that had the keyboard when it opened: it gets it back on a cancel.
+    property string opener: ""
     function close() {
         root.open = false;
         InputBus.switching = false;
+    }
+    function cancel() {
+        var was = root.open;
+        root.close();
+        if (was)
+            InputBus.giveBack(root.opener);
     }
 
     // The switch waits for the switcher to be gone (see visible), so Hyprland's own refocus
@@ -143,7 +152,7 @@ PanelWindow {
                 if (root.open)
                     root.pick(false);
             } else if (how === "cancel") {
-                root.close();
+                root.cancel();
             } else if (how === "toggle") {
                 if (root.open)
                     root.close();
@@ -174,7 +183,7 @@ PanelWindow {
     MouseArea {
         anchors.fill: parent
         enabled: root.open
-        onClicked: root.close()
+        onClicked: root.cancel()
     }
 
     UqCard {
@@ -189,7 +198,7 @@ PanelWindow {
         Keys.onPressed: function (ev) {
             var k = ev.key, how = "";
             if (k === Qt.Key_Escape) {
-                root.close();
+                root.cancel();
             } else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) {
                 root.pick(false);
             } else if (k === Qt.Key_Menu || (k === Qt.Key_F10 && (ev.modifiers & Qt.ShiftModifier))) {

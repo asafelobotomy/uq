@@ -4,6 +4,7 @@ import "../core"
 import "../input"
 import "../logic/osk.js" as K
 import "../logic/padwalk.js" as W
+import "../logic/work.js" as Work
 
 // The walk along one bar, by controller (a tap of Select) or keyboard (SUPER+B): the pointer goes
 // to the first thing on the bar, left and right step to the next (uqpad moves the real pointer
@@ -77,15 +78,21 @@ Item {
         go(index >= 0 && index < stops.length ? index : 0);
     }
 
-    function leaveKeys() {
+    // The window that had the keyboard when the walk began by keyboard.
+    property string opener: ""
+    // `keep`: what comes next (a click's popup) takes the keyboard itself.
+    function leaveKeys(keep) {
+        var was = walker.keys && !keep;
         walker.keys = false;
         walker.walking = false;
+        if (was)
+            InputBus.giveBack(walker.opener);
     }
 
     // Leave the walk, give the keyboard back, then click: what the click opens (an island's
     // popup) gets the keyboard, not the bar.
     function clickAndLeave(button) {
-        walker.leaveKeys();
+        walker.leaveKeys(true);
         clickSoon.button = button;
         clickSoon.restart();
     }
@@ -106,8 +113,10 @@ Item {
                 return;
             }
             walker.enter();
-            if (walker.walking)
+            if (walker.walking) {
+                walker.opener = Hyprland.activeToplevel ? Work.normAddr(Hyprland.activeToplevel.address) : "";
                 walker.keys = true;
+            }
             console.log("uq-input: bar keys " + walker.keys + " (" + walker.stops.length + " stops)");
         }
     }

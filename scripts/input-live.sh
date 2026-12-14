@@ -161,7 +161,7 @@ expect_keys "$t" "Esc closes the menu"
 
 if [ "$bad" != 0 ]; then
     grep -h "uq-input\|uq\[" "$tmp/qs.log" | tail -n 40 | sed 's/^/    shell: /'
-    grep -iE "error|lua" "$tmp/hypr.log" | tail -n 15 | sed 's/^/    hyprland: /'
+    grep -iE "focus|layer" "$rt"/hypr/*/hyprland.log 2>/dev/null | tail -n 60 | cut -c1-200 | sed 's/^/    hyprland: /'
 fi
 [ "$bad" = 0 ] && echo "input-live: all passed"
 exit "$bad"

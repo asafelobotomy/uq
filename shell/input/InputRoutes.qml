@@ -41,6 +41,26 @@ Scope {
         }
     }
 
+    // After the surface's layer has gone and Hyprland has refocused on its own.
+    property string backTo: ""
+    Timer {
+        id: backSoon
+        interval: 80
+        onTriggered: {
+            if (root.backTo !== "")
+                Bridge.call("Dispatch", ["focus_window", { address: root.backTo, keep_pointer: true }])
+                    .catch(function (e) { console.warn("uq[WIN-001] give the keyboard back: " + e); });
+            root.backTo = "";
+        }
+    }
+    Connections {
+        target: InputBus
+        function onGiveBack(address) {
+            root.backTo = address || "";
+            backSoon.restart();
+        }
+    }
+
     Connections {
         target: PadLink
         function onEvent(what, verb, name) {

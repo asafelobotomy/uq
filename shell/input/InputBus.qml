@@ -17,6 +17,10 @@ QtObject {
     // Alt+Space: open the focused window's menu (the Open windows island's, on the focused
     // monitor's bar).
     signal windowMenu()
+    // A keyboard-only surface (the switcher cancelled, the bar walk left) has gone: the keyboard
+    // goes back to `address`, the window that had it. Hyprland would give it to whatever window
+    // is under the pointer, which by keyboard alone is anywhere.
+    signal giveBack(string address)
 
     // A window is being moved or resized with the arrow keys (the uq_arrange key mode), and
     // whether the arrows move it ("move") or resize it ("size").
