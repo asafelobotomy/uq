@@ -115,6 +115,7 @@ jobs:
       - name: uq-nav (every click has a keyboard path)
         run: |
           QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-nav/test/qml
+          QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-nav/test/plain
           bash native/uq-nav/test/test_check.sh
       - name: uq-handoff (oysterAV and hauler hand-offs)
         run: |

@@ -21,8 +21,9 @@ What "the keyboard can use it" means:
 | `UqFocusRing.qml` | the keyboard's mark on anything that takes focus itself (a delegate, a card): put `UqFocusRing {}` inside it |
 | `check-uq-nav.sh` | CI: names every `MouseArea` or `TapHandler` that acts on a click with no keyboard path. When another part already gives the keyboard that action (a list's `Keys.onReturnPressed`), say so with a `// uq-nav: …` line above the block |
 
-Vendor the QML files unchanged next to your `Theme.qml` (a `UqThemeBase`) and register them in
-the same module. Copy `check-uq-nav.sh` to `scripts/` and run it in CI after `check-uq-native.sh`.
+Vendor the QML files unchanged and register them in the module that uses them. With a `Theme`
+singleton (a `UqThemeBase`) in that module the ring takes `Theme.accent`; in a Kirigami app with
+no `Theme` it takes the system palette's highlight, which on uQ is uQ's accent. Copy `check-uq-nav.sh` to `scripts/` and run it in CI after `check-uq-native.sh`.
 
 ```toml
 [uq-nav]

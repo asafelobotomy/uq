@@ -1,7 +1,9 @@
 // uq-nav 1.0.0
 // The keyboard's mark, in uQ's shell and its apps: an accent frame around whatever the keyboard
-// (or a controller, which uQ turns into keys) is on. Vendor it unchanged next to your Theme.qml
-// (a UqThemeBase) and register it in the same QML module.
+// (or a controller, which uQ turns into keys) is on. Vendor it unchanged and register it in the
+// QML module that uses it. With a Theme singleton (a UqThemeBase) in that module it takes
+// Theme.accent and Theme.radiusControl; without one (a Kirigami app) the system palette's
+// highlight, which on uQ is uQ's accent.
 //
 //     Rectangle { id: card; activeFocusOnTab: true; UqFocusRing {} }
 //     UqFocusRing { target: row; shown: row.activeFocus && !row.hovered }
@@ -19,14 +21,21 @@ Rectangle {
     property bool shown: !!target && target.activeFocus
     // How far outside the target it is drawn (negative: inside).
     property real inset: 2
+    // Its colour and the target's corner radius.
+    property color ringColor: themed ? Theme.accent : system.highlight
+    property real targetRadius: themed ? Theme.radiusControl : 4
+
+    readonly property bool themed: typeof Theme !== "undefined" && !!Theme && Theme.accent !== undefined
 
     anchors.fill: target
     anchors.margins: -inset
-    radius: Theme.radiusControl + Math.max(0, inset)
+    radius: targetRadius + Math.max(0, inset)
     color: "transparent"
-    border.color: Theme.accent
+    border.color: ringColor
     border.width: 2
     visible: shown
     z: 100
     antialiasing: true
+
+    SystemPalette { id: system }
 }

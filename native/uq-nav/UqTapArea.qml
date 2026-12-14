@@ -3,8 +3,8 @@
 // Shift+Tab reach it, Return, Enter or Space does what a click does, and the Menu key or
 // Shift+F10 does what a right-click does; while the keyboard is on it, a UqFocusRing shows.
 // A controller drives it through uQ (the d-pad, A and B are arrows, Return and Escape; the
-// shoulder buttons are Shift+Tab and Tab). Vendor it unchanged next to your Theme.qml (a
-// UqThemeBase) and UqFocusRing.qml, and register it in the same QML module.
+// shoulder buttons are Shift+Tab and Tab). Vendor it unchanged next to UqFocusRing.qml and
+// register both in the QML module that uses them (a Theme singleton there is optional).
 //
 //     UqTapArea { anchors.fill: parent; name: "Open " + model.title; onActivated: open() }
 //
