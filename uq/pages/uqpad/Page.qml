@@ -106,6 +106,17 @@ SettingsPage {
                     onClicked: page.ctx.command.run("osk-toggle", [], page.done)
                 }
             }
+            SettingRow {
+                settingId: "osk_auto"
+                label: "Open it by itself"
+                iconName: "input-keyboard-virtual"
+                highlight: page.highlight
+                UqComboBox {
+                    model: Logic.OSK_AUTO_LABELS
+                    currentIndex: Logic.oskAutoIndex(page.config)
+                    onActivated: i => page.setValue("osk_auto", Logic.OSK_AUTO[i])
+                }
+            }
         }
     }
 

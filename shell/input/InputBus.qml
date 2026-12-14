@@ -29,4 +29,10 @@ QtObject {
 
     // The switcher is showing: the bar walk and the window menu keep out of its way.
     property bool switching: false
+    // When Alt last came up with no switcher showing (ms, Date.now()). Alt+Tab reaches the shell
+    // through the global-shortcuts protocol and Alt's release through Hyprland's event socket,
+    // which can overtake it: a quick Alt+Tab then finds Alt already up (Switcher.show).
+    property real altUpAt: 0
+    // How recent that release must be to count as the end of the Alt+Tab just pressed.
+    readonly property int altUpGrace: 250
 }

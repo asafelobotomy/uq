@@ -12,6 +12,7 @@ pub mod config;
 pub mod feed;
 pub mod focus;
 pub mod hypr;
+pub mod im;
 pub mod ipc;
 pub mod keymap;
 pub mod map;

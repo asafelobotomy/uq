@@ -183,6 +183,24 @@ Item {
             compare(sent[sent.length - 1], { cmd: "osk", open: false });
         }
 
+        function test_a_text_field_brings_it_up_and_takes_it_away() {
+            PadLink.feed('{"ev":"osk","do":"auto-show"}');
+            verify(OskState.open && OskState.auto);
+            PadLink.feed('{"ev":"osk","do":"auto-hide"}');
+            verify(!OskState.open && !OskState.auto);
+            // Opened by hand: a field letting go leaves it up.
+            OskState.show();
+            PadLink.feed('{"ev":"osk","do":"auto-show"}');
+            verify(!OskState.auto);
+            PadLink.feed('{"ev":"osk","do":"auto-hide"}');
+            verify(OskState.open);
+            // Not while the session is locked.
+            OskState.hide();
+            OskState.locked = true;
+            PadLink.feed('{"ev":"osk","do":"auto-show"}');
+            verify(!OskState.open && !OskState.auto);
+        }
+
         function test_the_controllers_shift_trigger_holds_capitals() {
             OskState.show();
             PadLink.feed('{"ev":"osk","do":"shift","dir":"on"}');

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 const src = readFileSync(new URL("../../uq/pages/uqpad/logic.js", import.meta.url), "utf8")
     .replace(/^\.pragma library/m, "");
 const L = new Function(`${src}; return { problemOf, describe, pausedByHand, classes, validClass, number,
-    CONFIRM, CONFIRM_LABELS, confirmIndex, BUTTONS };`)();
+    CONFIRM, CONFIRM_LABELS, confirmIndex, OSK_AUTO, OSK_AUTO_LABELS, oskAutoIndex, BUTTONS };`)();
 const toml = readFileSync(new URL("../../uq/pages/uqpad/page.toml", import.meta.url), "utf8");
 
 test("problemOf ignores success and cancel", () => {
@@ -59,6 +59,18 @@ test("confirm choices line up with their labels", () => {
     assert.equal(L.confirmIndex(null), 0);
     const value = new RegExp(toml.match(/name = "value", pattern = "([^"]+)"/)[1]);
     for (const c of L.CONFIRM)
+        assert.ok(value.test(c), c);
+});
+
+test("on-screen keyboard choices default to controller use", () => {
+    assert.equal(L.OSK_AUTO.length, L.OSK_AUTO_LABELS.length);
+    assert.equal(L.oskAutoIndex(null), 1);
+    assert.equal(L.oskAutoIndex({ osk_auto: "always" }), 2);
+    assert.equal(L.oskAutoIndex({ osk_auto: "odd" }), 1);
+    const key = new RegExp(toml.match(/name = "key", pattern = "([^"]+)"/)[1]);
+    assert.ok(key.test("osk_auto"));
+    const value = new RegExp(toml.match(/name = "value", pattern = "([^"]+)"/)[1]);
+    for (const c of L.OSK_AUTO)
         assert.ok(value.test(c), c);
 });
 

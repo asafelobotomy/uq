@@ -78,6 +78,8 @@ Scope {
             if (d === "uq-switch:pick") {
                 if (InputBus.switching)
                     InputBus.switcher("pick");
+                else
+                    InputBus.altUpAt = Date.now();
             } else if (d.indexOf("uq-arrange:") === 0) {
                 var what = d.substring(11);
                 if (what === "begin") {

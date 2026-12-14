@@ -97,6 +97,11 @@ pub fn activity() -> Value {
     json!({"ev": "activity"})
 }
 
+/// A text field took the keyboard (`show`) or let it go (`hide`): the on-screen keyboard follows.
+pub fn auto_osk(show: bool) -> Value {
+    json!({"ev": "osk", "do": if show { "auto-show" } else { "auto-hide" }})
+}
+
 /// A shell event as its line.
 pub fn shell_event(e: ShellEvent) -> Value {
     match e {

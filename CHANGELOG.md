@@ -7,9 +7,20 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.105] - 2026-12-14
+
+Typing now works the same with a controller or a mouse alone, on the desktop, the lock screen and the login screen.
+
 ### Added
 
 - The uq-nav kit for apps (`native/uq-nav`): `UqTapArea` (a click target that Tab reaches and Return, Space or the Menu key presses), `UqFocusRing` (the keyboard's mark) and `check-uq-nav.sh`, which fails CI on a click target the keyboard can't reach. With it an app's own window works from the keyboard alone and from a controller alone.
+- **The on-screen keyboard opens by itself when a text field gets focus** while you use a controller, and goes away when the field does. Settings › Controller › On-screen keyboard › "Open it by itself" chooses never, while you use a controller (the default), or always. uqpad learns about text fields through the Wayland input-method protocol, and stands aside when another input method (Fcitx, IBus, Maliit) is running.
+- **An on-screen keyboard on the lock and login screens.** Click the keyboard button on the card, press Down from the password field, or press X on a controller; the arrows move over the keys, Enter types, Esc puts it away. It types straight into the field, nothing outside the lock screen sees it. It opens by itself when you start using a controller there.
+- **Controllers work on the login screen**: the login screen starts uqpad, so the d-pad, A, B and X move, log in, cancel and bring up the keyboard.
+
+### Fixed
+
+- **A quick Alt+Tab sometimes did nothing.** When Alt came up before the shortcut reached the shell, the switcher opened and missed the release; it now switches at once.
 
 ## [0.3.104] - 2026-12-14
 

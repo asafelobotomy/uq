@@ -159,7 +159,13 @@ PanelWindow {
                 else
                     root.show("next");
             } else {
+                var opening = !root.open;
                 root.show(how);
+                // Alt came up before the shortcut arrived: a quick Alt+Tab switches at once.
+                if (opening && S.altAlreadyUp(Date.now(), InputBus.altUpAt, InputBus.altUpGrace)) {
+                    InputBus.altUpAt = 0;
+                    root.pick(false);
+                }
             }
         }
     }

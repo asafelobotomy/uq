@@ -16,6 +16,19 @@ pub enum Confirm {
     East,
 }
 
+/// When the on-screen keyboard comes up by itself as a text field takes the keyboard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum OskAuto {
+    /// Never: only by hand (Super+Ctrl+O, the controller, the Control Center).
+    Off,
+    /// While a controller is in use (one was used in the last few minutes).
+    #[default]
+    Pad,
+    /// Every time (a touchscreen, or a mouse alone).
+    Always,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -32,6 +45,8 @@ pub struct Config {
     pub games: Vec<String>,
     /// Window classes never treated as games.
     pub not_games: Vec<String>,
+    /// Bring the on-screen keyboard up when an app's text field takes the keyboard.
+    pub osk_auto: OskAuto,
 }
 
 impl Default for Config {
@@ -46,6 +61,7 @@ impl Default for Config {
             pause_in_games: true,
             games: Vec::new(),
             not_games: Vec::new(),
+            osk_auto: OskAuto::Pad,
         }
     }
 }

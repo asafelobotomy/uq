@@ -11,7 +11,7 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use uqpad::clients::Clients;
-use uqpad::config::{Config, config_path, socket_path};
+use uqpad::config::{Config, OskAuto, config_path, socket_path};
 use uqpad::hypr::{Compositor, Hypr, NoCompositor};
 use uqpad::ipc::Request;
 use uqpad::pad::watch::Pads;
@@ -114,7 +114,13 @@ fn daemon() -> Result<(), String> {
     let listener = listen(&socket_path())?;
     let fake = std::env::var_os("UQPAD_FAKE_DEVICE").map(PathBuf::from);
     let mut pads = Pads::new(Path::new("/dev/input"), fake);
-    let mut core = Core::new(wayland, session, Config::load(&config_path()));
+    let config = Config::load(&config_path());
+    // Watching text fields for the automatic on-screen keyboard, unless it is off or another
+    // input method (fcitx5, IBus ...) is running: only one can hold the seat.
+    let mut fields = (config.osk_auto != OskAuto::Off && !uqpad::im::other_running())
+        .then(uqpad::im::Watch::connect)
+        .flatten();
+    let mut core = Core::new(wayland, session, config);
     core.set_pads(pads.names(), pads.any_confirms_east());
     check_focus(&mut core);
     let mut clients = Clients::default();
@@ -143,6 +149,7 @@ fn daemon() -> Result<(), String> {
         fds.extend(events.as_ref().map(|e| e.as_raw_fd()));
         fds.extend(pads.devices.iter().map(|d| d.fd()));
         fds.extend(clients.fds());
+        fds.extend(fields.as_ref().map(|w| w.fd()));
         let ready = poll(&fds, timeout);
 
         if ready.contains(&core.sink.fd())
@@ -163,6 +170,15 @@ fn daemon() -> Result<(), String> {
         let now = start.elapsed().as_millis() as u64;
         for ev in pad_events.drain(..) {
             core.pad(ev, now);
+        }
+        if let Some(w) = fields.as_mut().filter(|w| ready.contains(&w.fd())) {
+            match w.read() {
+                Some(changes) => changes.into_iter().for_each(|f| core.text_field(f, now)),
+                None => tracing::info!("stopped watching text fields: the connection closed"),
+            }
+            if !w.alive() {
+                fields = None;
+            }
         }
         if ticking && last_tick.elapsed() >= TICK {
             core.tick(now, last_tick.elapsed().as_millis() as u64);

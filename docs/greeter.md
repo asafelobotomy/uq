@@ -50,7 +50,9 @@ it says so; enable one with `run0 systemctl enable <name>.service`.
 - **What it shows.** On the monitor with the cursor: the clock, the users, the password field,
   the session to start and Suspend, Restart and Shut down (each needs a second click). Other
   monitors show the wallpaper and the clock. Tab goes user → password → session → power; Enter
-  logs in; Esc cancels.
+  logs in; Esc cancels. The keyboard button on the card (or Down from a field) opens an on-screen
+  keyboard that types into the field; `uq-greeter-session` also starts `uqpad`, when installed, so a
+  game controller can move, type on it (X opens it) and log in.
 - **What it reads.** The greeter never reads a home directory. It reads only:
   - `/etc/uq/greeter.toml`: theme, variant, `hide_users` and `reduce_motion` (Settings writes it, and
     uqd rewrites the theme and variant whenever the desktop theme changes, see below);
