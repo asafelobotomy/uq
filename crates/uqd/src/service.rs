@@ -30,6 +30,7 @@ use uq_core::settings::{
 use uq_core::startup_explain::FileReport;
 use uq_core::state::State;
 use uq_core::theme::{ThemeRegistry, Variant};
+mod appearance;
 mod launch;
 pub use launch::*;
 mod commit;
@@ -437,6 +438,7 @@ impl Desktop {
         v: Variant,
         origin: Origin,
     ) -> Result<(), DesktopError> {
+        let id = &self.toggle_target(id, v);
         if self.themes.get(id, v).is_none() {
             return Err(DesktopError::UnknownTheme(id.to_string()));
         }

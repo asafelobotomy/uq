@@ -166,3 +166,33 @@ function themed(path, themeId, variant) {
     var id = typeof themeId === "string" && themeId !== "" && themeId.indexOf("user-") !== 0 ? themeId : "graphite";
     return p.split(THEME_TOKEN).join(id + "-" + (variant === "light" ? "light" : "dark"));
 }
+
+// Colours as `#rrggbb` (uqd's SetWallpaperColors). Takes Qt colours ({r, g, b} in 0..1) or
+// colour strings; anything else is left out.
+function hexColors(colors) {
+    var out = [];
+    var two = function (v) {
+        var n = Math.max(0, Math.min(255, Math.round(v * 255)));
+        return (n < 16 ? "0" : "") + n.toString(16);
+    };
+    for (var i = 0; colors && i < colors.length && out.length < 64; i++) {
+        var c = colors[i];
+        if (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c))
+            out.push(c.toLowerCase());
+        else if (c && typeof c === "object" && typeof c.r === "number")
+            out.push("#" + two(c.r) + two(c.g) + two(c.b));
+    }
+    return out;
+}
+
+// What "From wallpaper" reads on the main screen, from WallpaperShown's state for it: the
+// picture's URL, else a solid colour, else nothing (uQ's own backdrop, which follows the theme).
+function accentSource(shown) {
+    if (!shown || typeof shown !== "object")
+        return { image: "", color: "" };
+    if (typeof shown.target === "string" && shown.target !== "")
+        return { image: shown.target, color: "" };
+    if (!shown.backdrop && typeof shown.color === "string" && /^#[0-9a-fA-F]{6}$/.test(shown.color))
+        return { image: "", color: shown.color.toLowerCase() };
+    return { image: "", color: "" };
+}

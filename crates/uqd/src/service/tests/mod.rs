@@ -66,6 +66,7 @@ fn user_lua(r: &Rig, text: &str) {
     fs::write(p, text).unwrap();
 }
 
+mod appearance;
 mod explain;
 mod history;
 mod launch;

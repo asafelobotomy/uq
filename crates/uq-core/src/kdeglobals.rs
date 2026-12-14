@@ -294,6 +294,8 @@ pub struct Look<'a> {
     pub size: u8,
     /// The Qt style apps get ([`crate::qtstyle::QtStyle::name`]).
     pub style: &'a str,
+    /// How text is drawn (`Xft*` keys).
+    pub rendering: crate::settings::FontRendering,
 }
 
 /// KDE's font string: `family,pointSize,pixelSize,styleHint,weight,italic,underline,strikeout,
@@ -370,6 +372,15 @@ pub fn with_look(existing: &str, scheme: &str, look: &Look, reclaim: bool) -> Op
             &kfont(look.mono_font, look.size, true),
         );
     }
+    let r = look.rendering;
+    set_key_in(
+        &mut g,
+        "[General]",
+        "XftAntialias",
+        &r.antialias.to_string(),
+    );
+    set_key_in(&mut g, "[General]", "XftHintStyle", r.hinting.fc());
+    set_key_in(&mut g, "[General]", "XftSubPixel", r.subpixel.name());
     // Colours last, as with_colors leaves them, so a second pass changes nothing.
     g.sort_by_key(|(h, _)| h.starts_with("[Colors:"));
     let out = render_groups(g);

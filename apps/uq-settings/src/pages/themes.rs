@@ -20,6 +20,7 @@ use crate::pages::runner::{ORIGIN, PageLogic, parse_json};
 
 pub mod editor;
 use editor::Session;
+mod save_look;
 mod swatches;
 pub use swatches::*;
 
@@ -52,6 +53,13 @@ pub enum Op {
     /// Save the editor's draft `{name, author, dark: {bg…bad}, light: {…}}`.
     Save {
         draft: Value,
+    },
+    /// Save the look in use (theme, fonts, cursor, icons, corners, accent and window look) as
+    /// a new theme called `name`. `accent` is the accent on screen now (`#rrggbb`), which a
+    /// "From wallpaper" accent bakes in.
+    SaveLook {
+        name: String,
+        accent: String,
     },
     CloseEditor,
     /// Switch to `id`, keeping the current variant.
@@ -236,16 +244,7 @@ impl ThemesState {
         };
         // A draft that can't be saved is refused before uqd is asked anything.
         editor::to_file(&session, draft, &[]).map_err(failure)?;
-        // A folder uQ skipped still holds its name on disk, so a new theme can't take it.
-        let info = Self::info(proxy).await?;
-        let mut taken = Self::user_ids(proxy).await?;
-        taken.extend(
-            info["skipped"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|s| s["folder"].as_str().map(str::to_string)),
-        );
+        let taken = Self::taken(proxy).await?;
         let (text, replace) = editor::to_file(&session, draft, &taken).map_err(failure)?;
         let id = proxy.import_theme(&text, replace, false, ORIGIN).await?;
         *self.session.lock().unwrap() = None;
@@ -339,6 +338,7 @@ impl PageLogic for ThemesState {
             }
             Op::OpenEditor { from, edit } => self.open_editor(&proxy, &from, edit).await,
             Op::Save { draft } => self.save(&proxy, &draft).await,
+            Op::SaveLook { name, accent } => self.save_look(&proxy, &name, &accent).await,
             Op::Use { id } => {
                 let (_, variant) = proxy.get_theme().await?;
                 proxy.set_theme(&id, &variant, ORIGIN).await

@@ -8,7 +8,9 @@ use std::str::FromStr;
 
 use crate::settings::Appearance;
 
+pub mod accent;
 pub mod derive;
+pub mod my_look;
 pub mod uqtheme;
 pub mod user;
 

@@ -148,4 +148,21 @@ TestCase {
     function test_span_fills_by_cropping() {
         compare(W.fillMode("span"), Image.PreserveAspectCrop);
     }
+
+    function test_hex_colors_for_from_wallpaper() {
+        compare(W.hexColors([Qt.rgba(1, 0, 0.5, 1), "#ABCDEF", "red", null, { r: 0.1255, g: 0.6275, b: 0.5647 }]),
+                ["#ff0080", "#abcdef", "#20a090"]);
+        compare(W.hexColors(undefined), []);
+        var many = [];
+        for (var i = 0; i < 100; i++)
+            many.push("#000000");
+        compare(W.hexColors(many).length, 64);
+    }
+
+    function test_accent_source_picture_colour_or_nothing() {
+        compare(W.accentSource({ target: "file:///w.png", color: "#112233" }), { image: "file:///w.png", color: "" });
+        compare(W.accentSource({ target: "", color: "#112233", backdrop: false }), { image: "", color: "#112233" });
+        compare(W.accentSource({ target: "", color: "transparent", backdrop: true }), { image: "", color: "" });
+        compare(W.accentSource(undefined), { image: "", color: "" });
+    }
 }

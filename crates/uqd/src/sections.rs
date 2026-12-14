@@ -68,6 +68,9 @@ impl Desktop {
         if domain == "integration_rules" {
             self.check_integration_rules(&next)?;
         }
+        if domain == "appearance" {
+            self.follow_new_pair(&mut next);
+        }
         self.commit_section(domain, next, origin).await
     }
 
