@@ -160,3 +160,4 @@ fn is_denied(r: Result<(), HelperError>) -> bool {
 
 mod files;
 mod login;
+mod splash;

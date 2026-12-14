@@ -1,0 +1,57 @@
+#!/bin/bash
+# /usr/lib/uq/uq-hyprland: the Hyprland that start-hyprland runs for uQ
+# (uq-session: `start-hyprland --path /usr/lib/uq/uq-hyprland`).
+#
+# start-hyprland is Hyprland's watchdog. After a crash it starts Hyprland again with
+# --safe-mode, and safe mode loads Hyprland's example config instead of uQ's: the Hyprland
+# teardrop or anime wallpaper and Hyprland's own dialog, nothing of uQ. This wrapper keeps the
+# watchdog (and its "come back locked" after a crash while locked) but swaps safe mode for uQ's:
+#
+#   - a first crash (none in the last 5 minutes) brings the person's own uQ desktop back;
+#   - another one within 5 minutes starts /usr/share/uq/hypr/recovery.lua: uQ's colours, no
+#     Hyprland art, a terminal, and the keys to leave. The next start without a crash is normal.
+#
+# Every other argument (--watchdog-fd, --locked, anything after `start-hyprland --`) is passed
+# on unchanged. Crash times go to $XDG_RUNTIME_DIR/uq/hyprland-crashes (gone at logout) and a
+# line to ~/.local/state/uq/session.log. UQ_HYPRLAND_* overrides are for tests/shell only.
+set -u
+
+hyprland=${UQ_HYPRLAND_BIN:-Hyprland}
+recovery=${UQ_HYPRLAND_RECOVERY:-/usr/share/uq/hypr/recovery.lua}
+crashes="${XDG_RUNTIME_DIR:-/tmp}/uq/hyprland-crashes"
+log="${XDG_STATE_HOME:-$HOME/.local/state}/uq/session.log"
+window=300
+
+args=()
+safe=0
+for a in "$@"; do
+    if [ "$a" = --safe-mode ]; then
+        safe=1
+    else
+        args+=("$a")
+    fi
+done
+
+[ "$safe" = 1 ] || exec "$hyprland" "${args[@]}"
+
+now=$(date +%s)
+recent=0
+if [ -r "$crashes" ]; then
+    while read -r t; do
+        case $t in '' | *[!0-9]*) continue ;; esac
+        [ $((now - t)) -lt "$window" ] && recent=$((recent + 1))
+    done <"$crashes"
+fi
+mkdir -p "${crashes%/*}" 2>/dev/null && printf '%s\n' "$now" >>"$crashes"
+
+say() {
+    mkdir -p "${log%/*}" 2>/dev/null || return 0
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$log" 2>/dev/null
+}
+
+if [ "$recent" -eq 0 ]; then
+    say "Hyprland stopped unexpectedly; starting the uQ desktop again"
+    exec "$hyprland" "${args[@]}"
+fi
+say "Hyprland stopped unexpectedly again within $((window / 60)) minutes; starting uQ's recovery desktop"
+exec "$hyprland" --config "$recovery" "${args[@]}"

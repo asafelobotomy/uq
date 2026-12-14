@@ -92,6 +92,17 @@ pub(super) fn emit_decoration_extras(out: &mut String, look: &Look, theme: &Them
     }
 }
 
+/// `misc`: never Hyprland's own logo or wallpapers, and the theme's background behind the
+/// wallpaper (what shows before the shell draws one). base.lua sets the first two as well; they
+/// are repeated here so the Hyprland teardrop stays away even when base.lua fails to load.
+pub(super) fn emit_misc(out: &mut String, theme: &Theme) {
+    let _ = writeln!(
+        out,
+        "    misc = {{ disable_hyprland_logo = true, force_default_wallpaper = 0, background_color = {} }},",
+        lua_string(&theme.colors.bg.rgba(0xff))
+    );
+}
+
 /// `group` and `groupbar` colours from the theme (Hyprland defaults otherwise ignore uQ tokens).
 pub(super) fn emit_group(out: &mut String, theme: &Theme) {
     let c = &theme.colors;

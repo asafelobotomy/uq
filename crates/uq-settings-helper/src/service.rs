@@ -22,6 +22,7 @@ use std::time::Duration;
 use uq_core::settings::Monitors;
 mod files;
 mod greeter;
+mod splash;
 pub use files::*;
 
 /// The largest wallpaper copied (Phase 5 §4.1).
@@ -309,6 +310,20 @@ impl HelperIface {
         let _busy = self.helper.activity.begin();
         let sender = sender_of(&header)?;
         self.helper.sync_greeter_clock(&sender, clock_24h).await
+    }
+
+    async fn sync_boot_splash(
+        &self,
+        theme: &str,
+        variant: &str,
+        style: &str,
+        #[zbus(header)] header: zbus::message::Header<'_>,
+    ) -> Result<(), HelperError> {
+        let _busy = self.helper.activity.begin();
+        let sender = sender_of(&header)?;
+        self.helper
+            .sync_boot_splash(&sender, theme, variant, style)
+            .await
     }
 
     async fn set_greeter_wallpaper(

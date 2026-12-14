@@ -34,6 +34,7 @@ pub mod service;
 pub mod session;
 pub mod settings_portal;
 mod sounds;
+mod splash;
 mod startup;
 pub mod system;
 mod themes;

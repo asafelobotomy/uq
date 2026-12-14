@@ -1,0 +1,8 @@
+[Unit]
+Description=Redraw uQ's boot splash when your theme or wallpaper changes
+
+[Path]
+PathChanged=/etc/uq/boot-splash.conf
+
+[Install]
+WantedBy=paths.target
