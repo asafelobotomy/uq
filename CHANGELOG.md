@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The launcher provider guide (`docs/integrating.md`) says how a provider puts what it starts in a scope of its own (`app-<provider>-<app id>-<pid>.scope` in `app.slice`, asked of systemd on the session bus), so a game started from Spotlight counts as an app rather than as part of the bus. romforge's provider does this.
+
 ## [0.3.106] - 2026-12-14
 
 uqRadial: click the left stick (or press Super+`) for a ring of shortcuts and pinned apps.

@@ -34,6 +34,13 @@ fn cgroup_names_the_app() {
     let gnome =
         "0::/user.slice/user@1000.service/app.slice/app-gnome-org.gnome.Nautilus-4242.scope";
     assert_eq!(cgroup_app_id(gnome).as_deref(), Some("org.gnome.Nautilus"));
+    // A launcher provider's scope (docs/integrating.md): romforge's games.
+    let provider = "0::/user.slice/user@1000.service/app.slice/\
+                    app-romforge-org.libretro.RetroArch-4242.scope";
+    assert_eq!(
+        cgroup_app_id(provider).as_deref(),
+        Some("org.libretro.RetroArch")
+    );
     let service =
         "0::/user.slice/user@1000.service/app.slice/app-org.example.Sync@autostart.service";
     assert_eq!(cgroup_app_id(service).as_deref(), Some("org.example.Sync"));
