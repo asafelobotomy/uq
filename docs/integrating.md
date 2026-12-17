@@ -297,6 +297,18 @@ What uQ does with it:
 - A provider's `Activate` only returns: uQ doesn't launch anything for it. To start a program, the
   provider runs it itself, or hands the launch back by asking the app to start it. (There is no
   provider call for "launch this in its own scope".)
+- **A program the provider starts belongs in a scope of its own.** An activatable provider is a
+  child of the bus, so whatever it starts lands in `dbus.service`'s cgroup (or dbus-broker's):
+  scdr doesn't see it as an app, and `systemctl --user restart dbus` takes it along. Right after
+  starting it, ask systemd's user manager on the same session bus for a scope, as uQ's launcher
+  does for its apps with `systemd-run --scope`:
+  `org.freedesktop.systemd1.Manager.StartTransientUnit(s name, s "fail", a(sv) properties,
+  a(sa(sv)) [])` with `PIDs` (`au`, the program's pid), `Slice` (`s`, `app.slice`),
+  `CollectMode` (`s`, `inactive-or-failed`) and a `Description`. Name it the XDG way,
+  `app-<provider>-<app id>-<pid>.scope`, with the program's reverse-DNS app id and no `-` inside
+  it: uqd reads the app id from that name (`cgroup_app_id`), so the program counts as that app.
+  A failed call leaves the program where it was, still running; log it and carry on. romforge's
+  provider does this for the games it starts (`crates/romforge-provider/src/scope.rs`).
 - The provider should exit after about 60 seconds without a call. `templates/provider/` does all
   of this in about a hundred lines of Rust.
 
@@ -304,6 +316,7 @@ Checklist:
 
 - [ ] `Search` answers well within 300 ms, and with an empty list when it has nothing.
 - [ ] `Activate` never runs anything taken from the query or the id through a shell.
+- [ ] A program `Activate` starts is moved into its own `app-<provider>-<app id>-<pid>.scope`.
 - [ ] With `Activatable=true`, the service file's `Name=` equals `BusName=`, and the provider
       exits when idle.
 - [ ] A `Prefix` that doesn't clash with `>`, `=` or another provider you know of.
