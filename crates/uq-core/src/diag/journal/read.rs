@@ -213,4 +213,11 @@ mod tests {
         );
         assert!(!re.is_match("array[3] [hypr-003]"));
     }
+
+    #[test]
+    fn a_long_output_keeps_its_end() {
+        let out = run_capped("seq", &["1", "20000"], Duration::from_secs(10), false, 1000).unwrap();
+        assert!(out.ends_with("19999\n20000\n"), "{}", out.len());
+        assert!(out.len() <= 1000);
+    }
 }

@@ -20,7 +20,8 @@ SettingsCard {
 
     readonly property string severity: String(card.problem.severity || "")
     readonly property string who: Words.sourceName(card.problem.source)
-        + (card.problem.owner && card.problem.owner !== "uQ" ? " (" + card.problem.owner + ")" : "")
+        + (card.problem.owner && card.problem.owner !== "uQ"
+           && card.problem.owner !== card.problem.source ? " (" + card.problem.owner + ")" : "")
 
     objectName: "problem"
     title: Words.titleOf(card.problem)
