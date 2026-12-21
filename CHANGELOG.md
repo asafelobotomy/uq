@@ -10,6 +10,16 @@ All notable changes to uQ are listed here. The format follows
 ### Added
 
 - The launcher provider guide (`docs/integrating.md`) says how a provider puts what it starts in a scope of its own (`app-<provider>-<app id>-<pid>.scope` in `app.slice`, asked of systemd on the session bus), so a game started from Spotlight counts as an app rather than as part of the bus. romforge's provider does this.
+- Drawings for systems whose files have no type of their own (PlayStation, PS2, PS3, PSP, Xbox 360, PC Engine CD, Neo Geo CD, 3DO, CD-i, CD32, PC-FX, Jaguar CD, arcade boards), for apps that know the system another way. uQportal picks them from the folder a game is in.
+- `.nsz`, `.xcz` (Switch) and `.wua` (Wii U) are recognised as games, and a `.cso` shows as a PSP disc.
+
+### Changed
+
+- **ROM icons look like what the game came on.** Each of the 65 is drawn on its own (`scripts/rom_icons/`): the ribbed NES cartridge, the notched Game Boy one, the arched N64 one, HuCards, the 3DS card with its tab, floppies, a cassette, the UMD, the small GameCube disc and so on, in place of three shared shapes with a label. Each drawing keeps its sticker in a layer named `art`, so a file manager can put the game's cover there; uQportal does.
+
+### Fixed
+
+- **DS and Dreamcast files get their icon.** shared-mime-info now calls DS ROMs `application/vnd.nintendo.nitro.rom` and has a type of its own for `.gdi`; uQ named the old ones, so both showed a plain file.
 
 ## [0.3.106] - 2026-12-14
 

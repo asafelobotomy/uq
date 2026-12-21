@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H12z" fill="#555c6b"/>
-  <rect x="17" y="17" width="30" height="24" rx="3" fill="#d0021b"/>
-  <rect x="18" y="46" width="28" height="9" rx="1.5" fill="#1f232b"/>
-  <path d="M21 48v5M26 48v5M31 48v5M36 48v5M41 48v5" stroke="#c9a227" stroke-width="2"/>
-  <text x="32" y="33.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">NES</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#b5b7bb"/>
+  <stop offset="1" stop-color="#95969b"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M6 5a2 2 0 0 1 2-2h48a2 2 0 0 1 2 2v48h-4v8H10v-8H6z" fill="url(#shell)" stroke="#696a6d" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="12" y="3.5" width="11" height="50" fill="#8d9096"/>
+  <path d="M13 7h9 M13 11h9 M13 15h9 M13 19h9 M13 23h9 M13 27h9 M13 31h9 M13 35h9 M13 39h9 M13 43h9 M13 47h9 M13 51h9" fill="none" stroke="#6f7278" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M35 53h10l-5 5z" fill="#777a80"/>
+  </g>
+<g id="art" fill="#c8202f">
+  <rect x="26" y="4" width="29" height="42"/>
+  </g>
+<g id="sticker">
+  <rect x="26" y="41" width="29" height="5" fill="#1d1f24"/>
+  <text x="40.5" y="26.0" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="11.0" fill="#ffffff">NES</text>
+  </g>
 </svg>

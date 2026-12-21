@@ -1,8 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M10 8a4 4 0 0 1 4-4h30l10 10v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M44 4l10 10H48a4 4 0 0 1-4-4z" fill="#555c6b"/>
-  <rect x="15" y="19" width="34" height="24" rx="3" fill="#2b6fd6"/>
-  <rect x="17" y="48" width="30" height="6" rx="1.5" fill="#1f232b"/>
-  <path d="M21 50v2M25 50v2M29 50v2M33 50v2M37 50v2M41 50v2" stroke="#c9a227" stroke-width="1.6"/>
-  <text x="32" y="35.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="12.1" fill="#ffffff">VITA</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#494a50"/>
+  <stop offset="1" stop-color="#26282d"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M11 9q0-4 4-4.6 17-3.8 34 0 4 .6 4 4.6v6l-2 2v42a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V17l-2-2z" fill="url(#shell)" stroke="#6f7074" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M29 57h6l-3 3z" fill="#6f7278"/>
+  </g>
+<g id="art" fill="#e4e6ea">
+  <path d="M16 9q16-4 32 0v46H16z"/>
+  </g>
+<g id="sticker">
+  <path d="M16 9q16-4 32 0v8q-16-3-32 0z" fill="#1f5fc0"/>
+  <text x="32" y="38.8" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="10.6" fill="#1f5fc0">VITA</text>
+  </g>
 </svg>

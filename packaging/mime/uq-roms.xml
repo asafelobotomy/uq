@@ -68,7 +68,7 @@
     <generic-icon name="applications-games"/>
     <glob pattern="*.min" weight="60"/>
   </mime-type>
-  <mime-type type="application/x-nintendo-ds-rom">
+  <mime-type type="application/vnd.nintendo.nitro.rom">
     <comment>Nintendo DS ROM</comment>
     <icon name="uq-rom-nds"/>
     <generic-icon name="applications-games"/>
@@ -110,6 +110,7 @@
     <glob pattern="*.wud" weight="60"/>
     <glob pattern="*.wux" weight="60"/>
     <glob pattern="*.wuhb" weight="60"/>
+    <glob pattern="*.wua" weight="60"/>
   </mime-type>
   <mime-type type="application/x-nintendo-switch-rom">
     <comment>Nintendo Switch game</comment>
@@ -117,6 +118,8 @@
     <generic-icon name="applications-games"/>
     <glob pattern="*.nsp" weight="60"/>
     <glob pattern="*.xci" weight="60"/>
+    <glob pattern="*.nsz" weight="60"/>
+    <glob pattern="*.xcz" weight="60"/>
   </mime-type>
   <mime-type type="application/x-sg1000-rom">
     <comment>SG-1000 ROM</comment>
@@ -170,13 +173,20 @@
     <comment>Dreamcast disc image</comment>
     <icon name="uq-rom-dreamcast"/>
     <generic-icon name="applications-games"/>
-    <glob pattern="*.gdi" weight="60"/>
+  </mime-type>
+  <mime-type type="application/x-gd-rom-cue">
+    <icon name="uq-rom-dreamcast"/>
+    <generic-icon name="applications-games"/>
   </mime-type>
   <mime-type type="application/x-playstation-pbp">
     <comment>PlayStation game package</comment>
     <icon name="uq-rom-pbp"/>
     <generic-icon name="applications-games"/>
     <glob pattern="*.pbp" weight="60"/>
+  </mime-type>
+  <mime-type type="application/x-compressed-iso">
+    <icon name="uq-rom-psp"/>
+    <generic-icon name="applications-games"/>
   </mime-type>
   <mime-type type="application/x-psvita-vpk">
     <comment>PlayStation Vita game</comment>

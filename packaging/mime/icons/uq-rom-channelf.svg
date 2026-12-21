@@ -1,8 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H12z" fill="#555c6b"/>
-  <rect x="17" y="17" width="30" height="24" rx="3" fill="#5c940d"/>
-  <rect x="18" y="46" width="28" height="9" rx="1.5" fill="#1f232b"/>
-  <path d="M21 48v5M26 48v5M31 48v5M36 48v5M41 48v5" stroke="#c9a227" stroke-width="2"/>
-  <text x="32" y="33.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">CHF</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f6c13b"/>
+  <stop offset="1" stop-color="#d8a118"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M9 5a2.5 2.5 0 0 1 2.5-2.5h41A2.5 2.5 0 0 1 55 5v41h2v13a2.5 2.5 0 0 1-2.5 2.5h-45A2.5 2.5 0 0 1 7 59V46h2z" fill="url(#shell)" stroke="#987111" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M8.5 50h47 M8.5 53h47 M8.5 56h47 M8.5 59h47" fill="none" stroke="#c98f0c" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+<g id="art" fill="#1b1c20">
+  <rect x="13" y="6.5" width="38" height="39" rx="1"/>
+  </g>
+<g id="sticker">
+  <rect x="13" y="37" width="38" height="3" fill="#5c940d"/>
+  <text x="32" y="30.0" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="14.0" fill="#ffffff">CHF</text>
+  </g>
 </svg>
