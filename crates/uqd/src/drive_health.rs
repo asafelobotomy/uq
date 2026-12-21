@@ -50,33 +50,38 @@ pub fn notice(r: &Report, new: &[Finding]) -> (String, String) {
     )
 }
 
-/// Announce what is new in `reports` and remember it.
+/// Announce what is new in `reports` and remember what got through; the rest is tried again.
 pub async fn announce(reports: &[Report], state_dir: &Path, notifier: &dyn Notifier) {
     let before = Record::load(state_dir);
     let mut rec = before.clone();
-    let new: Vec<(&Report, Vec<Finding>)> = reports
-        .iter()
-        .map(|r| (r, rec.take_new(r)))
-        .filter(|(_, f)| !f.is_empty())
-        .collect();
+    for r in reports {
+        let new = rec.take_new(r);
+        if new.is_empty() {
+            continue;
+        }
+        let (summary, body) = notice(r, &new);
+        let keys: Vec<&str> = new.iter().map(|f| f.key).collect();
+        let keys = keys.join(", ");
+        let told = if r.level == Level::Failing {
+            tracing::error!("[DRIVE-002] {} is failing: {keys}", r.name);
+            notifier.urgent(&summary, &body).await
+        } else {
+            tracing::warn!("[DRIVE-003] {} needs a look: {keys}", r.name);
+            notifier.notify(&summary, &body).await
+        };
+        if !told {
+            match before.announced.get(&r.id) {
+                Some(old) => rec.announced.insert(r.id.clone(), old.clone()),
+                None => rec.announced.remove(&r.id),
+            };
+        }
+    }
     if rec != before
         && let Err(e) = rec.save(state_dir)
     {
         tracing::warn!(
             "[DRIVE-001] saving which drive warnings were given: {e}; they may be given again"
         );
-    }
-    for (r, findings) in new {
-        let (summary, body) = notice(r, &findings);
-        let keys: Vec<&str> = findings.iter().map(|f| f.key).collect();
-        let keys = keys.join(", ");
-        if r.level == Level::Failing {
-            tracing::error!("[DRIVE-002] {} is failing: {keys}", r.name);
-            notifier.urgent(&summary, &body).await;
-        } else {
-            tracing::warn!("[DRIVE-003] {} needs a look: {keys}", r.name);
-            notifier.notify(&summary, &body).await;
-        }
     }
 }
 

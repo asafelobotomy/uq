@@ -63,3 +63,30 @@ async fn without_udisks_nothing_is_said() {
     assert!(n.sent.lock().unwrap().is_empty());
     assert!(!Record::path(t.path()).exists());
 }
+
+#[tokio::test]
+async fn a_warning_that_did_not_get_through_is_given_again() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let bus = private_bus();
+    let service = connect(&bus).await;
+    let disks = fake::serve(&service).await;
+    let t = tempfile::tempdir().unwrap();
+    let n = RecordingNotifier::default();
+    let look = || pass(Some(&bus.address), t.path(), &n);
+    disks.lock().unwrap().bad = 8;
+    n.down.store(true, SeqCst);
+    look().await;
+    assert_eq!(Record::load(t.path()), Record::default());
+    n.down.store(false, SeqCst);
+    look().await;
+    look().await;
+    assert_eq!(n.sent.lock().unwrap().len(), 1);
+    // The same for one that got worse.
+    disks.lock().unwrap().bad = 1640;
+    n.down.store(true, SeqCst);
+    look().await;
+    n.down.store(false, SeqCst);
+    look().await;
+    look().await;
+    assert_eq!(n.urgent.lock().unwrap().len(), 1);
+}
