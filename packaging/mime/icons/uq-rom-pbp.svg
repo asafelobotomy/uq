@@ -1,8 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M10 8a4 4 0 0 1 4-4h30l10 10v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M44 4l10 10H48a4 4 0 0 1-4-4z" fill="#555c6b"/>
-  <rect x="15" y="19" width="34" height="24" rx="3" fill="#2b6fd6"/>
-  <rect x="17" y="48" width="30" height="6" rx="1.5" fill="#1f232b"/>
-  <path d="M21 50v2M25 50v2M29 50v2M33 50v2M37 50v2M41 50v2" stroke="#c9a227" stroke-width="1.6"/>
-  <text x="32" y="35.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">PBP</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#eff0f3"/>
+  <stop offset="1" stop-color="#d0d1d4"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M4 31a28 28 0 0 1 56 0v19q0 3-3 4-25 13-50 0-3-1-3-4z" fill="url(#shell)" stroke="#929495" stroke-width="1" stroke-linejoin="round"/>
+  <circle cx="32" cy="31" r="24.5" fill="#b9bdc6" stroke="#8d9096" stroke-width="0.8"/>
+  </g>
+<g id="art" fill="#2b6fd6">
+  <circle cx="32" cy="31" r="22.5"/>
+  </g>
+<g id="sticker">
+  <text x="32" y="48.2" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="9.0" fill="#ffffff">PBP</text>
+  </g>
+<g id="over">
+  <circle cx="32" cy="31" r="6" fill="#dfe2e6" stroke="#8d9096" stroke-width="0.8"/>
+  <circle cx="32" cy="31" r="2.2" fill="#6f7278"/>
+  <path d="M15.5 22a19 19 0 0 1 12-9.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.45"/>
+  </g>
 </svg>

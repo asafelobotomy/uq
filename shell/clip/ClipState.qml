@@ -19,7 +19,27 @@ Singleton {
     // True while the popup is up (set by toggle/open/close, which the shortcut, IPC and island use).
     property bool open: false
 
-    function toggle() { open = !open; }
+    // Where the popup opens, from uqlip's settings: "centre" or "island" (logic/clip.js).
+    property string popupPlace: "centre"
+    function setPopupPlace(place) {
+        popupPlace = C.popupPlace(place);
+        _run(["config", "set", "popup", popupPlace]);
+    }
+    // The bar's Clipboard islands, one per screen that has it (ClipIsland adds and removes
+    // itself), and the one that was clicked to open the popup (null for the shortcut).
+    property var islands: []
+    property var clicked: null
+    function addIsland(item) { islands = islands.concat([item]); }
+    function removeIsland(item) {
+        islands = islands.filter(function (i) { return i !== item; });
+        if (clicked === item)
+            clicked = null;
+    }
+
+    function toggle(island) {
+        clicked = island || null;
+        open = !open;
+    }
     function show() { open = true; }
     function hide() { open = false; }
 
@@ -145,6 +165,7 @@ Singleton {
                 root.paused = s.paused;
                 root.enabled = s.enabled;
                 root.count = s.count;
+                root.popupPlace = s.popup;
                 root.connected = true;
                 root.misses = 0;
                 root.refresh();

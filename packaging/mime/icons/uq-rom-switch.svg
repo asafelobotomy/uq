@@ -1,8 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M10 8a4 4 0 0 1 4-4h30l10 10v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M44 4l10 10H48a4 4 0 0 1-4-4z" fill="#555c6b"/>
-  <rect x="15" y="19" width="34" height="24" rx="3" fill="#e60012"/>
-  <rect x="17" y="48" width="30" height="6" rx="1.5" fill="#1f232b"/>
-  <path d="M21 50v2M25 50v2M29 50v2M33 50v2M37 50v2M41 50v2" stroke="#c9a227" stroke-width="1.6"/>
-  <text x="32" y="35.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">NSW</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#56575d"/>
+  <stop offset="1" stop-color="#33353b"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M15 2h34a4 4 0 0 1 4 4v52a4 4 0 0 1 -4 4h-34a4 4 0 0 1 -4 -4v-52a4 4 0 0 1 4 -4z" fill="url(#shell)" stroke="#797a7f" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M25 6h14" fill="none" stroke="#1f2126" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M29 57h6l-3 3z" fill="#8a8d94"/>
+  </g>
+<g id="art" fill="#e60012">
+  <rect x="14.5" y="8.5" width="35" height="46" rx="1.5"/>
+  </g>
+<g id="sticker">
+  <rect x="14.5" y="48" width="35" height="6.5" rx="1.5" fill="#1b1c20"/>
+  <text x="32" y="32.7" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">NSW</text>
+  </g>
 </svg>

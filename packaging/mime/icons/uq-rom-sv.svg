@@ -1,8 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H12z" fill="#555c6b"/>
-  <rect x="17" y="17" width="30" height="24" rx="3" fill="#087f5b"/>
-  <rect x="18" y="46" width="28" height="9" rx="1.5" fill="#1f232b"/>
-  <path d="M21 48v5M26 48v5M31 48v5M36 48v5M41 48v5" stroke="#c9a227" stroke-width="2"/>
-  <text x="32" y="33.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">SV</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#9da0a5"/>
+  <stop offset="1" stop-color="#7c7f84"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M4 5a2 2 0 0 1 2-2h52a2 2 0 0 1 2 2v49H4z" fill="url(#shell)" stroke="#57595d" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="8" y="54" width="48" height="7.5" fill="#1f6b4c"/>
+  <rect x="10" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="13.45" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="16.9" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="20.35" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="23.8" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="27.25" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="30.7" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="34.15" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="37.6" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="41.05" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="44.5" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="47.95" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <rect x="51.4" y="54.5" width="2" height="6.5" fill="#d9b24a"/>
+  <path d="M9 7l4 4h38l4-4" fill="none" stroke="#6f7278" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+<g id="art" fill="#e4e6ea">
+  <rect x="9" y="14.5" width="46" height="35" rx="2.5"/>
+  </g>
+<g id="sticker">
+  <rect x="9" y="41" width="46" height="3" fill="#087f5b"/>
+  <text x="32" y="35.8" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="16.0" fill="#1b1c20">SV</text>
+  </g>
 </svg>

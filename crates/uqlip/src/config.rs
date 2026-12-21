@@ -6,6 +6,34 @@ use crate::store::Limits;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+/// Where the shell opens the history.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Popup {
+    /// In the middle of the focused screen.
+    #[default]
+    Centre,
+    /// Under the bar's Clipboard island, like the other islands' popups. In the centre on a
+    /// screen whose bar doesn't show that island.
+    Island,
+}
+
+impl Popup {
+    pub fn parse(name: &str) -> Option<Popup> {
+        match name {
+            "centre" => Some(Popup::Centre),
+            "island" => Some(Popup::Island),
+            _ => None,
+        }
+    }
+}
+
+/// A name this version doesn't know is the default, not a reason to drop the whole file.
+fn lenient_popup<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Popup, D::Error> {
+    let v = toml::Value::deserialize(d)?;
+    Ok(v.as_str().and_then(Popup::parse).unwrap_or_default())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -19,6 +47,8 @@ pub struct Config {
     pub expire_hours: u64,
     /// Forget the unpinned entries each time uqlip starts (it starts with the session).
     pub clear_on_login: bool,
+    #[serde(deserialize_with = "lenient_popup")]
+    pub popup: Popup,
     pub privacy: Privacy,
 }
 
@@ -30,6 +60,7 @@ impl Default for Config {
             max_entry_mb: 16,
             expire_hours: 0,
             clear_on_login: false,
+            popup: Popup::default(),
             privacy: Privacy::default(),
         }
     }

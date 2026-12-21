@@ -46,3 +46,11 @@ function textKb(config) {
     var b = config && config.privacy ? config.privacy.max_text_bytes : 0;
     return Math.max(1, Math.round((b || 1048576) / 1024));
 }
+
+// Where the history opens (`popup` in the config), and what the page calls each place.
+var PLACES = ["centre", "island"];
+var PLACE_LABELS = ["In the centre of the screen", "As a dropdown from the bar island"];
+
+function placeIndex(config) {
+    return Math.max(0, PLACES.indexOf(config ? config.popup : ""));
+}

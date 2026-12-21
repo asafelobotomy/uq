@@ -1,8 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H12z" fill="#555c6b"/>
-  <rect x="17" y="17" width="30" height="24" rx="3" fill="#364fc7"/>
-  <rect x="18" y="46" width="28" height="9" rx="1.5" fill="#1f232b"/>
-  <path d="M21 48v5M26 48v5M31 48v5M36 48v5M41 48v5" stroke="#c9a227" stroke-width="2"/>
-  <text x="32" y="33.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">MSX</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#494a50"/>
+  <stop offset="1" stop-color="#26282d"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M4.5 11h55a2 2 0 0 1 2 2v38a2 2 0 0 1 -2 2h-55a2 2 0 0 1 -2 -2v-38a2 2 0 0 1 2 -2z" fill="url(#shell)" stroke="#6f7074" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M4.5 17h5 M4.5 21h5 M4.5 25h5 M4.5 29h5" fill="none" stroke="#17181c" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="7" cy="47" r="2" fill="#6f7278"/>
+  </g>
+<g id="art" fill="#3450c4">
+  <rect x="12.5" y="14" width="45" height="36" rx="1"/>
+  </g>
+<g id="sticker">
+  <rect x="12.5" y="42" width="45" height="3" fill="#a9b6f2"/>
+  <text x="35" y="34.8" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="16.0" fill="#ffffff">MSX</text>
+  </g>
 </svg>

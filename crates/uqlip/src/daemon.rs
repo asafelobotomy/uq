@@ -62,6 +62,7 @@ impl Daemon {
                 .map(|e| e.id)
                 .max()
                 .unwrap_or(0),
+            popup: self.config.popup,
         }
     }
 

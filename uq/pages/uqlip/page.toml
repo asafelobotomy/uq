@@ -17,6 +17,11 @@ label = "Pause the clipboard history"
 keywords = ["stop", "recording"]
 
 [[setting]]
+id = "popup"
+label = "Where the clipboard history opens"
+keywords = ["centre", "center", "dropdown", "island", "popup", "menu", "position"]
+
+[[setting]]
 id = "forget"
 label = "Forget the clipboard history"
 keywords = ["clear", "delete"]
@@ -78,7 +83,7 @@ argv = ["/usr/bin/uqctl", "clip", "config", "set"]
 output = "none"
 timeout_ms = 5000
 args = [
-  { name = "key", pattern = "^(enabled|max_items|max_entry_mb|max_text_kb|expire_hours|clear_on_login|skip_secret_looking)$" },
+  { name = "key", pattern = "^(enabled|max_items|max_entry_mb|max_text_kb|expire_hours|clear_on_login|skip_secret_looking|popup)$" },
   { name = "value", pattern = "^[a-z0-9]{1,8}$" },
 ]
 

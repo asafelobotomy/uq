@@ -248,6 +248,11 @@ Item {
             pop: pop
         }
 
+        // --- clipboard history: where it opens ---
+        ClipOptions {
+            pop: pop
+        }
+
         // --- storage cleanup: when it turns amber ---
         ColumnLayout {
             visible: pop.island === "crumbs"
