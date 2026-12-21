@@ -1,4 +1,4 @@
-use uqlip::config::Config;
+use uqlip::config::{Config, Popup};
 use uqlip::daemon::Daemon;
 use uqlip::ipc::Request;
 use uqlip::privacy::{Privacy, Skip, choose};
@@ -194,6 +194,21 @@ fn paused_or_disabled_daemon_records_nothing() {
     d.config.enabled = false;
     copy(&mut d, "y", None);
     assert_eq!(d.status().count, 1);
+}
+
+#[test]
+fn popup_place_is_told_to_the_shell_and_loads_leniently() {
+    let (dir, mut d) = daemon();
+    assert_eq!(serde_json::to_value(d.status()).unwrap()["popup"], "centre");
+    d.config.popup = Popup::Island;
+    assert_eq!(serde_json::to_value(d.status()).unwrap()["popup"], "island");
+
+    let f = dir.path().join("uqlip.toml");
+    std::fs::write(&f, "max_items = 7\npopup = \"island\"\n").unwrap();
+    assert_eq!(Config::load(&f).popup, Popup::Island);
+    std::fs::write(&f, "max_items = 7\npopup = \"moon\"\n").unwrap();
+    let c = Config::load(&f);
+    assert_eq!((c.max_items, c.popup), (7, Popup::Centre));
 }
 
 #[test]

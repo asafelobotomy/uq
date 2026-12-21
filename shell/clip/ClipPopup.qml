@@ -10,8 +10,10 @@ import "../logic/clip.js" as C
 import "../osk"
 import "parts"
 
-// The clipboard history (uqlip): a panel centred on the focused monitor with a search box and
-// what was copied, newest first, pinned ones on top. Opened by SUPER+SHIFT+V, the bar island and
+// The clipboard history (uqlip): a panel with a search box and what was copied, newest first,
+// pinned ones on top. It opens in the centre of the focused monitor, or (`popup = "island"` in
+// uqlip's settings) as a dropdown from the bar's Clipboard island there; in the centre still when
+// that monitor's bar doesn't show the island. Opened by SUPER+SHIFT+V, the bar island and
 // `qs ipc call uq clip`.
 //   Type            filters the list
 //   Up / Down       move (PageUp / PageDown jump)
@@ -44,7 +46,19 @@ PanelWindow {
     // so it would jump about while a search narrows them.
     readonly property int listHeight: C.listHeight(ClipState.entries, rowHeight, imageHeight, headingHeight, list.spacing)
 
-    visible: shown
+    // The island the popup hangs from; null for the centre. Set just before the window shows.
+    property var anchorItem: null
+    readonly property bool dropped: anchorItem !== null
+    readonly property int barBottom: WindowLook.gapTop + BarLayout.unit
+    property real anchorX: 0
+    // Follows `shown` once the place is settled, so the popup never shows a frame elsewhere.
+    property bool placed: false
+
+    visible: shown && placed
+    anchors.top: dropped
+    anchors.left: dropped
+    margins.top: dropped ? barBottom + Theme.gapIn : 0
+    margins.left: dropped ? C.dropX(anchorX, implicitWidth, screen ? screen.width : 1280, Theme.gapOut) : 0
     screen: target
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -52,7 +66,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     exclusionMode: ExclusionMode.Ignore
     implicitWidth: Theme.fontSize * 48
-    implicitHeight: Math.min(Theme.fontSize * 50, target ? target.height * 0.9 : Infinity,
+    implicitHeight: Math.min(Theme.fontSize * 50, target ? (dropped ? target.height - margins.top - Theme.gapOut : target.height * 0.9) : Infinity,
         Theme.gapOut * 2 + layout.spacing * 4 + header.implicitHeight + search.implicitHeight
         + Math.max(rowHeight * 3, listHeight) + Theme.gapIn * 2 + preview.implicitHeight + hints.implicitHeight)
 
@@ -64,6 +78,30 @@ PanelWindow {
             if (list[i].name === monitor.name)
                 return list[i];
         return null;
+    }
+
+    function screenOf(island) {
+        return island && island.QsWindow.window ? island.QsWindow.window.screen : null;
+    }
+    // The Clipboard island to hang from: the clicked one, else the one on `on`'s bar.
+    function islandFor(on) {
+        if (ClipState.popupPlace !== "island")
+            return null;
+        var list = ClipState.clicked ? [ClipState.clicked] : ClipState.islands;
+        for (var i = 0; i < list.length; i++)
+            if (list[i].shown && list[i].visible && list[i].width > 0
+                    && (ClipState.clicked || on === null || screenOf(list[i]) === on))
+                return list[i];
+        return null;
+    }
+    function place() {
+        openedOn = screenOf(ClipState.clicked) || screenFor(Hyprland.focusedMonitor);
+        var item = islandFor(openedOn);
+        if (item) {
+            openedOn = screenOf(item);
+            anchorX = WindowLook.edgeLeft + item.mapToItem(null, 0, 0).x;
+        }
+        anchorItem = item;
     }
 
     function activate(i) {
@@ -81,10 +119,18 @@ PanelWindow {
     }
 
     onShownChanged: {
-        if (shown)
+        if (shown) {
             ClipState.targetClass = windowClass();
+            // An island's popup, quick settings or the app menu goes first, as for any other
+            // island: its focus grab ending later would take this popup down with it.
+            if (Surfaces.open !== "closed")
+                Surfaces.close();
+            if (BarLayout.activePopup)
+                BarLayout.activePopup.hide();
+            place();
+        }
+        placed = shown;
         ClipState.search("");
-        openedOn = shown ? screenFor(Hyprland.focusedMonitor) : null;
         query = "";
         search.text = "";
         current = 0;

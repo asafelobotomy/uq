@@ -27,8 +27,18 @@ TestCase {
         var s = C.parseState("{\"event\":\"state\",\"paused\":true,\"enabled\":true,\"count\":4}");
         compare(s.paused, true);
         compare(s.count, 4);
+        compare(s.popup, "centre");
+        compare(C.parseState("{\"event\":\"state\",\"popup\":\"island\"}").popup, "island");
+        compare(C.parseState("{\"event\":\"state\",\"popup\":\"moon\"}").popup, "centre");
         compare(C.parseState("{\"ok\":true}"), null);
         compare(C.parseState("x"), null);
+    }
+
+    function test_dropdown_stays_on_screen() {
+        compare(C.dropX(300.4, 500, 1280, 12), 300);
+        compare(C.dropX(1200, 500, 1280, 12), 768);
+        compare(C.dropX(2, 500, 1280, 12), 12);
+        compare(C.dropX(100, 500, 400, 12), 12);
     }
 
     function test_filter_is_case_insensitive() {

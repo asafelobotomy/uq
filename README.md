@@ -727,9 +727,12 @@ stop), `uq-record stop`, `uq-record status`.
 type to search (it looks through the whole text of every copy), Up and Down to choose, **Enter**
 (or a click) pastes the entry into the window you came from, using Ctrl+Shift+V in terminals,
 **Ctrl+Enter** only puts it back on the clipboard, **Ctrl+1** to **Ctrl+9** paste that row, the
-highlighted text shows in full below the list, **Ctrl+P** pins it, **Delete** forgets it, **Ctrl+Shift+Delete** forgets
+highlighted entry shows in full below the list, **Ctrl+P** pins it, **Delete** forgets it, **Ctrl+Shift+Delete** forgets
 everything not pinned, **Esc** closes.
 
+- It opens in the centre of the screen, or as a dropdown from the Clipboard history island:
+  choose in the island's settings or Settings > Clipboard (`uqctl clip config set popup island`,
+  or `centre`). On a screen without the island it opens in the centre either way.
 - The history lives in `~/.local/share/uq/uqlip/`, readable only by you. Newest first; copying
   something again moves it to the top; pinned entries are never trimmed.
 - Copies a password manager marks secret (`x-kde-passwordManagerHint`) are never read, and

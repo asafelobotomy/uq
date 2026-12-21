@@ -72,6 +72,17 @@ SettingsPage {
                 onChosen: v => page.setValue("enabled", v ? "true" : "false")
             }
             SettingRow {
+                settingId: "popup"
+                label: "Open it"
+                iconName: "window"
+                highlight: page.highlight
+                UqComboBox {
+                    model: Logic.PLACE_LABELS
+                    currentIndex: Logic.placeIndex(page.config)
+                    onActivated: i => page.setValue("popup", Logic.PLACES[i])
+                }
+            }
+            SettingRow {
                 settingId: "pause"
                 label: "Pause"
                 iconName: "media-playback-pause"

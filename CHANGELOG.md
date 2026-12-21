@@ -17,6 +17,8 @@ The clipboard history popup is laid out more clearly.
 
 ### Added
 
+- **The clipboard history can open as a dropdown from its island** on the bar instead of in the centre of the screen. Choose in the island's settings or in Settings › Clipboard; the shortcut follows it too. The centre stays the default.
+
 - The launcher provider guide (`docs/integrating.md`) says how a provider puts what it starts in a scope of its own (`app-<provider>-<app id>-<pid>.scope` in `app.slice`, asked of systemd on the session bus), so a game started from Spotlight counts as an app rather than as part of the bus. romforge's provider does this.
 
 ## [0.3.106] - 2026-12-14

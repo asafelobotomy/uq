@@ -44,8 +44,21 @@ function parseState(line) {
     return {
         paused: d.paused === true,
         enabled: d.enabled !== false,
-        count: typeof d.count === "number" ? d.count : 0
+        count: typeof d.count === "number" ? d.count : 0,
+        popup: popupPlace(d.popup)
     };
+}
+
+// Where the history opens: "island" (a dropdown from the bar's Clipboard island) or "centre"
+// (the default, and what any other value means).
+function popupPlace(value) {
+    return value === "island" ? "island" : "centre";
+}
+
+// The left edge of a dropdown `width` wide under an island at `x`, kept `gap` from the sides of
+// a screen `screenWidth` wide.
+function dropX(x, width, screenWidth, gap) {
+    return Math.max(gap, Math.min(Math.round(x), screenWidth - width - gap));
 }
 
 // Entries whose text contains `query` (any case); all of them for a blank query.
