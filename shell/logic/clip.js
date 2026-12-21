@@ -85,6 +85,48 @@ function age(created, now) {
     return Math.floor(s / 86400) + "d";
 }
 
+// The heading over row `i`: "Pinned" over the first entry when it is pinned and "Recent" over the
+// first one after those; "" for every other row, and for all of them when nothing is pinned.
+function heading(rows, i) {
+    if (rows.length === 0 || !rows[0].pinned || !rows[i])
+        return "";
+    if (i === 0)
+        return "Pinned";
+    return !rows[i].pinned && rows[i - 1].pinned ? "Recent" : "";
+}
+
+// How tall the list is with all of `rows` in it, headings and the gaps between rows included.
+function listHeight(rows, rowHeight, imageHeight, headingHeight, spacing) {
+    var h = 0;
+    for (var i = 0; i < rows.length; i++)
+        h += (rows[i].kind === "image" ? imageHeight : rowHeight)
+            + (heading(rows, i) !== "" ? headingHeight : 0) + (i > 0 ? spacing : 0);
+    return h;
+}
+
+// What the preview says about an entry: "Text, 214 B, 4m ago".
+function details(e, now) {
+    if (!e)
+        return "";
+    var a = age(e.created, now);
+    return (e.kind === "image" ? "Image, " : "Text, ") + sizeText(e.bytes) + ", "
+        + (a === "now" ? "just now" : a + " ago");
+}
+
+// The line beside the popup's title: whether copies are being kept, or how many are, or how many
+// match the search. "" while uqlip isn't running (the list's place says so).
+function status(state, query, matches) {
+    if (!state.connected)
+        return "";
+    if (!state.enabled)
+        return "History is off";
+    if (state.paused)
+        return "Paused, new copies aren't kept";
+    if (String(query || "").trim() !== "")
+        return matches === 1 ? "1 match" : matches + " matches";
+    return state.count === 1 ? "1 item" : state.count + " items";
+}
+
 // The highlighted row after moving by `delta`, kept inside 0..count-1 (-1 when there are none).
 function move(index, delta, count) {
     if (count <= 0)

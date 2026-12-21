@@ -8,6 +8,7 @@ import "../core"
 import "../session"
 import "../logic/clip.js" as C
 import "../osk"
+import "parts"
 
 // The clipboard history (uqlip): a panel centred on the focused monitor with a search box and
 // what was copied, newest first, pinned ones on top. Opened by SUPER+SHIFT+V, the bar island and
@@ -21,8 +22,9 @@ import "../osk"
 //   Ctrl+P          pins or unpins it       Delete   forgets it
 //   Ctrl+Shift+Delete   forgets everything not pinned (no longer in the hint line, still works)
 //   Esc             closes
-// Text is shown as plain text (UqText); images as thumbnails. The highlighted text also shows
-// below the list (the first 1500 characters), so a long copy can be told apart from another.
+// Top to bottom: the title with how many are kept and Pause, the search box, the list in a frame
+// (pinned and recent under their own headings), the highlighted entry in full in a second frame
+// (the first 1500 characters), and the keys. Text is shown as plain text (UqText).
 PanelWindow {
     id: root
 
@@ -37,6 +39,10 @@ PanelWindow {
     readonly property var currentEntry: current >= 0 && current < rows.length ? rows[current] : null
     readonly property int rowHeight: Theme.fontSize * 2 + Theme.gapIn * 2
     readonly property int imageHeight: rowHeight * 2
+    readonly property int headingHeight: Theme.fontSize + Theme.gapIn * 2
+    // Room for everything kept, up to the cap below. Not the rows showing: the panel is centred,
+    // so it would jump about while a search narrows them.
+    readonly property int listHeight: C.listHeight(ClipState.entries, rowHeight, imageHeight, headingHeight, list.spacing)
 
     visible: shown
     screen: target
@@ -45,8 +51,10 @@ PanelWindow {
     WlrLayershell.namespace: "uq-clip"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: Theme.fontSize * 38
-    implicitHeight: Math.min(Theme.fontSize * 38, Math.max(Theme.fontSize * 14, header.implicitHeight + list.contentHeight + Theme.gapOut * 3 + hint.implicitHeight + (previewPane.visible ? Theme.fontSize * 5 + Theme.gapIn * 2 : 0)))
+    implicitWidth: Theme.fontSize * 48
+    implicitHeight: Math.min(Theme.fontSize * 50, target ? target.height * 0.9 : Infinity,
+        Theme.gapOut * 2 + layout.spacing * 4 + header.implicitHeight + search.implicitHeight
+        + Math.max(rowHeight * 3, listHeight) + Theme.gapIn * 2 + preview.implicitHeight + hints.implicitHeight)
 
     function screenFor(monitor) {
         if (!monitor)
@@ -110,6 +118,7 @@ PanelWindow {
         Keys.onEscapePressed: ClipState.hide()
 
         ColumnLayout {
+            id: layout
             anchors.fill: parent
             anchors.margins: Theme.gapOut
             spacing: Theme.gapIn * 2
@@ -117,175 +126,141 @@ PanelWindow {
             RowLayout {
                 id: header
                 Layout.fillWidth: true
-                spacing: Theme.gapIn
-                UqInput {
-                    id: search
+                spacing: Theme.gapIn * 2
+                UqText {
+                    text: "Clipboard"
+                    baseSize: Theme.fontSize + 2
+                    baseBold: true
+                }
+                UqText {
                     Layout.fillWidth: true
-                    implicitHeight: Theme.fontSize * 2 + 6
-                    placeholder: ClipState.paused ? "Paused: new copies aren't kept" : "Search what you copied"
-                    Accessible.name: "Search the clipboard history"
-                    onEdited: text => { root.query = text; root.current = 0; ClipState.search(text); }
-                    onAccepted: root.activate(root.current)
-                    onKeyed: event => {
-                        var ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
-                        var shift = (event.modifiers & Qt.ShiftModifier) !== 0;
-                        if (event.key === Qt.Key_Down) {
-                            root.current = C.move(root.current, 1, root.rows.length);
-                        } else if (event.key === Qt.Key_Up) {
-                            root.current = C.move(root.current, -1, root.rows.length);
-                        } else if (event.key === Qt.Key_PageDown) {
-                            root.current = C.move(root.current, 8, root.rows.length);
-                        } else if (event.key === Qt.Key_PageUp) {
-                            root.current = C.move(root.current, -8, root.rows.length);
-                        } else if (event.key === Qt.Key_Escape) {
-                            ClipState.hide();
-                        } else if (ctrl && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
-                            root.copyOnly(root.current);
-                        } else if (ctrl && !shift && C.indexForDigit(event.text) >= 0) {
-                            root.activate(C.indexForDigit(event.text));
-                        } else if (ctrl && event.key === Qt.Key_P && root.rows.length > 0) {
-                            var e = root.rows[root.current];
-                            ClipState.pin(e.id, !e.pinned);
-                        } else if (event.key === Qt.Key_Delete && ctrl && shift) {
-                            ClipState.clear();
-                        } else if (event.key === Qt.Key_Delete && root.rows.length > 0) {
-                            ClipState.remove(root.rows[root.current].id);
-                        } else {
-                            return;
-                        }
-                        event.accepted = true;
-                    }
+                    text: C.status(ClipState, root.query, root.rows.length)
+                    color: ClipState.connected && ClipState.paused ? Theme.warning : Theme.textMuted
                 }
-                Rectangle {
-                    id: pauseButton
-                    implicitWidth: pauseLabel.implicitWidth + Theme.gapIn * 3
-                    implicitHeight: search.implicitHeight
-                    radius: Theme.radiusControl
-                    color: pauseMouse.containsMouse ? Theme.surfaceAlt : "transparent"
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
-                    border.color: ClipState.paused ? Theme.warning : Theme.border
-                    border.width: Theme.borderWidth
-                    Accessible.role: Accessible.Button
-                    Accessible.name: ClipState.paused ? "Resume recording" : "Pause recording"
-                    Accessible.onPressAction: ClipState.setPaused(!ClipState.paused)
-                    UqText {
-                        id: pauseLabel
-                        anchors.centerIn: parent
-                        text: ClipState.paused ? "Resume" : "Pause"
-                        color: ClipState.paused ? Theme.warning : Theme.textMuted
-                    }
-                    MouseArea {
-                        id: pauseMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: ClipState.setPaused(!ClipState.paused)
-                    }
+                ClipButton {
+                    visible: ClipState.connected
+                    text: ClipState.paused ? "Resume" : "Pause"
+                    name: ClipState.paused ? "Resume recording" : "Pause recording"
+                    ink: ClipState.paused ? Theme.warning : Theme.text
+                    frame: ClipState.paused ? Theme.warning : Theme.border
+                    onActivated: ClipState.setPaused(!ClipState.paused)
                 }
             }
 
-            UqText {
-                visible: root.rows.length === 0
+            UqInput {
+                id: search
+                Layout.fillWidth: true
+                implicitHeight: Theme.fontSize * 2 + 6
+                placeholder: "Search what you copied"
+                Accessible.name: "Search the clipboard history"
+                onEdited: text => { root.query = text; root.current = 0; ClipState.search(text); }
+                onAccepted: root.activate(root.current)
+                onKeyed: event => {
+                    var ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+                    var shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+                    if (event.key === Qt.Key_Down) {
+                        root.current = C.move(root.current, 1, root.rows.length);
+                    } else if (event.key === Qt.Key_Up) {
+                        root.current = C.move(root.current, -1, root.rows.length);
+                    } else if (event.key === Qt.Key_PageDown) {
+                        root.current = C.move(root.current, 8, root.rows.length);
+                    } else if (event.key === Qt.Key_PageUp) {
+                        root.current = C.move(root.current, -8, root.rows.length);
+                    } else if (event.key === Qt.Key_Escape) {
+                        ClipState.hide();
+                    } else if (ctrl && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                        root.copyOnly(root.current);
+                    } else if (ctrl && !shift && C.indexForDigit(event.text) >= 0) {
+                        root.activate(C.indexForDigit(event.text));
+                    } else if (ctrl && event.key === Qt.Key_P && root.rows.length > 0) {
+                        var e = root.rows[root.current];
+                        ClipState.pin(e.id, !e.pinned);
+                    } else if (event.key === Qt.Key_Delete && ctrl && shift) {
+                        ClipState.clear();
+                    } else if (event.key === Qt.Key_Delete && root.rows.length > 0) {
+                        ClipState.remove(root.rows[root.current].id);
+                    } else {
+                        return;
+                    }
+                    event.accepted = true;
+                }
+            }
+
+            Rectangle {
+                id: well
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                color: Theme.textMuted
-                wrapMode: Text.WordWrap
-                text: !ClipState.connected ? "uqlip isn't running."
-                    : (root.query !== "" ? "Nothing matches." : "Nothing copied yet.")
-            }
+                radius: Theme.radiusControl
+                color: Theme.bg
+                border.color: Theme.border
+                border.width: 1
 
-            ListView {
-                id: list
-                visible: root.rows.length > 0
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                spacing: 2
-                model: root.rows
-                currentIndex: root.current
-                highlightFollowsCurrentItem: true
-                boundsBehavior: Flickable.StopAtBounds
-                delegate: UqPick {
-                    id: row
-                    required property var modelData
-                    required property int index
-                    readonly property bool lit: row.index === root.current || rowMouse.containsMouse
-                    width: ListView.view.width
-                    height: modelData.kind === "image" ? root.imageHeight : root.rowHeight
-                    selected: row.index === root.current
-                    Accessible.role: Accessible.ListItem
-                    Accessible.name: C.label(modelData, 200)
+                UqText {
+                    visible: root.rows.length === 0
+                    anchors.fill: parent
+                    anchors.margins: Theme.gapOut
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: Theme.textMuted
+                    wrapMode: Text.WordWrap
+                    text: !ClipState.connected ? "uqlip isn't running."
+                        : (root.query !== "" ? "Nothing matches." : "Nothing copied yet.")
+                }
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.gapIn * 2
-                        anchors.rightMargin: Theme.gapIn * 2
-                        spacing: Theme.gapIn * 2
-
-                        UqText {
-                            visible: row.modelData.pinned
-                            text: "📌"
-                            Accessible.ignored: true
-                        }
-                        Image {
-                            visible: row.modelData.kind === "image"
-                            Layout.preferredWidth: root.imageHeight * 1.5
-                            Layout.preferredHeight: root.imageHeight - Theme.gapIn * 2
-                            source: row.modelData.path !== "" ? "file://" + row.modelData.path : ""
-                            fillMode: Image.PreserveAspectFit
-                            sourceSize.height: root.imageHeight
-                            asynchronous: true
-                            cache: false
-                        }
-                        UqText {
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                            text: C.label(row.modelData, 200)
-                            color: row.ink
-                        }
-                        UqText {
-                            visible: row.index < 9
-                            text: String(row.index + 1)
-                            color: row.inkMuted
-                            Accessible.ignored: true
-                        }
-                        UqText {
-                            text: C.age(row.modelData.created, root.now)
-                            color: row.inkMuted
-                        }
+                ListView {
+                    id: list
+                    visible: root.rows.length > 0
+                    anchors.fill: parent
+                    anchors.margins: Theme.gapIn
+                    anchors.rightMargin: Theme.gapIn + (more.needed ? more.width + 2 : 0)
+                    clip: true
+                    spacing: 2
+                    model: root.rows
+                    currentIndex: root.current
+                    highlightFollowsCurrentItem: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    delegate: ClipRow {
+                        id: row
+                        required property var modelData
+                        width: ListView.view.width
+                        entry: modelData
+                        heading: C.heading(root.rows, index)
+                        selected: index === root.current
+                        now: root.now
+                        rowHeight: modelData.kind === "image" ? root.imageHeight : root.rowHeight
+                        headingHeight: root.headingHeight
+                        onPointed: root.current = index
+                        onActivated: root.activate(index)
+                        onCopyAsked: root.copyOnly(index)
+                        onPinAsked: ClipState.pin(modelData.id, !modelData.pinned)
+                        onForgetAsked: ClipState.remove(modelData.id)
                     }
-                    MouseArea {
-                        id: rowMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onPositionChanged: root.current = row.index
-                        onClicked: root.activate(row.index)
-                    }
+                }
+                ScrollHint {
+                    id: more
+                    flick: list
                 }
             }
 
-            UqText {
-                id: previewPane
-                visible: root.currentEntry !== null && root.currentEntry.kind === "text"
-                    && ClipState.fullText !== "" && ClipState.fullText.length > root.currentEntry.preview.length - 1
+            ClipPreview {
+                id: preview
+                visible: root.currentEntry !== null
                 Layout.fillWidth: true
-                Layout.preferredHeight: visible ? Theme.fontSize * 5 : 0
-                wrapMode: Text.Wrap
-                elide: Text.ElideRight
-                maximumLineCount: 4
-                color: Theme.textMuted
-                text: ClipState.fullText
-                Accessible.ignored: true
+                entry: root.currentEntry
+                fullText: ClipState.fullText
+                now: root.now
             }
 
-            UqText {
-                id: hint
+            Flow {
+                id: hints
                 Layout.fillWidth: true
-                color: Theme.textMuted
-                text: "Enter paste   Ctrl+Enter copy   Ctrl+P pin   Del forget   Esc close"
-                elide: Text.ElideRight
+                spacing: Theme.gapIn * 2
+                KeyHint { key: "Enter"; does: "Paste" }
+                KeyHint { key: "Ctrl+1…9"; does: "Row" }
+                KeyHint { key: "Ctrl+Enter"; does: "Copy" }
+                KeyHint { key: "Ctrl+P"; does: "Pin" }
+                KeyHint { key: "Del"; does: "Forget" }
+                KeyHint { key: "Esc"; does: "Close" }
             }
         }
     }
