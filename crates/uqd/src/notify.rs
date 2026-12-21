@@ -11,6 +11,9 @@ const TIMEOUT: Duration = Duration::from_secs(3);
 #[async_trait]
 pub trait Notifier: Send + Sync {
     async fn notify(&self, summary: &str, body: &str);
+
+    /// Something that can't wait: critical, and shown until it is dismissed.
+    async fn urgent(&self, summary: &str, body: &str);
 }
 
 /// Says nothing: tests, a dev session, and the daemon before it has a bus connection.
@@ -20,6 +23,7 @@ pub struct NoNotifier;
 #[async_trait]
 impl Notifier for NoNotifier {
     async fn notify(&self, _summary: &str, _body: &str) {}
+    async fn urgent(&self, _summary: &str, _body: &str) {}
 }
 
 /// `org.freedesktop.Notifications.Notify` on the session bus. Made only in `main.rs`.
@@ -32,20 +36,24 @@ impl SessionNotifier {
     pub fn new(conn: zbus::Connection) -> Self {
         SessionNotifier { conn }
     }
-}
 
-#[async_trait]
-impl Notifier for SessionNotifier {
-    async fn notify(&self, summary: &str, body: &str) {
+    async fn send(
+        &self,
+        icon: &str,
+        summary: &str,
+        body: &str,
+        hints: HashMap<&str, Value<'_>>,
+        timeout_ms: i32,
+    ) {
         let args = (
             "uQ",
             0u32,
-            "preferences-desktop-display",
+            icon,
             summary,
             body,
             Vec::<&str>::new(),
-            HashMap::<&str, Value>::new(),
-            8000i32,
+            hints,
+            timeout_ms,
         );
         let call = self.conn.call_method(
             Some("org.freedesktop.Notifications"),
@@ -62,11 +70,26 @@ impl Notifier for SessionNotifier {
     }
 }
 
+#[async_trait]
+impl Notifier for SessionNotifier {
+    async fn notify(&self, summary: &str, body: &str) {
+        let icon = "preferences-desktop-display";
+        self.send(icon, summary, body, HashMap::new(), 8000).await;
+    }
+
+    async fn urgent(&self, summary: &str, body: &str) {
+        // Critical, and no time limit.
+        let hints = HashMap::from([("urgency", Value::from(2u8))]);
+        self.send("drive-harddisk", summary, body, hints, 0).await;
+    }
+}
+
 /// Remembers what it was asked to say.
 #[cfg(test)]
 #[derive(Debug, Default)]
 pub struct RecordingNotifier {
     pub sent: std::sync::Mutex<Vec<(String, String)>>,
+    pub urgent: std::sync::Mutex<Vec<(String, String)>>,
 }
 
 #[cfg(test)]
@@ -74,6 +97,13 @@ pub struct RecordingNotifier {
 impl Notifier for RecordingNotifier {
     async fn notify(&self, summary: &str, body: &str) {
         self.sent
+            .lock()
+            .unwrap()
+            .push((summary.to_string(), body.to_string()));
+    }
+
+    async fn urgent(&self, summary: &str, body: &str) {
+        self.urgent
             .lock()
             .unwrap()
             .push((summary.to_string(), body.to_string()));

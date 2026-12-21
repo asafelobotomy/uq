@@ -19,7 +19,7 @@ pub mod qobject {
     unsafe extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// `{hours, crashes, problems, errors, other, duplicates, notice}` (see `pages::problems::state`).
+        /// `{hours, crashes, problems, errors, other, duplicates, driveHealth, notice}` (see `pages::problems::state`).
         #[qproperty(QString, state_json)]
         /// The message of the last failed request, "" when there is none.
         #[qproperty(QString, error)]
@@ -44,6 +44,10 @@ pub mod qobject {
         /// Look back this many hours.
         #[qinvokable]
         fn set_hours(self: Pin<&mut ProblemsModel>, hours: i32);
+
+        /// Have every drive read its health again.
+        #[qinvokable]
+        fn check_drives(self: Pin<&mut ProblemsModel>);
 
         /// Set a group of duplicate apps aside (`on`), or bring every one back (`sig` "").
         #[qinvokable]
@@ -149,6 +153,10 @@ impl ProblemsModel {
                 id: id.to_string(),
             },
         );
+    }
+
+    fn check_drives(self: Pin<&mut Self>) {
+        model_core::start(self, Op::CheckDrives);
     }
 
     fn set_hours(self: Pin<&mut Self>, hours: i32) {

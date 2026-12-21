@@ -1,5 +1,9 @@
 use super::*;
 use std::sync::Mutex as StdMutex;
+use uq_core::drive_health::fake;
+use uq_core::test_bus::connect;
+
+use crate::pages::fake_system::SysRig;
 
 static COPIED: StdMutex<Vec<String>> = StdMutex::new(Vec::new());
 
@@ -123,4 +127,40 @@ async fn a_dismissed_crash_leaves_the_list() {
     assert!(s.apply(Op::Dismiss { id: "gone".into() }).await.is_err());
     s.apply(Op::SetHours { hours: 900 }).await.unwrap();
     assert_eq!(s.snapshot().await.unwrap()["hours"], 168);
+}
+
+#[tokio::test]
+async fn drives_are_listed_and_checked_on_request() {
+    let mut rig = SysRig::new();
+    let conn = connect(&rig.bus).await;
+    let disks = fake::serve(&conn).await;
+    rig.keep(conn);
+    disks.lock().unwrap().bad = 1640;
+    let (_root, s) = setup();
+    let s = s.with_drives(drives::Drives::new(rig.system()));
+    let v = s.snapshot().await.unwrap()["driveHealth"].take();
+    assert_eq!(v["available"], true);
+    assert_eq!(v["drives"][0]["level"], "good");
+    assert_eq!(v["drives"][0]["percent_used"], 7);
+    assert_eq!(v["drives"][1]["level"], "failing");
+    assert_eq!(v["drives"][1]["findings"][0]["key"], "bad-sectors");
+    assert_eq!(v["drives"][2]["level"], "unknown");
+    assert!(
+        disks.lock().unwrap().updates.is_empty(),
+        "looking wakes nothing"
+    );
+    s.apply(Op::CheckDrives).await.unwrap();
+    assert_eq!(disks.lock().unwrap().updates.len(), 2);
+}
+
+#[tokio::test]
+async fn without_udisks_the_page_names_the_package() {
+    let rig = SysRig::new();
+    let (_root, s) = setup();
+    let s = s.with_drives(drives::Drives::new(rig.system()));
+    let v = s.snapshot().await.unwrap()["driveHealth"].take();
+    assert_eq!(v["available"], false);
+    assert_eq!(v["package"], "udisks2");
+    let e = s.apply(Op::CheckDrives).await.unwrap_err();
+    assert!(e.to_string().contains("udisks2"), "{e}");
 }

@@ -20,7 +20,7 @@ use uq_core::integration::watch::watch_dirs;
 use uq_core::paths::Paths;
 
 use super::runner::PageLogic;
-use super::sysbus::failure;
+use super::sysbus::{SystemBus, failure};
 
 /// How far back the page looks unless asked otherwise.
 pub const DEFAULT_HOURS: u32 = 24;
@@ -45,6 +45,8 @@ pub enum Op {
     SetHours {
         hours: u32,
     },
+    /// Have every drive read its health again.
+    CheckDrives,
     /// Set a group of duplicate apps aside, or bring them all back (`sig` "", `on` false).
     IgnoreDupe {
         sig: String,
@@ -62,6 +64,7 @@ pub struct ProblemsState {
     paths: Paths,
     reg: Registry,
     dupes: Arc<dupes::Dupes>,
+    drives: drives::Drives,
     hours: AtomicU32,
     write: Mutex<()>,
     notice: StdMutex<(u64, String)>,
@@ -126,6 +129,7 @@ impl ProblemsState {
             paths,
             reg,
             dupes: Arc::new(dupes::Dupes::new(state_dir)),
+            drives: drives::Drives::new(SystemBus::system()),
             hours: AtomicU32::new(DEFAULT_HOURS),
             write: Mutex::new(()),
             notice: StdMutex::new((0, String::new())),
@@ -138,6 +142,12 @@ impl ProblemsState {
     #[cfg(test)]
     pub fn with_dupes(mut self, d: dupes::Dupes) -> Self {
         self.dupes = Arc::new(d);
+        self
+    }
+
+    #[cfg(test)]
+    pub fn with_drives(mut self, d: drives::Drives) -> Self {
+        self.drives = d;
         self
     }
 
@@ -287,6 +297,7 @@ impl PageLogic for ProblemsState {
                 let (path, _) = self.report(id).await?;
                 (self.open)(&path).map_err(failure)
             }
+            Op::CheckDrives => self.drives.check().await,
             Op::IgnoreDupe { sig, on } => self.dupes.ignore(&sig, on).map_err(failure),
             Op::RemoveCopy { sig, id } => {
                 let d = self.dupes.clone();
@@ -317,6 +328,7 @@ impl PageLogic for ProblemsState {
         })
         .await
         .map_err(|e| failure(e.to_string()))?;
+        v["driveHealth"] = self.drives.state().await;
         let (seq, text) = self.notice.lock().unwrap().clone();
         v["notice"] = json!({"seq": seq, "text": text});
         Ok(v)
@@ -349,6 +361,7 @@ impl PageLogic for ProblemsState {
     }
 }
 
+mod drives;
 mod dupes;
 
 #[cfg(test)]

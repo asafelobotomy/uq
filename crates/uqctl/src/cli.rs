@@ -110,6 +110,14 @@ pub(crate) enum Cmd {
         #[command(subcommand)]
         cmd: Option<diag_cmd::CrashesCmd>,
     },
+    /// How healthy each drive is, by its own account: bad sectors, wear, temperature and what to
+    /// do about it. `--check` has every drive read its health again first.
+    Drives {
+        #[arg(long)]
+        json: bool,
+        #[arg(long)]
+        check: bool,
+    },
     /// Apps installed more than once, from different stacks (the repos or the AUR, Flatpak, Snap,
     /// AppImages), each with the copy worth keeping and why. Groups set aside in Settings ›
     /// Problems are left out unless `--all`.

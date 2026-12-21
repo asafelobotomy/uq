@@ -9,6 +9,7 @@ All notable changes to uQ are listed here. The format follows
 
 ### Added
 
+- **A warning when a drive starts to fail.** uQ looks at what each drive reports about itself every hour, and a notification says which drive has a problem, what it holds and what to do: once per problem, and again when it gets worse. It doesn't stop at the drive's own "passed", since a hard disk with a thousand unreadable spots still passes. Settings › Problems › **Drive health** lists every drive with its condition, temperature, age and wear, and `uqctl drives` does the same in a terminal. It needs the optional udisks2 package and never asks for a password.
 - The launcher provider guide (`docs/integrating.md`) says how a provider puts what it starts in a scope of its own (`app-<provider>-<app id>-<pid>.scope` in `app.slice`, asked of systemd on the session bus), so a game started from Spotlight counts as an app rather than as part of the bus. romforge's provider does this.
 
 ## [0.3.106] - 2026-12-14
