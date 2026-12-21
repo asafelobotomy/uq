@@ -31,7 +31,10 @@ QtObject {
     property var callbacks: ({})
     /// request id -> onEvent, for ctx.command.stream requests.
     property var streams: ({})
-    /// watch id -> {id, callback, running, again}: this page's followed commands.
+    /// Whether the page is on screen. While it isn't, a change to what a watch follows is only
+    /// noted; the command runs again once the page is shown (or `catchUp()` is called).
+    property bool active: true
+    /// watch id -> {id, callback, running, again, stale}: this page's followed commands.
     property var watches: ({})
     /// How many of this page's requests are still waiting for their answer (Settings shows a
     /// page that is still reading only once it has its answers, or after a short wait).
@@ -124,7 +127,8 @@ QtObject {
             id: String(id),
             callback: callback,
             running: false,
-            again: false
+            again: false,
+            stale: false
         };
         context.rerun(handle);
         return handle;
@@ -139,6 +143,7 @@ QtObject {
             return;
         }
         w.running = true;
+        w.stale = false;
         context.run(w.id, [], result => {
             w.running = false;
             if (!(handle in context.watches))
@@ -150,6 +155,15 @@ QtObject {
             }
         });
     }
+
+    /// Run again every watch whose files or signals changed while the page was hidden.
+    function catchUp() {
+        for (const h of Object.keys(context.watches))
+            if (context.watches[h].stale)
+                context.rerun(Number(h));
+    }
+
+    onActiveChanged: if (context.active) context.catchUp()
 
     function unwatch(handle) {
         if (!(handle in context.watches))
@@ -196,7 +210,11 @@ QtObject {
         }
 
         function onCommandChanged(watch) {
-            context.rerun(watch);
+            const w = context.watches[watch];
+            if (w && !context.active)
+                w.stale = true;
+            else
+                context.rerun(watch);
         }
 
         function onProgress(request, eventJson) {

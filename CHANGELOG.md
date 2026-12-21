@@ -7,6 +7,18 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.109] - 2026-12-21
+
+The bar and Settings do less in the background.
+
+### Changed
+
+- **The bar starts fewer programs.** The Security island reads oysterAV when its event log changes and once a minute, not every 30 seconds; Tailscale's state follows the system's routes and is asked for once a minute, not every 10 seconds.
+
+### Fixed
+
+- **Settings pages of apps with a database no longer refresh in a loop.** Reading an SQLite database touches its files, which uQ took for a change and read again, for as long as Settings was open (appOFholding, romforge). A watched file that is the same as before is no longer a change, and a hidden page waits until it is shown to catch up.
+
 ## [0.3.107] - 2026-12-21
 
 The clipboard history popup is laid out more clearly.

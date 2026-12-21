@@ -7,9 +7,11 @@ import "../logic/security.js" as Sec
 
 // oysterAV's state for the Security island (`oyst-cli status summary --deep --json`: ok, warning or
 // threat, with the reasons), read once for every screen's bar: one poll and one notification per
-// change, however many screens show the island. It polls only while a Security island is on the
-// bar: every 30 s, every 3 s while a scan runs, every 15 s while setup is pending. While oyst-cli
-// isn't installed it looks again every 5 minutes.
+// change, however many screens show the island. Only while a Security island is on the bar: it reads
+// when oysterAV's event log or policy file changes (a scan starts or ends, a finding is handled),
+// and besides every minute for what neither tells (signatures ageing, the firewall), every 3 s
+// while a scan runs and every 15 s while setup is pending. Each read starts oyst-cli, about a third
+// of a second of CPU. While oyst-cli isn't installed it looks again every 5 minutes.
 //
 // Tamper protection: oysterAV's root-owned policy file says whether protection was turned on. When
 // oyst-cli is gone while that file still says on, `alarm` is "missing"; when oysterAV is there
@@ -77,9 +79,30 @@ Singleton {
         path: Quickshell.env("UQ_OYST_POLICY") || "/etc/oysterav/policy.toml"
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
+        onFileChanged: {
+            reload();
+            root.changed();
+        }
         onLoaded: root.policy = Sec.policyState(text())
         onLoadFailed: root.policy = ""
+    }
+
+    // oysterAV's event log: watched, never read here.
+    property FileView eventLog: FileView {
+        path: Quickshell.env("HOME") + "/.local/share/oysterav/events.db"
+        preload: false
+        watchChanges: true
+        printErrors: false
+        onFileChanged: root.changed()
+    }
+    // One read a second after the first of a burst of changes; a running scan is polled anyway.
+    function changed() {
+        if (!scanning && !afterChange.running)
+            afterChange.start();
+    }
+    property Timer afterChange: Timer {
+        interval: 1000
+        onTriggered: root.refresh()
     }
 
     function rank(s) {
@@ -262,7 +285,7 @@ Singleton {
 
     Component.onCompleted: refresh()
     property Timer ticker: Timer {
-        interval: root.scanning ? 3000 : (root.setupNeeded ? 15000 : 30000)
+        interval: root.scanning ? 3000 : (root.setupNeeded ? 15000 : 60000)
         running: root.wanted
         repeat: true
         onTriggered: root.refresh()

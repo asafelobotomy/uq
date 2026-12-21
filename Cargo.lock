@@ -924,7 +924,7 @@ dependencies = [
 
 [[package]]
 name = "js-sys"
-version = "0.3.107"
+version = "0.3.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
 dependencies = [
@@ -1933,7 +1933,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "uq-core"
-version = "0.3.107"
+version = "0.3.109"
 dependencies = [
  "futures-util",
  "inotify",
@@ -1956,7 +1956,7 @@ dependencies = [
 
 [[package]]
 name = "uq-settings"
-version = "0.3.107"
+version = "0.3.109"
 dependencies = [
  "async-trait",
  "clap",
@@ -1979,7 +1979,7 @@ dependencies = [
 
 [[package]]
 name = "uq-settings-helper"
-version = "0.3.107"
+version = "0.3.109"
 dependencies = [
  "async-trait",
  "libc",
@@ -1997,7 +1997,7 @@ dependencies = [
 
 [[package]]
 name = "uqctl"
-version = "0.3.107"
+version = "0.3.109"
 dependencies = [
  "clap",
  "futures-util",
@@ -2025,7 +2025,7 @@ dependencies = [
 
 [[package]]
 name = "uqd"
-version = "0.3.107"
+version = "0.3.109"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -2046,7 +2046,7 @@ dependencies = [
 
 [[package]]
 name = "uqlip"
-version = "0.3.107"
+version = "0.3.109"
 dependencies = [
  "libc",
  "serde",
@@ -2064,7 +2064,7 @@ dependencies = [
 
 [[package]]
 name = "uqpad"
-version = "0.3.107"
+version = "0.3.109"
 dependencies = [
  "libc",
  "serde",
@@ -2296,7 +2296,7 @@ dependencies = [
 
 [[package]]
 name = "web-sys"
-version = "0.3.107"
+version = "0.3.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
 dependencies = [

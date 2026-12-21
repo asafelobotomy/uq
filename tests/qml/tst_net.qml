@@ -30,6 +30,13 @@ TestCase {
         compare(Net.vpnName([]), null);
         compare(Net.vpnName(null), null);
     }
+    function test_tailscale_route() {
+        verify(Net.tailscaleRoute("default dev tailscale0 table 52 "));
+        verify(Net.tailscaleRoute("Deleted 100.100.100.100 dev tailscale0 table 52 "));
+        verify(Net.tailscaleRoute("throw 192.168.1.0/24 table 52 "));
+        verify(!Net.tailscaleRoute("172.18.0.0/16 dev br-52 proto kernel scope link"));
+        verify(!Net.tailscaleRoute("default via 192.168.1.1 dev wlan0 table 520"));
+    }
     function test_tailscale() {
         compare(Net.parseTailscale('{"Self":{},"Peer":{}}').exitNode, null);
         compare(Net.parseTailscale('{"ExitNodeStatus":null}').exitNode, null);
