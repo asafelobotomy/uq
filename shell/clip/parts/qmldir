@@ -1,0 +1,5 @@
+module parts
+ClipRow 1.0 ClipRow.qml
+ClipPreview 1.0 ClipPreview.qml
+ClipButton 1.0 ClipButton.qml
+KeyHint 1.0 KeyHint.qml

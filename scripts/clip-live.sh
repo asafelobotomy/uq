@@ -8,7 +8,8 @@
 # What it checks: text and an image copied with wl-copy appear in the history, the island shows
 # on the bar, the shortcut opens the popup, typing filters, Enter puts the entry back on the
 # clipboard (wl-paste reads it) and closes the popup, Ctrl+P pins, Delete forgets, Escape closes,
-# and `qs ipc call uq clip` opens it too. With UQ_CAPTURE_DIR set (CI does) it keeps a screenshot
+# and `qs ipc call uq clip` opens it too. Then the `popup` setting: a dropdown under the island, from
+# the shortcut and from a click, and the centre again. With UQ_CAPTURE_DIR set (CI does) it keeps a screenshot
 # of each step and a GIF. Exit 0 when it ran and the checks held; 77 when this environment can't
 # run it; 1 when a check failed.
 set -u
@@ -165,6 +166,31 @@ send "key Delete" "sleep 900"; drain
 send "key Escape" "sleep 700"; drain
 wait_popup 0 || check "Escape did not close the popup"
 still 6-closed
+
+# --- as a dropdown from the island (uqlip's `popup` setting), and back to the centre ----------------
+top() { hc layers -j | jq -r '[.. | objects | select(.namespace? == "uq-clip")][0] | "\(.x) \(.y)"'; }
+send "mod super down" "mod shift down" "key v" "mod shift up" "mod super up" "sleep 900"; drain
+wait_popup 1 || check "the shortcut did not open the history again"
+read -r cx cy <<<"$(top)"
+send "key Escape" "sleep 700"; drain; wait_popup 0 || check "Escape did not close the centred popup"
+clip config set popup island || check "uqctl clip config set popup island failed"
+sleep 1
+send "mod super down" "mod shift down" "key v" "mod shift up" "mod super up" "sleep 900"; drain
+wait_popup 1 || check "the shortcut did not open the dropdown"
+read -r ix iy <<<"$(top)"
+[ "$iy" -lt 100 ] && [ "$ix" -lt 100 ] || check "the dropdown is at $ix,$iy, not under the island at the bar's left end"
+[ "$cx" -gt "$ix" ] || check "the centred popup ($cx,$cy) is not right of the dropdown ($ix,$iy)"
+still 7-dropdown
+send "key Escape" "sleep 700"; drain; wait_popup 0 || check "Escape did not close the dropdown"
+read -r sx sy sw sh <<<"$(grep 'SLOT' "$tmp/qs.log" | tail -n 1 | sed 's/.*SLOT //' | cut -d' ' -f1-4)"
+send "move $((sx + sw / 2 + 12)) $((sy + sh / 2 + 12))" "sleep 200" "button 272 down" "button 272 up" "sleep 900"; drain
+wait_popup 1 || check "a click on the island did not open the dropdown"
+[ "$(top)" = "$ix $iy" ] || check "the click opened it at $(top), the shortcut at $ix $iy"
+send "key Escape" "sleep 700"; drain; wait_popup 0 || check "Escape did not close the clicked dropdown"
+clip config set popup centre; sleep 1
+send "mod super down" "mod shift down" "key v" "mod shift up" "mod super up" "sleep 900"; drain
+[ "$(top)" = "$cx $cy" ] || check "back in the centre it opened at $(top), not $cx $cy"
+send "key Escape" "sleep 700"; drain
 
 grep -qE 'TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|Cannot read property|is not a function|[A-Za-z]+\.qml:[0-9]+:[0-9]*:? ' "$tmp/qs.log" &&
     { grep -E 'TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|Cannot read property|is not a function|[A-Za-z]+\.qml:[0-9]+:[0-9]*:? ' "$tmp/qs.log" | head -n 10; check "QML errors"; }

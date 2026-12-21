@@ -7,7 +7,17 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.107] - 2026-12-21
+
+The clipboard history popup is laid out more clearly.
+
+### Changed
+
+- **The clipboard history is laid out more clearly.** It has a title with how many items are kept, the list and the preview each sit in a frame of their own, pinned and recent items have their own headings, and the shortcuts at the bottom are drawn as keys. The highlighted item has Copy, Pin and Forget buttons, so the mouse can do what the keys do, and the preview shows pictures too. The window no longer changes size as you move through the list or search.
+
 ### Added
+
+- **The clipboard history can open as a dropdown from its island** on the bar instead of in the centre of the screen. Choose in the island's settings or in Settings › Clipboard; the shortcut follows it too. The centre stays the default.
 
 - The launcher provider guide (`docs/integrating.md`) says how a provider puts what it starts in a scope of its own (`app-<provider>-<app id>-<pid>.scope` in `app.slice`, asked of systemd on the session bus), so a game started from Spotlight counts as an app rather than as part of the bus. romforge's provider does this.
 - Drawings for systems whose files have no type of their own (PlayStation, PS2, PS3, PSP, Xbox 360, PC Engine CD, Neo Geo CD, 3DO, CD-i, CD32, PC-FX, Jaguar CD, arcade boards), for apps that know the system another way. uQportal picks them from the folder a game is in.

@@ -4,7 +4,7 @@ use clap::Subcommand;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::process::ExitCode;
-use uqlip::config::{Config, config_path, socket_path};
+use uqlip::config::{Config, Popup, config_path, socket_path};
 use uqlip::ipc::{Request, call, entries_from};
 use uqlip::store::{Entry, Kind};
 
@@ -66,7 +66,8 @@ pub enum ClipCmd {
 #[derive(Subcommand)]
 pub enum ConfigCmd {
     /// One of: enabled, clear_on_login, skip_secret_looking (true or false), max_items,
-    /// max_entry_mb, max_text_kb, expire_hours (0 keeps entries until they are pruned).
+    /// max_entry_mb, max_text_kb, expire_hours (0 keeps entries until they are pruned), popup (where the history
+    /// opens: centre, or island for a dropdown from the bar's Clipboard island).
     Set { key: String, value: String },
     /// Never keep copies from this app (its window class, as `hyprctl clients` shows it).
     IgnoreAdd { app: String },
@@ -101,6 +102,7 @@ fn apply(cfg: &mut Config, cmd: &ConfigCmd) -> Result<(), String> {
                     _ => return Err("enabled must be true or false".into()),
                 }
             }
+            "popup" => cfg.popup = Popup::parse(value).ok_or("popup must be centre or island")?,
             "max_items" => cfg.max_items = num(value, 1, 5000, "max_items")? as usize,
             "max_entry_mb" => cfg.max_entry_mb = num(value, 1, 256, "max_entry_mb")?,
             "max_text_kb" => {
@@ -321,6 +323,9 @@ mod tests {
             (24, true, false)
         );
         assert!(apply(&mut c, &set("expire_hours", "9000")).is_err());
+        apply(&mut c, &set("popup", "island")).unwrap();
+        assert_eq!(c.popup, Popup::Island);
+        assert!(apply(&mut c, &set("popup", "left")).is_err());
     }
 
     #[test]
