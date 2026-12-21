@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H12z" fill="#555c6b"/>
-  <rect x="17" y="17" width="30" height="24" rx="3" fill="#1864ab"/>
-  <rect x="18" y="46" width="28" height="9" rx="1.5" fill="#1f232b"/>
-  <path d="M21 48v5M26 48v5M31 48v5M36 48v5M41 48v5" stroke="#c9a227" stroke-width="2"/>
-  <text x="32" y="33.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="10.6" fill="#ffffff">PICO</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f6cb44"/>
+  <stop offset="1" stop-color="#d8ac21"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M8 5a2.5 2.5 0 0 1 2.5-2.5H45q11 0 11 11V50a2 2 0 0 1-2 2h-6v9H18v-9h-8a2 2 0 0 1-2-2z" fill="url(#shell)" stroke="#987917" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M21 55h22 M21 58h22" fill="none" stroke="#c99a12" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="6.5" y="8" width="5" height="3" rx="1" fill="#d9dbdf" stroke="#8d9096" stroke-width="0.7"/>
+  <rect x="6.5" y="22" width="5" height="3" rx="1" fill="#d9dbdf" stroke="#8d9096" stroke-width="0.7"/>
+  <rect x="6.5" y="36" width="5" height="3" rx="1" fill="#d9dbdf" stroke="#8d9096" stroke-width="0.7"/>
+  </g>
+<g id="art" fill="#178f78">
+  <path d="M14 6h30q9 0 9 9v33H14z"/>
+  </g>
+<g id="sticker">
+  <text x="33.5" y="31.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="12.5" fill="#ffffff">PICO</text>
+  </g>
 </svg>

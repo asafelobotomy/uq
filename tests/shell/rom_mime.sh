@@ -36,7 +36,15 @@ fi
 for name in $(grep -o '<icon name="[^"]*"' "$xml" | cut -d'"' -f2 | sort -u); do
     f="$root/packaging/mime/icons/$name.svg"
     [ -f "$f" ] || { bad "$name.svg missing"; continue; }
-    python3 -c 'import sys,xml.dom.minidom as m; m.parse(sys.argv[1])' "$f" 2>/dev/null || bad "$name.svg is not well-formed"
+done
+# Every icon is well-formed and has the layers file managers put a cover into (rom_icons/).
+for f in "$root"/packaging/mime/icons/*.svg; do
+    python3 - "$f" <<'P' || bad "$(basename "$f") needs one art layer with shapes in it, then the sticker"
+import sys, xml.etree.ElementTree as ET
+ids = [(g.get("id"), len(g)) for g in ET.parse(sys.argv[1]).getroot() if g.get("id")]
+names = [i for i, _ in ids]
+sys.exit(0 if names in (["art", "sticker"], ["art", "sticker", "over"]) and all(n for _, n in ids) else 1)
+P
 done
 
 # 3. Build a private database like the pacman hook does and resolve each glob.
@@ -61,6 +69,11 @@ P
 for name in $(grep -o '<icon name="[^"]*"' "$xml" | cut -d'"' -f2 | sort -u); do
     grep -q ":$name\$" "$db/icons" || bad "$name not in the database's icons file"
 done
+
+# A type under a name that upstream made an alias of another gets nothing: files are the other one.
+while read -r type; do
+    grep -q "^$type " "$db/aliases" && bad "$type is only an alias of $(grep "^$type " "$db/aliases" | cut -d' ' -f2)"
+done < <(grep -o '<mime-type type="[^"]*"' "$xml" | cut -d'"' -f2)
 
 # 4. Ambiguous extensions stay unclaimed.
 for ext in bin iso rom md st img o p 0; do

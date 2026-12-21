@@ -1,8 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M10 8a4 4 0 0 1 4-4h30l10 10v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M44 4l10 10H48a4 4 0 0 1-4-4z" fill="#555c6b"/>
-  <rect x="15" y="19" width="34" height="24" rx="3" fill="#e67700"/>
-  <rect x="17" y="48" width="30" height="6" rx="1.5" fill="#1f232b"/>
-  <path d="M21 50v2M25 50v2M29 50v2M33 50v2M37 50v2M41 50v2" stroke="#c9a227" stroke-width="1.6"/>
-  <text x="32" y="35.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.0" fill="#ffffff">PCE</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#eff0f3"/>
+  <stop offset="1" stop-color="#d0d1d4"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M14 2h36a3 3 0 0 1 3 3v54a3 3 0 0 1 -3 3h-36a3 3 0 0 1 -3 -3v-54a3 3 0 0 1 3 -3z" fill="url(#shell)" stroke="#929495" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="15" y="43" width="34" height="15.5" rx="1.5" fill="#26282d"/>
+  <rect x="17" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="19.8" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="22.6" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="25.4" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="28.2" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="31" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="33.8" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="36.6" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="39.4" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="42.2" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <rect x="45" y="53" width="1.3" height="4.5" fill="#d9b24a"/>
+  <path d="M29 5.5h6l-3-2z" fill="#a4a7ad"/>
+  </g>
+<g id="art" fill="#e06a12">
+  <rect x="14" y="7" width="36" height="33" rx="1.5"/>
+  </g>
+<g id="sticker">
+  <text x="32" y="28.0" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="14.0" fill="#ffffff">PCE</text>
+  </g>
 </svg>
