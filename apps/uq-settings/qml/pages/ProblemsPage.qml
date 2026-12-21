@@ -160,10 +160,10 @@ SettingsPage {
                     text: Words.hiddenText(page.hidden.length + page.hiddenServices.length)
                     opacity: 0.7
                 }
-                QQC2.Button {
+                ChoiceButton {
                     objectName: "showHidden"
-                    text: page.showHidden ? "Don't list" : "List"
-                    icon.name: page.showHidden ? "view-hidden" : "view-visible"
+                    label: page.showHidden ? "Don't list them" : "List them"
+                    iconName: page.showHidden ? "view-hidden" : "view-visible"
                     flat: true
                     Accessible.description: "The problems you hid"
                     onClicked: page.showHidden = !page.showHidden

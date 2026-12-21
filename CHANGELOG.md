@@ -30,14 +30,37 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 - Many small requests from the shell at login were refused as "busy" and lost; they now wait their turn.
 - The app launcher logged an error for every row each time its results changed, and the window menu some as it closed.
 
-## [0.3.107] - 2026-12-21
+## [0.3.108] - 2026-12-21
 
 uQ now watches your drives and warns you when one starts to fail.
 
 ### Added
 
 - **A warning when a drive starts to fail.** uQ looks at what each drive reports about itself every hour, and a notification says which drive has a problem, what it holds and what to do: once per problem, and again when it gets worse. It doesn't stop at the drive's own "passed", since a hard disk with a thousand unreadable spots still passes. Settings › Problems › **Drive health** lists every drive with its condition, temperature, age and wear, and `uqctl drives` does the same in a terminal. It needs the optional udisks2 package and never asks for a password.
+
+## [0.3.107] - 2026-12-21
+
+The clipboard history popup is laid out more clearly.
+
+### Changed
+
+- **The clipboard history is laid out more clearly.** It has a title with how many items are kept, the list and the preview each sit in a frame of their own, pinned and recent items have their own headings, and the shortcuts at the bottom are drawn as keys. The highlighted item has Copy, Pin and Forget buttons, so the mouse can do what the keys do, and the preview shows pictures too. The window no longer changes size as you move through the list or search.
+
+### Added
+
+- **The clipboard history can open as a dropdown from its island** on the bar instead of in the centre of the screen. Choose in the island's settings or in Settings › Clipboard; the shortcut follows it too. The centre stays the default.
+
 - The launcher provider guide (`docs/integrating.md`) says how a provider puts what it starts in a scope of its own (`app-<provider>-<app id>-<pid>.scope` in `app.slice`, asked of systemd on the session bus), so a game started from Spotlight counts as an app rather than as part of the bus. romforge's provider does this.
+- Drawings for systems whose files have no type of their own (PlayStation, PS2, PS3, PSP, Xbox 360, PC Engine CD, Neo Geo CD, 3DO, CD-i, CD32, PC-FX, Jaguar CD, arcade boards), for apps that know the system another way. uQportal picks them from the folder a game is in.
+- `.nsz`, `.xcz` (Switch) and `.wua` (Wii U) are recognised as games, and a `.cso` shows as a PSP disc.
+
+### Changed
+
+- **ROM icons look like what the game came on.** Each of the 65 is drawn on its own (`scripts/rom_icons/`): the ribbed NES cartridge, the notched Game Boy one, the arched N64 one, HuCards, the 3DS card with its tab, floppies, a cassette, the UMD, the small GameCube disc and so on, in place of three shared shapes with a label. Each drawing keeps its sticker in a layer named `art`, so a file manager can put the game's cover there; uQportal does.
+
+### Fixed
+
+- **DS and Dreamcast files get their icon.** shared-mime-info now calls DS ROMs `application/vnd.nintendo.nitro.rom` and has a type of its own for `.gdi`; uQ named the old ones, so both showed a plain file.
 
 ## [0.3.106] - 2026-12-14
 

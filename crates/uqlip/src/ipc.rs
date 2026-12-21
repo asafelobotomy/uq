@@ -71,6 +71,9 @@ pub struct Status {
     pub protocol: String,
     /// The id of the newest entry, 0 when empty; changes whenever something is copied.
     pub latest: u64,
+    /// Where the shell opens the history (`popup` in uqlip.toml).
+    #[serde(default)]
+    pub popup: crate::config::Popup,
 }
 
 /// Send one request and read the one-line reply.

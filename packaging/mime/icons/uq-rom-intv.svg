@@ -1,8 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H12z" fill="#555c6b"/>
-  <rect x="17" y="17" width="30" height="24" rx="3" fill="#a61e4d"/>
-  <rect x="18" y="46" width="28" height="9" rx="1.5" fill="#1f232b"/>
-  <path d="M21 48v5M26 48v5M31 48v5M36 48v5M41 48v5" stroke="#c9a227" stroke-width="2"/>
-  <text x="32" y="33.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="10.6" fill="#ffffff">INTV</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#63666d"/>
+  <stop offset="1" stop-color="#41444b"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M12 3h40l4 16v40a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V19z" fill="url(#shell)" stroke="#84868b" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M8.5 19.5h47" fill="none" stroke="#17181c" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M10 53h44 M10 56h44" fill="none" stroke="#17181c" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+<g id="art" fill="#a61e4d">
+  <path d="M14.5 6h35l3.5 14v29H11V20z"/>
+  </g>
+<g id="sticker">
+  <rect x="11" y="41" width="42" height="3" fill="#f2c230"/>
+  <text x="32" y="35.9" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.6" fill="#ffffff">INTV</text>
+  </g>
 </svg>

@@ -27,8 +27,18 @@ TestCase {
         var s = C.parseState("{\"event\":\"state\",\"paused\":true,\"enabled\":true,\"count\":4}");
         compare(s.paused, true);
         compare(s.count, 4);
+        compare(s.popup, "centre");
+        compare(C.parseState("{\"event\":\"state\",\"popup\":\"island\"}").popup, "island");
+        compare(C.parseState("{\"event\":\"state\",\"popup\":\"moon\"}").popup, "centre");
         compare(C.parseState("{\"ok\":true}"), null);
         compare(C.parseState("x"), null);
+    }
+
+    function test_dropdown_stays_on_screen() {
+        compare(C.dropX(300.4, 500, 1280, 12), 300);
+        compare(C.dropX(1200, 500, 1280, 12), 768);
+        compare(C.dropX(2, 500, 1280, 12), 12);
+        compare(C.dropX(100, 500, 400, 12), 12);
     }
 
     function test_filter_is_case_insensitive() {
@@ -86,6 +96,42 @@ TestCase {
         compare(C.move(2, 1, 3), 2);
         compare(C.move(0, 8, 3), 2);
         compare(C.move(0, 1, 0), -1);
+    }
+
+    function test_headings_split_pinned_from_recent() {
+        var p = { kind: "text", pinned: true }, r = { kind: "text", pinned: false };
+        var of = function (rows) { return rows.map(function (e, i) { return C.heading(rows, i); }); };
+        compare(of([p, p, r, r]), ["Pinned", "", "Recent", ""]);
+        compare(of([p]), ["Pinned"]);
+        compare(of([r, r]), ["", ""]);
+        compare(C.heading([], 0), "");
+    }
+
+    function test_list_height_counts_rows_images_headings_and_gaps() {
+        var p = { kind: "text", pinned: true }, i = { kind: "image", pinned: false };
+        compare(C.listHeight([], 30, 60, 20, 2), 0);
+        compare(C.listHeight([i], 30, 60, 20, 2), 60);
+        compare(C.listHeight([p, i], 30, 60, 20, 2), 30 + 20 + 2 + 60 + 20);
+    }
+
+    function test_details() {
+        compare(C.details({ kind: "text", bytes: 214, created: 0 }, 240), "Text, 214 B, 4m ago");
+        compare(C.details({ kind: "image", bytes: 2048, created: 10 }, 10), "Image, 2 KB, just now");
+        compare(C.details(null, 10), "");
+    }
+
+    function test_status() {
+        var s = { connected: true, enabled: true, paused: false, count: 12 };
+        compare(C.status(s, "", 12), "12 items");
+        compare(C.status(s, " ", 12), "12 items");
+        compare(C.status(s, "x", 1), "1 match");
+        compare(C.status(s, "x", 0), "0 matches");
+        s.paused = true;
+        compare(C.status(s, "x", 3), "Paused, new copies aren't kept");
+        s.enabled = false;
+        compare(C.status(s, "", 3), "History is off");
+        s.connected = false;
+        compare(C.status(s, "", 3), "");
     }
 
     function test_summary() {

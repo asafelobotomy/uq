@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 // logic.js is a QML `.pragma library`; evaluate it as a plain script.
 const src = readFileSync(new URL("../../uq/pages/uqlip/logic.js", import.meta.url), "utf8")
     .replace(/^\.pragma library/m, "");
-const L = new Function(`${src}; return { problemOf, describe, apps, validApp, textKb };`)();
+const L = new Function(`${src}; return { problemOf, describe, apps, validApp, textKb, placeIndex };`)();
 
 test("problemOf ignores success and cancel", () => {
     assert.equal(L.problemOf({ code: 0 }), "");
@@ -38,4 +38,11 @@ test("validApp follows page.toml", () => {
 test("textKb", () => {
     assert.equal(L.textKb({ privacy: { max_text_bytes: 2048 } }), 2);
     assert.equal(L.textKb(null), 1024);
+});
+
+test("placeIndex falls back to the centre", () => {
+    assert.equal(L.placeIndex({ popup: "island" }), 1);
+    assert.equal(L.placeIndex({ popup: "centre" }), 0);
+    assert.equal(L.placeIndex({ popup: "moon" }), 0);
+    assert.equal(L.placeIndex(null), 0);
 });

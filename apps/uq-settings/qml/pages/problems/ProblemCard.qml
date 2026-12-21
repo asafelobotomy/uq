@@ -72,23 +72,23 @@ SettingsCard {
         spacing: Kirigami.Units.smallSpacing
         Layout.fillWidth: true
 
-        QQC2.Button {
+        ChoiceButton {
             objectName: "openPage"
-            text: "Open " + card.problem.pageName
-            icon.name: "go-next"
+            label: "Open " + card.problem.pageName
+            iconName: "go-next"
             visible: !!card.problem.page
             onClicked: App.showPage(card.problem.page, "")
         }
         Item {
             Layout.fillWidth: true
         }
-        QQC2.Button {
+        ChoiceButton {
             objectName: "hideProblem"
-            text: card.aside ? "Show again" : "Hide"
-            icon.name: card.aside ? "view-visible" : "view-hidden"
+            label: card.aside ? "Show again" : "Hide"
+            iconName: card.aside ? "view-visible" : "view-hidden"
             flat: true
             enabled: !card.busy
-            Accessible.name: text + ": " + card.title
+            Accessible.name: label + ": " + card.title
             QQC2.ToolTip.visible: hovered && !card.aside
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             QQC2.ToolTip.text: "Leave this off the page, also when it happens again"

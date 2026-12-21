@@ -1,8 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#3d4350"/>
-  <path d="M12 8a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H12z" fill="#555c6b"/>
-  <rect x="17" y="17" width="30" height="24" rx="3" fill="#d9480f"/>
-  <rect x="18" y="46" width="28" height="9" rx="1.5" fill="#1f232b"/>
-  <path d="M21 48v5M26 48v5M31 48v5M36 48v5M41 48v5" stroke="#c9a227" stroke-width="2"/>
-  <text x="32" y="33.5" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="10.6" fill="#ffffff">5200</text>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#494a50"/>
+  <stop offset="1" stop-color="#26282d"/>
+  </linearGradient>
+  </defs>
+<g>
+  <path d="M5 4h54a2 2 0 0 1 2 2v52a2 2 0 0 1 -2 2h-54a2 2 0 0 1 -2 -2v-52a2 2 0 0 1 2 -2z" fill="url(#shell)" stroke="#6f7074" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M4 9h3.5 M4 13h3.5 M4 17h3.5 M4 21h3.5 M4 25h3.5 M4 29h3.5 M4 33h3.5 M4 37h3.5 M4 41h3.5 M4 45h3.5 M4 49h3.5 M4 53h3.5" fill="none" stroke="#17181c" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M56.5 9h3.5 M56.5 13h3.5 M56.5 17h3.5 M56.5 21h3.5 M56.5 25h3.5 M56.5 29h3.5 M56.5 33h3.5 M56.5 37h3.5 M56.5 41h3.5 M56.5 45h3.5 M56.5 49h3.5 M56.5 53h3.5" fill="none" stroke="#17181c" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M12 48h40" fill="none" stroke="#17181c" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+<g id="art" fill="#b9bdc6">
+  <rect x="10" y="8" width="44" height="36" rx="1"/>
+  </g>
+<g id="sticker">
+  <rect x="10" y="14" width="44" height="3.5" fill="#2458c4"/>
+  <rect x="10" y="11" width="11" height="3" fill="#f2c230"/>
+  <rect x="21" y="11" width="11" height="3" fill="#c8202f"/>
+  <rect x="32" y="11" width="11" height="3" fill="#2458c4"/>
+  <rect x="43" y="11" width="11" height="3" fill="#1f8f45"/>
+  <text x="32" y="33.0" text-anchor="middle" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="14.0" fill="#1b1c20">5200</text>
+  </g>
 </svg>
