@@ -13,7 +13,7 @@ use serde::Serialize;
 use super::crash::{Crash, parse_qs_report};
 use super::journal::{self, Entry, Query};
 use super::redact::Redactor;
-use super::{Registry, Severity};
+use super::{Registry, Severity, services};
 use crate::history::Journal;
 use crate::paths::Paths;
 mod gather;
@@ -34,6 +34,17 @@ pub fn run(program: &str, args: &[&str]) -> Option<String> {
 /// Run `program args`, stopping it after `timeout`; its standard output when it exits 0 (or
 /// whatever the exit, with `any_exit`).
 pub fn run_for(program: &str, args: &[&str], timeout: Duration, any_exit: bool) -> Option<String> {
+    run_capped(program, args, timeout, any_exit, MAX_OUTPUT)
+}
+
+/// [`run_for`], reading at most `cap` bytes: what comes after them is lost.
+pub(crate) fn run_capped(
+    program: &str,
+    args: &[&str],
+    timeout: Duration,
+    any_exit: bool,
+    cap: usize,
+) -> Option<String> {
     let mut child = Command::new(program)
         .args(args)
         .stdin(Stdio::null())
@@ -46,7 +57,7 @@ pub fn run_for(program: &str, args: &[&str], timeout: Duration, any_exit: bool) 
     let mut stdout = child.stdout.take()?;
     let reader = std::thread::spawn(move || {
         let mut out = Vec::new();
-        let _ = (&mut stdout).take(MAX_OUTPUT as u64).read_to_end(&mut out);
+        let _ = (&mut stdout).take(cap as u64).read_to_end(&mut out);
         out
     });
     loop {
@@ -89,6 +100,8 @@ pub struct Input {
     pub settings: Vec<(String, String)>,
     /// Problems logged in the window, grouped.
     pub problems: Vec<Entry>,
+    /// Background services that stopped and stayed stopped, a line each.
+    pub stopped: Vec<String>,
     /// The last setting changes: `time origin domain: summary`.
     pub changes: Vec<String>,
     /// The crashed part's last lines (Quickshell's log, decoded).
@@ -208,6 +221,14 @@ pub fn render(i: &Input, reg: &Registry) -> String {
                 e.source,
                 e.message
             ));
+        }
+        o.push('\n');
+    }
+
+    if !i.stopped.is_empty() {
+        o.push_str("## Services that stopped\n\n");
+        for s in &i.stopped {
+            o.push_str(&format!("- {s}\n"));
         }
         o.push('\n');
     }

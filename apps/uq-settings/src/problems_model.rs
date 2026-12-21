@@ -19,7 +19,8 @@ pub mod qobject {
     unsafe extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// `{hours, crashes, problems, errors, other, duplicates, driveHealth, notice}` (see `pages::problems::state`).
+        /// `{hours, crashes, services, problems, hidden, hiddenServices, errors, other, duplicates,
+        /// driveHealth, notice}` (see `pages::problems::view::state`).
         #[qproperty(QString, state_json)]
         /// The message of the last failed request, "" when there is none.
         #[qproperty(QString, error)]
@@ -37,9 +38,17 @@ pub mod qobject {
         #[qinvokable]
         fn open_report(self: Pin<&mut ProblemsModel>, id: &QString);
 
-        /// Hide a crash from the page.
+        /// Hide a crash and the ones like it from the page; every crash for "".
         #[qinvokable]
         fn dismiss(self: Pin<&mut ProblemsModel>, id: &QString);
+
+        /// Leave the problem or stopped service `key` off the page (`on`), or show it again.
+        #[qinvokable]
+        fn hide(self: Pin<&mut ProblemsModel>, key: &QString, on: bool);
+
+        /// Start the stopped service `unit` again (`system`: the computer's, not this person's).
+        #[qinvokable]
+        fn start_service(self: Pin<&mut ProblemsModel>, unit: &QString, system: bool);
 
         /// Look back this many hours.
         #[qinvokable]
@@ -133,6 +142,16 @@ impl ProblemsModel {
 
     fn dismiss(self: Pin<&mut Self>, id: &QString) {
         model_core::start(self, Op::Dismiss { id: id.to_string() });
+    }
+
+    fn hide(self: Pin<&mut Self>, key: &QString, on: bool) {
+        let key = key.to_string();
+        model_core::start(self, Op::Hide { key, on });
+    }
+
+    fn start_service(self: Pin<&mut Self>, unit: &QString, system: bool) {
+        let unit = unit.to_string();
+        model_core::start(self, Op::StartService { unit, system });
     }
 
     fn ignore_dupe(self: Pin<&mut Self>, sig: &QString, on: bool) {

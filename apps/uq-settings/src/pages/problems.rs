@@ -1,7 +1,7 @@
-//! The Problems page (docs/diagnostics.md): crashes, each with a report to copy or open, and the
-//! warnings and errors uQ (and apps with code files) logged lately, one card per problem with
-//! what it means and what to do. Everything is read from files and the journal; nothing here
-//! needs uqd.
+//! The Problems page (docs/diagnostics.md): crashes, each with a report to copy or open, services
+//! that stopped, and what went wrong lately in uQ, in apps with code files and in the computer
+//! itself, one card per problem with what it means and what to do ([`view`] puts it together).
+//! Everything is read from files, the journal and systemd; nothing here needs uqd.
 
 use std::io::Write;
 use std::process::{Command, Stdio};
@@ -12,9 +12,10 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 use tokio::sync::{Mutex, Notify};
-use uq_core::diag::crash::{self, Crash, Dirs};
+use uq_core::diag::crash::{self, Dirs};
 use uq_core::diag::journal::{self, Entry, Query};
 use uq_core::diag::redact::Redactor;
+use uq_core::diag::services::{self, Service};
 use uq_core::diag::{Registry, Severity, report};
 use uq_core::integration::watch::watch_dirs;
 use uq_core::paths::Paths;
@@ -38,8 +39,19 @@ pub enum Op {
     Open {
         id: String,
     },
+    /// Dismiss a crash and the ones like it, or every crash with `id` "".
     Dismiss {
         id: String,
+    },
+    /// Leave a problem or a stopped service off the page, or show it again.
+    Hide {
+        key: String,
+        on: bool,
+    },
+    /// Start a service that stopped again.
+    StartService {
+        unit: String,
+        system: bool,
     },
     /// Look back this many hours (1 to 168).
     SetHours {
@@ -65,6 +77,8 @@ pub struct ProblemsState {
     reg: Registry,
     dupes: Arc<dupes::Dupes>,
     drives: drives::Drives,
+    /// Where [`hidden::Hidden`] is kept.
+    state_dir: std::path::PathBuf,
     hours: AtomicU32,
     write: Mutex<()>,
     notice: StdMutex<(u64, String)>,
@@ -74,6 +88,9 @@ pub struct ProblemsState {
     open: fn(&std::path::Path) -> Result<(), String>,
     /// Reads the journal; `journalctl` normally.
     read: fn(&Query, &Registry) -> std::io::Result<Vec<Entry>>,
+    /// The services that stopped, and starting one (`unit`, `system`); systemd normally.
+    stopped: fn() -> Vec<Service>,
+    start: fn(&str, bool) -> Result<(), String>,
 }
 
 /// `wl-copy`, which keeps serving the text after it returns.
@@ -128,7 +145,8 @@ impl ProblemsState {
             dirs,
             paths,
             reg,
-            dupes: Arc::new(dupes::Dupes::new(state_dir)),
+            dupes: Arc::new(dupes::Dupes::new(state_dir.clone())),
+            state_dir,
             drives: drives::Drives::new(SystemBus::system()),
             hours: AtomicU32::new(DEFAULT_HOURS),
             write: Mutex::new(()),
@@ -136,6 +154,8 @@ impl ProblemsState {
             copy: wl_copy,
             open: xdg_open,
             read: journal::read,
+            stopped: services::read,
+            start: services::start_again,
         }
     }
 
@@ -161,6 +181,17 @@ impl ProblemsState {
         self.copy = copy;
         self.open = open;
         self.read = read;
+        self
+    }
+
+    #[cfg(test)]
+    pub fn with_services(
+        mut self,
+        stopped: fn() -> Vec<Service>,
+        start: fn(&str, bool) -> Result<(), String>,
+    ) -> Self {
+        self.stopped = stopped;
+        self.start = start;
         self
     }
 
@@ -205,54 +236,6 @@ pub fn report_for(
     Ok((p, text))
 }
 
-fn crash_json(c: &Crash, reg: &Registry) -> Value {
-    json!({
-        "id": c.id,
-        "time": c.time,
-        "code": c.code,
-        "title": c.title(),
-        "reason": c.reason,
-        "place": c.place,
-        "kind": c.kind,
-        "fix": reg.get(c.code).map_or("", |x| x.fix.as_str()),
-    })
-}
-
-fn problem_json(e: &Entry, reg: &Registry) -> Value {
-    let code = e.code.as_deref().and_then(|c| reg.get(c));
-    json!({
-        "time": e.time_us / 1_000_000,
-        "first": e.first_us / 1_000_000,
-        "count": e.count,
-        "code": e.code,
-        "severity": e.severity.as_str(),
-        "source": e.source,
-        "message": e.message,
-        "title": code.map_or("", |c| c.title.as_str()),
-        "means": code.map_or("", |c| c.means.as_str()),
-        "fix": code.map_or("", |c| c.fix.as_str()),
-        "owner": code.map_or("", |c| c.owner.as_str()),
-    })
-}
-
-/// The page's state from what was read.
-pub fn state(crashes: &[Crash], entries: Vec<Entry>, reg: &Registry, hours: u32) -> Value {
-    let (coded, other): (Vec<Entry>, Vec<Entry>) =
-        entries.into_iter().partition(|e| e.code.is_some());
-    let grouped = journal::group(coded);
-    let errors = grouped
-        .iter()
-        .filter(|e| e.severity >= Severity::Error)
-        .count();
-    json!({
-        "hours": hours,
-        "crashes": crashes.iter().filter(|c| !c.dismissed).map(|c| crash_json(c, reg)).collect::<Vec<_>>(),
-        "problems": grouped.iter().map(|e| problem_json(e, reg)).collect::<Vec<_>>(),
-        "errors": errors,
-        "other": other.iter().map(|e| e.count).sum::<u32>(),
-    })
-}
-
 impl PageLogic for ProblemsState {
     type Op = Op;
 
@@ -276,9 +259,34 @@ impl PageLogic for ProblemsState {
                 Ok(())
             }
             Op::Dismiss { id } => {
-                let c = crash::find(&self.dirs, &id)
-                    .ok_or_else(|| failure("that crash is no longer there"))?;
-                crash::dismiss(&c).map_err(|e| failure(e.to_string()))
+                let all = crash::scan(&self.dirs);
+                let like = all.iter().find(|c| c.id == id);
+                if like.is_none() && !id.is_empty() {
+                    return Err(failure("that crash is no longer there"));
+                }
+                all.iter()
+                    .filter(|c| !c.dismissed && like.is_none_or(|l| view::same_crash(l, c)))
+                    .try_for_each(crash::dismiss)
+                    .map_err(|e| failure(e.to_string()))
+            }
+            Op::Hide { key, on } => hidden::Hidden::set(&self.state_dir, &key, on).map_err(failure),
+            Op::StartService { unit, system } => {
+                let (stopped, start) = (self.stopped, self.start);
+                let name = tokio::task::spawn_blocking(move || {
+                    // The page's word isn't trusted: only a service that stopped is started.
+                    let s = stopped()
+                        .into_iter()
+                        .find(|s| s.unit == unit && s.system == system)
+                        .ok_or("that service isn't stopped any more")?;
+                    start(&s.unit, s.system).map(|()| s.name)
+                })
+                .await
+                .map_err(|e| failure(e.to_string()))?
+                .map_err(failure)?;
+                self.say(format!(
+                    "Starting {name} again. If it stops once more, it is listed here again."
+                ));
+                Ok(())
             }
             Op::Copy { id } => {
                 let (path, text) = self.report(id).await?;
@@ -314,7 +322,8 @@ impl PageLogic for ProblemsState {
     async fn snapshot(&self) -> zbus::Result<Value> {
         let hours = self.hours.load(Ordering::Relaxed);
         let (dirs, reg, read) = (self.dirs.clone(), self.reg.clone(), self.read);
-        let dupes = self.dupes.clone();
+        let (dupes, stopped) = (self.dupes.clone(), self.stopped);
+        let state_dir = self.state_dir.clone();
         let mut v = tokio::task::spawn_blocking(move || {
             let q = Query {
                 since: Some(format!("-{hours}h")),
@@ -322,7 +331,9 @@ impl PageLogic for ProblemsState {
                 ..Query::default()
             };
             let entries = read(&q, &reg).unwrap_or_default();
-            let mut v = state(&crash::scan(&dirs), entries, &reg, hours);
+            let hidden = hidden::Hidden::load(&state_dir);
+            let crashes = crash::scan(&dirs);
+            let mut v = view::state(&crashes, entries, &stopped(), &hidden, &reg, hours);
             v["duplicates"] = dupes.state();
             v
         })
@@ -363,6 +374,8 @@ impl PageLogic for ProblemsState {
 
 mod drives;
 mod dupes;
+mod hidden;
+mod view;
 
 #[cfg(test)]
 mod tests;

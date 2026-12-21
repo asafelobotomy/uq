@@ -135,6 +135,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(SessionNotifier::new(conn.clone()));
         tokio::spawn(uqd::drive_health::run(notifier, Paths::from_env()));
     }
+    // Apps closed for memory, services given up on, a start that never shut down
+    // (computer_watch.rs).
+    if !dev {
+        let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(SessionNotifier::new(conn.clone()));
+        tokio::spawn(uqd::computer_watch::run(notifier, Paths::from_env()));
+    }
     // Which apps have a camera open, for the bar's privacy indicator (camera_use.rs).
     if !dev {
         let runtime =

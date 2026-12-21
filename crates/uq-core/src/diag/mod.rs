@@ -10,6 +10,8 @@
 //! - [`journal`]: reading uQ's lines back from the journal.
 //! - [`crash`]: finding crashes (Quickshell's own reports and uQ's panics).
 //! - [`report`]: the Markdown report a person can paste into an issue.
+//! - [`system`]: what the computer itself logged: memory, freezes, hardware, any app's crash.
+//! - [`services`]: background services that stopped and stayed stopped.
 //! - [`redact`]: what is taken out of a report before it leaves the computer.
 
 pub mod crash;
@@ -19,6 +21,8 @@ pub mod journal;
 pub mod log;
 pub mod redact;
 pub mod report;
+pub mod services;
+pub mod system;
 
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -93,6 +97,10 @@ pub struct Code {
     /// A code no longer logged. Kept so old logs still explain, never reused.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub retired: bool,
+    /// The Settings page that helps with it (its id, as `uqctl settings PAGE` takes it): the
+    /// Problems page then has a button that opens it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<String>,
     /// Who defines it: "uQ", or the app named in its file.
     #[serde(default)]
     pub owner: String,

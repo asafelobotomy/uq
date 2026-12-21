@@ -58,7 +58,8 @@ fn setup() -> (tempfile::TempDir, ProblemsState) {
             root.path().join("state"),
             uq_core::dupe_apps::Sources::default,
             dupes::remove_copy,
-        ));
+        ))
+        .with_services(Vec::new, |_, _| Ok(()));
     (root, s)
 }
 
@@ -163,4 +164,133 @@ async fn without_udisks_the_page_names_the_package() {
     assert_eq!(v["package"], "udisks2");
     let e = s.apply(Op::CheckDrives).await.unwrap_err();
     assert!(e.to_string().contains("udisks2"), "{e}");
+}
+
+fn a_service() -> Vec<Service> {
+    vec![Service {
+        unit: "notifd.service".into(),
+        system: false,
+        name: "Notifications".into(),
+        why: "It crashed".into(),
+        since: 7,
+    }]
+}
+
+#[tokio::test]
+async fn a_known_problem_is_hidden_and_shown_again() {
+    let (_root, s) = setup();
+    let s = s.with_services(a_service, |_, _| Ok(()));
+    let v = s.snapshot().await.unwrap();
+    assert_eq!(v["problems"][0]["key"], "HYPR-003|uqd");
+    assert_eq!(v["services"][0]["key"], "notifd.service|7");
+    for key in ["HYPR-003|uqd", "notifd.service|7"] {
+        let hide = |on| Op::Hide {
+            key: key.into(),
+            on,
+        };
+        s.apply(hide(true)).await.unwrap();
+        let v = s.snapshot().await.unwrap();
+        assert_eq!(
+            v["hidden"].as_array().unwrap().len() + v["hiddenServices"].as_array().unwrap().len(),
+            1
+        );
+        s.apply(hide(false)).await.unwrap();
+    }
+    let v = s.snapshot().await.unwrap();
+    assert_eq!(v["problems"].as_array().unwrap().len(), 2);
+    assert_eq!(v["services"].as_array().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn only_a_service_that_stopped_is_started() {
+    let (_root, s) = setup();
+    let s = s.with_services(a_service, |unit, system| {
+        assert_eq!((unit, system), ("notifd.service", false));
+        Ok(())
+    });
+    let start = |unit: &str, system| Op::StartService {
+        unit: unit.into(),
+        system,
+    };
+    s.apply(start("notifd.service", false)).await.unwrap();
+    let v = s.snapshot().await.unwrap();
+    assert!(
+        v["notice"]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Notifications")
+    );
+    for (unit, system) in [("other.service", false), ("notifd.service", true)] {
+        assert!(s.apply(start(unit, system)).await.is_err(), "{unit}");
+    }
+}
+
+fn crash_of(id: &str, time: i64, program: &str) -> crash::Crash {
+    crash::Crash {
+        id: id.into(),
+        time,
+        kind: crash::Kind::Program(program.into()),
+        code: "CRASH-004",
+        reason: "Aborted (6)".into(),
+        place: vec!["main (reelo)".into()],
+        qs_dir: None,
+        dir: "/x".into(),
+        reported: true,
+        dismissed: false,
+    }
+}
+
+#[test]
+fn the_same_crash_is_listed_once() {
+    let crashes = [
+        crash_of("a", 300, "reelo"),
+        crash_of("b", 200, "kyko"),
+        crash_of("c", 100, "reelo"),
+    ];
+    // The system noted one of them too, and a crash of an app without reports of its own.
+    let noted = |source: &str, t| Entry {
+        source: source.into(),
+        ..entry(Some("CRASH-006"), t)
+    };
+    let v = view::state(
+        &crashes,
+        vec![noted("reelo", 301), noted("game", 301), noted("reelo", 900)],
+        &[],
+        &hidden::Hidden::default(),
+        Registry::builtin(),
+        24,
+    );
+    let got = v["crashes"].as_array().unwrap();
+    assert_eq!(got.len(), 2);
+    assert_eq!((&got[0]["id"], &got[0]["count"]), (&"a".into(), &2.into()));
+    assert_eq!(got[0]["first"], 100);
+    let times: Vec<_> = v["problems"].as_array().unwrap().iter().collect();
+    assert_eq!(times.len(), 2, "{times:?}");
+    assert_eq!(times[0]["time"], 900);
+}
+
+#[tokio::test]
+async fn every_crash_is_dismissed_at_once() {
+    let (_root, s) = setup();
+    s.apply(Op::Dismiss { id: String::new() }).await.unwrap();
+    let v = s.snapshot().await.unwrap();
+    assert!(v["crashes"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn a_code_that_names_a_page_names_one_there_is() {
+    for c in Registry::builtin().all() {
+        if let Some(p) = &c.page {
+            assert!(crate::registry::find(p).is_some(), "{}: {p}", c.id);
+        }
+    }
+    let v = view::state(
+        &[],
+        vec![entry(Some("SYS-002"), 1)],
+        &[],
+        &hidden::Hidden::default(),
+        Registry::builtin(),
+        24,
+    );
+    assert_eq!(v["problems"][0]["pageName"], "Power");
 }

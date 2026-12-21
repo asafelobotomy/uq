@@ -5,6 +5,7 @@
 #
 # severity: "error" (something the person asked for, or a part of uQ, isn't working),
 #           "warn" (uQ worked around it; it may need a look), "info" (worth knowing, not a fault).
+# page: the Settings page that helps (its id), for the "Open …" button on Settings › Problems.
 # area: who logs it, for filtering (`uqctl log --area HYPR`).
 
 # ---- STATE: saved settings, profiles, history and restore points --------------------------------
@@ -14,6 +15,7 @@ severity = "error"
 title = "Settings file couldn't be read"
 means = "uQ couldn't read its saved settings (state.toml), so it started with the defaults. A damaged file is kept beside it with a .bad suffix."
 fix = "Your settings are not lost if the .bad copy exists: open Settings › History and bring back a restore point, or compare the .bad file with the new one."
+page = "history"
 
 [[code]]
 id = "STATE-002"
@@ -28,6 +30,7 @@ severity = "warn"
 title = "A profile file was skipped"
 means = "A settings profile on disk couldn't be read or doesn't match its file name, so it isn't listed."
 fix = "Look at the file named in the message under ~/.local/state/uq/profiles. Delete it or import it again."
+page = "profiles"
 
 [[code]]
 id = "STATE-004"
@@ -35,6 +38,7 @@ severity = "warn"
 title = "The active profile couldn't be saved"
 means = "uQ couldn't write or remove the file that remembers which profile is on. The profile works now but may not come back after a restart."
 fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
+page = "profiles"
 
 [[code]]
 id = "STATE-005"
@@ -42,6 +46,7 @@ severity = "warn"
 title = "A restore point couldn't be saved"
 means = "uQ saves restore points before big changes (an import, a profile, a restore, an update, once a day). One of them couldn't be saved or tidied up. The change itself went ahead."
 fix = "Check that ~/.local/state/uq/restore is writable and the disk isn't full."
+page = "restore"
 
 [[code]]
 id = "STATE-006"
@@ -63,6 +68,7 @@ severity = "warn"
 title = "A restore point came back with gaps"
 means = "A restore point was brought back, but some of what it holds doesn't fit this version and was left as it is."
 fix = "Check the settings named in the message and set them again."
+page = "restore"
 
 # ---- THEME: themes and the look files uQ writes for apps ----------------------------------------
 [[code]]
@@ -71,6 +77,7 @@ severity = "warn"
 title = "The chosen theme isn't installed"
 means = "The theme in your settings wasn't found, so uQ used its default theme."
 fix = "Pick a theme in Settings › Appearance, or reinstall the package that provided it."
+page = "appearance"
 
 [[code]]
 id = "THEME-002"
@@ -149,6 +156,7 @@ severity = "warn"
 title = "Shortcuts didn't come back after a capture"
 means = "uQ pauses shortcuts while it records a new one; turning them back on after the timeout failed."
 fix = "Press Escape, or run `hyprctl dispatch submap reset`."
+page = "keybinds"
 
 # ---- DISPLAY: screens and workspaces ------------------------------------------------------------
 [[code]]
@@ -157,6 +165,7 @@ severity = "error"
 title = "A display change couldn't be applied or undone"
 means = "Applying, confirming or putting back a display layout failed."
 fix = "Open Settings › Displays and set the layout again. `hyprctl monitors` shows what Hyprland has now."
+page = "displays"
 
 [[code]]
 id = "DISPLAY-002"
@@ -164,6 +173,7 @@ severity = "warn"
 title = "A saved screen arrangement wasn't used"
 means = "A saved arrangement for these screens couldn't be used (the message says why), so Hyprland's default is in use."
 fix = "Arrange the screens again in Settings › Displays."
+page = "displays"
 
 [[code]]
 id = "DISPLAY-003"
@@ -193,6 +203,7 @@ severity = "warn"
 title = "A startup app didn't start"
 means = "One app set to start at login couldn't be started."
 fix = "Settings › Startup shows which one. Check it is still installed."
+page = "startup"
 
 [[code]]
 id = "START-003"
@@ -200,6 +211,7 @@ severity = "warn"
 title = "A startup app wasn't minimised"
 means = "An app set to start minimised couldn't be hidden, so its window is open."
 fix = "Nothing breaks; close or minimise the window."
+page = "startup"
 
 [[code]]
 id = "START-004"
@@ -383,6 +395,13 @@ means = "Too many of the shell's requests to uQ were waiting at once, so `uqctl 
 fix = "Try the action again. If it keeps happening, report it with `uqctl report`."
 
 [[code]]
+id = "SHELL-004"
+severity = "warn"
+title = "A part of the shell hit a script error"
+means = "A line of the shell's own code failed, so something small may not have shown or updated. The shell carried on."
+fix = "Nothing you did. If it keeps happening, report it with `uqctl report`: the line names the file and place."
+
+[[code]]
 id = "WIN-001"
 severity = "warn"
 title = "A window action failed"
@@ -395,6 +414,7 @@ severity = "warn"
 title = "The bar layout was refused"
 means = "A change to the bar's layout was refused (an unknown island, a repeated one), so the last layout stays."
 fix = "Set the layout again in Settings › Shell."
+page = "shell"
 
 [[code]]
 id = "BAR-002"
@@ -409,6 +429,7 @@ severity = "warn"
 title = "A news link didn't open"
 means = "Opening a news item's link failed."
 fix = "Check your default web browser in Settings › Default apps."
+page = "default-apps"
 
 [[code]]
 id = "LAUNCH-001"
@@ -495,6 +516,13 @@ title = "A page screenshot wasn't saved"
 means = "The page screenshot run (for docs and tests) couldn't save a picture."
 fix = "Check the output folder is writable."
 
+[[code]]
+id = "SETTINGS-004"
+severity = "warn"
+title = "A part of Settings hit a script error"
+means = "A line of code in Settings, or in a page an app adds to it, failed, so something on the page may not have shown or updated."
+fix = "Nothing you did. If it keeps happening, report it with `uqctl report`: the line names the file and place."
+
 # ---- CRASH: crashes and crash reports -----------------------------------------------------------
 [[code]]
 id = "CRASH-001"
@@ -531,6 +559,20 @@ title = "A crash report couldn't be saved"
 means = "A crash happened but its report couldn't be written."
 fix = "Check that ~/.local/state/uq/crashes is writable and the disk isn't full."
 
+[[code]]
+id = "CRASH-006"
+severity = "warn"
+title = "An app crashed"
+means = "An app stopped by itself because of a fault in it. Work it hadn't saved may be lost."
+fix = "Update it, and if it keeps crashing report it to its developer: `coredumpctl info NAME` in a terminal shows the details they need."
+
+[[code]]
+id = "CRASH-007"
+severity = "error"
+title = "Hyprland crashed"
+means = "Hyprland, which draws every window, stopped by itself, and the whole session ended with it."
+fix = "Update it. If it keeps crashing, report it to Hyprland with the newest file in ~/.cache/hyprland and `uqctl report`."
+
 # ---- NIGHT: the night light -----------------------------------------------------------------
 [[code]]
 id = "NIGHT-001"
@@ -538,6 +580,7 @@ severity = "warn"
 title = "The night light couldn't be changed"
 means = "uQ asked hyprsunset to warm the screen or to put its colours back, and it didn't answer. uQ tries again at the next change."
 fix = "Check that hyprsunset is installed (`pacman -Q hyprsunset`) and that nothing else is changing the screen's colours (gammastep, wlsunset). `uqctl log --area NIGHT` shows the reason."
+page = "displays"
 
 # ---- SEC: the Security island's watch on oysterAV ------------------------------------------------
 [[code]]
@@ -561,6 +604,7 @@ severity = "warn"
 title = "Your sound choices couldn't be shared with apps"
 means = "uQ couldn't write the uq-custom sound theme, or tell GTK and KDE apps to use it. uQ's own sounds still follow Settings, but other apps may play their usual sounds."
 fix = "Check that ~/.local/share/sounds is writable and that gsettings (glib2) is installed, then change any setting on Settings › Sound › Sounds to write it again."
+page = "sound"
 
 [[code]]
 id = "SOUND-002"
@@ -568,6 +612,7 @@ severity = "warn"
 title = "A sound couldn't be played"
 means = "uQ found the sound to play but couldn't start a player for it, so the event was silent."
 fix = "Make sure PipeWire's pw-play (the pipewire package) or PulseAudio's paplay is installed, and that sound works in Settings › Sound."
+page = "sound"
 
 # ---- DUPE: apps installed more than once ---------------------------------------------------------
 [[code]]
@@ -598,3 +643,76 @@ severity = "warn"
 title = "A drive needs a look"
 means = "One of your drives reports something that often comes before it fails, such as a few bad spots, wear or heat. It may still work for years."
 fix = "Make sure the files on it are backed up. Settings › Problems › Drive health says what it reported, or run `uqctl drives`."
+
+# ---- SYS: what the computer itself logged (diag::system) -----------------------------------------
+[[code]]
+id = "SYS-001"
+severity = "error"
+title = "The computer stopped without shutting down"
+means = "It froze, lost power, or was switched off with the power button held. Work that wasn't saved may be lost."
+fix = "Nothing, if you held the button or the power went. If it froze or switched itself off, look at what else is listed here from just before, and check for heat and for a drive or graphics problem."
+
+[[code]]
+id = "SYS-002"
+severity = "error"
+title = "The computer didn't wake from sleep"
+means = "It went to sleep and the next thing logged is a fresh start. It may have failed to wake, or run out of battery while asleep."
+fix = "If it happens again on a full battery, try the other kind of sleep in Settings › Power, and update the kernel and graphics driver."
+page = "power"
+
+[[code]]
+id = "SYS-003"
+severity = "warn"
+title = "An app was closed because memory ran out"
+means = "Memory and swap were nearly full, so the biggest user was closed to keep the computer from freezing. The app didn't crash."
+fix = "Close what you don't need before opening more. If it keeps happening, add swap or compressed memory (XZram)."
+
+[[code]]
+id = "SYS-004"
+severity = "error"
+title = "The graphics card stopped answering"
+means = "The graphics driver reported a fault and reset the card or closed what was using it. The screen may have frozen or flickered."
+fix = "Update the graphics driver and the kernel. If one game or app always sets it off, look at that app's settings first."
+
+[[code]]
+id = "SYS-005"
+severity = "error"
+title = "A drive had errors"
+means = "The kernel couldn't read or write part of a drive, or found its files in a bad state."
+fix = "Copy what matters to another drive first, then look at Settings › Problems › Drive health."
+
+[[code]]
+id = "SYS-006"
+severity = "error"
+title = "The hardware reported a fault"
+means = "The processor or memory reported an error of its own. One that was corrected does no harm; many mean a part is failing."
+fix = "Undo any overclocking, and test the memory (memtest86+) if it happens again."
+
+[[code]]
+id = "SYS-007"
+severity = "warn"
+title = "The computer got too hot"
+means = "The processor reached its heat limit and slowed itself down."
+fix = "Clear the vents and fans of dust and keep them uncovered. Settings › Power has a cooler power mode."
+page = "power"
+
+[[code]]
+id = "SYS-008"
+severity = "error"
+title = "The computer froze for a while"
+means = "The kernel noticed that a processor or a program was stuck for a long time, often waiting for a drive or a driver."
+fix = "Look at what else is listed from the same time, such as a drive or graphics problem, and update the kernel."
+
+[[code]]
+id = "SYS-009"
+severity = "info"
+title = "The sound card missed a beat"
+means = "The sound card ran out of data for a moment, which can be heard as a click or a crackle."
+fix = "Nothing, if the sound is fine."
+
+[[code]]
+id = "SYS-010"
+severity = "error"
+title = "A background service kept stopping"
+means = "It stopped several times in a short while, so it isn't being started any more. What it does isn't working until it is started again or you log in again."
+fix = "Settings › Problems › Stopped services has a button that starts it again. If it stops again, update the app it belongs to, or report it with `uqctl report`."

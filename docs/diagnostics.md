@@ -15,7 +15,8 @@ Every warning and error uQ logs starts with a code in brackets: an area, a dash 
 
 The codes are listed once, in [`crates/uq-core/src/diag/codes.toml`](../crates/uq-core/src/diag/codes.toml),
 each with a severity, a title, what it means and what to do, in plain words. `uqctl explain CODE`
-prints one, `uqctl explain` lists them all.
+prints one, `uqctl explain` lists them all. A code whose fix is on a Settings page names it
+(`page = "displays"`), and its card on Settings › Problems then has an **Open …** button.
 
 | Area | Who logs it |
 |---|---|
@@ -32,7 +33,8 @@ prints one, `uqctl explain` lists them all.
 | `SHELL`, `WIN`, `BAR`, `LAUNCH`, `POWER`, `LOCK`, `QUICK`, `WIDGET` | the shell |
 | `SETTINGS` | the Settings app |
 | `DUPE`, `DRIVE` | uqd's looks for duplicate apps and failing drives |
-| `CRASH` | crashes and crash reports |
+| `CRASH` | crashes and crash reports; `CRASH-006` and `CRASH-007` come from systemd-coredump |
+| `SYS` | nobody in uQ: what the computer itself logged ([below](#the-computers-own-problems)) |
 
 Severity: **error** (something asked for, or a part of uQ, isn't working), **warn** (uQ worked
 around it; it may need a look), **info** (worth knowing, not a fault). The severity is the code's,
@@ -54,11 +56,14 @@ level) sort like uqd's.
 Apps use their own prefix (`BINDLE-003`, `REELO-010`) and install their list as
 `/usr/share/uq/diag/<app>.toml` (kept in the app's repo as `uq/diag/<app>.toml`, which
 `uqctl integrations check` checks); see [`native/uq-diag/README.md`](../native/uq-diag/README.md).
-An app that uQ started logs into uQ's unit (usually the shell's); its coded lines are put down
-to the app by name. An app run from a terminal or its own window logs outside any unit it lists:
-its file's `identifiers` (syslog identifiers, as `systemd-cat -t bindle` or `logger -t bindle`
-write) are read too, in a second query, so those problems reach `uqctl log` and Settings ›
-Problems as well.
+A line with a known code is found wherever it was logged: in an app's own unit or scope, in the
+unit of something the bus started, in a system service (scdrd, xzramd), or under a syslog
+identifier (`logger -t bindle`). An app that uQ started logs into uQ's unit (usually the
+shell's); its coded lines are put down to the app by name. An app's `units` and `identifiers` are
+what `uqctl log` also reads its lines *without* a code from.
+
+A script error in uQ's own screens (`TypeError: …`, which Qt logs without a code) counts as
+`SHELL-004` or `SETTINGS-004`.
 
 ## Where logs go
 
@@ -85,6 +90,33 @@ uqctl log --coded              # leave out Qt's and other libraries' lines
 uqctl log --summary            # one line per problem: how often, first and last time, what to do
 uqctl log --json
 ```
+
+Lines come newest first, so when there are too many to read it is the oldest that are left out.
+
+## The computer's own problems
+
+`uq_core::diag::system` puts what the kernel and systemd logged under codes, so a freeze or an app
+that vanished has a reason on the same page:
+
+| Code | From |
+|---|---|
+| `SYS-001` | a start of the computer whose journal ends without a shutdown |
+| `SYS-002` | the same, when the last thing it did was go to sleep |
+| `SYS-003` | an app closed because memory ran out (the kernel, earlyoom, systemd-oomd) |
+| `SYS-004` … `SYS-008` | the kernel: graphics, drive, hardware, heat, a freeze |
+| `SYS-009` | the kernel: sound data that came late (info, so only with `--min info`) |
+| `SYS-010` | systemd: a service that kept stopping and isn't started any more |
+| `CRASH-006`, `CRASH-007` | systemd-coredump: an app, or Hyprland |
+
+App crashes leave out what isn't an app of yours crashing: programs being developed, a command
+run in a terminal, crash helpers, and what falls over while the session ends. An app with a crash
+report of its own is listed under Crashes only. The system's lines need a user who may read the
+system journal (on Arch, one in `wheel`).
+
+uqd follows the journal for `SYS-003` and `SYS-010` and says so in a notification (the same app at
+most every ten minutes; through Hyprland when it is the notification service that stopped). A
+minute and a half after login it also says when the last start ended in `SYS-001` or `SYS-002`,
+once for each time.
 
 ## Crashes
 
@@ -169,11 +201,12 @@ uqctl drives --check   # have every drive look again first; --json for scripts
 One Markdown file, made to be pasted into an issue or handed to someone helping:
 
 - what crashed, the signal or panic message, and the first telling frames of the stack;
-- the versions of uQ, Hyprland, Quickshell, Qt, Mesa or NVIDIA, Bindle, noti-fi and kyko, the
+- the versions of uQ, Hyprland, Quickshell, Qt, Mesa or NVIDIA and uQ's apps, the
   kernel and the distribution, and the GPUs;
 - the session: the screens, the theme and variant, the active profile, how much of `user.lua`
   is your own, and which apps add Settings pages or window rules;
-- the warnings and errors logged in the 15 minutes before (grouped, with codes);
+- the warnings and errors logged in the 15 minutes before (grouped, with codes),
+  and the background services that are stopped;
 - the last ten setting changes;
 - the last 150 lines the crashed part logged (Quickshell's own log, decoded with `qs log`), its
   backtrace, Quickshell's report, and uQ's journal around the crash.
@@ -185,20 +218,29 @@ everything, for your own debugging; it is never the saved crash report.
 
 ## Settings › Problems
 
-Under System. Crashes first, each with **Copy report** (needs `wl-clipboard`; without it the error
-says where the report was saved), **Open** and **Dismiss**, and a **Copy a report** button for
-problems that aren't crashes. Then one card per warning or error in the last hour, day or week:
-its title, code, which part logged it, how often and when, what it means and what to do, and the
-logged line itself. Lines without a code (Qt's, other libraries') are counted, not listed.
+Under System. Crashes first, the same crash once with how often it happened, each with **Copy
+report** (needs `wl-clipboard`; without it the error says where the report was saved), **Open** and
+**Dismiss** (**Dismiss all** for every one), and a **Copy a report** button for problems that
+aren't crashes. Then **Stopped services**: what `systemctl --failed` lists, yours and the
+computer's, without apps and without what stopped as the last session ended; **Start again**
+starts one (the computer's ask for a password).
+
+Then one card per warning or error in the last hour, day or week: its title, code, which part
+logged it, how often and when, what it means and what to do, the logged line itself, and a button
+to the Settings page that helps. **Hide** leaves a problem off the page, also when it happens
+again (a stopped service only until it stops again); the page says how many are hidden and lists
+them on request (`~/.local/state/uq/problems-hidden.json`). Lines without a code (Qt's, other
+libraries') are counted, not listed.
 
 ## Code map
 
 | | |
 |---|---|
-| `crates/uq-core/src/diag/` | the registry (`mod.rs`, `codes.toml`), journal reading, crash finding, the report and redaction |
+| `crates/uq-core/src/diag/` | the registry (`mod.rs`, `codes.toml`), journal reading, the computer's own problems (`system`), stopped services, crash finding, the report and redaction |
 | `native/uq-diag/uq_diag.rs` | the log format and panic hook; uq-core and uqlip use it in place, apps vendor it |
 | `native/uq-diag/uqdiag.{h,cpp}` | the same for Qt 6 C++ apps, with a crash signal handler |
 | `crates/uqd/src/crashes.rs` | the crash watch, reports and notifications |
+| `crates/uqd/src/computer_watch.rs` | notifications for apps closed for memory, services given up on and a start that never shut down |
 | `crates/uqctl/src/diag_cmd.rs` | `uqctl log`, `explain`, `crashes`, `report` |
-| `apps/uq-settings/src/pages/problems.rs`, `qml/pages/ProblemsPage.qml` | the Problems page |
+| `apps/uq-settings/src/pages/problems.rs` and `problems/`, `qml/pages/ProblemsPage.qml` and `problems/` | the Problems page |
 | `crates/uq-core/tests/diag_codes.rs` | every warning has a known code; every code is used |

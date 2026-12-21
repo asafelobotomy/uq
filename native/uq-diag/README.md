@@ -49,6 +49,7 @@ severity = "warn"                    # error, warn or info
 title = "The catalogue couldn't be refreshed"
 means = "Bindle couldn't download the app list, so it shows the one from last time."
 fix = "Check the network connection, then press Refresh."
+page = "network"                     # optional: uQ's Settings page that helps (uQ 0.3.109)
 ```
 
 `means` and `fix` are shown on Settings › Problems as they are, so write them in plain words.

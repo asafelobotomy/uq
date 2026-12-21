@@ -2,24 +2,69 @@
 
 use super::*;
 
-/// The packages whose versions matter for uQ.
-pub(crate) const PACKAGES: &[&str] = &[
+/// The packages whose versions matter for uQ: the desktop's own, and uQ's apps. An app may be
+/// installed as a build (`kyko`), ready-made (`kyko-bin`) or from its repository (`kyko-git`).
+const PACKAGES: &[&str] = &[
     "uq",
-    "uq-bin",
     "uq-hyprland-pin",
     "hyprland",
     "quickshell",
+    "xdg-desktop-portal-hyprland",
     "qt6-base",
     "qt6-declarative",
     "mesa",
     "nvidia-utils",
     "bindle",
-    "bindle-bin",
+    "bindaru",
     "noti-fi",
-    "noti-fi-bin",
     "kyko",
-    "kyko-bin",
+    "uqportal",
+    "uqview",
+    "uqbit",
+    "uqtasks",
+    "uqword",
+    "uqexec",
+    "reelo",
+    "emobie",
+    "oysterav",
+    "appofholding",
+    "romforge",
+    "hauler",
+    "crumbs",
+    "scale_tail",
+    "scale-tail",
+    "scdr",
+    "xzram",
+    "gutcheck",
+    "av-morning-star",
 ];
+
+/// The lines of `pacman -Q` about [`PACKAGES`].
+pub(crate) fn packages(installed: &str) -> Vec<String> {
+    installed
+        .lines()
+        .filter(|l| {
+            let name = l.split(' ').next().unwrap_or_default();
+            let base = ["-bin", "-git"]
+                .iter()
+                .find_map(|x| name.strip_suffix(x))
+                .unwrap_or(name);
+            PACKAGES.contains(&base)
+        })
+        .map(str::to_string)
+        .collect()
+}
+
+/// The services that stopped, a line each.
+fn stopped() -> Vec<String> {
+    services::read()
+        .into_iter()
+        .map(|s| {
+            let whose = if s.system { "system" } else { "user" };
+            format!("{} ({whose}) since {}: {}", s.unit, iso(s.since), s.why)
+        })
+        .collect()
+}
 
 pub(crate) fn os_name(root: &Path) -> String {
     std::fs::read_to_string(root.join("etc/os-release"))
@@ -171,15 +216,7 @@ pub fn gather(crash: Option<&Crash>, reg: &Registry, paths: &Paths, redact: &Red
     if gpus.is_empty() {
         gpus = gpus_from_sys();
     }
-    let q_args: Vec<&str> = std::iter::once("-Q")
-        .chain(PACKAGES.iter().copied())
-        .collect();
-    // `pacman -Q a b` exits 1 when any one is missing, after printing the rest.
-    let packages = run_for("pacman", &q_args, COMMAND_TIMEOUT, true)
-        .unwrap_or_default()
-        .lines()
-        .map(str::to_string)
-        .collect();
+    let packages = packages(&run("pacman", &["-Q"]).unwrap_or_default());
     let journal_text = journal::read_text_all(&since, until.as_deref(), reg, 400);
     Input {
         made,
@@ -206,6 +243,7 @@ pub fn gather(crash: Option<&Crash>, reg: &Registry, paths: &Paths, redact: &Red
                 e
             })
             .collect(),
+        stopped: stopped().iter().map(|s| redact.apply(s)).collect(),
         changes: changes(paths, 10)
             .into_iter()
             .map(|c| redact.apply(&c))

@@ -7,6 +7,29 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+Settings › Problems now sees what goes wrong in the whole computer, not only in uQ, and nothing recent gets lost.
+
+### Added
+
+- **Settings › Problems shows the computer's own problems**: an app that was closed because memory ran out, any app that crashed, graphics, drive, hardware and heat faults, freezes, a time the computer stopped without shutting down, and a time it didn't wake from sleep. Each says what it means and what to do, like uQ's own.
+- **A notification when an app is closed because memory ran out**, which used to look like a crash with no reason, when a background service keeps stopping and is given up on, and after login when the computer didn't shut down or wake up properly the last time.
+- **Stopped services** on Settings › Problems: background programs that stopped by themselves, why and since when, with a button that starts each again.
+- **Hide** on every problem, for one you know about. The page says how many are hidden and can list them again.
+- Problems whose fix is on a Settings page have a button that opens it. Apps can name one for their codes too (`page` in their code list).
+- Script errors in the shell and in Settings, which only showed in the log, are problems with a code (`SHELL-004`, `SETTINGS-004`).
+
+### Changed
+
+- The same crash is listed once with how often it happened, and **Dismiss all** clears the list.
+- Reports name every uQ app's version, once each, and the background services that are stopped.
+
+### Fixed
+
+- **Settings › Problems and `uqctl log` lost the newest problems on a busy day.** They read the log from its oldest line and stopped after a set amount; they now start with the newest.
+- Problems logged by system services (scdr, XZram), by apps started from the launcher and by things the desktop starts on demand (RomForge's search, Settings itself) never reached the page. A line with a known code is now found wherever it was logged.
+- Many small requests from the shell at login were refused as "busy" and lost; they now wait their turn.
+- The app launcher logged an error for every row each time its results changed, and the window menu some as it closed.
+
 ## [0.3.107] - 2026-12-21
 
 uQ now watches your drives and warns you when one starts to fail.
