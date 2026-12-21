@@ -924,7 +924,7 @@ dependencies = [
 
 [[package]]
 name = "js-sys"
-version = "0.3.109"
+version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
 dependencies = [
@@ -2296,7 +2296,7 @@ dependencies = [
 
 [[package]]
 name = "web-sys"
-version = "0.3.109"
+version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
 dependencies = [
