@@ -28,6 +28,10 @@ const SHUT_DOWN: &[&str] = &[
 /// One start of the computer, as `journalctl --list-boots -o json` has it.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Boot {
+    /// 0 for the newest, -1 for the one before it. Not the same order as the times: after a
+    /// power cut the clock can be days behind until the network sets it.
+    #[serde(default)]
+    pub index: i64,
     pub boot_id: String,
     pub first_entry: i64,
     pub last_entry: i64,
@@ -138,7 +142,7 @@ fn how_ended(id: &str) -> Option<End> {
 fn all() -> Vec<Boot> {
     let a = ["--no-pager", "-q", "--list-boots", "-o", "json"].map(String::from);
     let mut boots: Vec<Boot> = serde_json::from_str(&journalctl(&a)).unwrap_or_default();
-    boots.sort_by_key(|b| b.first_entry);
+    boots.sort_by_key(|b| b.index);
     boots
 }
 

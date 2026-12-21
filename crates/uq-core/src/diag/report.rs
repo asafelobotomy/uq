@@ -21,7 +21,7 @@ pub use gather::*;
 
 /// How long one command may take.
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(3);
-/// The most output read from one command.
+/// The most output kept from one command (its end).
 const MAX_OUTPUT: usize = 512 * 1024;
 /// Lines of the crashed part's own log kept.
 pub const LOG_TAIL: usize = 150;
@@ -37,7 +37,7 @@ pub fn run_for(program: &str, args: &[&str], timeout: Duration, any_exit: bool) 
     run_capped(program, args, timeout, any_exit, MAX_OUTPUT)
 }
 
-/// [`run_for`], reading at most `cap` bytes: what comes after them is lost.
+/// [`run_for`], keeping only the last `cap` bytes or so of a longer output.
 pub(crate) fn run_capped(
     program: &str,
     args: &[&str],
@@ -57,7 +57,15 @@ pub(crate) fn run_capped(
     let mut stdout = child.stdout.take()?;
     let reader = std::thread::spawn(move || {
         let mut out = Vec::new();
-        let _ = (&mut stdout).take(cap as u64).read_to_end(&mut out);
+        // Twice as much is held, so the front is cut off now and then and not at every read.
+        while (&mut stdout)
+            .take(cap as u64)
+            .read_to_end(&mut out)
+            .is_ok_and(|n| n > 0)
+        {
+            let extra = out.len().saturating_sub(cap);
+            out.drain(..extra);
+        }
         out
     });
     loop {

@@ -15,8 +15,8 @@ const CODED: &str =
     r"\[[A-Z][A-Z0-9]*-[0-9]{3}\]|/uq/settings/.*(Type|Reference|Range|Syntax)Error: ";
 /// How long reading the journal may take.
 const READ_TIMEOUT: Duration = Duration::from_secs(10);
-/// The most output read from one `journalctl`. Lines come newest first, so what a very long
-/// journal loses is its oldest.
+/// The most output kept from one `journalctl`: its end, so what a very long journal loses is its
+/// oldest.
 const MAX_JOURNAL: usize = 16 * 1024 * 1024;
 
 /// The `journalctl` arguments for every coded line this user may read, whoever logged it: an app
@@ -55,17 +55,16 @@ fn user_args(q: &Query) -> Vec<String> {
     a
 }
 
-/// JSON lines, newest first, in `q`'s time.
+/// JSON lines, oldest first, in `q`'s time. Not `-r` (nor `-n`, which means it with `--grep`):
+/// read backwards, journalctl stops at the first line from before `--since`, and a start of the
+/// computer whose clock was wrong at first, as after it froze or lost power, has some.
 pub(crate) fn base_args(q: &Query) -> Vec<String> {
     let mut a: Vec<String> = vec![
         "--no-pager".into(),
         "-q".into(),
-        "-r".into(),
         "-o".into(),
         "json".into(),
         FIELDS.into(),
-        "-n".into(),
-        q.limit.to_string(),
     ];
     a.extend(span_args(q.since.as_deref(), q.until.as_deref()));
     a
@@ -195,13 +194,14 @@ mod tests {
     }
 
     #[test]
-    fn newest_lines_come_first_and_coded_ones_from_the_whole_journal() {
+    fn coded_lines_come_from_the_whole_journal() {
         let q = Query {
             since: Some("-24h".into()),
             ..Query::default()
         };
         let a = coded_args(&q);
-        assert!(a.contains(&"-r".to_string()), "{a:?}");
+        // Either loses lines when the clock was wrong for a while (see `base_args`).
+        assert!(!a.iter().any(|x| x == "-r" || x == "-n"), "{a:?}");
         assert!(!a.contains(&"--user".to_string()), "{a:?}");
         let a = args(&q, &["uqd.service".to_string()]);
         assert_eq!(a[0], "--user");

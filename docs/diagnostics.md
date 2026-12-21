@@ -91,7 +91,7 @@ uqctl log --summary            # one line per problem: how often, first and last
 uqctl log --json
 ```
 
-Lines come newest first, so when there are too many to read it is the oldest that are left out.
+When there are too many lines to read, it is the oldest that are left out.
 
 ## The computer's own problems
 

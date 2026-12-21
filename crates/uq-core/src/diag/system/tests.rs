@@ -177,6 +177,7 @@ fn a_start_that_never_shut_down_says_how_it_ended() {
     assert_eq!(end_of(""), None);
 
     let b = |id: &str, last| Boot {
+        index: 0,
         boot_id: id.into(),
         first_entry: last - 5,
         last_entry: last,

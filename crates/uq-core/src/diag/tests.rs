@@ -412,3 +412,17 @@ fn app_lists_are_checked() {
     );
     assert!(err(&no_fix).contains("no fix"));
 }
+
+#[test]
+fn a_long_output_keeps_its_end() {
+    let out = report::run_capped(
+        "seq",
+        &["1", "20000"],
+        std::time::Duration::from_secs(10),
+        false,
+        1000,
+    )
+    .unwrap();
+    assert!(out.ends_with("19999\n20000\n"), "{}", out.len());
+    assert!(out.len() <= 1000);
+}

@@ -25,7 +25,7 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 
 ### Fixed
 
-- **Settings › Problems and `uqctl log` lost the newest problems on a busy day.** They read the log from its oldest line and stopped after a set amount; they now start with the newest.
+- **Settings › Problems and `uqctl log` lost the newest problems on a busy day.** They read the log from its oldest line and stopped after a set amount; they now keep the newest.
 - Problems logged by system services (scdr, XZram), by apps started from the launcher and by things the desktop starts on demand (RomForge's search, Settings itself) never reached the page. A line with a known code is now found wherever it was logged.
 - Many small requests from the shell at login were refused as "busy" and lost; they now wait their turn.
 - The app launcher logged an error for every row each time its results changed, and the window menu some as it closed.

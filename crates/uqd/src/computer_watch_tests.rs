@@ -88,6 +88,7 @@ async fn hyprland_shows_what_the_server_cannot() {
 async fn an_unclean_end_is_told_once() {
     let dir = tempfile::tempdir().unwrap();
     let b = |id: &str| Boot {
+        index: 0,
         boot_id: id.into(),
         first_entry: 1,
         last_entry: 2,
