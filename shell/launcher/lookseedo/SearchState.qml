@@ -7,9 +7,11 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Widgets
 import "../../core"
+import "../../clip"
 import "../../logic/launcher.js" as L
 import "../../logic/rank.js" as Rank
 import "../../logic/commands.js" as Commands
+import "../../logic/clip.js" as Clip
 import "../../logic/quickui.js" as QuickUi
 import "../../logic/shellprefs.js" as ShellPrefs
 import "../../logic/failure.js" as F
@@ -91,17 +93,21 @@ QtObject {
             ? Rank.searchWindows(q, root.windowList()) : [];
         var cmds = q !== "" && L.classify(q) === "search"
             && ShellPrefs.providerEnabled(Settings.values.shell, "commands")
-            ? Commands.search(q, root.profiles) : [];
+            ? Commands.search(q, root.profiles, root.switches.state())
+                .concat(Commands.setRows(q, root.switches.sets)) : [];
+        var clips = q !== "" && L.classify(q) === "search" && ClipState.enabled
+            && ShellPrefs.providerEnabled(Settings.values.shell, "clipboard")
+            ? Clip.results(ClipState.entries, q, Date.now() / 1000) : [];
         var pr = {};
         if (lastCalc && L.classify(q) !== "run" && L.classify(q) !== "emoji" && q !== "")
             pr.calc = { generation: root.generation, provider: "calc", provider_name: lastCalc.provider_name,
                         items: lastCalc.items, carried: true };
-        if (wins.length > 0 || cmds.length > 0) {
-            if (wins.length > 0)
-                pr.windows = { generation: root.generation, provider: "windows", provider_name: "Windows", items: wins };
-            if (cmds.length > 0)
-                pr.commands = { generation: root.generation, provider: "commands", provider_name: "Commands", items: cmds };
-        }
+        if (wins.length > 0)
+            pr.windows = { generation: root.generation, provider: "windows", provider_name: "Windows", items: wins };
+        if (cmds.length > 0)
+            pr.commands = { generation: root.generation, provider: "commands", provider_name: "Commands", items: cmds };
+        if (clips.length > 0)
+            pr.clipboard = { generation: root.generation, provider: "clipboard", provider_name: "Clipboard history", items: clips };
         root.providerResults = pr;
         root.rebuild(true);
         // Always sent, even when empty, so the bridge drops a stale run command.

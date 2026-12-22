@@ -75,6 +75,11 @@ pub enum Op {
         name: String,
         command: String,
     },
+    /// App sets: `save`, `open` or `remove` the one called `name`.
+    AppSet {
+        what: &'static str,
+        name: String,
+    },
     /// Only an added entry; a found one is turned off instead.
     Remove {
         id: String,
@@ -344,6 +349,7 @@ impl PageLogic for StartupState {
             Op::StopNow { id } => p.stop_autostart(&id).await,
             Op::AddApp { desktop_id } => self.add_app(p, &desktop_id).await,
             Op::AddCommand { name, command } => self.add_command(p, &name, &command).await,
+            Op::AppSet { what, name } => p.app_sets(what, &name).await.map(|_| ()),
             Op::Remove { id } => self.remove(p, &id).await,
             Op::SetWhen { id, when } => self.set_when(p, &id, Some(&when)).await,
             Op::SetRestore { on } => self.set_restore(p, on).await,
@@ -407,6 +413,11 @@ impl PageLogic for StartupState {
             .into_iter()
             .map(|a| json!({"id": a.id, "name": a.name, "icon": a.icon}))
             .collect();
+        let sets = match proxy.app_sets("list", "").await {
+            Ok(text) => parse_json(&text)?,
+            Err(e) if client::no_owner(&e) => return Err(e),
+            Err(_) => json!([]),
+        };
         let (seq, text) = self.notice.lock().unwrap().clone();
         Ok(json!({
             "apps": apps,
@@ -419,6 +430,7 @@ impl PageLogic for StartupState {
             "stagger": auto_section["stagger"].as_u64().unwrap_or(0),
             "retry": auto_section["retry"] == true,
             "restore": auto_section["restore"] == true,
+            "sets": sets,
             "logout": session::logout_rows(&auto_section),
             "limits": {"stagger_max": autostart::MAX_STAGGER, "vars": env::MAX_VARS, "value_bytes": env::MAX_VALUE_BYTES,
                 "added": autostart::MAX_ADDED, "delay_max": autostart::MAX_DELAY,

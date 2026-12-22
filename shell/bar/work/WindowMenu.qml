@@ -1,4 +1,5 @@
-// The window's menu: minimise, full or half width, float, pin, move, close, and the Island Menu.
+// The window's menu: minimise, full or half width, float, pin, the app's own actions, move, close,
+// end task, and the Island Menu.
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -13,6 +14,7 @@ import "../islands"
 import "../../logic/minimise.js" as Min
 import "../../logic/work.js" as Work
 import "../../logic/dock.js" as Dock
+import "../../logic/appcontext.js" as AppContext
 
 ColumnLayout {
     id: mcol
@@ -25,6 +27,12 @@ ColumnLayout {
     readonly property var w: root.menuWindow
     readonly property var tl: w ? root.toplevelFor(w.address) : null
     readonly property var ipc: tl && tl.lastIpcObject ? tl.lastIpcObject : ({})
+    readonly property var app: w ? root.appOf(w.cls) : null
+    // The app's own actions ("New Private Window"), from its desktop entry.
+    readonly property var actions: {
+        var d = app && app.id !== "" ? DesktopEntries.byId(app.id) : null;
+        return d ? AppContext.desktopActions(d.actions) : [];
+    }
     function done() { menuPopup.hide(); }
 
     UqText {
@@ -78,6 +86,20 @@ ColumnLayout {
         text: mcol.w && root.isPinned(mcol.w) ? "Unpin the app" : "Pin the app"
         onActivated: { root.togglePin(mcol.w); mcol.done(); }
     }
+    Repeater {
+        model: mcol.actions
+        delegate: MenuRow {
+            required property var modelData
+            Layout.fillWidth: true
+            text: modelData.name
+            onActivated: {
+                var c = AppContext.call({ kind: "desktop", action: modelData.id }, mcol.app.id);
+                mcol.done();
+                Bridge.call(c.call, c.args)
+                    .catch(function (e) { console.warn("uq[LAUNCH-001] an app's own action: " + e); });
+            }
+        }
+    }
     UqText {
         visible: mcol.w !== null && !mcol.w.minimised
         text: "Move to workspace"
@@ -102,6 +124,11 @@ ColumnLayout {
         text: "Close"
         detail: "Middle click"
         onActivated: { root.act(mcol.w, "close"); mcol.done(); }
+    }
+    EndTask {
+        Layout.fillWidth: true
+        appName: mcol.app && mcol.app.name ? mcol.app.name : "the app"
+        onConfirmed: { root.act(mcol.w, "end_task"); mcol.done(); }
     }
     MenuRow {
         Layout.fillWidth: true

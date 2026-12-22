@@ -71,6 +71,11 @@ pub(crate) async fn run(cmd: Cmd) -> Result<(), String> {
         lines.iter().for_each(|l| println!("{l}"));
         return Ok(());
     }
+    if let Cmd::Sets { cmd } = cmd {
+        let lines = crate::sets_cmd::run(&profile_cmd::connect().await?, cmd).await?;
+        lines.iter().for_each(|l| println!("{l}"));
+        return Ok(());
+    }
     if let Cmd::Reset { yes } = cmd {
         return crate::reset_cmd::reset(&profile_cmd::connect().await?, yes).await;
     }
@@ -217,10 +222,12 @@ pub(crate) async fn run(cmd: Cmd) -> Result<(), String> {
         | Cmd::Brightness { .. }
         | Cmd::Sound { .. }
         | Cmd::Read { .. }
+        | Cmd::Timer { .. }
         | Cmd::Pad { .. }
         | Cmd::Osk { .. }
         | Cmd::Profile { .. }
         | Cmd::Keys { .. }
+        | Cmd::Sets { .. }
         | Cmd::Theme { .. }
         | Cmd::Reset { .. }
         | Cmd::Backup { .. }

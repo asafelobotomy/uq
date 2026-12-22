@@ -459,38 +459,18 @@ impl DesktopIface {
     /// Start a startup app now (the page's Run now): it must be on and not running. Starts
     /// outside the once-per-login plan, with no delay.
     async fn run_autostart(&self, id: &str) -> Result<(), UqError> {
-        let (plan, env, events) = {
-            let d = self.desktop.lock().await;
-            let (plan, env) = d.autostart_plan();
-            (plan, env, d.events.clone())
-        };
-        let Some(entry) = plan.iter().find(|e| e.id == id) else {
-            return Err(UqError::InvalidArgument("that isn't a startup app".into()));
-        };
-        let emit = move || {
-            let _ = events.send(crate::service::Event::AutostartChanged);
-        };
-        if crate::autostart::run_now(&self.runner, entry, env, emit).await {
-            Ok(())
-        } else {
-            Err(UqError::Conflict(
-                "It can't be started now: it is turned off, already running, or can't run here."
-                    .into(),
-            ))
-        }
+        crate::autostart::run_by_id(&self.desktop, &self.runner, id).await
     }
 
     /// Stop a startup app that is running (the page's Stop now).
     async fn stop_autostart(&self, id: &str) -> Result<(), UqError> {
-        let events = self.desktop.lock().await.events.clone();
-        let emit = move || {
-            let _ = events.send(crate::service::Event::AutostartChanged);
-        };
-        if crate::autostart::stop_now(&self.runner, id, emit).await {
-            Ok(())
-        } else {
-            Err(UqError::Conflict("That app isn't running.".into()))
-        }
+        crate::autostart::stop_by_id(&self.desktop, &self.runner, id).await
+    }
+
+    /// App sets, the open apps kept under a name: `list`, or `save`, `open` or `remove` the one
+    /// called `name`. Returns `[{name, apps: [{id, name, workspace}]}]` as JSON.
+    async fn app_sets(&self, what: &str, name: &str) -> Result<String, UqError> {
+        crate::app_sets::ask(&self.desktop, &self.runner, what, name).await
     }
 
     /// The shell is up: start the startup apps if this login hasn't yet. Returns at once.
@@ -506,6 +486,27 @@ impl DesktopIface {
     /// `IdleInhibitors` changed; `apps` is the new list.
     #[zbus(signal)]
     async fn idle_inhibitors_changed(e: &SignalEmitter<'_>, apps: Vec<String>) -> zbus::Result<()>;
+
+    /// The timers and alarms as a JSON array (see `Desktop::timers_json`).
+    async fn list_timers(&self) -> String {
+        self.desktop.lock().await.timers_json()
+    }
+
+    /// Set a timer or an alarm from words: `timer 10 min tea`, `alarm 7:30 weekdays`. Returns
+    /// it as JSON.
+    async fn add_timer(&self, text: &str) -> Result<String, UqError> {
+        let entry = self.desktop.lock().await.add_timer(text)?;
+        serde_json::to_string(&entry).map_err(|e| UqError::Io(e.to_string()))
+    }
+
+    /// `remove`, `toggle` (pause or go on; an alarm off or on), `stop` or `snooze` a timer.
+    async fn change_timer(&self, id: &str, what: &str) -> Result<(), UqError> {
+        Ok(self.desktop.lock().await.change_timer(id, what)?)
+    }
+
+    /// The timers changed, or one rings; `json` is the new list.
+    #[zbus(signal)]
+    async fn timers_changed(e: &SignalEmitter<'_>, json: &str) -> zbus::Result<()>;
 
     /// The user's themes changed; `ListThemeInfo` has the new list.
     #[zbus(signal)]

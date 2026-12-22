@@ -163,6 +163,20 @@ impl Providers {
                     _ => Err("unknown calculator result".into()),
                 }
             }
+            convert::PROVIDER if id == convert::RATES_ROW => {
+                let conn = link.connection().await.ok_or("no session bus")?;
+                let spawn = crate::settings_app::spawn_detached;
+                crate::settings_app::open(&conn, "privacy", "privacy-currency", spawn).await?;
+                Ok(Value::Null)
+            }
+            convert::PROVIDER if id == convert::TIMER_ROW => {
+                let query = lock(&self.state).query.clone();
+                link.call("AddTimer", &[json!(query)]).await?;
+                Ok(Value::Null)
+            }
+            convert::PROVIDER => convert::copy_of(&lock(&self.state).converted, id)
+                .map(|v| json!({ "copy": v }))
+                .ok_or_else(|| "that answer is no longer shown".into()),
             "run" => launch::launch(link, &[json!({ "run_id": id })], runs).await,
             "web" => {
                 let url = lock(&self.state).web.clone();

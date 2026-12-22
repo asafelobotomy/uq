@@ -75,6 +75,10 @@ async fn writes_pack_volume_groups_and_events() {
             key: "sounds.volume".into(),
             value: json!(40),
         },
+        Op::SetSetting {
+            key: "sounds.clear_voice".into(),
+            value: json!(true),
+        },
         Op::SetGroup {
             id: "windows".into(),
             on: true,
@@ -94,6 +98,7 @@ async fn writes_pack_volume_groups_and_events() {
     let s = run(&page, Op::Refresh).await.state;
     assert_eq!(s["pack"], "retro");
     assert_eq!(s["volume"], 40);
+    assert_eq!(s["clear_voice"], true);
     let windows = s["groups"]
         .as_array()
         .unwrap()

@@ -27,6 +27,11 @@ function order(list) {
     });
 }
 
+// Only the windows of `cls`'s app (Alt+`), or all of them for an empty one.
+function ofApp(list, cls) {
+    return cls ? list.filter(function (w) { return w.cls === cls; }) : list;
+}
+
 // Where the highlight starts when the switcher opens: on the window used before this one (so a
 // quick Alt+Tab swaps the two), or the last one going backwards. One window: on it.
 function start(n, back) {

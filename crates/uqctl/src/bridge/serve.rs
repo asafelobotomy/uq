@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// Run the notification-owner watch on the bridge's bus connection, waiting for the bus to be
+/// Run the notification-owner and app-badge watches on the bridge's bus connection, waiting for the bus to be
 /// reachable and starting over if the connection goes away.
 pub(crate) async fn watch_notif_owner(
     link: Arc<uqd::Link>,
@@ -12,7 +12,11 @@ pub(crate) async fn watch_notif_owner(
 ) {
     while !stop.is_cancelled() {
         if let Some(conn) = link.connection().await {
-            notifowner::watch(conn, tx.clone(), stop.clone()).await;
+            // Both end when the connection does.
+            tokio::join!(
+                notifowner::watch(conn.clone(), tx.clone(), stop.clone()),
+                appbadges::watch(conn, tx.clone(), stop.clone()),
+            );
         }
         tokio::select! { _ = stop.cancelled() => return, _ = tokio::time::sleep(Duration::from_secs(5)) => {} }
     }
@@ -163,9 +167,20 @@ where
         stop.clone(),
         news::EVERY,
         feeds::RETRY.to_vec(),
+        cache.clone(),
+        feeds::MANUAL_GAP,
+    );
+    let calendars = feeds::FeedLoop::new(
+        calendars::Calendars::new(),
+        out_tx.clone(),
+        link.settings_rx(),
+        stop.clone(),
+        calendars::EVERY,
+        feeds::RETRY.to_vec(),
         cache,
         feeds::MANUAL_GAP,
     );
+    let calendars_task = tokio::spawn(calendars.clone().run());
     let stocks_task = tokio::spawn(stocks.clone().run());
     let news_task = tokio::spawn(news.clone().run());
     let sysmon_task = tokio::spawn(sysmon::SysMon::new().run(
@@ -232,6 +247,7 @@ where
         net: net.clone(),
         stocks: stocks.clone(),
         news: news.clone(),
+        calendars: calendars.clone(),
         runs: runs.clone(),
         providers: providers.clone(),
         logind: logind.clone(),
@@ -321,6 +337,7 @@ where
     privacy.abort();
     stocks_task.abort();
     news_task.abort();
+    calendars_task.abort();
     sysmon_task.abort();
     worldclock_task.abort();
     notif.abort();
@@ -340,6 +357,7 @@ where
     drop(net);
     drop(stocks);
     drop(news);
+    drop(calendars);
     drop(providers);
     drop(logind);
     reader.abort();

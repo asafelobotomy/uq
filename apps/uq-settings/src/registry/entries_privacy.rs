@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static PRIVACY_SETTINGS: [SearchEntry; 6] = [
+pub(crate) static PRIVACY_SETTINGS: [SearchEntry; 7] = [
     entry(
         "privacy-indicator",
         "Microphone, camera and screen in use",
@@ -21,6 +21,13 @@ pub(crate) static PRIVACY_SETTINGS: [SearchEntry; 6] = [
         "privacy-ip",
         "Public IP lookup",
         &["privacy", "network", "online", "address"],
+    ),
+    entry(
+        "privacy-currency",
+        "Exchange rates",
+        &[
+            "privacy", "currency", "money", "convert", "euro", "dollar", "pound", "online",
+        ],
     ),
     entry(
         "privacy-launches",

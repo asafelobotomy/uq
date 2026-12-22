@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../core"
 import "../logic/screenshot.js" as S
+import "../logic/colors.js" as Colors
 
 // What `uqctl read` found on the screen or in a screenshot (Super+Shift+T, or Copy text on the
 // screenshot card): the text, and what each QR code says. It is on the clipboard already; a link
@@ -159,6 +160,41 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 color: Theme.textMuted
+            }
+
+            // A picked colour, with the ways to write it.
+            RowLayout {
+                visible: root.found !== null && root.found.color !== ""
+                Layout.fillWidth: true
+                spacing: Theme.gapOut
+                Rectangle {
+                    Layout.preferredWidth: 64
+                    Layout.fillHeight: true
+                    radius: Theme.radiusInner
+                    color: root.found && root.found.color !== "" ? root.found.color : "transparent"
+                    border.color: Theme.border
+                    border.width: 1
+                }
+                ColumnLayout {
+                    spacing: Theme.gapIn
+                    Repeater {
+                        model: root.found ? Colors.written(root.found.color) : []
+                        delegate: RowLayout {
+                            id: way
+                            required property var modelData
+                            Layout.fillWidth: true
+                            UqText {
+                                Layout.fillWidth: true
+                                text: way.modelData.text
+                            }
+                            ShotButton {
+                                label: "Copy"
+                                Accessible.name: "Copy as " + way.modelData.label
+                                onActivated: root.copy(way.modelData.text)
+                            }
+                        }
+                    }
+                }
             }
 
             Repeater {

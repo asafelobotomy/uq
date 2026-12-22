@@ -59,6 +59,9 @@ pub fn parse(text: &str) -> Result<Graph, String> {
     Ok(g)
 }
 
+/// The start of the names of Clear voice's two nodes (`config/pipewire/clear-voice.conf`).
+const CLEAR_VOICE: &str = "uq_clear_voice";
+
 /// A metadata value that names a node: `{"name": …}` (parsed or as text) or the text itself.
 pub(super) fn named(v: &Value) -> Option<String> {
     match v {
@@ -194,6 +197,11 @@ impl Graph {
         let mut recording = Vec::new();
         let mut cards = Vec::new();
         for o in &self.objects {
+            // Clear voice's filter sits between the microphone and the apps; it isn't a device
+            // or an app to choose.
+            if text(&o.props, &["node.name"]).starts_with(CLEAR_VOICE) {
+                continue;
+            }
             match (o.kind.as_str(), o.class.as_str()) {
                 ("Node", "Audio/Sink") => outputs.push(self.device_json(o, sink.as_deref())),
                 ("Node", "Audio/Source") => inputs.push(self.device_json(o, source.as_deref())),

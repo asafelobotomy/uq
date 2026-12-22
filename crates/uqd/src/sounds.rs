@@ -8,6 +8,14 @@ use crate::service::Desktop;
 use uq_core::sound;
 
 impl Desktop {
+    /// The microphone's noise filter follows `sounds.clear_voice`.
+    pub(crate) fn sync_clear_voice(&self) {
+        let on = self.state.settings.sounds.clear_voice;
+        if let Err(e) = self.sys.clear_voice(on) {
+            tracing::warn!("[SOUND-003] {e}");
+        }
+    }
+
     pub(crate) fn sync_sounds(&self) {
         let s = &self.state.settings.sounds;
         if let Err(e) = sound::write_custom_theme(&self.paths.startup, s) {

@@ -127,7 +127,7 @@ pub(crate) static CORE_PAGES: [PageInfo; 27] = [
         category: Category::Uq,
         qml: "pages/ProfilesPage.qml",
         settings: &PROFILES_SETTINGS,
-        domains: &[],
+        domains: &["auto_profiles"],
     },
     PageInfo {
         id: "rules",

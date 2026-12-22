@@ -44,12 +44,13 @@ fn section_round_trip() {
             "compat",
             "autostart",
             "keybinds",
-            "integration_rules"
+            "integration_rules",
+            "auto_profiles"
         ]
     );
     assert!(!renders_section("monitors") && renders_section("input"));
     assert!(renders_section("rules") && renders_section("env") && renders_section("compat"));
-    assert!(!renders_section("autostart"));
+    assert!(!renders_section("autostart") && !renders_section("auto_profiles"));
     assert!(renders_section("keybinds"));
 }
 

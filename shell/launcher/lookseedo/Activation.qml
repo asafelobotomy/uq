@@ -99,6 +99,12 @@ QtObject {
                 root.error = F.failureText(what, e);
         };
         root.error = "";
+        if (a.kind === "switch") {
+            // Closed first: a screenshot or a recording must not have look=see>do_ in it.
+            Surfaces.close();
+            root.switches.run(a.run);
+            return;
+        }
         var h = Bridge.call(a.call, a.args);
         if (a.kind === "copy") {
             h.then(function (reply) {

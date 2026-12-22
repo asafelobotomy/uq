@@ -246,6 +246,8 @@ impl Action {
                 "switcher-back" => "Switches windows, backwards",
                 "window-menu" => "Opens the window's menu",
                 "radial" => "Opens uqRadial, the ring of shortcuts",
+                "shortcuts" => "Shows the keyboard shortcuts",
+                "switcher-app" => "Switches between the windows of the app in use",
                 "overview" => "Shows every workspace and its windows",
                 _ => "Turns the brightness down",
             }

@@ -57,6 +57,20 @@ fn profiles_page_registered_with_search_entries() {
                 "Export or import a profile",
                 &["share", "file", "backup", "copy"][..]
             ),
+            (
+                "profile-auto",
+                "Turn a profile on by itself",
+                &[
+                    "automatic",
+                    "game",
+                    "battery",
+                    "screen",
+                    "time",
+                    "weekday",
+                    "focus",
+                    "do not disturb"
+                ][..]
+            ),
         ]
     );
     let ids: Vec<_> = core_pages().iter().map(|p| p.id).collect();
@@ -230,6 +244,11 @@ fn startup_page_registered_with_search_entries() {
                 "start-restore",
                 "Restore your last session",
                 &["restore", "session", "reopen", "resume", "workspace"][..]
+            ),
+            (
+                "app-sets",
+                "App sets",
+                &["group", "open together", "workspace", "save apps", "launch"][..]
             ),
             (
                 "logout-commands",

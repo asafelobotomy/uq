@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DEFAULTS: [Default; 86] = [
+pub(crate) static DEFAULTS: [Default; 89] = [
     Default {
         id: "uq.terminal",
         label: "Open a terminal",
@@ -645,6 +645,28 @@ pub(crate) static DEFAULTS: [Default; 86] = [
         mouse: false,
     },
     Default {
+        id: "uq.shortcuts",
+        label: "Show the keyboard shortcuts",
+        group: Group::AppsAndDesktop,
+        combo: Some("SUPER + slash"),
+        action: DefaultAction::Global("shortcuts"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.show-desktop",
+        label: "Show the desktop, and back",
+        group: Group::Windows,
+        combo: Some("SUPER + D"),
+        action: DefaultAction::Raw("function() uq.show_desktop() end"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
         id: "uq.overview",
         label: "Show every workspace and its windows",
         group: Group::Windows,
@@ -672,6 +694,17 @@ pub(crate) static DEFAULTS: [Default; 86] = [
         group: Group::Windows,
         combo: Some("ALT + SHIFT + Tab"),
         action: DefaultAction::Global("switcher-back"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.switcher.app",
+        label: "Switch between the app's windows",
+        group: Group::Windows,
+        combo: Some("ALT + grave"),
+        action: DefaultAction::Global("switcher-app"),
         locked: false,
         repeating: false,
         release: false,

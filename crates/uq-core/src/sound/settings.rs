@@ -10,10 +10,11 @@ use super::events::{Group, event};
 use crate::settings::{SettingError, invalid};
 
 /// The keys of this group, in [`crate::settings::SETTING_KEYS`] order.
-pub const SOUND_KEYS: [&str; 5] = [
+pub const SOUND_KEYS: [&str; 6] = [
     "sounds.enabled",
     "sounds.pack",
     "sounds.volume",
+    "sounds.clear_voice",
     "sounds.groups",
     "sounds.events",
 ];
@@ -31,6 +32,8 @@ pub struct SoundSettings {
     pub pack: String,
     /// Event sounds' loudness, 0 to 100 percent of the output's volume.
     pub volume: u8,
+    /// Take background noise out of the microphone (`uq-clear-voice.service`).
+    pub clear_voice: bool,
     /// Groups turned away from their default (`{"windows": true}`).
     pub groups: BTreeMap<String, bool>,
     /// Events whose sound was chosen by hand: [`Choice`] text by event name.
@@ -43,6 +46,7 @@ impl Default for SoundSettings {
             enabled: true,
             pack: "uq".into(),
             volume: 70,
+            clear_voice: false,
             groups: BTreeMap::new(),
             events: BTreeMap::new(),
         }
@@ -150,6 +154,11 @@ impl SoundSettings {
                     .filter(|n| *n <= 100)
                     .ok_or_else(|| invalid(key, "must be between 0 and 100"))?
                     as u8;
+            }
+            "sounds.clear_voice" => {
+                self.clear_voice = value
+                    .as_bool()
+                    .ok_or_else(|| invalid(key, "expected a boolean"))?;
             }
             "sounds.groups" => {
                 let obj = value

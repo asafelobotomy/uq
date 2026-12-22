@@ -238,6 +238,8 @@ SettingsPage {
         }
     }
 
+    BrightnessTab {}
+
     NightLightTab {}
 
     SettingsTab {

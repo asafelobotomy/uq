@@ -7,6 +7,7 @@
 //! instead, for apps.
 
 mod codes;
+mod color;
 mod picture;
 mod text;
 
@@ -20,6 +21,8 @@ use std::process::{Command, ExitCode, Stdio};
 pub(crate) enum ReadCmd {
     /// Pick an area, a window or the screen, and copy what it says.
     Pick,
+    /// Pick a colour with a magnifier, and copy it as "#rrggbb". Esc picks none.
+    Color,
     /// That area of the screen ("X,Y WxH").
     Area {
         geometry: String,
@@ -49,7 +52,9 @@ pub(crate) struct Found {
     /// Why there is no text when it couldn't be looked for: "tesseract" (not installed),
     /// "languages" (no language data), or "failed". "" otherwise.
     pub missing: &'static str,
-    /// What went on the clipboard: "text", "code" or "".
+    /// The colour picked, "#rrggbb", or "".
+    pub color: String,
+    /// What went on the clipboard: "text", "code", "color" or "".
     pub copied: &'static str,
 }
 
@@ -145,7 +150,11 @@ const CARD_TEXT: usize = 4000;
 
 fn show(mut found: Found) -> ExitCode {
     // One thing goes on the clipboard: the code when there is one, for it was aimed at.
-    if let Some(c) = found.codes.first() {
+    if !found.color.is_empty() {
+        if copy(&found.color) {
+            found.copied = "color";
+        }
+    } else if let Some(c) = found.codes.first() {
         if copy(&c.data) {
             found.copied = "code";
         }
@@ -157,10 +166,11 @@ fn show(mut found: Found) -> ExitCode {
     }
     let json = serde_json::to_string(&found).expect("plain data");
     if !shell_call(&["readscreen", "found", &json]) {
-        let body = found
-            .codes
-            .first()
-            .map_or(found.text.as_str(), |c| c.data.as_str());
+        let body = match found.codes.first() {
+            _ if !found.color.is_empty() => found.color.as_str(),
+            Some(c) => c.data.as_str(),
+            None => found.text.as_str(),
+        };
         match (body, found.missing) {
             ("", "tesseract") => notify(
                 "Text can't be read yet",
@@ -203,6 +213,18 @@ pub(crate) fn run(cmd: ReadCmd) -> ExitCode {
             eprintln!("uqctl read: the area picker needs the uQ shell");
             ExitCode::FAILURE
         }
+        ReadCmd::Color => match color::pick() {
+            Ok(Some(color)) => show(Found {
+                color,
+                ..Found::default()
+            }),
+            Ok(None) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("uqctl read: {e}");
+                notify("Colours can't be picked yet", &e);
+                ExitCode::FAILURE
+            }
+        },
         ReadCmd::Area { geometry, json } if valid_geometry(&geometry) => {
             finish(grab(&["-g", &geometry]), json)
         }

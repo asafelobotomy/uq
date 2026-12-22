@@ -91,22 +91,22 @@ async fn run_now_starts_an_app_that_is_not_running_once() {
     let r = rig();
     let e = entry("a.desktop", &["app"], 600);
     // Not started by the login plan (it is still waiting for its delay) counts as running.
-    assert!(run_now(&r.runner, &e, Vec::new(), || {}).await);
+    assert!(run_now(&r.runner, &e, Vec::new(), None, || {}).await);
     settle().await;
     assert_eq!(r.fake.calls().len(), 1);
     assert!(
-        !run_now(&r.runner, &e, Vec::new(), || {}).await,
+        !run_now(&r.runner, &e, Vec::new(), None, || {}).await,
         "already running"
     );
     assert!(stop_now(&r.runner, "a.desktop", || {}).await);
     settle().await;
-    assert!(run_now(&r.runner, &e, Vec::new(), || {}).await);
+    assert!(run_now(&r.runner, &e, Vec::new(), None, || {}).await);
     assert_eq!(r.fake.calls().len(), 2);
     let off = Resolved {
         plan: Plan::Off,
         ..e
     };
-    assert!(!run_now(&r.runner, &off, Vec::new(), || {}).await);
+    assert!(!run_now(&r.runner, &off, Vec::new(), None, || {}).await);
 }
 
 #[tokio::test(start_paused = true)]
@@ -129,7 +129,7 @@ async fn run_now_after_login_has_no_after_login_time() {
     assert!(stop_now(&r.runner, "a.desktop", || {}).await);
     settle().await;
     tokio::time::sleep(std::time::Duration::from_secs(90)).await;
-    assert!(run_now(&r.runner, &plan[0], Vec::new(), || {}).await);
+    assert!(run_now(&r.runner, &plan[0], Vec::new(), None, || {}).await);
     settle().await;
     let out = rows(&r.runner, &plan).await;
     assert_eq!(out[0]["status"], "running");

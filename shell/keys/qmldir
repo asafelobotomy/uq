@@ -1,0 +1,4 @@
+module keys
+ShortcutGuide 1.0 ShortcutGuide.qml
+GuideBoard 1.0 GuideBoard.qml
+KeyCaps 1.0 KeyCaps.qml

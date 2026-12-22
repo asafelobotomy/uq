@@ -51,3 +51,31 @@ hl.define_submap("uq_arrange", function()
     hl.bind("Escape", function() uq.arrange_end() end)
     hl.bind("SUPER + R", function() uq.arrange_end() end)
 end)
+
+-- Show the desktop: go to a workspace with nothing on it, and back again the second time. The
+-- windows stay exactly where they are, and an app opened meanwhile has that workspace to itself.
+local desktop_from = {}
+local function empty_workspace(ws)
+    for _, o in ipairs(hl.get_windows()) do
+        local v = o.workspace
+        if (type(v) == "number" and v or v and v.id) == ws then return false end
+    end
+    return true
+end
+function uq.show_desktop()
+    pcall(function()
+        local ws = hl.get_active_workspace()
+        if not (ws and ws.id) then return end
+        if empty_workspace(ws.id) then
+            hl.dispatch(hl.dsp.focus({ workspace = desktop_from[ws.id] or "previous" }))
+            desktop_from[ws.id] = nil
+            return
+        end
+        local used = {}
+        for _, o in ipairs(hl.get_workspaces()) do used[o.id] = true end
+        local to = 1
+        while used[to] do to = to + 1 end
+        desktop_from[to] = ws.id
+        hl.dispatch(hl.dsp.focus({ workspace = to }))
+    end)
+end

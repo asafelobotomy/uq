@@ -178,6 +178,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(path) = HyprSocket::from_env().event_path() {
         tokio::spawn(hypr_events::run(shared.clone(), path));
     }
+    // Timers and alarms (timers.rs).
+    if !dev {
+        tokio::spawn(uqd::timers::run(shared.clone()));
+    }
+    // Profiles that switch themselves (auto_profiles.rs).
+    if !dev {
+        tokio::spawn(uqd::auto_profiles::run(
+            shared.clone(),
+            HyprSocket::from_env().event_path(),
+            Paths::from_env(),
+        ));
+    }
 
     let mut term = signal(SignalKind::terminate())?;
     // base.lua's shutdown hook sends SIGUSR1 before it stops uqd: the session is ending, so the

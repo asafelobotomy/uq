@@ -24,6 +24,9 @@ function appName(n) {
 }
 
 function own(n) {
+    // Clear voice's filter listens only for the app that is recording, which is listed itself.
+    if (String(n && n.name || "").indexOf("uq_clear_voice") === 0)
+        return true;
     var bin = String(props(n)["application.process.binary"] || "");
     return OWN.indexOf(bin) >= 0;
 }

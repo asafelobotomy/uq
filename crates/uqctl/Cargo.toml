@@ -28,6 +28,7 @@ wayland-scanner = "0.31"
 libc = "0.2"
 rqrr = { version = "0.11.0", default-features = false }
 png = "0.18.1"
+qrcodegen = "1.8"
 
 [dev-dependencies]
 uqd = { path = "../uqd", features = ["fake"] }

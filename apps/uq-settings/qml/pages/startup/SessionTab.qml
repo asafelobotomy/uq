@@ -1,5 +1,5 @@
-// Startup › Session: reopen last session's apps on their workspaces at login, and the commands
-// run when you log out. Command names and lines are shown through UqLabel (plain text) only.
+// Startup › Session: reopen last session's apps on their workspaces at login, app sets to open
+// whenever they are wanted, and the commands run when you log out. Command names and lines are shown through UqLabel (plain text) only.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -14,6 +14,7 @@ SettingsTab {
     property var model: null
     property bool idle: false
     property bool ready: false
+    readonly property var sets: tab.snap.sets || []
     readonly property var logout: tab.snap.logout || []
     readonly property int logoutMax: (tab.snap.limits || {}).logout || 20
 
@@ -84,6 +85,87 @@ SettingsTab {
                 onToggled: {
                     tab.model.setRestore(restoreSwitch.checked);
                     restoreSwitch.checked = Qt.binding(() => tab.snap.restore === true);
+                }
+            }
+        }
+    }
+
+    SettingsCard {
+        title: "App sets"
+        iconName: "view-list-icons"
+        help: "Keep the apps you have open, with their workspaces, under a name. Open them all again from here or by typing the name in look=see>do_. Apps that are open already stay as they are."
+
+        SettingRow {
+            settingId: "app-sets"
+            iconName: "document-save"
+            label: "Save the apps that are open now"
+            highlight: App.highlight
+            enabled: tab.ready
+            Layout.fillWidth: true
+
+            QQC2.TextField {
+                id: setName
+                objectName: "setName"
+                placeholderText: "A name, such as Work"
+                maximumLength: 40
+                enabled: tab.idle
+                Accessible.name: "Name of the set"
+                onAccepted: saveSet.clicked()
+            }
+            QQC2.Button {
+                id: saveSet
+                objectName: "saveSet"
+                text: "Save"
+                enabled: tab.idle && setName.text.trim() !== ""
+                onClicked: {
+                    if (!enabled)
+                        return;
+                    tab.model.saveSet(setName.text.trim());
+                    setName.text = "";
+                }
+            }
+        }
+        Repeater {
+            model: tab.sets
+            delegate: RowLayout {
+                id: setRow
+                required property var modelData
+                readonly property var apps: modelData.apps || []
+                spacing: Kirigami.Units.largeSpacing
+                Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.largeSpacing
+                Layout.rightMargin: Kirigami.Units.largeSpacing
+
+                ColumnLayout {
+                    spacing: 0
+                    Layout.fillWidth: true
+                    UqLabel {
+                        text: String(setRow.modelData.name)
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                    UqLabel {
+                        text: setRow.apps.map(a => a.name + " (" + a.workspace + ")").join(", ")
+                        elide: Text.ElideRight
+                        opacity: 0.7
+                        Layout.fillWidth: true
+                    }
+                }
+                QQC2.Button {
+                    text: "Open"
+                    enabled: tab.idle
+                    Accessible.name: "Open the apps of " + setRow.modelData.name
+                    onClicked: tab.model.openSet(String(setRow.modelData.name))
+                }
+                QQC2.ToolButton {
+                    icon.name: "edit-delete"
+                    text: "Remove"
+                    Accessible.name: "Remove the set " + setRow.modelData.name
+                    display: QQC2.AbstractButton.IconOnly
+                    enabled: tab.idle
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.text: "Remove"
+                    onClicked: tab.model.removeSet(String(setRow.modelData.name))
                 }
             }
         }

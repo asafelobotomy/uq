@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 19] = [
+pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 21] = [
     entry(
         "display-arrangement",
         "Display arrangement",
@@ -126,9 +126,19 @@ pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 19] = [
         "Night light turns off at",
         &["time", "morning", "end"],
     ),
+    entry(
+        "monitor-brightness",
+        "Brightness of desktop monitors",
+        &["ddc", "ddcutil", "external", "dim", "backlight"],
+    ),
+    entry(
+        "brightness-linked",
+        "Same brightness on every screen",
+        &["ddc", "external", "together", "sync"],
+    ),
 ];
 
-pub(crate) static SOUND_SETTINGS: [SearchEntry; 7] = [
+pub(crate) static SOUND_SETTINGS: [SearchEntry; 8] = [
     entry(
         "sound-output",
         "Play sound through",
@@ -145,6 +155,17 @@ pub(crate) static SOUND_SETTINGS: [SearchEntry; 7] = [
         "sound-input",
         "Record sound from",
         &["microphone", "mic", "input", "recording", "volume"],
+    ),
+    entry(
+        "sound-clear-voice",
+        "Clear voice",
+        &[
+            "noise",
+            "background noise",
+            "microphone",
+            "suppression",
+            "krisp",
+        ],
     ),
     entry(
         "sound-apps",

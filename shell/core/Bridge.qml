@@ -18,6 +18,10 @@ QtObject {
     // is taken off the bar.
     property var stocks: null
     property var news: null
+    // The subscribed calendars' events (logic/calendar.js); null without any.
+    property var calendar: null
+    // Counts and progress apps report for their tabs (logic/badges.js), by desktop id.
+    property var badges: ({})
     property var sysmon: null
     property var worldClock: null
     // Owner of org.freedesktop.Notifications (spec 2.3); known stays false until a NotifOwner event.
@@ -73,6 +77,8 @@ QtObject {
         publicIp = null;
         stocks = null;
         news = null;
+        calendar = null;
+        badges = ({});
         sysmon = null;
         worldClock = null;
         notifOwner = ({ known: false, owner: null, name: "", self: false });
@@ -204,6 +210,8 @@ QtObject {
         case "Weather": weather = data; break;
         case "PublicIp": publicIp = data; break;
         case "Stocks": stocks = data && typeof data === "object" ? data : null; break;
+        case "Calendar": calendar = data && typeof data === "object" ? data : null; break;
+        case "Badges": badges = data && typeof data === "object" ? data : ({}); break;
         case "News": news = data && typeof data === "object" ? data : null; break;
         case "SysMon": sysmon = data && typeof data === "object" ? data : null; break;
         case "WorldClock": worldClock = Array.isArray(data) ? data : null; break;

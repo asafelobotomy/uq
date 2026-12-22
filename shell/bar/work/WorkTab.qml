@@ -12,6 +12,7 @@ import "../islands"
 import "../../logic/minimise.js" as Min
 import "../../logic/work.js" as Work
 import "../../logic/dock.js" as Dock
+import "../../logic/badges.js" as Badges
 
 Rectangle {
     id: pill
@@ -52,10 +53,12 @@ Rectangle {
     border.width: win.focused ? 1 : 0
     opacity: win.minimised ? 0.7 : 1
     Accessible.role: Accessible.PageTab
+    // What its app says: a count, how far a job has got.
+    readonly property var badge: Badges.badgeOf(Bridge.badges, root.appOf(win.cls).id)
     readonly property bool alert: root.alerts[modelData] === true
     Accessible.name: name + (win.minimised ? ", minimised" : "")
         + (win.focused ? ", focused" : "") + (full ? ", full width" : "")
-        + (alert ? ", wants attention" : "")
+        + (alert ? ", wants attention" : "") + Badges.spoken(badge)
     Accessible.onPressAction: root.choose(win)
     Behavior on Layout.preferredWidth {
         enabled: !Settings.reduceMotion
@@ -281,5 +284,9 @@ Rectangle {
                 }
             }
         }
+    }
+    TabBadge {
+        badge: pill.badge
+        iconItem: iconSlot
     }
 }

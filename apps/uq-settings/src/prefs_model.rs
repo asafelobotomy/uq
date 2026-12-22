@@ -23,7 +23,7 @@ pub mod qobject {
     unsafe extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// `{night, a11y, pointer, reduce_motion, has_location, zoom_keys}`; `{}` until uqd has
+        /// `{brightness, screens, night, a11y, pointer, reduce_motion, has_location, zoom_keys}`; `{}` until uqd has
         /// been read.
         #[qproperty(QString, state_json)]
         /// The message of the last refused change, "" when there is none.
@@ -38,6 +38,10 @@ pub mod qobject {
         /// One setting by its key (`night.enabled`, `a11y.zoom`, …), the value as JSON.
         #[qinvokable]
         fn set_setting(self: Pin<&mut PrefsModel>, key: &QString, json_value: &QString);
+
+        /// Look for desktop monitors that take brightness commands (slow).
+        #[qinvokable]
+        fn find_screens(self: Pin<&mut PrefsModel>);
     }
 
     impl cxx_qt::Threading for PrefsModel {}
@@ -103,6 +107,10 @@ impl cxx_qt::Initialize for PrefsModel {
 impl PrefsModel {
     fn refresh(self: Pin<&mut Self>) {
         model_core::start(self, Op::Refresh);
+    }
+
+    fn find_screens(self: Pin<&mut Self>) {
+        model_core::start(self, Op::FindScreens);
     }
 
     fn set_setting(self: Pin<&mut Self>, key: &QString, json_value: &QString) {

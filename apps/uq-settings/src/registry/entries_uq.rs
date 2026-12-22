@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 25] = [
     entry(
         "pins",
         "Pinned apps",
@@ -101,6 +101,26 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
         &["esc", "escape", "close", "popup", "dialog", "window", "key"],
     ),
     entry(
+        "screen-corners",
+        "Screen corners",
+        &["hot corners", "corner", "pointer", "overview", "lock"],
+    ),
+    entry(
+        "lock-media",
+        "What is playing on the lock screen",
+        &["lock screen", "music", "media controls"],
+    ),
+    entry(
+        "lock-battery",
+        "Battery on the lock screen",
+        &["lock screen", "charge"],
+    ),
+    entry(
+        "lock-notifications",
+        "Notification counts on the lock screen",
+        &["lock screen", "messages", "unread"],
+    ),
+    entry(
         "notif-backend",
         "Notification service",
         &[
@@ -170,7 +190,7 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
     ),
 ];
 
-pub(crate) static PROFILES_SETTINGS: [SearchEntry; 2] = [
+pub(crate) static PROFILES_SETTINGS: [SearchEntry; 3] = [
     entry(
         "profiles",
         "Profiles",
@@ -180,6 +200,20 @@ pub(crate) static PROFILES_SETTINGS: [SearchEntry; 2] = [
         "profile-files",
         "Export or import a profile",
         &["share", "file", "backup", "copy"],
+    ),
+    entry(
+        "profile-auto",
+        "Turn a profile on by itself",
+        &[
+            "automatic",
+            "game",
+            "battery",
+            "screen",
+            "time",
+            "weekday",
+            "focus",
+            "do not disturb",
+        ],
     ),
 ];
 

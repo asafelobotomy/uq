@@ -99,7 +99,8 @@ Item {
     function setList(key, list) {
         if (list === null)
             return;
-        var v = {};
+        // The clock keeps its other options beside its list.
+        var v = island === "clock" ? Object.assign({}, opts) : {};
         v[key] = list;
         BarLayout.setOptions(island, v);
     }
@@ -339,7 +340,7 @@ Item {
             pop: pop
         }
 
-        // --- stocks, news, world clock: an ordered list ---
+        // --- stocks, news, world clock, the clock's calendars: an ordered list ---
         ListOptions {
             id: listBox
             pop: pop

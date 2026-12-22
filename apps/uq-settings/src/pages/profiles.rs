@@ -28,6 +28,7 @@ use crate::pages::runner::{PageLogic, parse_json};
 use crate::registry;
 use startup::Startup;
 
+pub mod auto;
 mod startup;
 mod values;
 use values::*;
@@ -96,6 +97,8 @@ pub enum Op {
         path: PathBuf,
         replace: bool,
     },
+    /// Change the rules that switch profiles by themselves.
+    Auto(auto::Edit),
 }
 
 /// The last confirmation to show, numbered so the page shows each once.
@@ -152,6 +155,7 @@ pub struct ProfilesState {
     app_dirs: Vec<PathBuf>,
     /// Edits read-modify-write a profile, so one at a time.
     write: Mutex<()>,
+    auto: auto::Sources,
     shown: StdMutex<Shown>,
 }
 
@@ -191,6 +195,7 @@ impl ProfilesState {
             conn,
             app_dirs,
             write: Mutex::new(()),
+            auto: auto::Sources::system(),
             shown: StdMutex::new(Shown::default()),
         }
     }
@@ -227,7 +232,7 @@ impl ProfilesState {
 /// text}]}], active, available: [{domain, path, label, text}], pages: [{id, name}], icons,
 /// notice: {seq, text}, report: {seq, kept, notices}, conflict: {seq, path, message} | null}`.
 /// `power` is the power mode's plain name, or `""`; the power mode is also one of `keys`, so it
-/// can be removed.
+/// can be removed. `auto` is the Automatic tab's (`auto::snapshot`).
 impl PageLogic for ProfilesState {
     type Op = Op;
 
@@ -314,6 +319,7 @@ impl PageLogic for ProfilesState {
                 Ok(())
             }
             Op::Import { path, replace } => self.import(&proxy, &path, replace).await,
+            Op::Auto(edit) => auto::change(&proxy, edit).await,
         }
     }
 
@@ -365,8 +371,14 @@ impl PageLogic for ProfilesState {
             .filter(|p| p.domains.iter().any(|d| holds_journal_domain(d)))
             .map(|p| json!({"id": p.id, "name": p.name}))
             .collect();
+        let names: Vec<(String, String)> = profiles
+            .iter()
+            .filter_map(|p| Some((p["id"].as_str()?.into(), p["name"].as_str()?.into())))
+            .collect();
+        let auto = auto::snapshot(&proxy, &self.auto, &names).await?;
         let shown = self.shown.lock().unwrap();
         Ok(json!({
+            "auto": auto,
             "profiles": profiles,
             "active": active,
             "available": available,
@@ -392,3 +404,6 @@ mod tests;
 
 #[cfg(test)]
 mod startup_tests;
+
+#[cfg(test)]
+mod auto_tests;

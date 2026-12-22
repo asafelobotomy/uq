@@ -8,6 +8,7 @@ pub mod clock;
 pub mod compat;
 pub mod contrast;
 pub mod daemon_args;
+pub mod ddc;
 pub mod default_apps;
 pub mod desktop_entry;
 pub mod diag;
@@ -21,9 +22,11 @@ pub mod filemanager1;
 pub mod flatpak;
 pub mod fontconfig;
 pub mod fuzzy;
+pub mod games;
 pub mod gestures;
 pub mod history;
 pub mod icon_follow;
+pub mod ics;
 pub mod integration;
 pub mod kdeglobals;
 pub mod keybinds;
@@ -54,6 +57,7 @@ pub mod terminals;
 #[cfg(feature = "test-bus")]
 pub mod test_bus;
 pub mod theme;
+pub mod timers;
 pub mod wallpaper_pack;
 pub mod welcome;
 

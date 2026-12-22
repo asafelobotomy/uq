@@ -7,6 +7,7 @@ singleton Surfaces 1.0 Surfaces.qml
 singleton Outputs 1.0 Outputs.qml
 singleton StayAwake 1.0 StayAwake.qml
 singleton AppsAwake 1.0 AppsAwake.qml
+singleton Timers 1.0 Timers.qml
 singleton BarLayout 1.0 BarLayout.qml
 singleton WindowLook 1.0 WindowLook.qml
 singleton PageActions 1.0 PageActions.qml
@@ -23,6 +24,7 @@ UqBackdrop 1.0 UqBackdrop.qml
 UqMark 1.0 UqMark.qml
 UqCard 1.0 UqCard.qml
 UqPick 1.0 UqPick.qml
+UqChip 1.0 UqChip.qml
 UqCopy 1.0 UqCopy.qml
 ErrorLine 1.0 ErrorLine.qml
 ScrollHint 1.0 ScrollHint.qml

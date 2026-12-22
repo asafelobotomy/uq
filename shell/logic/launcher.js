@@ -202,10 +202,22 @@ function activation(provider, item, alt) {
     }
     if (p === "commands") {
         var c = Commands.activation(item.id);
-        return c === null ? null : { kind: "command", call: c.call, args: c.args, close: true };
+        if (c === null)
+            return null;
+        if (c.run !== undefined)
+            return { kind: "switch", run: c.run, close: true };
+        return { kind: "command", call: c.call, args: c.args, close: true };
     }
     if (p === "calc")
         return { kind: "copy", call: "Activate", args: ["calc", item.id, "copy"], close: false };
+    // A conversion's answer is copied; the row about exchange rates opens their setting.
+    if (p === "convert") {
+        var copies = Array.isArray(item.actions) && item.actions[0] === "copy";
+        return { kind: copies ? "copy" : "activate", call: "Activate",
+                 args: [p, item.id, copies ? "copy" : "open"], close: !copies };
+    }
+    if (p === "clipboard")
+        return { kind: "switch", run: "clip:" + item.id, close: true };
     // An open window: focus it (the pointer stays put), or bring a minimised one back to the
     // workspace on show (`toWs`).
     if (p === "windows") {

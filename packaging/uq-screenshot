@@ -8,6 +8,8 @@
 #                            The picker then runs `area` or `screen`. Without the shell, slurp.
 #   uq-screenshot window     The focused window.
 #   uq-screenshot screen [OUTPUT]    The screen under the pointer, or that output.
+#   uq-screenshot after SECONDS    The screen, once the shell has counted down (1 to 60), so a
+#                            menu can be opened first.
 #   uq-screenshot area "X,Y WxH"     That area (what the picker runs).
 #
 # Every capture is saved to $(xdg-user-dir PICTURES)/Screenshots/Screenshot_YYYYMMDD_HHMMSS.png,
@@ -49,15 +51,23 @@ if [ "$mode" = print ]; then
     case "$mode" in region | screen | window) ;; *) mode=region ;; esac
 fi
 usage() {
-    printf 'usage: uq-screenshot [print|region|window|screen [OUTPUT]|area "X,Y WxH"]\n' >&2
+    printf 'usage: uq-screenshot [print|region|window|screen [OUTPUT]|after SECONDS|area "X,Y WxH"]\n' >&2
     exit 2
 }
 case "$mode" in
 region | window) [ $# -le 1 ] || usage ;;
 screen) [ -z "$arg" ] || [[ $arg =~ ^[A-Za-z0-9._-]+$ ]] || usage ;;
+after) [[ $arg =~ ^([1-9]|[1-5][0-9]|60)$ ]] || usage ;;
 area) [[ $arg =~ ^-?[0-9]+,-?[0-9]+\ [1-9][0-9]*x[1-9][0-9]*$ ]] || usage ;;
 *) usage ;;
 esac
+
+# The shell counts down and then runs `uq-screenshot screen`; without it, just wait.
+if [ "$mode" = after ]; then
+    [ "$(timeout 5 "$qs" ipc -p "$shell_dir" call countdown start "$arg" 2>/dev/null | tail -n 1)" = ok ] && exit 0
+    sleep "$arg"
+    mode=screen arg=
+fi
 
 # An area is picked in the shell, which then runs `uq-screenshot area …` itself.
 if [ "$mode" = region ] && have "$grim" &&

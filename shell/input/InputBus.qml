@@ -14,6 +14,10 @@ QtObject {
     signal switcher(string how)
     // Super+Tab: the overview of every workspace (overview/Overview.qml), open or closed.
     signal overview()
+    // Super+/: the shortcut guide (keys/ShortcutGuide.qml), open or closed.
+    signal shortcutGuide()
+    // look=see>do_'s Next wallpaper: every slideshow moves on (wallpaper/Wallpaper.qml).
+    signal nextWallpaper()
     // SUPER+B: walk the bar on the focused monitor with the arrow keys.
     signal barFocus()
     // Alt+Space: open the focused window's menu (the Open windows island's, on the focused

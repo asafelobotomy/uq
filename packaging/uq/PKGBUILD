@@ -53,6 +53,9 @@ optdepends=(
   'libcanberra: event sounds in GTK and other apps that follow the sound theme'
   'xorg-xrandr: tells X11 apps which display is the main one'
   'grim: screenshots (Print)'
+  'ddcutil: the brightness of desktop monitors (Settings, Displays)'
+  'hyprpicker: picking a colour from the screen'
+  'noise-suppression-for-voice: Clear voice, background noise out of the microphone (Settings, Sound)'
   'tesseract: copy text from the screen (SUPER+SHIFT+T), with tesseract-data-eng or your language'
   'slurp: pick an area for a screenshot when the uQ shell is not running'
   'gpu-screen-recorder: screen recording (Shift+Print)'
@@ -129,6 +132,7 @@ package() {
   install -Dm644 config/hypr/base.lua "$pkgdir/usr/share/uq/hypr/base.lua"
   # Hyprland for start-hyprland: uQ's recovery in place of Hyprland's safe mode after a crash.
   install -Dm755 packaging/uq-hyprland "$pkgdir/usr/lib/uq/uq-hyprland"
+  install -Dm644 config/pipewire/clear-voice.conf "$pkgdir/usr/share/uq/pipewire/clear-voice.conf"
   install -Dm644 config/hypr/recovery.lua "$pkgdir/usr/share/uq/hypr/recovery.lua"
   install -dm755 "$pkgdir/usr/share/uq"
   cp -r --no-preserve=ownership themes templates "$pkgdir/usr/share/uq/"
@@ -217,6 +221,7 @@ package() {
   install -Dm644 packaging/uq-shell.service "$pkgdir/usr/lib/systemd/user/uq-shell.service"
   install -Dm644 packaging/uqlip.service "$pkgdir/usr/lib/systemd/user/uqlip.service"
   install -Dm644 packaging/uqpad.service "$pkgdir/usr/lib/systemd/user/uqpad.service"
+  install -Dm644 packaging/uq-clear-voice.service "$pkgdir/usr/lib/systemd/user/uq-clear-voice.service"
   install -Dm644 packaging/uq-lock.service "$pkgdir/usr/lib/systemd/user/uq-lock.service"
   install -Dm644 packaging/uq-lock-guard.service "$pkgdir/usr/lib/systemd/user/uq-lock-guard.service"
   install -Dm755 packaging/uq-lock-run "$pkgdir/usr/lib/uq/uq-lock-run"

@@ -39,6 +39,7 @@ TestCase {
 
     function test_unbound_stream_uses_its_node_name() {
         compare(P.micApps(P.captureStreams([node("Discord", audioIn)], flags)), ["Discord"]);
+        compare(P.micApps(P.captureStreams([node("uq_clear_voice.input", audioIn), node("Discord", audioIn)], flags)), ["Discord"]);
     }
 
     function test_screen_shares() {

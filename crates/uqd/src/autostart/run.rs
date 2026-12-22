@@ -12,7 +12,7 @@ pub(crate) struct Job {
     pub(crate) minimize: bool,
     pub(crate) retry: bool,
     pub(crate) when: Option<When>,
-    /// Move the app's first windows to this workspace (restore last session).
+    /// Move the app's first windows to this workspace (restore last session, app sets).
     pub(crate) workspace: Option<i64>,
     /// Part of this login's run, so its start counts as "N s after login". Run now's isn't.
     pub(crate) at_login: bool,

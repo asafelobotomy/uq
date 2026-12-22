@@ -14,10 +14,13 @@ use uq_core::sound::{self, Choice, SOUND_KEYS, SoundSettings, Themes};
 
 use crate::pages::runner::{ORIGIN, PageLogic, parse_json};
 
+/// The noise filter Clear voice runs (package noise-suppression-for-voice).
+const NOISE_FILTER: &str = "/usr/lib/ladspa/librnnoise_ladspa.so";
+
 #[derive(Debug, Clone)]
 pub enum Op {
     Refresh,
-    /// `sounds.enabled`, `sounds.pack` or `sounds.volume`.
+    /// `sounds.enabled`, `sounds.pack`, `sounds.volume` or `sounds.clear_voice`.
     SetSetting {
         key: String,
         value: Value,
@@ -138,7 +141,7 @@ impl PageLogic for SoundsState {
         let (key, value) = match op {
             Op::Refresh => return Ok(()),
             Op::SetSetting { key, value } => {
-                if !SOUND_KEYS[..3].contains(&key.as_str()) {
+                if !SOUND_KEYS[..4].contains(&key.as_str()) {
                     return Err(zbus::Error::Failure(format!("unknown setting {key:?}")));
                 }
                 (key, value)
@@ -187,6 +190,8 @@ impl PageLogic for SoundsState {
         let proxy = DesktopProxy::new(&self.conn).await?;
         let s = self.current(&proxy).await?;
         let mut v = sound::catalog(&s, &self.themes);
+        v["clear_voice"] = json!(s.clear_voice);
+        v["clear_voice_ready"] = json!(Path::new(NOISE_FILTER).exists());
         for e in v["events"].as_array_mut().into_iter().flatten() {
             let name = e["name"].as_str().unwrap_or("").to_string();
             e["heard"] = json!(heard(&s, &self.themes, &name).is_some());

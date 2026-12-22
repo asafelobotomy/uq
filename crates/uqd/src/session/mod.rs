@@ -32,7 +32,14 @@ pub const LOGOUT_WAIT: Duration = Duration::from_secs(10);
 const RESCAN: Duration = Duration::from_secs(300);
 
 /// uQ's own windows, never reopened as apps.
-const SKIP: [&str; 2] = ["uq-settings.desktop", "org.uq.Settings.desktop"];
+pub(crate) const SKIP: [&str; 2] = ["uq-settings.desktop", "org.uq.Settings.desktop"];
+
+/// The installed apps, read off the async threads.
+pub(crate) async fn known(dirs: Vec<PathBuf>) -> Vec<Known> {
+    tokio::task::spawn_blocking(move || snapshot::known_apps(&dirs))
+        .await
+        .unwrap_or_default()
+}
 
 impl Desktop {
     pub(crate) fn session_file(&self) -> PathBuf {
@@ -113,9 +120,7 @@ pub async fn record(desktop: SharedDesktop) {
             last = None;
         } else if let Ok(reply) = comp.clients().await {
             if scanned.is_none_or(|t| t.elapsed() >= RESCAN) {
-                known = tokio::task::spawn_blocking(move || snapshot::known_apps(&dirs))
-                    .await
-                    .unwrap_or_default();
+                known = self::known(dirs).await;
                 scanned = Some(tokio::time::Instant::now());
             }
             let now = snapshot::from_clients(&reply, &known, &SKIP);
@@ -153,9 +158,7 @@ pub async fn record_now(desktop: &SharedDesktop) {
     let Ok(reply) = comp.clients().await else {
         return;
     };
-    let known = tokio::task::spawn_blocking(move || snapshot::known_apps(&dirs))
-        .await
-        .unwrap_or_default();
+    let known = known(dirs).await;
     let now = snapshot::from_clients(&reply, &known, &SKIP);
     let text = serde_json::to_string(&now).unwrap_or_else(|_| "[]".into());
     if let Err(e) = uq_core::atomic::atomic_write(&file, &text) {

@@ -21,6 +21,7 @@ fn kind(ev: &Event) -> &'static str {
         Event::AutostartChanged => "AutostartChanged",
         Event::ThemesChanged => "ThemesChanged",
         Event::IdleInhibitorsChanged(_) => "IdleInhibitorsChanged",
+        Event::TimersChanged(_) => "TimersChanged",
     }
 }
 
@@ -70,6 +71,7 @@ pub(super) async fn forward(
             Event::PickRequested(token) => DesktopIface::pick_requested(e, token).await,
             Event::AutostartChanged => DesktopIface::autostart_changed(e).await,
             Event::ThemesChanged => DesktopIface::themes_changed(e).await,
+            Event::TimersChanged(json) => DesktopIface::timers_changed(e, json).await,
             Event::IdleInhibitorsChanged(apps) => {
                 DesktopIface::idle_inhibitors_changed(e, apps.clone()).await
             }

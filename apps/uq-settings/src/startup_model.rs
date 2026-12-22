@@ -71,6 +71,16 @@ pub mod qobject {
         #[qinvokable]
         fn set_restore(self: Pin<&mut StartupModel>, on: bool);
 
+        /// Keep the apps that are open now as the set `name`.
+        #[qinvokable]
+        fn save_set(self: Pin<&mut StartupModel>, name: &QString);
+
+        #[qinvokable]
+        fn open_set(self: Pin<&mut StartupModel>, name: &QString);
+
+        #[qinvokable]
+        fn remove_set(self: Pin<&mut StartupModel>, name: &QString);
+
         /// Run a typed command at logout; an empty `name` names it after its program.
         #[qinvokable]
         fn add_logout(self: Pin<&mut StartupModel>, name: &QString, command: &QString);
@@ -170,6 +180,23 @@ impl cxx_qt::Initialize for StartupModel {
 }
 
 impl StartupModel {
+    fn save_set(self: Pin<&mut Self>, name: &QString) {
+        self.app_set("save", name);
+    }
+
+    fn open_set(self: Pin<&mut Self>, name: &QString) {
+        self.app_set("open", name);
+    }
+
+    fn remove_set(self: Pin<&mut Self>, name: &QString) {
+        self.app_set("remove", name);
+    }
+
+    fn app_set(self: Pin<&mut Self>, what: &'static str, name: &QString) {
+        let name = name.to_string();
+        model_core::start(self, Op::AppSet { what, name });
+    }
+
     fn refresh(self: Pin<&mut Self>) {
         model_core::start(self, Op::Refresh);
     }

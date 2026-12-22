@@ -28,7 +28,9 @@ included (see [CHANGELOG.md](CHANGELOG.md)). What it gives you:
 - **An overview of every workspace**: `SUPER+Tab` shows each workspace with live pictures of its
   windows. Click or press Enter to go to one, type to find one, drag it (or press Ctrl and a number)
   to move it to another workspace, `Ctrl+W` to close it. `Alt+Tab` and the bar's tabs show the same
-  pictures; Settings › Shell turns them off.
+  pictures; Settings › Shell turns them off. `SUPER+D` shows the desktop and brings you back, and
+  ``Alt+` `` goes through the windows of one app.
+- **Every shortcut on one card**: `SUPER+/`.
 
 ## Install (Arch, Manjaro)
 
@@ -253,6 +255,13 @@ from Look and layouts, Appearance (including the theme, light or dark, and fonts
 Wallpaper, and one power mode (Power saver, Balanced or Performance). Only one profile is on at a
 time. A profile can turn window rules and panel rules on and off (see the Window rules page
 below) and keyboard shortcuts on and off (see the Keyboard shortcuts page below).
+
+The **Automatic** tab turns a profile on by itself, holds notifications back (Do not disturb, or
+one of noti-fi's focus modes), or both: while a game is open, on the battery or below a level,
+with a screen connected, on days and between times you choose. Everything a rule asks must be true
+at once, and the first rule in the list that applies is used. When it ends, what was on before
+comes back; a change you make by hand meanwhile stays until the rule has ended. uqd watches only
+what the rules need, and keeps what to put back in `~/.local/state/uq/auto-profiles.json`.
 
 **New profile** starts from the settings you changed lately, or from the current settings of the
 pages you tick; **Add settings** adds more later, each with the value it has now. The app can't
@@ -602,6 +611,16 @@ See [`docs/companion-pages.md`](docs/companion-pages.md).
   steps into it. Enter opens a file in its default app and a folder in the file manager (the one
   set for folders in Settings › Default apps; Dolphin when none is set).
   Over the rows, the path shows as steps (~ › Documents › Taxes): click one to go back up to it.
+- It converts units, times and money: `5 miles in km`, `180 c in f`, `3pm in tokyo`,
+  `20 usd in gbp`. Exchange rates come from the European Central Bank once a day, and only after
+  you turn them on in Settings › Privacy.
+- It flips switches: `dark`, `do not disturb`, `night light`, `next wallpaper`, `record`. The row
+  says what Enter does now. Text you copied is found too (Clipboard history).
+- `timer 10 min tea` and `alarm 7:30 weekdays` start one; the bar counts down, and the clock popup
+  lists them all.
+- An **app set** is a group of apps and the workspaces they go on. Save the ones open now in
+  Settings › Startup › Session or with `uqctl sets save NAME`, then type its name here to open
+  them all again (`uqctl sets list`, `open` and `remove` do the rest).
 - `SUPER+.` opens look=see>do_ at `:`, the emoji search. It needs an emoji provider (emobie);
   without one look=see>do_ says "No emoji provider installed". The emoji show as a grid: the
   arrow keys move, the chosen one's name shows underneath, Enter copies it and Shift+Enter types it.
@@ -630,11 +649,18 @@ See [`docs/companion-pages.md`](docs/companion-pages.md).
   removes anything) or, for a Flatpak, asks and then removes it. Apps in look=see>do_ have the
   same menu.
 - `SUPER+A` opens or closes quick settings (volume, mic, brightness, Wi-Fi, Bluetooth and more).
+  Edit, at the bottom, moves and hides its parts. **Clear voice** in the Sound tab takes background
+  noise out of the microphone for every app (it needs `noise-suppression-for-voice`), and the
+  brightness of a monitor on a cable needs `ddcutil`.
+- The screen's corners can each do something when the pointer rests in them (the overview, the
+  desktop, the lock and more): Settings › Shell › Corners and lock screen. All are off at first.
 - Each icon at the right of the bar opens a dropdown of its own on a click: network (Wi-Fi and
   your saved VPNs), Bluetooth, sound (volume, output and input device), battery (time left, power
   mode) and media. Each has a link to its Settings page. A right click on an app's tray icon
   opens that app's menu, drawn by uQ; the arrow keys, Enter and Esc work in it.
-- A click on the time opens the calendar, which has a 12-hour / 24-hour switch at the bottom.
+- A click on the time opens the calendar: go through the months, pick a day to see what is on it,
+  and see your timers and alarms. Calendars are added by their iCal address in Settings › Date and
+  time. A 12-hour / 24-hour switch is at the bottom.
 - None of them works over the lock screen. All open on the focused monitor.
 
 Scripts can drive them through the shell's IPC (ignored while the screen is locked):
@@ -714,7 +740,9 @@ the window instead): uQ's area picker dims the screen, the window under the poin
 its size, and you drag out an area, click a window, or press **Enter** for the whole screen
 (**Esc** cancels). **Ctrl + Print** takes the screen and **Super + Print** the focused window.
 Each screenshot is saved to `~/Pictures/Screenshots`, copied, and shown in a small preview in the
-corner (Copy, Mark up and Open in uqview, Discard). Nothing opens a window.
+corner (Copy, Mark up and Open in uqview, Discard). Nothing opens a window. `uq-screenshot after 5`
+counts down five seconds first, for a menu you have to open; look=see>do_ has it for 3 and 10.
+There is a colour picker too (`pick a colour`, or `uqctl read color`; it needs `hyprpicker`).
 
 **Shift + Print** records the screen: the same picker, with **Sound** to add what the computer
 plays. While it records, the Status island shows a red dot, the time and a stop square; click it,
@@ -862,6 +890,8 @@ that file.
   Shut down. Restart and Shut down count down 30 s and then run; Esc, Cancel, a click outside the
   menu or locking the screen aborts the countdown. The app menu's restart and shut-down buttons
   open the power menu at that countdown.
+- The lock screen can also show what is playing, the battery and how many notifications each app
+  has, never what they say: Settings › Shell › Corners and lock screen. All are off at first.
 - `SUPER+CTRL+L` is the recovery bind: it restarts `uq-lock.service`, or runs `hyprlock` if that
   fails.
 

@@ -19,7 +19,7 @@
 //!   xdg-desktop-portal looks again.
 
 mod apps;
-mod watch;
+pub(crate) mod watch;
 
 pub use apps::{Client, app_states, cgroup_app_id, parse_clients};
 pub use watch::follow_windows;

@@ -17,6 +17,8 @@ ColumnLayout {
     // Save the clock's options with `change` laid over them.
     function save(change) {
         var o = { seconds: pop.opts.seconds === true, date: pop.opts.date || "short", style: box.style };
+        if (Array.isArray(pop.opts.calendars))
+            o.calendars = pop.opts.calendars;
         for (var k in change)
             o[k] = change[k];
         BarLayout.setOptions("clock", o);

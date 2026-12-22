@@ -143,3 +143,24 @@ fn the_screen_keyboard_is_a_switch_that_leaves_hyprland_alone() {
     assert!(!crate::settings::renders_config("a11y.screen_keyboard"));
     assert!(crate::settings::renders_config("a11y.zoom"));
 }
+
+#[test]
+fn monitors_are_turned_on_by_id_and_stay_a_short_plain_list() {
+    let mut s = Settings::default();
+    assert!(s.brightness.screens.is_empty() && s.brightness.linked);
+    let two = json!(["DEL:U2723QE:A1", "GSM:LG:2", "DEL:U2723QE:A1"]);
+    set(&mut s, "brightness.screens", two).unwrap();
+    assert_eq!(s.brightness.screens, ["DEL:U2723QE:A1", "GSM:LG:2"]);
+    for bad in [
+        json!("x"),
+        json!([""]),
+        json!(["a\nb"]),
+        json!([1]),
+        json!(vec!["a"; 33]),
+    ] {
+        assert!(set(&mut s, "brightness.screens", bad).is_err());
+    }
+    set(&mut s, "brightness.linked", json!(false)).unwrap();
+    assert!(!s.brightness.linked);
+    assert!(!crate::settings::renders_config("brightness.screens"));
+}

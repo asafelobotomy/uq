@@ -88,6 +88,9 @@ impl Desktop {
         if old.settings.sounds != self.state.settings.sounds {
             self.sync_sounds();
         }
+        if old.settings.sounds.clear_voice != self.state.settings.sounds.clear_voice {
+            self.sync_clear_voice();
+        }
         // A schedule tick keeps the last entry ids, so it never moves the undo target.
         // A hotplug switch is automatic, like a schedule flip: never journalled, no restore point.
         if matches!(origin, Origin::Schedule | Origin::Hotplug) {
@@ -349,6 +352,9 @@ impl Desktop {
                     // Event sounds follow uQ's choice in every app (`sounds.rs`). After the app
                     // theming, so the copy of another app's kdeglobals is kept as they left it.
                     self.sync_sounds();
+                    if self.state.settings.sounds.clear_voice {
+                        self.sync_clear_voice();
+                    }
                     // KDE's and xdg-terminal-exec's terminal (Dolphin's "Open Terminal Here",
                     // GTK apps): the one chosen in Settings, else uQ's unless one is named.
                     self.sync_terminal(None);

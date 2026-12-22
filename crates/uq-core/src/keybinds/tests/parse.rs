@@ -108,7 +108,7 @@ fn override_kind_must_match() {
     .unwrap();
     write(
         &mut st,
-        json!({"overrides": [{"id": "uq.appmenu", "combo": "SUPER + D"}]}),
+        json!({"overrides": [{"id": "uq.appmenu", "combo": "SUPER + J"}]}),
     )
     .unwrap();
     write(
@@ -160,7 +160,7 @@ name = "terminal"
 [[keybinds.custom]]
 id = "k-0002"
 name = "Conflicting"
-combo = "SUPER + Space"
+combo = "SUPER + F3"
 [keybinds.custom.action]
 kind = "uq"
 name = "terminal"
@@ -174,9 +174,30 @@ kind = "uq"
 name = "terminal"
 "#;
     let st = State::parse_strict(src).unwrap();
+    // Of the two on Super + F3 the later one goes.
     assert_eq!(st.keybinds.custom.len(), 1);
-    assert_eq!(st.keybinds.custom[0].name, "Good");
+    assert_eq!(st.keybinds.custom[0].name, "Conflicting");
     assert_eq!(st.theme, "rosewood");
+}
+
+/// An update that brings a default on keys you use already leaves yours alone.
+#[test]
+fn a_new_default_gives_way_to_your_shortcut() {
+    let load = |v: serde_json::Value| serde_json::from_value::<Keybinds>(v).unwrap().repaired();
+    let kb = load(json!({"custom": [custom("Files", "SUPER + D", term())]}));
+    assert_eq!(kb.custom.len(), 1);
+    assert_eq!(kb.overrides.len(), 1);
+    assert_eq!(kb.overrides[0].id, "uq.show-desktop");
+    assert_eq!(kb.overrides[0].enabled, Some(false));
+    assert!(conflict::conflicts(&kb).is_empty());
+    // One you moved there counts as yours too.
+    let kb = load(json!({"overrides": [{"id": "uq.appmenu", "combo": "SUPER + D"}]}));
+    let eff = kb.effective();
+    let on = |id: &str| eff.iter().find(|e| e.id == id).unwrap().enabled;
+    assert!(on("uq.appmenu") && !on("uq.show-desktop"));
+    // The way back from a stuck lock screen never gives way.
+    let kb = load(json!({"custom": [custom("Files", "SUPER + CTRL + L", term())]}));
+    assert!(kb.custom.is_empty() && kb.overrides.is_empty());
 }
 
 #[test]
@@ -189,7 +210,7 @@ fn effective_lists_defaults_then_custom() {
     )
     .unwrap();
     let eff = st.keybinds.effective();
-    assert_eq!(eff.len(), 87);
+    assert_eq!(eff.len(), 90);
     let by = |id: &str| eff.iter().find(|e| e.id == id).unwrap();
     assert_eq!(
         combo::canonical(by("uq.lookseedo").combo.unwrap()),

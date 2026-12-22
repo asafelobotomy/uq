@@ -20,6 +20,14 @@ pub(crate) enum Request {
     RecordLaunch(String),
     ListProfiles,
     ListOutputs,
+    /// Every shortcut with its keys, for the shortcut guide.
+    ListBinds,
+    /// App sets: `list`, or `save`, `open` or `remove` one by name.
+    AppSets(String, String),
+    /// Timers and alarms (uq_core::timers).
+    ListTimers,
+    AddTimer(String),
+    ChangeTimer(String, String),
     /// The apps holding off idle through the Inhibit portal.
     IdleInhibitors,
     ApplyProfile(String),
@@ -65,6 +73,8 @@ impl Request {
             "GetLaunchCounts" => (0, Request::GetLaunchCounts),
             "ListProfiles" => (0, Request::ListProfiles),
             "ListOutputs" => (0, Request::ListOutputs),
+            "ListBinds" => (0, Request::ListBinds),
+            "ListTimers" => (0, Request::ListTimers),
             "IdleInhibitors" => (0, Request::IdleInhibitors),
             "ProfileOff" => (0, Request::ProfileOff),
             "ShellReady" => (0, Request::ShellReady),
@@ -72,6 +82,20 @@ impl Request {
             "GetSection" => {
                 arity(call, args, 1)?;
                 (1, Request::GetSection(string_arg(args, 0, "domain")?))
+            }
+            "AddTimer" => {
+                arity(call, args, 1)?;
+                (1, Request::AddTimer(string_arg(args, 0, "timer")?))
+            }
+            "AppSets" => {
+                arity(call, args, 2)?;
+                let what = string_arg(args, 0, "request")?;
+                (2, Request::AppSets(what, string_arg(args, 1, "name")?))
+            }
+            "ChangeTimer" => {
+                arity(call, args, 2)?;
+                let id = string_arg(args, 0, "id")?;
+                (2, Request::ChangeTimer(id, string_arg(args, 1, "change")?))
             }
             "SetTheme" => {
                 arity(call, args, 2)?;
@@ -211,6 +235,26 @@ impl Request {
                 let s: String = proxy.call("ListOutputs", &()).await.map_err(describe)?;
                 serde_json::from_str(&s).map_err(|e| format!("bad output list: {e}"))
             }
+            Request::ListBinds => {
+                let s: String = proxy.call("ListBinds", &()).await.map_err(describe)?;
+                serde_json::from_str(&s).map_err(|e| format!("bad shortcut list: {e}"))
+            }
+            Request::AppSets(what, name) => {
+                let s: String = proxy
+                    .call("AppSets", &(what, name))
+                    .await
+                    .map_err(describe)?;
+                serde_json::from_str(&s).map_err(|e| format!("bad app sets: {e}"))
+            }
+            Request::ListTimers => {
+                let s: String = proxy.call("ListTimers", &()).await.map_err(describe)?;
+                serde_json::from_str(&s).map_err(|e| format!("bad timer list: {e}"))
+            }
+            Request::AddTimer(text) => {
+                let s: String = proxy.call("AddTimer", &(text,)).await.map_err(describe)?;
+                serde_json::from_str(&s).map_err(|e| format!("bad timer: {e}"))
+            }
+            Request::ChangeTimer(id, what) => unit(proxy.call("ChangeTimer", &(id, what)).await),
             Request::IdleInhibitors => {
                 let apps: Vec<String> =
                     proxy.call("IdleInhibitors", &()).await.map_err(describe)?;

@@ -8,3 +8,5 @@ singleton Recording 1.0 Recording.qml
 singleton PrivacyUse 1.0 PrivacyUse.qml
 BatteryWatch 1.0 BatteryWatch.qml
 singleton UsbGuard 1.0 UsbGuard.qml
+singleton ClearVoice 1.0 ClearVoice.qml
+LockNotes 1.0 LockNotes.qml

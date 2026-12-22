@@ -22,6 +22,12 @@ fn dispatch_table() {
         )]
     );
     assert_eq!(
+        lua("end_task", json!({"address": A})),
+        [format!(
+            "return hl.dispatch(hl.dsp.window.kill({{ window = {w} }}))"
+        )]
+    );
+    assert_eq!(
         lua("toggle_float", json!({"address": A})),
         [format!(
             "return hl.dispatch(hl.dsp.window.float({{ action = \"toggle\", window = {w} }}))"

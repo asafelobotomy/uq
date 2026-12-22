@@ -71,3 +71,20 @@ async fn kdeglobals_is_left_alone_when_other_apps_are_not_themed() {
     let data = &r.desktop.paths().startup.data_home;
     assert!(data.join("sounds/uq-custom/index.theme").exists());
 }
+
+#[tokio::test]
+async fn clear_voice_starts_and_stops_with_its_setting() {
+    let mut r = rig();
+    for on in [true, false] {
+        r.desktop
+            .set_setting("sounds.clear_voice", json!(on), Origin::Settings)
+            .await
+            .unwrap();
+    }
+    // Another sound setting leaves the microphone alone.
+    r.desktop
+        .set_setting("sounds.volume", json!(10), Origin::Settings)
+        .await
+        .unwrap();
+    assert_eq!(*r.sys.clear_voice.lock().unwrap(), [true, false]);
+}

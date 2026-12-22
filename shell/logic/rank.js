@@ -5,9 +5,9 @@
 
 // The built-in groups, in the order they show after Apps (a custom order comes first). Other
 // providers follow them.
-var BUILTIN_ORDER = ["web", "files:path", "calc", "run", "windows", "commands", "settings", "files:folders", "files:documents",
+var BUILTIN_ORDER = ["web", "files:path", "calc", "convert", "run", "windows", "commands", "settings", "files:folders", "files:documents",
                      "files:images", "files:audio", "files:video", "files:code", "files:archives",
-                     "files:other", "files:contents", "files:system"];
+                     "files:other", "files:contents", "files:system", "clipboard"];
 
 function _fuzzy(q, t) {
     // Subsequence match; consecutive runs and early starts score higher. Result in (0, 0.6].
@@ -183,10 +183,11 @@ function merge(apps, providerGroups, generation, order) {
     for (var c = 0; c < groups.length && topHit === null; c++)
         if (groups[c].provider === "calc" && groups[c].items.length > 0)
             topHit = { provider: "calc", providerName: groups[c].providerName, item: groups[c].items[0] };
-    // A clear web address or a typed path that exists (score 1) is what was meant: it leads, even
-    // over an app's name.
+    // A clear web address, a typed path that exists or a conversion that names both sides (score
+    // 1) is what was meant: it leads, even over an app's name.
     for (var w = 0; w < groups.length && topHit === null; w++)
-        if ((groups[w].provider === "web" || groups[w].provider === "files:path")
+        if ((groups[w].provider === "web" || groups[w].provider === "files:path"
+                || groups[w].provider === "convert")
                 && groups[w].items.length > 0 && Number(groups[w].items[0].score) >= 1)
             topHit = { provider: groups[w].provider, providerName: groups[w].providerName, item: groups[w].items[0] };
     if (topHit !== null) {

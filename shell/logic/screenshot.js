@@ -97,7 +97,7 @@ function readCommand(p) {
     return ["uqctl", "read", "file", "--", p];
 }
 
-// What `uqctl read` found, as FoundCard draws it: { title, note, text, codes }. `codes` get the
+// What `uqctl read` found, as FoundCard draws it: { title, note, text, codes, color }. `codes` get the
 // line to show and whether it can be opened. Null when it isn't what `uqctl read` sends.
 function found(json) {
     var f = null;
@@ -120,7 +120,8 @@ function found(json) {
         note = "To copy text too, install tesseract and tesseract-data-eng (or your language's data).";
     else if (text === "" && f.missing === "languages")
         note = "To copy text too, install tesseract-data-eng (or your language's data).";
-    var title = f.copied === "code" ? "QR code copied" : f.copied === "text" ? "Text copied"
+    var color = /^#[0-9a-f]{6}$/i.test(f.color || "") ? f.color : "";
+    var title = color !== "" ? (f.copied === "color" ? "Colour copied" : "The colour couldn't be copied") : f.copied === "code" ? "QR code copied" : f.copied === "text" ? "Text copied"
         : codes.length > 0 || text !== "" ? "Found, but it couldn't be copied" : note !== "" ? "Text can't be read yet" : "No text found there";
-    return { title: title, note: note, text: text, codes: codes, copied: f.copied || "" };
+    return { title: title, note: note, text: text, codes: codes, color: color, copied: f.copied || "" };
 }

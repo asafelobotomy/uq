@@ -131,8 +131,34 @@ pub struct PointerSettings {
     pub hide_after: Option<u16>,
 }
 
+/// The brightness of desktop monitors (`[brightness]`), which `uqctl brightness` changes over the
+/// video cable.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Brightness {
+    /// The monitors uQ may change, by the id in [`crate::ddc::Screen`]. Empty until one is turned
+    /// on by hand: a few monitors handle these commands badly.
+    pub screens: Vec<String>,
+    /// The keys and the main slider change every screen together.
+    pub linked: bool,
+}
+
+impl Brightness {
+    pub const MAX_SCREENS: usize = 32;
+    pub const MAX_ID_CHARS: usize = 200;
+}
+
+impl Default for Brightness {
+    fn default() -> Self {
+        Self {
+            screens: Vec::new(),
+            linked: true,
+        }
+    }
+}
+
 /// The keys of these groups, in [`super::SETTING_KEYS`] order.
-pub const EXTRA_KEYS: [&str; 11] = [
+pub const EXTRA_KEYS: [&str; 13] = [
     "night.enabled",
     "night.temperature",
     "night.schedule",
@@ -144,6 +170,8 @@ pub const EXTRA_KEYS: [&str; 11] = [
     "pointer.focus_follows",
     "pointer.hide_while_typing",
     "pointer.hide_after",
+    "brightness.screens",
+    "brightness.linked",
 ];
 
 fn as_hhmm(key: &str, v: &Value) -> Result<String, SettingError> {
@@ -151,6 +179,28 @@ fn as_hhmm(key: &str, v: &Value) -> Result<String, SettingError> {
         .filter(|s| parse_hhmm(s).is_some())
         .map(str::to_string)
         .ok_or_else(|| invalid(key, "expected a time like 20:00"))
+}
+
+/// Monitor ids: plain text, each once.
+fn as_screens(key: &str, v: &Value) -> Result<Vec<String>, SettingError> {
+    let list = v
+        .as_array()
+        .filter(|a| a.len() <= Brightness::MAX_SCREENS)
+        .ok_or_else(|| {
+            let max = Brightness::MAX_SCREENS;
+            invalid(key, format!("expected a list of at most {max} monitors"))
+        })?;
+    let mut out: Vec<String> = Vec::with_capacity(list.len());
+    for item in list {
+        let id = item
+            .as_str()
+            .filter(|s| !s.is_empty() && super::clean_text(s, Brightness::MAX_ID_CHARS) == *s)
+            .ok_or_else(|| invalid(key, "not a monitor's id"))?;
+        if !out.iter().any(|o| o == id) {
+            out.push(id.to_string());
+        }
+    }
+    Ok(out)
 }
 
 impl Settings {
@@ -193,6 +243,8 @@ impl Settings {
                     )
                 };
             }
+            "brightness.screens" => self.brightness.screens = as_screens(key, value)?,
+            "brightness.linked" => self.brightness.linked = as_bool(key, value)?,
             _ => return Ok(false),
         }
         Ok(true)

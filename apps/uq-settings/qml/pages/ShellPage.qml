@@ -272,6 +272,8 @@ SettingsPage {
         }
     }
 
+    CornersTab {}
+
     SettingsTab {
         title: "Notifications and idle"
         iconName: "preferences-desktop-notification"

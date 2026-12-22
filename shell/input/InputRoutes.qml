@@ -26,9 +26,21 @@ Scope {
     }
     GlobalShortcut {
         appid: "uq"
+        name: "switcher-app"
+        description: "Switch between the app's windows"
+        onPressed: if (!Bridge.locked) InputBus.switcher("app")
+    }
+    GlobalShortcut {
+        appid: "uq"
         name: "overview"
         description: "Show every workspace and its windows"
         onPressed: if (!Bridge.locked) InputBus.overview()
+    }
+    GlobalShortcut {
+        appid: "uq"
+        name: "shortcuts"
+        description: "Show the keyboard shortcuts"
+        onPressed: if (!Bridge.locked) InputBus.shortcutGuide()
     }
     GlobalShortcut {
         appid: "uq"

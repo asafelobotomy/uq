@@ -91,6 +91,11 @@ impl Action {
                 "hl.dsp.window.close({{ window = {} }})",
                 win(address)
             ))],
+            // Hyprland's own "kill": SIGKILL to the window's process.
+            Action::EndTask { address } => vec![d(format!(
+                "hl.dsp.window.kill({{ window = {} }})",
+                win(address)
+            ))],
             Action::ToggleFloat { address } => vec![d(format!(
                 "hl.dsp.window.float({{ action = \"toggle\", window = {} }})",
                 win(address)

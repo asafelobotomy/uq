@@ -186,6 +186,20 @@ run screen; rc=$?
 grep -q '^grim -o eDP-1 ' "$calls" || bad "screen: $(cat "$calls")"
 grep -q '^wl-copy --type image/png' "$calls" || bad "screen: not copied"
 
+runa after 3; rc=$?
+[ "$rc" = 0 ] || bad "after exited $rc"
+grep -q '^qs ipc .* call countdown start 3$' "$calls" || bad "after: the shell didn't count down: $(cat "$calls")"
+grep -q '^grim' "$calls" && bad "after: captured at once"
+
+NOSHELL=1 runa after 1; rc=$?
+[ "$rc" = 0 ] || bad "after without the shell exited $rc"
+grep -q '^grim -o eDP-1 ' "$calls" || bad "after without the shell: $(cat "$calls")"
+
+for n in 0 61 x ""; do
+    runa after "$n"; rc=$?
+    [ "$rc" = 2 ] || bad "after '$n' exited $rc"
+done
+
 run nonsense; rc=$?
 [ "$rc" = 2 ] || bad "unknown mode exited $rc"
 

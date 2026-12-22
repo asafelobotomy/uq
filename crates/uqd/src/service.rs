@@ -36,6 +36,7 @@ pub use launch::*;
 mod commit;
 mod explain;
 mod history;
+mod power;
 mod schedule;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,6 +73,8 @@ pub enum Event {
     ThemesChanged,
     /// The apps holding off idle through the Inhibit portal changed; the new list.
     IdleInhibitorsChanged(Vec<String>),
+    /// The timers and alarms changed, or one started or stopped ringing; the new list as JSON.
+    TimersChanged(String),
 }
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -168,6 +171,7 @@ pub struct Desktop {
     pub(crate) recover: crate::config_recover::RecoverState,
     /// The apps holding off idle through the Inhibit portal (`crate::inhibit`).
     pub(crate) idle_holds: crate::inhibit::IdleHolds,
+    pub(crate) timers: crate::timers::Kept,
 }
 
 /// How a section's write is applied live: `appearance` re-themes, `look` and `layouts` reload
@@ -211,6 +215,8 @@ impl Desktop {
             .with_companions(companions::dir(&paths.startup.config_home));
         let profiles = ProfileStore::open(paths.profiles_dir.clone());
         let active = load_active(&paths.profile_active);
+        let timers =
+            crate::timers::Kept::open(paths.state_file.with_file_name(uq_core::timers::FILE));
         let mut desktop = Desktop {
             paths,
             themes,
@@ -245,6 +251,7 @@ impl Desktop {
             hotplug: Default::default(),
             recover: Default::default(),
             idle_holds,
+            timers,
         };
         // The user's themes first, so a saved `user-…` theme survives a restart.
         desktop.load_user_themes();
@@ -296,20 +303,6 @@ impl Desktop {
     pub fn with_power_timeout(mut self, d: Duration) -> Self {
         self.power_timeout = d;
         self
-    }
-
-    /// The current power mode; `Timeout` when the power service doesn't answer in time.
-    pub(crate) async fn power_active(&self) -> Result<String, PowerError> {
-        tokio::time::timeout(self.power_timeout, self.power.active())
-            .await
-            .unwrap_or(Err(PowerError::Timeout))
-    }
-
-    /// Set the power mode; `Timeout` when the power service doesn't answer in time.
-    pub(crate) async fn power_set(&self, mode: &str) -> Result<(), PowerError> {
-        tokio::time::timeout(self.power_timeout, self.power.set_active(mode))
-            .await
-            .unwrap_or(Err(PowerError::Timeout))
     }
 
     /// Look for uQ's Qt style plugin at `path` instead of where the package installs it (tests).

@@ -92,24 +92,36 @@ function edgeStyle(shell) {
     return shell && shell.edge_style === "peek" ? "peek" : "tab";
 }
 
-// The same answer read from uqd's state.toml, for the lock screen (a process of its own, which
-// never talks to uqd): 12-hour only when [settings.shell] says clock_24h = false. Anything else,
-// a missing or unreadable file included, is uQ's 24-hour default.
-function clock24FromState(text) {
+// The value of `key` in [settings.<group>] of uqd's state.toml, as written ("true", "false", a
+// quoted word), or "" when it isn't there. For the lock screen: a process of its own, which never
+// talks to uqd.
+function fromState(text, group, key) {
     if (typeof text !== "string")
-        return true;
-    var lines = text.split(/\r?\n/);
-    var inShell = false;
+        return "";
+    var lines = text.split(/\r?\n/), inside = false;
     for (var i = 0; i < lines.length; i++) {
         var head = /^\s*\[([^\]]*)\]\s*(#.*)?$/.exec(lines[i]);
         if (head) {
-            inShell = head[1].trim() === "settings.shell";
+            inside = head[1].trim() === "settings." + group;
             continue;
         }
-        if (inShell && /^\s*clock_24h\s*=\s*false\s*(#.*)?$/.test(lines[i]))
-            return false;
+        var row = inside ? /^\s*([a-z0-9_]+)\s*=\s*("[^"]*"|[^\s#]+)\s*(#.*)?$/.exec(lines[i]) : null;
+        if (row && row[1] === key)
+            return row[2];
     }
-    return true;
+    return "";
+}
+
+// 12-hour only when the file says clock_24h = false. Anything else, a missing or unreadable file
+// included, is uQ's 24-hour default.
+function clock24FromState(text) {
+    return fromState(text, "shell", "clock_24h") !== "false";
+}
+
+// What the lock screen may show (settings.lockscreen); all of it off unless turned on.
+function lockExtras(text) {
+    function on(key) { return fromState(text, "lockscreen", key) === "true"; }
+    return { media: on("media"), battery: on("battery"), notifications: on("notifications") };
 }
 
 // shell.close_buttons: uQ's close button on floating windows whose app draws none

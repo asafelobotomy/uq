@@ -13,6 +13,8 @@ pub trait SystemSettings: Send + Sync {
     /// Restart uQ's shell (`uq-shell.service`) if it is running, so it starts again with the
     /// icon theme in the `shell.env` just written: Quickshell reads it only at start.
     fn restart_shell(&self) -> std::io::Result<()>;
+    /// Start or stop the microphone's noise filter (`uq-clear-voice.service`).
+    fn clear_voice(&self, on: bool) -> std::io::Result<()>;
     /// Tell running KDE/Qt apps that kdeglobals changed, as Plasma does: rewriting the file
     /// alone leaves every open window (Dolphin, Kate, Okular...) in the old colours, style and
     /// icons until it is restarted.
@@ -207,6 +209,21 @@ impl SystemSettings for GSettings {
             )))
         }
     }
+
+    fn clear_voice(&self, on: bool) -> std::io::Result<()> {
+        let verb = if on { "start" } else { "stop" };
+        let status = std::process::Command::new("systemctl")
+            .args(["--user", "--no-block", verb, "uq-clear-voice.service"])
+            .stderr(std::process::Stdio::null())
+            .status()?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(std::io::Error::other(format!(
+                "systemctl --user {verb} uq-clear-voice.service failed: {status}"
+            )))
+        }
+    }
 }
 
 /// Records the themes it was asked to apply.
@@ -220,6 +237,8 @@ pub struct FakeSystem {
     pub shell_restarts: std::sync::atomic::AtomicUsize,
     /// How many times `notify_kde_apps` was called.
     pub kde_notifies: std::sync::atomic::AtomicUsize,
+    /// What `clear_voice` was asked, in order.
+    pub clear_voice: std::sync::Mutex<Vec<bool>>,
     /// What `read` answers per `(schema, key)`.
     pub values: std::sync::Mutex<std::collections::HashMap<(String, String), String>>,
 }
@@ -260,6 +279,10 @@ impl SystemSettings for FakeSystem {
     fn notify_kde_apps(&self) -> std::io::Result<()> {
         self.kde_notifies
             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+    fn clear_voice(&self, on: bool) -> std::io::Result<()> {
+        self.clear_voice.lock().unwrap().push(on);
         Ok(())
     }
     fn restart_shell(&self) -> std::io::Result<()> {

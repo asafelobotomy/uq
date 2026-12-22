@@ -320,9 +320,29 @@ impl Keybinds {
             }
         }
         self.custom = custom;
-        // Drop the later of two shortcuts on the same keys until none are left. Dropping an
-        // override puts a default back on its own keys, so go round again.
+        // A new uQ may bring a default on keys you already use: yours stays, and the default is
+        // switched off (Settings shows it so). Of two of your own on the same keys the later one
+        // is dropped, until none are left. Dropping an override puts a default back on its own
+        // keys, so go round again.
         while let Some(c) = conflict::conflicts(&self).into_iter().next() {
+            let untouched = |id: &str| {
+                id != defaults::LOCK_RECOVERY
+                    && defaults::default_of(id).is_some()
+                    && !self.overrides.iter().any(|o| o.id == id)
+            };
+            if let Some(id) = [&c.first, &c.second].into_iter().find(|id| untouched(id)) {
+                tracing::info!(
+                    "a default shortcut gives way to yours: {}",
+                    conflict::message(&c)
+                );
+                let id = id.clone();
+                self.overrides.push(Override {
+                    id,
+                    combo: None,
+                    enabled: Some(false),
+                });
+                continue;
+            }
             tracing::warn!(
                 "[STATE-002] state: dropping a shortcut: {}",
                 conflict::message(&c)

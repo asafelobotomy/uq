@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static STARTUP_SETTINGS: [SearchEntry; 11] = [
+pub(crate) static STARTUP_SETTINGS: [SearchEntry; 12] = [
     entry(
         "login-apps",
         "Apps that start when you log in",
@@ -28,6 +28,11 @@ pub(crate) static STARTUP_SETTINGS: [SearchEntry; 11] = [
         "start-restore",
         "Restore your last session",
         &["restore", "session", "reopen", "resume", "workspace"],
+    ),
+    entry(
+        "app-sets",
+        "App sets",
+        &["group", "open together", "workspace", "save apps", "launch"],
     ),
     entry(
         "logout-commands",

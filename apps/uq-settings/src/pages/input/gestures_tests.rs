@@ -282,7 +282,7 @@ async fn directions_offered_per_action() {
             .unwrap()
             .contains(&json!("pinch_in"))
     );
-    assert_eq!(choices["actions"].as_array().unwrap().len(), 9);
+    assert_eq!(choices["actions"].as_array().unwrap().len(), 10);
     let dirs = choices["directions"].as_array().unwrap();
     assert_eq!(dirs.len(), 8);
     assert_eq!(

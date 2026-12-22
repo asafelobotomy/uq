@@ -68,6 +68,10 @@ pub enum Action {
     Close {
         address: String,
     },
+    /// End the app the window belongs to, at once: for one that no longer answers.
+    EndTask {
+        address: String,
+    },
     ToggleFloat {
         address: String,
     },

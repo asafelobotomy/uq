@@ -48,6 +48,7 @@ function buildDispatch(name, target, extra) {
     var ex = extra || ({});
     switch (name) {
     case "close":
+    case "end_task":
     case "toggle_float":
     case "pin":
         break;

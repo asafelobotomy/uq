@@ -551,11 +551,15 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 -- Full or back (Half in the scrolling layout), move the window, make it narrower or wider. What
 -- move and resize mean is the layout's (uq.move and uq.resize, above).
 hl.bind(mainMod .. " + F",              hl.dsp.window.fullscreen({ mode = "maximized" }))
--- Alt+Tab switches windows (letting go of Alt picks), Alt+Space opens the window's menu, and
+-- SUPER+/ lists every shortcut. SUPER+D shows the desktop and brings the windows back. Alt+Tab switches windows (letting go of
+-- Alt picks), Alt+` only between the windows of the app in use, Alt+Space opens the window's menu, and
 -- SUPER+R moves or resizes the window with the arrow keys (uq.arrange, in generated.lua).
+hl.bind(mainMod .. " + slash",          hl.dsp.global("uq:shortcuts"))
+hl.bind(mainMod .. " + D",              function() uq.show_desktop() end)
 hl.bind(mainMod .. " + Tab",            hl.dsp.global("uq:overview"))
 hl.bind("ALT + Tab",                    hl.dsp.global("uq:switcher"))
 hl.bind("SHIFT + ALT + Tab",            hl.dsp.global("uq:switcher-back"))
+hl.bind("ALT + grave",                  hl.dsp.global("uq:switcher-app"))
 hl.bind("ALT + Space",                  hl.dsp.global("uq:window-menu"))
 hl.bind(mainMod .. " + R",              function() uq.arrange() end)
 hl.bind(mainMod .. " + SHIFT + left",   function() uq.move("left") end)

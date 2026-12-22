@@ -13,7 +13,7 @@ import "../logic/work.js" as Work
 // Alt+Tab opens it on the window used before and steps on; letting go of Alt picks (Hyprland's
 // uq-switch:pick, or the key itself while this has the keyboard). The arrows, Tab and Shift+Tab
 // step, Enter or Space picks, the Menu key picks and opens that window's menu, Esc or a click
-// outside cancels. The controller's home button opens it and leaves it open: the d-pad (arrow
+// outside cancels. Alt+` is the same for the windows of the app in use only. The controller's home button opens it and leaves it open: the d-pad (arrow
 // keys), A (Enter) and B (Esc) work as on a keyboard. The pointer moves the highlight; a click
 // picks. Each card shows its window (overview/WindowShot.qml), or its app's icon with pictures off.
 PanelWindow {
@@ -22,6 +22,8 @@ PanelWindow {
     property bool open: false
     property var wins: []
     property int index: -1
+    // Alt+`: only this app's windows (its class); "" for every window.
+    property string app: ""
     // When it opened: the pointer that happens to rest on a card then doesn't move the highlight.
     property double openedAt: 0
     readonly property int count: wins.length
@@ -42,11 +44,14 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
 
     function read() {
-        return S.order(WindowList.read());
+        return S.ofApp(S.order(WindowList.read()), root.app);
     }
 
     function show(how) {
         var keep = root.open ? root.wins[root.index] : null;
+        // Alt+` with the switcher already up narrows it to the highlighted window's app.
+        if (how === "app")
+            root.app = String(keep ? keep.cls : root.open ? root.app : root.focusedClass());
         root.wins = root.read();
         if (!root.open) {
             if (Surfaces.open !== "closed")
@@ -65,10 +70,17 @@ PanelWindow {
         }
     }
 
+    // The app in use: the class of the window used last.
+    function focusedClass() {
+        var first = S.order(WindowList.read())[0];
+        return first && !first.minimised ? first.cls : "";
+    }
+
     // The window that had the keyboard when it opened: it gets it back on a cancel.
     property string opener: ""
     function close() {
         root.open = false;
+        root.app = "";
         InputBus.switching = false;
     }
     function cancel() {
@@ -153,6 +165,8 @@ PanelWindow {
             var k = ev.key, how = "";
             if (k === Qt.Key_Escape) {
                 root.cancel();
+            } else if (k === Qt.Key_QuoteLeft) {
+                root.show("app");
             } else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) {
                 root.pick(false);
             } else if (k === Qt.Key_Menu || (k === Qt.Key_F10 && (ev.modifiers & Qt.ShiftModifier))) {

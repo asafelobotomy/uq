@@ -71,6 +71,7 @@ Everything goes to the systemd user journal, one unit per part:
 | `uq-lock.service` | the lock screen |
 | `uqlip.service` | the clipboard history |
 | `uqpad.service` | game controllers and the on-screen keyboard's typing |
+| `uq-clear-voice.service` | background noise out of the microphone (Clear voice) |
 | `uq-settings-helper.service` (system) | the root helper |
 
 uQ's Rust programs (and apps using uq-diag) write `<p>program: message` under systemd: the

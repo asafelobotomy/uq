@@ -17,14 +17,25 @@ use serde_json::Value;
 use zbus::names::WellKnownName;
 
 mod esc;
+mod order;
 pub use esc::EscClose;
 use esc::lenient_esc_close;
+pub use order::{provider_enabled, provider_order};
 
 /// Providers the launcher always has, in their default order. The apps group is not one.
-/// The launcher'"'"'s own search groups, in the order they show after Apps: web addresses, the
-/// calculator, Run, open windows, Commands, Settings and files (every `files:<type>` group, contents too).
-pub const BUILTIN_PROVIDERS: [&str; 7] = [
-    "web", "calc", "run", "windows", "commands", "settings", "files",
+/// The launcher's own search groups, in the order they show after Apps: web addresses, the
+/// calculator, conversions, Run, open windows, Commands, Settings, files (every `files:<type>`
+/// group, contents too) and the clipboard history.
+pub const BUILTIN_PROVIDERS: [&str; 9] = [
+    "web",
+    "calc",
+    "convert",
+    "run",
+    "windows",
+    "commands",
+    "settings",
+    "files",
+    "clipboard",
 ];
 
 const MAX_PROVIDERS: usize = 64;
@@ -457,37 +468,6 @@ impl ShellSettings {
         out.validate()?;
         Ok(out)
     }
-}
-
-/// The launcher's provider ids in display order: ids `prefs` lists first (in `prefs` order),
-/// then the rest (builtins in [`BUILTIN_PROVIDERS`] order, then others sorted). Disabled ids
-/// are dropped.
-pub fn provider_order(prefs: &[ProviderPref], ids: &[String]) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for p in prefs {
-        if ids.contains(&p.id) && !out.contains(&p.id) {
-            out.push(p.id.clone());
-        }
-    }
-    let mut rest: Vec<&String> = ids.iter().filter(|i| !out.contains(i)).collect();
-    rest.sort_by_key(|i| {
-        (
-            BUILTIN_PROVIDERS
-                .iter()
-                .position(|b| b == i)
-                .unwrap_or(BUILTIN_PROVIDERS.len()),
-            (*i).clone(),
-        )
-    });
-    rest.dedup();
-    out.extend(rest.into_iter().cloned());
-    out.retain(|i| provider_enabled(prefs, i));
-    out
-}
-
-/// True unless `id` is listed and disabled.
-pub fn provider_enabled(prefs: &[ProviderPref], id: &str) -> bool {
-    prefs.iter().find(|p| p.id == id).is_none_or(|p| p.enabled)
 }
 
 #[cfg(test)]

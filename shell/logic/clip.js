@@ -69,6 +69,20 @@ function filter(entries, query) {
     return entries.filter(function (e) { return e.preview.toLowerCase().indexOf(q) >= 0; });
 }
 
+// look=see>do_'s Clipboard rows: texts that contain what was typed (3 characters or more), at
+// most `limit`. They never lead the results, so Enter on a half-typed word can't copy something.
+function results(entries, query, now, limit) {
+    var q = String(query || "").trim();
+    if (q.length < 3)
+        return [];
+    return filter(entries || [], q).filter(function (e) { return e.kind === "text"; })
+        .slice(0, limit === undefined ? 3 : limit).map(function (e) {
+            var a = age(e.created, now);
+            return { id: String(e.id), title: label(e, 120), icon: "edit-paste", score: 0.3, noTop: true,
+                     subtitle: a === "now" ? "Copied just now" : "Copied " + a + " ago" };
+        });
+}
+
 // One line for a row: whitespace collapsed, cut at `max` characters. Images: what they are.
 function label(e, max) {
     if (e.kind === "image")

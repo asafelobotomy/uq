@@ -301,6 +301,9 @@ SettingsPage {
                 firstId: "sound-input"
             }
         }
+        ClearVoiceCard {
+            visible: page.ready && page.inputs.length > 0
+        }
         SettingsCard {
             visible: page.ready && page.inputs.length === 0
             wide: true

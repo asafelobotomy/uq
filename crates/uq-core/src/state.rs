@@ -7,6 +7,7 @@ use crate::env::Env;
 use crate::integration::rules::IntegrationRules;
 use crate::keybinds::Keybinds;
 use crate::lua::Layout;
+use crate::profile::auto::AutoProfiles;
 use crate::rules::Rules;
 use crate::schedule::Schedule;
 use crate::settings::{LayoutOptions, SettingError, Settings};
@@ -45,6 +46,9 @@ pub struct State {
     /// its own. Empty: every packaged rule is opt-in.
     #[serde(default, skip_serializing_if = "is_empty_rules")]
     pub integration_rules: IntegrationRules,
+    /// Profiles that switch themselves; each rule loads on its own.
+    #[serde(default, skip_serializing_if = "AutoProfiles::is_empty")]
+    pub auto_profiles: AutoProfiles,
     /// The scheduled transition uqd last applied; a manual change holds until a newer one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule_mark: Option<jiff::Timestamp>,
@@ -103,6 +107,7 @@ impl Default for State {
             compat: Compat::default(),
             autostart: Autostart::default(),
             integration_rules: IntegrationRules::default(),
+            auto_profiles: AutoProfiles::default(),
             schedule_mark: None,
             wallpaper_accent: None,
             welcome: Welcome::default(),
@@ -213,6 +218,9 @@ impl State {
         if domain == crate::integration::rules::DOMAIN {
             return Ok(self.integration_rules.section());
         }
+        if domain == crate::profile::auto::DOMAIN {
+            return Ok(self.auto_profiles.section());
+        }
         if domain != "layouts" {
             return self.settings.section(domain);
         }
@@ -252,6 +260,10 @@ impl State {
         }
         if domain == crate::integration::rules::DOMAIN {
             self.integration_rules = IntegrationRules::from_section(&value)?;
+            return Ok(());
+        }
+        if domain == crate::profile::auto::DOMAIN {
+            self.auto_profiles = AutoProfiles::from_section(&value)?;
             return Ok(());
         }
         if domain != "layouts" {

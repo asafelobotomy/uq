@@ -220,6 +220,12 @@ function validFeed(u) {
     return s.length <= 512 && /^https:\/\/[A-Za-z0-9.\-:]+(\/|\?|#|$)/.test(s) && !/\s/.test(s);
 }
 
+// A calendar's address as https: phones and web pages give webcal:// ones. Null when it can't be one.
+function cleanCalendar(u) {
+    var s = String(u).trim().replace(/^webcals?:\/\//i, "https://");
+    return validFeed(s) ? s : null;
+}
+
 // An IANA zone name as the world clock takes it (spaces become underscores); null when it
 // can't be one. Letter case is the bridge's business: it finds `europe/paris` too.
 function cleanZone(z) {
