@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell.Wayland
 import Quickshell.Widgets
 import "../core"
@@ -8,6 +9,10 @@ import "../logic/shellprefs.js" as ShellPrefs
 // small the moment it is taken so the window's full-size frame is let go at once; `live` follows
 // the window instead. Pictures turned off (shell.window_pictures) or the screen being shared
 // leave the icon, and nothing is asked of Hyprland.
+//
+// A Qt window that changes size while hidden can come out cut off: Hyprland 0.57 keeps the size of
+// its last frame and leaves the rest of the picture clear. Then the icon is shown instead: a spot
+// near the bottom right corner, the first part a cut takes, masks the picture and the icon.
 Item {
     id: shot
 
@@ -97,7 +102,39 @@ Item {
             shot.finish();
         }
     }
+    // That spot. Drawn as one pixel under the picture, since an invisible one is never updated. It
+    // also keeps `still` itself from being drawn.
+    ShaderEffectSource {
+        id: spot
+        width: 1
+        height: 1
+        visible: shot.allowed
+        sourceItem: still
+        hideSource: true
+        sourceRect: Qt.rect(still.width * 0.94, still.height * 0.94, 1, 1)
+        textureSize: Qt.size(1, 1)
+    }
+    component Masked: MultiEffect {
+        visible: shot.shows
+        maskEnabled: true
+        maskSource: spot
+        // Anything a window drew counts, also a see-through terminal.
+        maskThresholdMin: 0.02
+        maskSpreadAtMin: 0
+    }
+    Masked {
+        objectName: "picture"
+        anchors.fill: parent
+        source: still
+    }
+    Masked {
+        objectName: "cutOff"
+        anchors.fill: icon
+        source: icon
+        maskInverted: true
+    }
     IconImage {
+        id: icon
         anchors.centerIn: parent
         visible: !shot.shows
         implicitSize: shot.iconSize

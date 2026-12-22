@@ -7,6 +7,12 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.114] - 2026-12-22
+
+### Fixed
+
+- **No more cut-off pictures of hidden windows.** In the overview, Alt+Tab and under the bar's tabs, some apps' windows on another workspace, or minimised, showed only a corner of their picture on an empty card. Hyprland gives only that part when such a window changed size while hidden, so uQ now shows the app's icon until the window has been on the screen again.
+
 ## [0.3.113] - 2026-12-22
 
 The best ideas from macOS and Windows, done uQ's way: an overview of every workspace, text copied

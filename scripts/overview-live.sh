@@ -122,6 +122,15 @@ pictured() {
     if [ "$n" -gt 1500 ]; then echo "ok: $1: a picture of $2 ($n px)"; else check "$1: no picture of $2 ($n px)"; fi
 }
 
+# uncut SHOT NAME PIXELS: a picture at least that large, or its icon and none of its colour. A Qt
+# window that changed size while hidden may give Hyprland only a part, which must never show.
+uncut() {
+    local n; read -r n _ _ <<<"$(spot "$1" "${colour[$2]}")"
+    if [ "$n" -gt "$3" ]; then echo "ok: $1: a whole picture of $2 ($n px)"
+    elif [ "$n" -lt 200 ]; then echo "ok: $1: $2's icon ($n px)"
+    else check "$1: the picture of $2 is cut off ($n px)"; fi
+}
+
 # Workspace 1: red, green, blue (the last ones push the first out of view); 2: plum; minimised: amber.
 open_win red; open_win green; open_win blue; open_win plum; open_win amber
 hc dispatch "hl.dsp.window.move({ workspace = 2, follow = false, window = \"address:$(addr_of plum)\" })" >/dev/null
@@ -134,12 +143,13 @@ ok_if "$(active)" blue "blue has the focus"
 chord super Tab 2
 layer uq-overview && echo "ok: Super+Tab shows the overview" || check "Super+Tab: no overview"
 shot open
-for w in red green blue plum amber; do pictured open "$w"; done
+for w in red green blue; do pictured open "$w"; done
+for w in plum amber; do uncut open "$w" 40000; done
 
 # Typing narrows it down; Esc clears, then closes, and the window has its focus back.
 send "type plu"; drain; sleep 0.8
 shot search
-pictured search plum
+uncut search plum 40000
 read -r n _ _ <<<"$(spot search "${colour[red]}")"
 [ "$n" -lt 200 ] && echo "ok: the search leaves red out" || check "red is still there after searching for plum ($n px)"
 key Escape; layer uq-overview && echo "ok: Esc clears the search first" || check "Esc closed it with a search typed"
@@ -189,7 +199,7 @@ kill -0 "$qs_pid" 2>/dev/null && echo "ok: the shell is still running" || fail "
 # Alt+Tab's cards.
 send "mod alt down" "sleep 60" "key Tab"; drain; sleep 1.2
 shot switcher
-pictured switcher blue
+uncut switcher blue 10000
 send "mod alt up"; drain; sleep 0.7
 
 # A bar tab under the pointer: red covers the workspace, so blue is only on its tab's picture. The
