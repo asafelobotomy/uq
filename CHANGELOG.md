@@ -32,6 +32,7 @@ All notable changes to uQ are listed here. The format follows
 ### Fixed
 
 - **A new shortcut in uQ no longer pushes yours out.** When an update brought a shortcut on keys you already use, uQ dropped yours. Now yours stays, and the new one starts switched off in Settings › Keyboard shortcuts.
+- **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
 
 ## [0.3.108] - 2026-12-21
 
