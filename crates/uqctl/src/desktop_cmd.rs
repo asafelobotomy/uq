@@ -214,6 +214,7 @@ pub(crate) async fn run(cmd: Cmd) -> Result<(), String> {
         | Cmd::Welcome { .. }
         | Cmd::Log(_)
         | Cmd::Explain { .. }
+        | Cmd::Fix { .. }
         | Cmd::Crashes { .. }
         | Cmd::Drives { .. }
         | Cmd::Duplicates { .. }

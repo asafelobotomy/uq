@@ -7,6 +7,7 @@ mod clip_cmd;
 mod diag_cmd;
 mod drives_cmd;
 mod dupes_cmd;
+mod fix_cmd;
 mod greeter_cmd;
 mod integrations;
 mod keys_cmd;
@@ -151,14 +152,16 @@ async fn main() -> ExitCode {
     match cli.cmd {
         Cmd::Log(a) => return diag_cmd::log(a),
         Cmd::Explain { code } => return diag_cmd::explain(code),
+        Cmd::Fix { code, yes } => return fix_cmd::run(&code, yes),
         Cmd::Crashes { cmd } => return diag_cmd::crashes(cmd),
         Cmd::Drives { json, check } => return drives_cmd::main(json, check).await,
         Cmd::Duplicates { json, all } => return dupes_cmd::run(json, all),
         Cmd::Report {
             crash,
+            app,
             stdout,
             no_redact,
-        } => return diag_cmd::report(crash, stdout, no_redact),
+        } => return diag_cmd::report(crash, app, stdout, no_redact),
         _ => {}
     }
     if let Cmd::Brightness {

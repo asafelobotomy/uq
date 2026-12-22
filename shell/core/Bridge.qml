@@ -60,7 +60,14 @@ QtObject {
     property int nextId: 1
     // Null-prototype map: a plain {} would treat inherited names (toString, …) as pending ids.
     property var pending: Object.create(null)
-    // The bridge answers "busy" while its request slots are full: logged once until a call
+    // The bridge answers a few dozen requests at once and refuses more (uqctl's MAX_IN_FLIGHT,
+    // 64). At login every part of the shell asks at the same time, so calls over `maxFlying`
+    // wait here, in order, and go out as answers come in.
+    readonly property int maxFlying: 48
+    readonly property int maxWaiting: 512
+    property int flying: 0              // sent and not answered yet
+    property var waiting: []            // lines not sent yet
+    // Too many calls are waiting, or the bridge itself answered "busy": logged once until a call
     // gets through again.
     property bool busy: false
 
@@ -114,6 +121,8 @@ QtObject {
     function failPending(msg) {
         var p = pending;
         pending = Object.create(null);
+        waiting = [];
+        flying = 0;
         for (var id in p)
             p[id]._reject(msg);
     }
@@ -144,6 +153,21 @@ QtObject {
         return h;
     }
 
+    function noteBusy() {
+        if (!busy)
+            console.warn("uq[SHELL-003] bridge busy: refusing calls until one finishes");
+        busy = true;
+    }
+
+    // An answer came in: send what waited for one.
+    function answered() {
+        flying = Math.max(0, flying - 1);
+        while (writer && waiting.length > 0 && flying < maxFlying) {
+            flying++;
+            writer(waiting.shift());
+        }
+    }
+
     // Promise-like: returns {then(cb), catch(cb)}.
     function call(name, args) {
         var h = makeCall();
@@ -152,11 +176,22 @@ QtObject {
             Qt.callLater(function () { h._reject("bridge not running"); });
             return h;
         }
+        if (waiting.length >= maxWaiting) {
+            noteBusy();
+            Qt.callLater(function () { h._reject("busy"); });
+            return h;
+        }
         var id = nextId++;
         var p = pending;
         p[id] = h;
         pending = p;
-        writer(JSON.stringify({ v: 1, id: id, call: name, args: args || [] }));
+        var line = JSON.stringify({ v: 1, id: id, call: name, args: args || [] });
+        if (flying >= maxFlying) {
+            waiting.push(line);
+        } else {
+            flying++;
+            writer(line);
+        }
         return h;
     }
 
@@ -173,9 +208,11 @@ QtObject {
             delete p[m.id];
             pending = p;
             var err = m.err === undefined ? undefined : String(m.err);
-            if (err === "busy" && !busy)
-                console.warn("uq[SHELL-003] bridge busy: refusing calls until one finishes");
-            busy = err === "busy";
+            if (err === "busy")
+                noteBusy();
+            else
+                busy = false;
+            answered();
             if (err !== undefined)
                 h._reject(err);
             else

@@ -12,7 +12,7 @@ use uq_core::diag::report;
 use uq_core::integration::watch::watch_dirs;
 use uq_core::paths::Paths;
 
-use crate::notify::Notifier;
+use crate::notify::{Act, Note, Notifier};
 
 /// A crash older than this when uqd first sees it (after an update, or with uqd down) gets its
 /// report but no notification.
@@ -99,14 +99,15 @@ pub async fn pass(dirs: &Dirs, reg: &Registry, paths: &Paths, notifier: &dyn Not
     }
     for c in named {
         let (summary, body) = notice(c);
-        notifier.notify(&summary, &body).await;
+        let note = Note::problem(summary, body).button("Copy report", Act::Report(c.id.clone()));
+        notifier.tell(note).await;
     }
     if more > 0 {
         notifier
-            .notify(
-                &format!("{more} more crashes"),
+            .tell(Note::problem(
+                format!("{more} more crashes"),
                 "Settings › Problems lists them, each with a report.",
-            )
+            ))
             .await;
     }
 }
@@ -158,6 +159,10 @@ mod tests {
             let sent = n.sent.lock().unwrap();
             assert_eq!(sent.len(), 1);
             assert_eq!(sent[0].0, "noti-fi's notification daemon crashed");
+            let notes = n.notes.lock().unwrap();
+            let copy = ("Copy report".to_string(), Act::Report("qs-run1".into()));
+            assert_eq!(notes[0].buttons, [copy]);
+            assert_eq!(notes[0].view, Some(Act::Page("problems".into())));
         }
         let c = crash::find(&dirs, "run1").unwrap();
         assert!(c.reported);

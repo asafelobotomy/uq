@@ -107,10 +107,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!("serving org.uq.Desktop1");
     // The only place the real notifier, `xrandr` and the event listener are made (F15): they
     // need the session connection and the shared desktop, which exist only after serving.
+    let session_notifier = SessionNotifier::new(conn.clone());
     {
         let mut d = shared.lock().await;
         if !dev {
-            d.set_notifier(Arc::new(SessionNotifier::new(conn.clone())));
+            d.set_notifier(Arc::new(session_notifier.clone()));
             if let Some(x) = SystemXrandr::find() {
                 d.set_xrandr(Arc::new(x));
             }
@@ -121,19 +122,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let notifier: Arc<dyn uqd::notify::Notifier> = if dev {
             Arc::new(uqd::notify::NoNotifier)
         } else {
-            Arc::new(SessionNotifier::new(conn.clone()))
+            Arc::new(session_notifier.clone())
         };
         tokio::spawn(uqd::crashes::run(notifier, Paths::from_env()));
     }
     // Apps installed more than once, from different stacks (dupe_apps.rs).
     if !dev {
-        let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(SessionNotifier::new(conn.clone()));
+        let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(session_notifier.clone());
         tokio::spawn(uqd::dupe_apps::run(notifier, Paths::from_env()));
     }
     // A drive that reports it is failing (drive_health.rs).
     if !dev {
-        let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(SessionNotifier::new(conn.clone()));
+        let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(session_notifier.clone());
         tokio::spawn(uqd::drive_health::run(notifier, Paths::from_env()));
+    }
+    // Apps closed for memory, services given up on, a start that never shut down
+    // (computer_watch.rs).
+    if !dev {
+        let notifier: Arc<dyn uqd::notify::Notifier> = Arc::new(session_notifier.clone());
+        tokio::spawn(uqd::computer_watch::run(notifier, Paths::from_env()));
     }
     // Which apps have a camera open, for the bar's privacy indicator (camera_use.rs).
     if !dev {
@@ -169,7 +176,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !dev {
         let iface = uqd::background::BackgroundIface::new(
             Arc::new(HyprSocket::from_env()),
-            Arc::new(SessionNotifier::new(conn.clone())),
+            Arc::new(session_notifier.clone()),
         );
         uqd::background::serve(&conn, iface, HyprSocket::from_env().event_path()).await;
     }

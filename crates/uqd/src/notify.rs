@@ -1,21 +1,86 @@
-//! Desktop notifications for the few things uqd says on its own.
+//! Desktop notifications for the few things uqd says on its own, with buttons that do something
+//! about it ([`acts`]).
 
 use async_trait::async_trait;
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 use zbus::wire::Variant as Value;
 
+pub mod acts;
+
+pub use acts::Act;
+
 /// A notification must never wedge uqd (it holds the desktop lock while it waits).
 const TIMEOUT: Duration = Duration::from_secs(3);
+/// The most notifications whose buttons are remembered.
+const REMEMBERED: usize = 64;
+/// The action a notification server runs for the notification itself (noti-fi: its View button).
+const VIEW: &str = "default";
+
+/// What a notification says and offers.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Note {
+    pub summary: String,
+    pub body: String,
+    /// Critical, and shown until it is dismissed.
+    pub urgent: bool,
+    /// What opens for a closer look.
+    pub view: Option<Act>,
+    pub buttons: Vec<(String, Act)>,
+}
+
+impl Note {
+    pub fn new(summary: impl Into<String>, body: impl Into<String>) -> Note {
+        Note {
+            summary: summary.into(),
+            body: body.into(),
+            ..Note::default()
+        }
+    }
+
+    /// About a problem: Settings › Problems is where to look.
+    pub fn problem(summary: impl Into<String>, body: impl Into<String>) -> Note {
+        Note {
+            view: Some(Act::Page("problems".into())),
+            ..Note::new(summary, body)
+        }
+    }
+
+    pub fn button(mut self, label: impl Into<String>, act: Act) -> Note {
+        self.buttons.push((label.into(), act));
+        self
+    }
+
+    /// `[key, label, …]` as the notification server takes them, and what each key does.
+    fn actions(&self) -> (Vec<String>, Vec<(String, Act)>) {
+        let view = self
+            .view
+            .iter()
+            .map(|a| (VIEW.to_string(), "View".to_string(), a));
+        let buttons = self
+            .buttons
+            .iter()
+            .enumerate()
+            .map(|(i, (label, a))| (format!("do-{i}"), label.clone(), a));
+        let mut wire = Vec::new();
+        let mut acts = Vec::new();
+        for (key, label, act) in view.chain(buttons) {
+            wire.extend([key.clone(), label]);
+            acts.push((key, act.clone()));
+        }
+        (wire, acts)
+    }
+}
 
 #[async_trait]
 pub trait Notifier: Send + Sync {
     /// Whether it was delivered.
-    async fn notify(&self, summary: &str, body: &str) -> bool;
+    async fn tell(&self, note: Note) -> bool;
 
-    /// Something that can't wait: critical, and shown until it is dismissed.
-    /// Whether it was delivered.
-    async fn urgent(&self, summary: &str, body: &str) -> bool;
+    async fn notify(&self, summary: &str, body: &str) -> bool {
+        self.tell(Note::new(summary, body)).await
+    }
 }
 
 /// Says nothing: tests, a dev session, and the daemon before it has a bus connection.
@@ -24,70 +89,93 @@ pub struct NoNotifier;
 
 #[async_trait]
 impl Notifier for NoNotifier {
-    async fn notify(&self, _summary: &str, _body: &str) -> bool {
-        true
-    }
-    async fn urgent(&self, _summary: &str, _body: &str) -> bool {
+    async fn tell(&self, _note: Note) -> bool {
         true
     }
 }
+
+/// The buttons of the notifications on show, by the server's id.
+type Offers = Arc<Mutex<Vec<(u32, Vec<(String, Act)>)>>>;
 
 /// `org.freedesktop.Notifications.Notify` on the session bus. Made only in `main.rs`.
 #[derive(Debug, Clone)]
 pub struct SessionNotifier {
     conn: zbus::Connection,
+    offers: Offers,
+    /// Set once the server's answers are listened to.
+    listening: Arc<OnceLock<()>>,
 }
 
 impl SessionNotifier {
     pub fn new(conn: zbus::Connection) -> Self {
-        SessionNotifier { conn }
+        SessionNotifier {
+            conn,
+            offers: Offers::default(),
+            listening: Arc::default(),
+        }
     }
 
-    async fn send(
-        &self,
-        icon: &str,
-        summary: &str,
-        body: &str,
-        hints: HashMap<&str, Value<'_>>,
-        timeout_ms: i32,
-    ) -> bool {
+    /// The notification's id.
+    async fn send(&self, note: &Note, actions: &[String]) -> Option<u32> {
+        let mut hints = HashMap::new();
+        let (icon, timeout_ms) = if note.urgent {
+            hints.insert("urgency", Value::from(2u8));
+            ("drive-harddisk", 0i32)
+        } else if note.buttons.is_empty() {
+            ("preferences-desktop-display", 8000)
+        } else {
+            // Long enough to read it and reach the button.
+            ("dialog-warning", 20_000)
+        };
         let args = (
             "uQ",
             0u32,
             icon,
-            summary,
-            body,
-            Vec::<&str>::new(),
+            note.summary.as_str(),
+            note.body.as_str(),
+            actions,
             hints,
             timeout_ms,
         );
         let call = self.conn.call_method(
-            Some("org.freedesktop.Notifications"),
+            Some(acts::SERVER),
             "/org/freedesktop/Notifications",
-            Some("org.freedesktop.Notifications"),
+            Some(acts::SERVER),
             "Notify",
             &args,
         );
         match tokio::time::timeout(TIMEOUT, call).await {
-            Ok(Ok(_)) => return true,
+            Ok(Ok(r)) => return Some(r.body().deserialize::<u32>().unwrap_or(0)),
             Ok(Err(e)) => tracing::warn!("[NOTIF-001] sending a notification: {e}"),
             Err(_) => tracing::warn!("[NOTIF-001] sending a notification: no answer"),
         }
-        false
+        None
+    }
+
+    fn remember(&self, id: u32, acts: Vec<(String, Act)>) {
+        if let Ok(mut o) = self.offers.lock() {
+            if o.len() >= REMEMBERED {
+                o.remove(0);
+            }
+            o.push((id, acts));
+        }
     }
 }
 
 #[async_trait]
 impl Notifier for SessionNotifier {
-    async fn notify(&self, summary: &str, body: &str) -> bool {
-        let icon = "preferences-desktop-display";
-        self.send(icon, summary, body, HashMap::new(), 8000).await
-    }
-
-    async fn urgent(&self, summary: &str, body: &str) -> bool {
-        // Critical, and no time limit.
-        let hints = HashMap::from([("urgency", Value::from(2u8))]);
-        self.send("drive-harddisk", summary, body, hints, 0).await
+    async fn tell(&self, note: Note) -> bool {
+        let (wire, acts) = note.actions();
+        if !acts.is_empty() && self.listening.set(()).is_ok() {
+            acts::listen(self.clone()).await;
+        }
+        let Some(id) = self.send(&note, &wire).await else {
+            return false;
+        };
+        if !acts.is_empty() {
+            self.remember(id, acts);
+        }
+        true
     }
 }
 
@@ -97,6 +185,8 @@ impl Notifier for SessionNotifier {
 pub struct RecordingNotifier {
     pub sent: std::sync::Mutex<Vec<(String, String)>>,
     pub urgent: std::sync::Mutex<Vec<(String, String)>>,
+    /// All of them, whole.
+    pub notes: std::sync::Mutex<Vec<Note>>,
     /// Nothing gets through.
     pub down: std::sync::atomic::AtomicBool,
 }
@@ -104,25 +194,23 @@ pub struct RecordingNotifier {
 #[cfg(test)]
 #[async_trait]
 impl Notifier for RecordingNotifier {
-    async fn notify(&self, summary: &str, body: &str) -> bool {
+    async fn tell(&self, note: Note) -> bool {
         if self.down.load(std::sync::atomic::Ordering::SeqCst) {
             return false;
         }
-        self.sent
-            .lock()
+        let to = if note.urgent {
+            &self.urgent
+        } else {
+            &self.sent
+        };
+        to.lock()
             .unwrap()
-            .push((summary.to_string(), body.to_string()));
-        true
-    }
-
-    async fn urgent(&self, summary: &str, body: &str) -> bool {
-        if self.down.load(std::sync::atomic::Ordering::SeqCst) {
-            return false;
-        }
-        self.urgent
-            .lock()
-            .unwrap()
-            .push((summary.to_string(), body.to_string()));
+            .push((note.summary.clone(), note.body.clone()));
+        self.notes.lock().unwrap().push(note);
         true
     }
 }
+
+#[cfg(test)]
+#[path = "notify_tests.rs"]
+mod tests;

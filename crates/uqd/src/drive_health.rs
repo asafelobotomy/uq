@@ -11,7 +11,7 @@ use uq_core::drive_health::udisks::{self, Ask};
 use uq_core::drive_health::{self, Finding, Kind, Level, Record, Report};
 use uq_core::paths::Paths;
 
-use crate::notify::Notifier;
+use crate::notify::{Note, Notifier};
 
 /// The first look waits until login is over.
 const START_DELAY: Duration = Duration::from_secs(120);
@@ -64,10 +64,14 @@ pub async fn announce(reports: &[Report], state_dir: &Path, notifier: &dyn Notif
         let keys = keys.join(", ");
         let told = if r.level == Level::Failing {
             tracing::error!("[DRIVE-002] {} is failing: {keys}", r.name);
-            notifier.urgent(&summary, &body).await
+            let note = Note {
+                urgent: true,
+                ..Note::problem(summary, body)
+            };
+            notifier.tell(note).await
         } else {
             tracing::warn!("[DRIVE-003] {} needs a look: {keys}", r.name);
-            notifier.notify(&summary, &body).await
+            notifier.tell(Note::problem(summary, body)).await
         };
         if !told {
             match before.announced.get(&r.id) {
