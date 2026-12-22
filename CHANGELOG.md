@@ -14,6 +14,7 @@ The bar and Settings do less in the background.
 ### Changed
 
 - The uq-speed kit for apps (`native/uq-speed`): `check-uq-speed.py` opens an app's window in CI and fails when it opens slowly, keeps working while idle or doesn't quit.
+- The uq-loc and uq-nav kits (1.0.1) check the files inside a CI container too. git refused to list a checkout owned by another user, so both passed there without looking at anything; now they list it, and fail when there is nothing to check.
 - **The bar starts fewer programs.** The Security island reads oysterAV when its event log changes and once a minute, not every 30 seconds; Tailscale's state follows the system's routes and is asked for once a minute, not every 10 seconds.
 
 ### Fixed
