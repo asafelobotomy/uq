@@ -109,17 +109,19 @@ chord() {
     drain; sleep "${3:-0.6}"
 }
 ok_if() { if [ "$1" = "$2" ]; then echo "ok: $3"; else check "$3: got '$1', not '$2'"; fi; }
+# Drawn without OpenGL: Mesa's software one hands over a frame of the window's old size after a
+# resize, and a window that isn't shown draws no second one, so its picture would be cut off.
 open_win() {
-    env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8 \
+    env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software LC_ALL=C.UTF-8 \
         "$qmlbin" "$root/tests/live/fixtures/color-win.qml" -- "$1" "${colour[$1]}" >"$tmp/w-$1.log" 2>&1 &
     pids+=($!)
     for _ in $(seq 1 80); do [ -n "$(addr_of "$1")" ] && { sleep 0.8; return 0; }; sleep 0.1; done
     fail "$1 never opened ($(tail -n 3 "$tmp/w-$1.log"))"
 }
-# pictured SHOT NAME: its colour is on that screenshot, and enough of it to be a picture.
+# pictured SHOT NAME [PIXELS]: its colour is on that screenshot, and enough of it to be a picture.
 pictured() {
     local n; read -r n _ _ <<<"$(spot "$1" "${colour[$2]}")"
-    if [ "$n" -gt 1500 ]; then echo "ok: $1: a picture of $2 ($n px)"; else check "$1: no picture of $2 ($n px)"; fi
+    if [ "$n" -gt "${3:-1500}" ]; then echo "ok: $1: a picture of $2 ($n px)"; else check "$1: no picture of $2 ($n px)"; fi
 }
 
 # Workspace 1: red, green, blue (the last ones push the first out of view); 2: plum; minimised: amber.
@@ -134,7 +136,9 @@ ok_if "$(active)" blue "blue has the focus"
 chord super Tab 2
 layer uq-overview && echo "ok: Super+Tab shows the overview" || check "Super+Tab: no overview"
 shot open
-for w in red green blue plum amber; do pictured open "$w"; done
+for w in red green blue; do pictured open "$w"; done
+# Alone on their cards, so large; both were resized while hidden and still fill their pictures.
+for w in plum amber; do pictured open "$w" 40000; done
 
 # Typing narrows it down; Esc clears, then closes, and the window has its focus back.
 send "type plu"; drain; sleep 0.8
