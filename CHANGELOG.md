@@ -7,6 +7,11 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.113] - 2026-12-22
+
+The best ideas from macOS and Windows, done uQ's way: an overview of every workspace, text copied
+from anything on the screen, answers and switches in look=see>do_, app sets, timers and more.
+
 ### Added
 
 - **The overview: every workspace at a glance.** Super+Tab shows a card for each workspace with live pictures of the windows on it, the minimised windows, and a new workspace to go to. Click a window or a workspace to go there, type to find a window by its name or app, and drag a window onto another workspace to move it. By keyboard: the arrows and Enter, Ctrl and a number to move a window, Ctrl+W to close one. uqRadial and touchpad gestures can open it too.

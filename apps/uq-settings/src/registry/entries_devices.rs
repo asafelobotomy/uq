@@ -138,7 +138,7 @@ pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 21] = [
     ),
 ];
 
-pub(crate) static SOUND_SETTINGS: [SearchEntry; 8] = [
+pub(crate) static SOUND_SETTINGS: [SearchEntry; 9] = [
     entry(
         "sound-output",
         "Play sound through",
