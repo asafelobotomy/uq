@@ -110,24 +110,27 @@ impl Motion {
     }
 }
 
-/// What `tokens.json` holds: the theme, then `motion`.
+/// What `tokens.json` holds: the theme, then `motion` and `highlight_changed` (whether settings
+/// windows mark what isn't at its default; native apps read it through uq-theme 1.3.0).
 #[derive(serde::Serialize)]
 struct Tokens<'a> {
     #[serde(flatten)]
     theme: &'a Theme,
     motion: Motion,
+    highlight_changed: bool,
 }
 
 /// [`render_with`] with motion on (the default settings).
 pub fn render(theme: &Theme, templates_dir: &Path) -> Result<RenderedFiles, RenderError> {
-    render_with(theme, templates_dir, Motion::new(false))
+    render_with(theme, templates_dir, Motion::new(false), true)
 }
 
-/// Render every target for `theme`, with `motion` in `tokens.json`.
+/// Render every target for `theme`, with `motion` and `highlight_changed` in `tokens.json`.
 pub fn render_with(
     theme: &Theme,
     templates_dir: &Path,
     motion: Motion,
+    highlight_changed: bool,
 ) -> Result<RenderedFiles, RenderError> {
     let mut env = Environment::new();
     env.set_undefined_behavior(UndefinedBehavior::Strict);
@@ -140,7 +143,11 @@ pub fn render_with(
     env.add_filter("bare", bare);
     env.add_filter("argb", argb);
     env.add_filter("rgb", rgb);
-    let tokens = Tokens { theme, motion };
+    let tokens = Tokens {
+        theme,
+        motion,
+        highlight_changed,
+    };
     let ctx = context! { theme => minijinja::Value::from(minijinja::value::Serde(theme)), tokens => minijinja::Value::from(minijinja::value::Serde(&tokens)), variant => theme.variant.as_str(), is_dark => theme.variant == crate::theme::Variant::Dark };
     let mut out = BTreeMap::new();
     for (name, rel) in TARGETS {

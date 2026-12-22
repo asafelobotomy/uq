@@ -68,6 +68,12 @@ SettingsPage {
         lm.setAppearance(theme, variant, hideUsers, reduceMotion);
     }
 
+    /// The login screen's own settings that aren't at their default, marked on their rows.
+    readonly property var changedSettings: Object.assign({}, page.greeter.hide_users === true ? { "greeter-hide-users": "Off" } : {}, page.greeter.reduce_motion === true ? { "greeter-reduce-motion": "Off" } : {})
+    function resetSetting(id) {
+        page.saveLook(page.greeter.theme, page.greeter.variant, id !== "greeter-hide-users" && !!page.greeter.hide_users, id !== "greeter-reduce-motion" && !!page.greeter.reduce_motion);
+    }
+
     function refresh() {
         lm.refresh();
     }

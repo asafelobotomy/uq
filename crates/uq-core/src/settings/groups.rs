@@ -87,7 +87,7 @@ pub enum AccelProfile {
 
 /// Pointer settings for mice, rendered into the `input` block of `generated.lua`.
 /// Person-wide interface preferences (`[ui]`), not tied to a theme.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct UiSettings {
     /// Reduce motion: the shell skips its fades and crossfades and Hyprland's animations are
@@ -95,6 +95,19 @@ pub struct UiSettings {
     pub reduce_motion: bool,
     /// What the Print key does (`uq-screenshot print` reads it from `state.toml`).
     pub print_action: PrintAction,
+    /// Settings, and the settings windows of uQ's apps (through `tokens.json`), mark every
+    /// setting that isn't at its default. Default true.
+    pub highlight_changed: bool,
+}
+
+impl Default for UiSettings {
+    fn default() -> Self {
+        Self {
+            reduce_motion: false,
+            print_action: PrintAction::default(),
+            highlight_changed: true,
+        }
+    }
 }
 
 /// What Print takes a screenshot of. Ctrl+Print, Super+Print and Shift+Print (recording) keep

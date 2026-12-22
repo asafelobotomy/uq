@@ -345,6 +345,36 @@ Item {
   its reads still ran. A page that failed to load is never kept.
 - A page whose app is uninstalled, or whose `page.toml` changes, is closed and loaded afresh.
 
+### Marking changed settings
+
+Settings marks every setting that isn't at its default (a tinted row, a button that puts the
+default back, and a dot on the tab and in the sidebar) unless the person turns off **Highlight
+changed settings** in its header. An app's page takes part with two members on its root item (uQ
+0.3.109 and later; an older uQ ignores them, so they need no newer `uq_api`):
+
+```qml
+SettingsPage {
+    // {settingId of a row: what its default is, in words}, for each row that isn't at it.
+    readonly property var changedSettings: Logic.changed(page.settings)
+    // The put-back button on that row was pressed.
+    function resetSetting(settingId) { page.set(settingId, Logic.defaultOf(settingId)); }
+}
+```
+
+- The keys are your rows' `settingId`s, and the words are what your own control calls the default
+  ("On", "2 seconds"), or `""` to leave them out. `UqPage.changedSettings(rows)` from
+  [`uq-page.js`](../native/uq-page) builds the map from a list of `{id, value, default, words}`.
+- A row whose `settingId` is empty, or is what search calls its whole card, is named by the item
+  around it instead: give your wrapper component `property string changedKey`, and use that in the
+  map.
+- Settings draws everything: don't add a mark or a reset button of your own to the row. Without
+  `resetSetting` a row is marked but its button does nothing.
+- Take the defaults from your app (its `config show --json`, say), not from a second list in the
+  page that can fall out of step.
+- Don't list a setting before its value has been read, or one with no default: a list the person
+  fills, a login, a device.
+- The app's own settings window marks them the same way with `native/uq-changed`.
+
 ### Following changes: `watch` and `ctx.command.watch(id, callback)`
 
 Instead of polling a read on a timer, give its `[[command]]` a `watch` table and call

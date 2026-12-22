@@ -90,6 +90,7 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("settings", "mouse.scroll_factor") => "Scroll speed",
         ("settings", "ui.reduce_motion") => "Reduce motion",
         ("settings", "ui.print_action") => "Print key",
+        ("settings", "ui.highlight_changed") => "Highlight changed settings",
         ("settings", "night.enabled") => "Night light",
         ("settings", "night.temperature") => "Night light warmth",
         ("settings", "night.schedule") => "Night light hours",

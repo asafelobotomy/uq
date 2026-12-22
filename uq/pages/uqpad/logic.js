@@ -147,3 +147,29 @@ function validCommand(text) {
     var t = String(text).trim();
     return t.length > 0 && t.length <= 508 && t.indexOf("\n") < 0;
 }
+
+// The settings that aren't at their default, {settingId: the default in words}, from the
+// `defaults` the config comes with (none from an older uqctl).
+function changed(config) {
+    var out = {}, d = config && config.defaults;
+    if (!d)
+        return out;
+    function row(id, now, normal, words) {
+        if (now !== undefined && normal !== undefined && now !== normal)
+            out[id] = words !== undefined ? words : normal === true ? "On" : normal === false ? "Off" : String(normal);
+    }
+    ["enabled", "pause_in_games"].forEach(function (k) { row(k, config[k], d[k]); });
+    ["pointer_speed", "scroll_speed", "deadzone"].forEach(function (k) {
+        row(k, number(config[k]), number(d[k]), String(Number(number(d[k]))));
+    });
+    row("confirm", config.confirm, d.confirm, CONFIRM_LABELS[confirmIndex(d)]);
+    row("osk_auto", config.osk_auto, d.osk_auto, OSK_AUTO_LABELS[oskAutoIndex(d)]);
+    row("radial", JSON.stringify(config.radial), JSON.stringify(d.radial), "");
+    return out;
+}
+
+// What `set` takes to put setting `id` back.
+function defaultOf(config, id) {
+    var v = config.defaults[id];
+    return typeof v === "number" ? number(v) : v;
+}

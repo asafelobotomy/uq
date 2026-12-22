@@ -237,10 +237,7 @@ fn run(cmd: PadCmd) -> Result<(), String> {
         PadCmd::Config { cmd: None } => {
             // JSON, as the Settings page reads it.
             let cfg = Config::load(&config_path());
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&cfg).map_err(|e| e.to_string())?
-            );
+            println!("{}", crate::config_json::with_defaults(&cfg)?);
         }
         PadCmd::Config { cmd: Some(cmd) } => {
             let mut cfg = Config::load(&config_path());

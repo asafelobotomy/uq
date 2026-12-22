@@ -69,7 +69,7 @@ test("clearTokens removes everything", () => {
 });
 
 test("version and property list", () => {
-    assert.equal(VERSION, "1.1.0");
+    assert.equal(VERSION, "1.2.0");
     assert.ok(PROPERTIES.includes("--uq-font-ui") && PROPERTIES.includes("--uq-gap"));
     assert.ok(Object.isFrozen(PROPERTIES));
 });
@@ -77,4 +77,14 @@ test("version and property list", () => {
 test("no root (no DOM) is a no-op", () => {
     assert.equal(applyTokens({ colors: { bg: "#000000" } }), 0);
     assert.doesNotThrow(() => clearTokens());
+});
+
+test("the root says when changed settings are not to be highlighted", () => {
+    const root = fakeRoot();
+    applyTokens({ highlight_changed: false }, root);
+    assert.equal(root.getAttribute("data-uq-changed"), "off");
+    for (const on of [true, undefined, "no"]) {
+        applyTokens({ highlight_changed: on }, root);
+        assert.equal(root.getAttribute("data-uq-changed"), null);
+    }
 });

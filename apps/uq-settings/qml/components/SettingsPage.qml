@@ -197,6 +197,7 @@ FocusScope {
                         checked: tabButton.current
                         Accessible.role: Accessible.PageTab
                         Accessible.name: modelData.title
+                        Accessible.description: modelData.markedRows > 0 ? "Has changed settings" : ""
                         leftPadding: Kirigami.Units.largeSpacing
                         rightPadding: Kirigami.Units.largeSpacing
                         onClicked: page.show(modelData)
@@ -215,6 +216,10 @@ FocusScope {
                             UqLabel {
                                 text: tabButton.modelData.title
                                 font.bold: tabButton.current
+                            }
+                            ChangedDot {
+                                objectName: "changedDot"
+                                visible: tabButton.modelData.markedRows > 0
                             }
                         }
                         // The current tab's underline.

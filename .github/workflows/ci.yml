@@ -112,6 +112,8 @@ jobs:
         run: |
           QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-copy/test/qml
           QT_QPA_PLATFORM=offscreen python3 native/uq-copy/test/test_uq_copy.py
+      - name: uq-changed (the mark on a setting that is not at its default)
+        run: QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-changed/test
       - name: uq-nav (every click has a keyboard path)
         run: |
           QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input native/uq-nav/test/qml

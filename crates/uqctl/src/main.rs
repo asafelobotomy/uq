@@ -3,6 +3,7 @@
 mod bridge;
 mod brightness_cmd;
 mod clip_cmd;
+mod config_json;
 mod diag_cmd;
 mod drives_cmd;
 mod dupes_cmd;

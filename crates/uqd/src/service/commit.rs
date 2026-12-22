@@ -147,10 +147,17 @@ impl Desktop {
     pub(crate) async fn render_candidate(&self, next: &State) -> Result<Candidate, DesktopError> {
         // The user's appearance overrides win over the theme's fonts, cursor, icons and accent.
         let theme = self.resolved_theme(next)?;
-        // tokens.json carries Reduce motion, so uQ's native apps follow it too.
-        let motion = Motion::new(next.settings.ui.reduce_motion);
-        let files = render_with(&theme, &self.paths.templates_dir, motion)
-            .map_err(|e| DesktopError::Io(e.to_string()))?;
+        // tokens.json carries Reduce motion and Highlight changed settings, so uQ's native apps
+        // follow them too.
+        let ui = &next.settings.ui;
+        let motion = Motion::new(ui.reduce_motion);
+        let files = render_with(
+            &theme,
+            &self.paths.templates_dir,
+            motion,
+            ui.highlight_changed,
+        )
+        .map_err(|e| DesktopError::Io(e.to_string()))?;
         // One read of the screens serves the main scale, the plan and the default monitor,
         // and only when one of them is in use (no read otherwise, as before).
         let monitors = &next.settings.monitors;

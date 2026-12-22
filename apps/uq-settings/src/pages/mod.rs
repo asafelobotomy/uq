@@ -4,6 +4,7 @@ pub mod about;
 pub mod appearance;
 pub mod background;
 pub mod bluetooth;
+pub mod changes;
 pub mod compat;
 pub mod datetime;
 pub mod defaultapps;
