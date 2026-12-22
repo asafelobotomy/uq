@@ -209,7 +209,7 @@ The root item gets one property, `ctx` (declare `property var ctx`). It is set b
 
 | Member | What it does |
 |---|---|
-| `ctx.Theme` (also `ctx.theme`) | the design tokens: `accent`, `text`, `textMuted`, `surface`, `overlay`, `radius`, `fontUi`, `fontSize`… |
+| `ctx.Theme` (also `ctx.theme`) | the design tokens: `accent`, `text`, `textMuted`, `surface`, `overlay`, `radius`, `fontUi`, `fontSize`, `scrollSize` and `scrollAutoHide` (how wide scroll bars are, and whether they hide)… |
 | `ctx.UqText`, `ctx.UqInput` | Components for the shell's plain-text label and single-line input. Use them through a `Loader` (`sourceComponent: ctx.UqText`) or `createObject` |
 | `ctx.ErrorLine`, `ctx.UqCopy` | uQ 0.3.71+. An error line (`text`, in the error colour) with a "Copy to clipboard" button that copies it (`copyText`, the line by default), and that button alone. Every error, code or id a widget shows takes one; check `ctx.ErrorLine` exists and fall back to `ctx.UqText` on an older uQ |
 | `ctx.slot` | `"bar"` or `"quick"` |

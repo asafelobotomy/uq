@@ -7,7 +7,20 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.3.109] - 2026-12-22
+## [0.3.112] - 2026-12-22
+
+Scroll bars are thin and stay where you can see them, in uQ and in every app.
+
+### Added
+
+- **Scroll bars** in Settings › Look and layouts › Windows: how wide they are (Thin, Medium, Wide) and whether they hide until you scroll. Both apply at once to the shell, Settings, uQ's own apps, KDE and other Qt apps, and GTK apps. An open GTK app takes a new width the next time it starts, and Chromium and Electron apps keep their own width.
+- The kits carry both for apps: uq-theme 1.4.0 (`scrollSize`, `scrollAutoHide`), uq-qml 1.1.0 (`UqScrollBar`, `UqScrollView`), uq-consts 1.3.0 and uq-tokens 1.3.0 (`uq-scrollbar.css`). Widgets in the bar read `ctx.Theme.scrollSize` and `ctx.Theme.scrollAutoHide`.
+
+### Changed
+
+- **Every scroll bar is thin and never hides by itself.** Some faded out when idle, some were wide and some lists had none at all. Now a list with more than fits always shows a thin bar at its edge, in uQ's colours, with room of its own so that it never covers a row.
+
+## [0.3.111] - 2026-12-22
 
 Settings you changed stand out, here and in uQ's own apps.
 
@@ -15,16 +28,6 @@ Settings you changed stand out, here and in uQ's own apps.
 
 - **Changed settings are highlighted**, like KDE's System Settings does. A setting that isn't at its default is tinted with a bar at its left, and a button on the row says what the default is and puts it back. A dot on a page in the sidebar and on a tab shows where to look. The highlighter button beside Search in Settings turns this off and on, in Settings and in the settings windows of uQ's apps alike; it is on to begin with.
 - App pages in Settings can mark their settings too (`changedSettings` and `resetSetting`, in `docs/settings-pages.md`), and the native app kits carry the same mark: **uq-changed** 1.0.0 (new), uq-page 1.1.0, uq-theme 1.3.0 and uq-tokens 1.2.0. `uqctl clip config` and `uqctl pad config` list each setting's default.
-
-## [0.3.109] - 2026-12-21
-
-The bar and Settings do less in the background.
-
-### Changed
-
-- The uq-speed kit for apps (`native/uq-speed`): `check-uq-speed.py` opens an app's window in CI and fails when it opens slowly, keeps working while idle or doesn't quit.
-- The uq-loc and uq-nav kits (1.0.1) check the files inside a CI container too. git refused to list a checkout owned by another user, so both passed there without looking at anything; now they list it, and fail when there is nothing to check.
-- **The bar starts fewer programs.** The Security island reads oysterAV when its event log changes and once a minute, not every 30 seconds; Tailscale's state follows the system's routes and is asked for once a minute, not every 10 seconds.
 
 ## [0.3.110] - 2026-12-22
 
@@ -63,6 +66,16 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 - Many small requests from the shell at login were refused as "busy" and lost; they now wait their turn.
 - The app launcher logged an error for every row each time its results changed, and the window menu some as it closed.
 - Two drives of the same model that report no serial number shared one warning; each now gets its own.
+
+## [0.3.109] - 2026-12-21
+
+The bar and Settings do less in the background.
+
+### Changed
+
+- The uq-speed kit for apps (`native/uq-speed`): `check-uq-speed.py` opens an app's window in CI and fails when it opens slowly, keeps working while idle or doesn't quit.
+- The uq-loc and uq-nav kits (1.0.1) check the files inside a CI container too. git refused to list a checkout owned by another user, so both passed there without looking at anything; now they list it, and fail when there is nothing to check.
+- **The bar starts fewer programs.** The Security island reads oysterAV when its event log changes and once a minute, not every 30 seconds; Tailscale's state follows the system's routes and is asked for once a minute, not every 10 seconds.
 
 ## [0.3.108] - 2026-12-21
 
