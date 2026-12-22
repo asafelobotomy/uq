@@ -41,7 +41,7 @@ optdepends=(
   'xzram: the Memory and swap page in Settings'
   'scale_tail: the Tailscale page and quick-settings tile'
   'reelo: the default media player, themed like uQ, with the Media player page'
-  'udisks2: open, format and eject drives in uQportal and other file managers'
+  'udisks2: open, format and eject drives in file managers, and warn when a drive is failing'
   'ntfsprogs: format, rename and check Windows (NTFS) drives'
   'exfatprogs: format, rename and check exFAT drives (USB sticks, SD cards)'
   'dosfstools: format, rename and check FAT32 drives'

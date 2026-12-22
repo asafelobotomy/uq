@@ -31,6 +31,7 @@ prints one, `uqctl explain` lists them all.
 | `HELPER` | the root helper behind Settings |
 | `SHELL`, `WIN`, `BAR`, `LAUNCH`, `POWER`, `LOCK`, `QUICK`, `WIDGET` | the shell |
 | `SETTINGS` | the Settings app |
+| `DUPE`, `DRIVE` | uqd's looks for duplicate apps and failing drives |
 | `CRASH` | crashes and crash reports |
 
 Severity: **error** (something asked for, or a part of uQ, isn't working), **warn** (uQ worked
@@ -138,6 +139,29 @@ AppImage and its launchers to the Trash. Snaps need root, so the page shows the 
 ```sh
 uqctl duplicates          # each app, the copy to keep and why
 uqctl duplicates --json   # the same for scripts; --all includes the ones kept on purpose
+```
+
+### Drives that are failing
+
+`uq_core::drive_health` reads what each drive reports about itself (SMART) from UDisks2 on the
+system bus, so it needs neither root nor smartmontools. A drive's own "passed" isn't trusted
+alone: drives with over a thousand unreadable sectors still pass.
+
+| Verdict | When |
+|---|---|
+| Failing | the drive says so; an NVMe drive is out of spare space, unreliable or read-only; a hard disk has 100 or more bad sectors |
+| Needs a look | any bad sector, reads that failed (NVMe), a failed self-test, a reading past the maker's limit, 100% of its rated life used, or outside its safe temperature |
+| Not known | it doesn't report (most USB sticks), reporting is off, or it hasn't reported yet |
+
+uqd looks two minutes after login and then every hour, without waking a sleeping disk or asking
+for a password. Each problem is announced once, and again when its count grows
+(`~/.local/state/uq/drive-health.json` keeps what was said); a failing drive's notification is
+critical and stays until it is dismissed. Without the optional udisks2 package uqd says nothing
+and Settings › Problems › Drive health names the package to install.
+
+```sh
+uqctl drives           # each drive, what it reports and what to do
+uqctl drives --check   # have every drive look again first; --json for scripts
 ```
 
 ### The report

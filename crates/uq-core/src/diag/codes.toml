@@ -576,3 +576,25 @@ severity = "warn"
 title = "Duplicate apps couldn't be remembered"
 means = "uQ found apps installed more than once but couldn't save which ones it already told you about, so it may tell you again after the next login."
 fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
+
+# ---- DRIVE: drives that report they are failing --------------------------------------------------
+[[code]]
+id = "DRIVE-001"
+severity = "warn"
+title = "Drive warnings couldn't be remembered"
+means = "uQ found a problem with a drive but couldn't save that it told you, so it may tell you again in an hour."
+fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
+
+[[code]]
+id = "DRIVE-002"
+severity = "error"
+title = "A drive is failing"
+means = "One of your drives reports that it is failing, or has so many bad spots that it is about to. Files on it can be lost at any time."
+fix = "Copy everything you want to keep to another drive now, then replace this one. Settings › Problems › Drive health names the drive, or run `uqctl drives`."
+
+[[code]]
+id = "DRIVE-003"
+severity = "warn"
+title = "A drive needs a look"
+means = "One of your drives reports something that often comes before it fails, such as a few bad spots, wear or heat. It may still work for years."
+fix = "Make sure the files on it are backed up. Settings › Problems › Drive health says what it reported, or run `uqctl drives`."

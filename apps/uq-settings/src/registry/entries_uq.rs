@@ -275,7 +275,7 @@ pub(crate) static HISTORY_SETTINGS: [SearchEntry; 2] = [
     ),
 ];
 
-pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 3] = [
+pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 4] = [
     entry(
         "crashes",
         "Crash reports",
@@ -286,6 +286,21 @@ pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 3] = [
         "Warnings and errors",
         &[
             "error", "errors", "warning", "log", "journal", "debug", "code",
+        ],
+    ),
+    entry(
+        "drive-health",
+        "Drive health",
+        &[
+            "drive",
+            "disk",
+            "ssd",
+            "smart",
+            "failing",
+            "bad sectors",
+            "wear",
+            "hard disk",
+            "storage",
         ],
     ),
     entry(
