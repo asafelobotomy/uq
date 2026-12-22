@@ -68,6 +68,44 @@ TestCase {
         verify(!Bridge.busy);
     }
 
+    // More calls at once than the bridge takes (every login): the rest wait their turn, in order.
+    function test_a_burst_waits_instead_of_being_refused() {
+        failOnWarning(/uq\[SHELL-003\]/);
+        var got = [];
+        for (var i = 0; i < Bridge.maxFlying + 10; i++)
+            Bridge.call("Icon", [i]).then(function (v) { got.push(v); });
+        compare(sent.length, Bridge.maxFlying);
+        compare(Bridge.waiting.length, 10);
+        for (var n = 0; n < sent.length; n++)
+            Bridge.feed(JSON.stringify({ v: 1, id: sent[n].id, ok: sent[n].args[0] }));
+        compare(got.length, Bridge.maxFlying + 10);
+        compare(got[got.length - 1], Bridge.maxFlying + 9);
+        compare(Bridge.flying, 0);
+        compare(Object.keys(Bridge.pending).length, 0);
+    }
+
+    // The bridge stopping fails the calls that waited too, and leaves nothing behind.
+    function test_waiting_calls_fail_with_the_bridge() {
+        var failed = 0;
+        for (var i = 0; i < Bridge.maxFlying + 3; i++)
+            Bridge.call("Icon", [i]).catch(function () { failed++; });
+        Bridge.reset();
+        compare(failed, Bridge.maxFlying + 3);
+        compare(Bridge.waiting.length, 0);
+        compare(Bridge.flying, 0);
+    }
+
+    // A bridge that never answers can't collect calls forever.
+    function test_the_wait_has_an_end() {
+        ignoreWarning(/uq\[SHELL-003\]/);
+        for (var i = 0; i < Bridge.maxFlying + Bridge.maxWaiting; i++)
+            Bridge.call("Icon", [i]).catch(function () {});
+        var err = null;
+        Bridge.call("Late", []).catch(function (e) { err = e; });
+        tryVerify(function () { return err === "busy"; });
+        compare(Bridge.waiting.length, Bridge.maxWaiting);
+    }
+
     function test_busy_logs_again_after_recovering() {
         ignoreWarning(/uq\[SHELL-003\]/);
         ignoreWarning(/uq\[SHELL-003\]/);

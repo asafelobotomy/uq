@@ -1,4 +1,4 @@
-// uq-diag 1.0.1
+// uq-diag 1.1.2
 //
 // See uqdiag.h. The crash handler only uses async-signal-safe calls (open, write, mkdir,
 // rename, time, getpid) on buffers prepared by init(); backtrace() is called once in init() so
@@ -23,6 +23,16 @@
 
 namespace uqdiag {
 namespace {
+
+// Whether stderr is the journal stream JOURNAL_STREAM names ("device:inode"). A program whose
+// stderr another one reads inherits the variable too, but not the stream: it writes for people.
+bool stderrIsJournal()
+{
+    struct stat st;
+    return ::fstat(STDERR_FILENO, &st) == 0
+        && qgetenv("JOURNAL_STREAM")
+            == QByteArray::number(qulonglong(st.st_dev)) + ':' + QByteArray::number(qulonglong(st.st_ino));
+}
 
 QByteArray g_program;
 bool g_journal = false;
@@ -208,7 +218,7 @@ QString crashDir()
 void init(const char *program, const char *version)
 {
     g_program = QByteArray(program);
-    g_journal = qEnvironmentVariableIsSet("JOURNAL_STREAM") && !::isatty(STDERR_FILENO);
+    g_journal = stderrIsJournal();
     qInstallMessageHandler(onMessage);
 
     const QByteArray dir = crashDir().toUtf8();

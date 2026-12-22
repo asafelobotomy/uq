@@ -107,7 +107,8 @@ Flickable {
                         required property var modelData
                         required property int index
                         readonly property bool isApp: sec.modelData.provider === "apps"
-                        selected: root.selection.group === sec.index
+                        // `sec` is null while its section is being taken down.
+                        selected: sec !== null && root.selection.group === sec.index
                             && root.selection.index === index
                         width: results.width
                         height: root.rowHeight

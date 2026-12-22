@@ -2,24 +2,90 @@
 
 use super::*;
 
-/// The packages whose versions matter for uQ.
-pub(crate) const PACKAGES: &[&str] = &[
+/// The packages whose versions matter for uQ: the desktop's own, and uQ's apps. An app may be
+/// installed as a build (`kyko`), ready-made (`kyko-bin`) or from its repository (`kyko-git`).
+const PACKAGES: &[&str] = &[
     "uq",
-    "uq-bin",
     "uq-hyprland-pin",
     "hyprland",
     "quickshell",
+    "xdg-desktop-portal-hyprland",
     "qt6-base",
     "qt6-declarative",
     "mesa",
     "nvidia-utils",
     "bindle",
-    "bindle-bin",
+    "bindaru",
     "noti-fi",
-    "noti-fi-bin",
     "kyko",
-    "kyko-bin",
+    "uqportal",
+    "uqview",
+    "uqbit",
+    "uqtasks",
+    "uqword",
+    "uqexec",
+    "reelo",
+    "emobie",
+    "oysterav",
+    "appofholding",
+    "romforge",
+    "hauler",
+    "crumbs",
+    "scale_tail",
+    "scale-tail",
+    "scdr",
+    "xzram",
+    "gutcheck",
+    "av-morning-star",
 ];
+
+/// `kyko` for `kyko-bin` and `kyko-git`.
+pub(super) fn base_name(package: &str) -> &str {
+    ["-bin", "-git"]
+        .iter()
+        .find_map(|x| package.strip_suffix(x))
+        .unwrap_or(package)
+}
+
+/// Whether a package is one of uQ's apps, rather than uQ or what it stands on.
+pub(super) fn is_app_package(package: &str) -> bool {
+    PACKAGES
+        .iter()
+        .skip_while(|p| **p != "bindle")
+        .any(|p| *p == base_name(package))
+}
+
+/// The backtrace a program's crash left.
+pub(super) fn backtrace_of(c: &Crash) -> Option<String> {
+    let text = std::fs::read_to_string(c.dir.join("crash.json")).ok()?;
+    let v = serde_json::from_str(&text).ok()?;
+    let rec = super::super::log::PanicRecord::from_json(&v)?;
+    // A C++ app's crash handler can't format its backtrace into JSON: it is beside it.
+    Some(std::fs::read_to_string(c.dir.join("backtrace.txt")).unwrap_or(rec.backtrace))
+}
+
+/// The lines of `pacman -Q` about [`PACKAGES`].
+pub(crate) fn packages(installed: &str) -> Vec<String> {
+    installed
+        .lines()
+        .filter(|l| {
+            let name = l.split(' ').next().unwrap_or_default();
+            PACKAGES.contains(&base_name(name))
+        })
+        .map(str::to_string)
+        .collect()
+}
+
+/// The services that stopped, a line each.
+fn stopped() -> Vec<String> {
+    services::read()
+        .into_iter()
+        .map(|s| {
+            let whose = if s.system { "system" } else { "user" };
+            format!("{} ({whose}) since {}: {}", s.unit, iso(s.since), s.why)
+        })
+        .collect()
+}
 
 pub(crate) fn os_name(root: &Path) -> String {
     std::fs::read_to_string(root.join("etc/os-release"))
@@ -146,53 +212,48 @@ pub fn gather(crash: Option<&Crash>, reg: &Registry, paths: &Paths, redact: &Red
         min: Severity::Warn,
         ..Query::default()
     };
-    let problems = journal::group(journal::read(&q, reg).unwrap_or_default());
-    let mut qs_report = None;
-    let mut gpus = Vec::new();
-    let mut log_tail = Vec::new();
-    let mut backtrace = None;
+    let mut input = gather_common(made, reg, paths, redact, &q);
     if let Some(c) = crash {
+        input.crash = Some(c.clone());
         if let Some(dir) = &c.qs_dir {
             if let Ok(text) = std::fs::read_to_string(dir.join("report.txt")) {
-                gpus = parse_qs_report(&text).gpus;
-                qs_report = Some(redact.apply(&text));
+                let gpus = parse_qs_report(&text).gpus;
+                if !gpus.is_empty() {
+                    input.gpus = gpus;
+                }
+                input.qs_report = Some(redact.apply(&text));
             }
-            log_tail = qs_log_tail(dir, LOG_TAIL);
-        } else if let Ok(text) = std::fs::read_to_string(c.dir.join("crash.json"))
-            && let Some(rec) = serde_json::from_str(&text)
-                .ok()
-                .and_then(|v| super::super::log::PanicRecord::from_json(&v))
-        {
-            // A C++ app's crash handler can't format its backtrace into JSON: it is beside it.
-            backtrace =
-                Some(std::fs::read_to_string(c.dir.join("backtrace.txt")).unwrap_or(rec.backtrace));
+            input.log_tail = qs_log_tail(dir, LOG_TAIL)
+                .iter()
+                .map(|l| redact.apply(l))
+                .collect();
+        } else {
+            input.backtrace = backtrace_of(c).map(|b| redact.apply(&b));
         }
     }
-    if gpus.is_empty() {
-        gpus = gpus_from_sys();
-    }
-    let q_args: Vec<&str> = std::iter::once("-Q")
-        .chain(PACKAGES.iter().copied())
-        .collect();
-    // `pacman -Q a b` exits 1 when any one is missing, after printing the rest.
-    let packages = run_for("pacman", &q_args, COMMAND_TIMEOUT, true)
-        .unwrap_or_default()
-        .lines()
-        .map(str::to_string)
-        .collect();
-    let journal_text = journal::read_text_all(&since, until.as_deref(), reg, 400);
+    input.journal = redact.apply(&journal::read_text_all(&since, until.as_deref(), reg, 400));
+    input
+}
+
+/// What every report has: the versions, the session, and the problems `q` finds.
+pub(super) fn gather_common(
+    made: i64,
+    reg: &Registry,
+    paths: &Paths,
+    redact: &Redactor,
+    q: &Query,
+) -> Input {
+    let problems = journal::group(journal::read(q, reg).unwrap_or_default());
+    let packages = packages(&run("pacman", &["-Q"]).unwrap_or_default());
     Input {
         made,
-        crash: crash.cloned(),
-        qs_report,
-        backtrace: backtrace.map(|b| redact.apply(&b)),
         uq_version: env!("CARGO_PKG_VERSION").into(),
         packages,
         kernel: std::fs::read_to_string("/proc/sys/kernel/osrelease")
             .map(|s| s.trim().to_string())
             .unwrap_or_default(),
         os: os_name(Path::new("/")),
-        gpus,
+        gpus: gpus_from_sys(),
         monitors: monitors(),
         desktop: std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default(),
         settings: settings(paths)
@@ -206,12 +267,12 @@ pub fn gather(crash: Option<&Crash>, reg: &Registry, paths: &Paths, redact: &Red
                 e
             })
             .collect(),
+        stopped: stopped().iter().map(|s| redact.apply(s)).collect(),
         changes: changes(paths, 10)
             .into_iter()
             .map(|c| redact.apply(&c))
             .collect(),
-        log_tail: log_tail.into_iter().map(|l| redact.apply(&l)).collect(),
-        journal: redact.apply(&journal_text),
+        ..Input::default()
     }
 }
 
