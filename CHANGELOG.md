@@ -7,11 +7,6 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- **One report for every app**: `uqctl report --app oysterav` (or any app of uQ's) gives its problems and crashes of the last week, what each code means, the versions it stands on and its log, with names and addresses taken out.
-- uq-diag 1.1.0: apps in Python, Node and Electron, and small Rust tools, can log with problem codes and leave crash records like the rest. An app's check now fails on a warning without a code.
-
 ## [0.3.109] - 2026-12-21
 
 Settings › Problems now sees what goes wrong in the whole computer, not only in uQ, and nothing recent gets lost.
@@ -24,6 +19,8 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 - **Hide** on every problem, for one you know about. The page says how many are hidden and can list them again.
 - Problems whose fix is on a Settings page have a button that opens it. Apps can name one for their codes too (`page` in their code list).
 - Script errors in the shell and in Settings, which only showed in the log, are problems with a code (`SHELL-004`, `SETTINGS-004`).
+- **One report for every app**: `uqctl report --app oysterav` (or any app of uQ's) gives its problems and crashes of the last week, what each code means, the versions it stands on and its log, with names and addresses taken out.
+- uq-diag 1.1.0: apps in Python, Node and Electron, and small Rust tools, can log with problem codes and leave crash records like the rest. An app's check now fails on a warning without a code.
 
 ### Changed
 
@@ -36,6 +33,7 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 - Problems logged by system services (scdr, XZram), by apps started from the launcher and by things the desktop starts on demand (RomForge's search, Settings itself) never reached the page. A line with a known code is now found wherever it was logged.
 - Many small requests from the shell at login were refused as "busy" and lost; they now wait their turn.
 - The app launcher logged an error for every row each time its results changed, and the window menu some as it closed.
+- Two drives of the same model that report no serial number shared one warning; each now gets its own.
 
 ## [0.3.108] - 2026-12-21
 

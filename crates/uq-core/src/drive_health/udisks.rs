@@ -236,10 +236,12 @@ pub async fn read(conn: &zbus::Connection, ask: Ask) -> zbus::Result<Vec<Drive>>
             .map(|s| s.trim().to_string())
             .find(|s| !s.is_empty())
             .unwrap_or_else(|| "Unnamed drive".into());
-        let id = [text("Id"), format!("{name} {}", text("Serial"))]
-            .into_iter()
-            .find(|s| !s.is_empty())
-            .unwrap_or_default();
+        // Two drives of one model that give neither are still two: UDisks2 names each apart.
+        let id = match (text("Id"), text("Serial")) {
+            (id, _) if !id.is_empty() => id,
+            (_, serial) if !serial.is_empty() => format!("{name} {serial}"),
+            _ => format!("{name} {}", path.as_str()),
+        };
         out.push(Drive {
             id,
             name,

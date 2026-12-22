@@ -162,7 +162,7 @@ jobs:
           ctest --test-dir /tmp/uqqstyle-build --output-on-failure
 
   native-uq-diag:
-    # native/uq-diag: the log format and crash records the Qt and Rust, Python and Node apps vendor (uq-core and
+    # native/uq-diag: the log format and crash records the apps vendor in Rust, C++, Python and JS (uq-core and
     # uqlip use the Rust file in place). Their tests (a real crash's record included), and
     # check-uq-diag.sh's checksums matching the files.
     runs-on: ubuntu-latest
