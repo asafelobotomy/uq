@@ -84,6 +84,12 @@ class Programs(unittest.TestCase):
         self.assertEqual(rec["location"], "<string>:3")
         self.assertIn("Traceback", rec["backtrace"])
 
+    def test_a_record_is_private(self):
+        self.run_app("raise ValueError('x')")
+        (record,) = self.crashes.glob("*/crash.json")
+        self.assertEqual(record.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(record.parent.stat().st_mode & 0o777, 0o700)
+
     def test_a_thread(self):
         r = self.run_app("t = threading.Thread(target=lambda: 1 / 0, name='worker')\nt.start(); t.join()")
         self.assertEqual(r.returncode, 0)

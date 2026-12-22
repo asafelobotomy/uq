@@ -20,7 +20,7 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 - Problems whose fix is on a Settings page have a button that opens it. Apps can name one for their codes too (`page` in their code list).
 - Script errors in the shell and in Settings, which only showed in the log, are problems with a code (`SHELL-004`, `SETTINGS-004`).
 - **One report for every app**: `uqctl report --app oysterav` (or any app of uQ's) gives its problems and crashes of the last week, what each code means, the versions it stands on and its log, with names and addresses taken out.
-- uq-diag 1.1.0: apps in Python, Node and Electron, and small Rust tools, can log with problem codes and leave crash records like the rest. An app's check now fails on a warning without a code.
+- uq-diag 1.1.1: apps in Python, Node and Electron, and small Rust tools, can log with problem codes and leave crash records like the rest. An app's check now fails on a warning without a code.
 
 ### Changed
 

@@ -88,6 +88,8 @@ test('a window that crashed is recorded; one that was closed is not', async (t) 
   app.emit('render-process-gone', {}, {}, { reason: 'crashed', exitCode: 139 });
   await later();
   assert.equal(crashes(), 1);
+  const [folder] = fs.readdirSync(path.join(state, 'uq', 'crashes')).map((d) => path.join(state, 'uq', 'crashes', d));
+  assert.deepEqual([folder, path.join(folder, 'crash.json')].map((p) => fs.statSync(p).mode & 0o777), [0o700, 0o600]); // only its owner reads it
   // The app is on its way out: its helpers stopping is part of that.
   app.emit('child-process-gone', {}, { type: 'GPU', reason: 'launch-failed', exitCode: 1002 });
   app.emit('before-quit');
