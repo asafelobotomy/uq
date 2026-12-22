@@ -64,6 +64,8 @@ Kirigami.SearchField {
     QQC2.Popup {
         id: popup
 
+        // Wider than the field, which sits at the window's right edge: it grows to the left.
+        x: field.width - width
         y: field.height + Kirigami.Units.smallSpacing
         width: Math.max(field.width, Kirigami.Units.gridUnit * 20)
         height: Math.max(Math.min(results.contentHeight, Kirigami.Units.gridUnit * 20), field.hits.length === 0 ? Kirigami.Units.gridUnit * 2 : 0) + topPadding + bottomPadding

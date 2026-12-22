@@ -115,5 +115,8 @@ TestCase {
         verify(!s.sheetOpen);
         mouseClick(s);
         tryVerify(() => s.sheetOpen);
+        verify(s.sheetWidth > s.width, "the sheet covers the window, not the button");
+        keyClick(Qt.Key_Escape);
+        tryVerify(() => !s.sheetOpen);
     }
 }

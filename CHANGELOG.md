@@ -20,6 +20,8 @@ All notable changes to uQ are listed here. The format follows
 - The Sound page says that the sound service isn't running and what to do, not only "can't connect".
 - Privacy says "Needs Bindle" where an "Open Bindle" button would lead nowhere.
 - The arrow of a drop-down no longer sits on the end of a long choice, and "Use default" on an app's own setting says what the default is.
+- **"Changed this session" opens as a proper window.** It was a box as narrow as its button, with the list cut off, and Esc didn't close it.
+- The search results in Settings no longer run past the window's right edge.
 - look=see>do_ says that the emoji search didn't answer. It said that none was installed.
 - The shared controls for apps (uq-qml 1.1.1: toast, menu rows, drop-downs, buttons, switches) show every text as plain text. Before, a name from outside written as web markup, such as a torrent's or a file's, could make the app fetch a picture from the internet when a toast or menu showed it.
 - The uq-speed kit for apps (1.0.1) no longer fails after all its checks passed. An app that uses the desktop portal could leave a mounted folder behind that couldn't be deleted; whatever an app leaves is now ended, unmounted and removed, and never changes the result.

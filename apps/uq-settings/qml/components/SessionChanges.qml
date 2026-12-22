@@ -19,11 +19,16 @@ QQC2.ToolButton {
     /// The sheet's rows, one per entry of `session` (for tests).
     readonly property alias rows: rowRepeater
     readonly property bool sheetOpen: sheet.visible
+    readonly property alias sheetWidth: sheet.width
     /// The user asked to undo entry `id`.
     signal undoRequested(string id)
 
     function open() {
         sheet.open();
+    }
+
+    function close() {
+        sheet.close();
     }
 
     objectName: "sessionChangesButton"
@@ -39,6 +44,10 @@ QQC2.ToolButton {
     Kirigami.OverlaySheet {
         id: sheet
 
+        // Over the whole window. A popup's own parent is the item it is written in: this button,
+        // which would leave it a box no wider than the button.
+        parent: QQC2.Overlay.overlay
+        focus: true // so Escape closes it and Tab stays in it
         title: "Changed this session"
 
         ColumnLayout {
