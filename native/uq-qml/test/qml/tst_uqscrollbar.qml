@@ -47,6 +47,7 @@ Item {
 
         function test_thin_and_there_without_scrolling() {
             compare(bar.width, 8);
+            compare(flick.ScrollBar.vertical.room, 8);
             compare(bar.contentItem.width, 4);
             verify(bar.visible);
             compare(bar.active, false);
@@ -58,6 +59,7 @@ Item {
         function test_no_bar_when_everything_fits() {
             flick.contentHeight = 100;
             tryCompare(bar, "visible", false);
+            compare(bar.room, 0);
         }
 
         function test_width_follows_uq() {
