@@ -74,14 +74,23 @@ test("an app's own handler still runs, after the record", (t) => {
   assert.equal(r.records.length, 1);
 });
 
-test('a window that crashed is recorded; one that was closed is not', (t) => {
+test('a window that crashed is recorded; one that was closed is not', async (t) => {
   const state = fs.mkdtempSync(path.join(os.tmpdir(), 'uq-diag-'));
   t.after(() => { delete process.env.XDG_STATE_HOME; fs.rmSync(state, { recursive: true }); });
   process.env.XDG_STATE_HOME = state;
+  const crashes = () => { try { return fs.readdirSync(path.join(state, 'uq', 'crashes')).length; } catch { return 0; } };
+  const later = () => new Promise((done) => setTimeout(done, 60));
   const app = new EventEmitter();
-  diag.init('demo', '1').watchApp(app);
+  diag.init('demo', '1').watchApp(app, 20);
   app.emit('render-process-gone', {}, {}, { reason: 'clean-exit', exitCode: 0 });
-  assert.equal(fs.existsSync(path.join(state, 'uq')), false);
+  await later();
+  assert.equal(crashes(), 0);
   app.emit('render-process-gone', {}, {}, { reason: 'crashed', exitCode: 139 });
-  assert.equal(fs.readdirSync(path.join(state, 'uq', 'crashes')).length, 1);
+  await later();
+  assert.equal(crashes(), 1);
+  // The app is on its way out: its helpers stopping is part of that.
+  app.emit('child-process-gone', {}, { type: 'GPU', reason: 'launch-failed', exitCode: 1002 });
+  app.emit('before-quit');
+  await later();
+  assert.equal(crashes(), 1);
 });

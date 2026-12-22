@@ -22,6 +22,7 @@ const path = require('node:path');
 
 // The version of this file; check-uq-native.sh compares it with the one a repo pins.
 const VERSION = '1.1.0';
+const STILL_RUNNING_MS = 2000;
 const CODE = /\[([A-Z][A-Z0-9]{0,11}-[0-9]{3})\]/;
 
 // Whether stderr is the journal stream JOURNAL_STREAM names ("device:inode"). A program whose
@@ -114,15 +115,20 @@ function init(program, version) {
     warn: (message) => write(4, program, message),
     error: (message) => write(3, program, message),
     recordCrash: (err, thread) => recordCrash(program, version, err, thread),
-    // Electron's main process: a window or helper process that died on its own.
-    watchApp: (app) => {
-      const bad = (d) => d && !['clean-exit', 'killed'].includes(d.reason);
-      app.on('render-process-gone', (_e, _contents, d) => {
-        if (bad(d)) recordCrash(program, version, `The window's process stopped: ${d.reason} (exit code ${d.exitCode})`, 'window');
-      });
-      app.on('child-process-gone', (_e, d) => {
-        if (bad(d)) recordCrash(program, version, `${d.name || d.type} stopped: ${d.reason} (exit code ${d.exitCode})`, d.type);
-      });
+    // Electron's main process: a window or helper process that died on its own. When a session
+    // ends, every process is stopped at once and the app's last act is to report its helpers as
+    // failed, so a record is made only if the app is still running a moment later.
+    watchApp: (app, wait = STILL_RUNNING_MS) => {
+      let quitting = false;
+      app.on('before-quit', () => { quitting = true; });
+      const gone = (d, thread, what) => {
+        if (!d || ['clean-exit', 'killed'].includes(d.reason)) return;
+        setTimeout(() => {
+          if (!quitting) recordCrash(program, version, `${what} stopped: ${d.reason} (exit code ${d.exitCode})`, thread);
+        }, wait).unref();
+      };
+      app.on('render-process-gone', (_e, _contents, d) => gone(d, 'window', "The window's process"));
+      app.on('child-process-gone', (_e, d) => gone(d, d && d.type, d && (d.name || d.type)));
     },
   };
 }
