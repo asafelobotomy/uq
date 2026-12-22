@@ -112,10 +112,13 @@ jobs:
     # checksums matching the files.
     runs-on: ubuntu-latest
     timeout-minutes: 80
-    container: archlinux:latest
+    container:
+      image: archlinux:latest
+      # uq-speed's test mounts a document portal's FUSE folder and wants it gone afterwards.
+      options: --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor=unconfined
     steps:
       - name: Install Rust, Qt and CMake
-        run: pacman -Syu --noconfirm --needed rust qt6-base qt6-declarative python-pyqt6 kirigami cmake gcc make git xorg-server-xvfb dbus
+        run: pacman -Syu --noconfirm --needed rust qt6-base qt6-declarative python-pyqt6 kirigami cmake gcc make git xorg-server-xvfb dbus xdg-desktop-portal
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

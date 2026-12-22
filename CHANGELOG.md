@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The uq-speed kit for apps (1.0.1) no longer fails after all its checks passed. An app that uses the desktop portal could leave a mounted folder behind that couldn't be deleted; whatever an app leaves is now ended, unmounted and removed, and never changes the result.
+
 ## [0.3.114] - 2026-12-22
 
 ### Fixed
