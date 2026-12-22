@@ -21,7 +21,8 @@ import "../logic/security.js" as Sec
 // or "old" (an oysterAV without the command), with oysterAV's own words in `definitionsMessage`.
 // A failure also sends a notification; either way the summary is read again when it ends.
 //
-// Notifications (`notify-send`): one when the state gets worse than the last one sent, and one
+// Notifications (`notify-send`): one when the state gets worse than the last one sent (without the
+// threats oysterAV already told the person about itself: security.js news), and one
 // when first-time setup is needed. If the notification server isn't up yet (it takes its name a
 // few seconds after the shell starts) it tries again, every 10 s, up to 6 times.
 Singleton {
@@ -112,20 +113,21 @@ Singleton {
             notifier.running = true;
             return;
         }
-        if (state === "" || rank(state) <= rank(notified)) {
-            if (state !== "" && rank(state) < rank(notified))
-                notified = state;
+        var news = Sec.news(summary);
+        if (news.state === "" || rank(news.state) <= rank(notified)) {
+            if (news.state !== "" && rank(news.state) < rank(notified))
+                notified = news.state;
             return;
         }
         if (notifier.running)
             return;
-        var body = reasons.join(". ").replace(/[^A-Za-z0-9 ,.'()\/-]/g, " ").slice(0, 200);
+        var body = news.reasons.join(". ").replace(/[^A-Za-z0-9 ,.'()\/-]/g, " ").slice(0, 200);
         if (!/^[A-Za-z0-9]/.test(body))
             body = "Open Settings, Security for details.";
         notifier.command = ["notify-send", "--app-name=oysterAV", "--icon=security-low",
-            "--urgency", state === "threat" ? "critical" : "normal",
-            state === "threat" ? "Security: threat found" : "Security: needs attention", body];
-        notifier.target = state;
+            "--urgency", news.state === "threat" ? "critical" : "normal",
+            news.state === "threat" ? "Security: threat found" : "Security: needs attention", body];
+        notifier.target = news.state;
         notifier.running = true;
     }
 

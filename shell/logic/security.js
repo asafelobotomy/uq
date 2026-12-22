@@ -26,6 +26,21 @@ function setupNeeded(s) {
     return !!s && s.setup_completed === false;
 }
 
+// What the island's own notification is about: {state, reasons}. oysterAV 0.28 tells people about a
+// threat itself, with buttons, and says in `notify_state` and `notify_reasons` what is left to
+// tell. An older oysterAV has no such fields, so it is the state itself.
+function news(s) {
+    if (!s)
+        return { state: "", reasons: [] };
+    var own = typeof s.notify_state === "string";
+    var why = own ? s.notify_reasons : s.reasons;
+    return {
+        state: String((own ? s.notify_state : s.state) || ""),
+        reasons: Array.isArray(why)
+            ? why.slice(0, 6).map(function (r) { return String(r).slice(0, 120); }) : []
+    };
+}
+
 // The running scan, from `scanning` and `scan_progress` ({percent 0-100, pack, message}), or null
 // when none runs: {percent, known, pack}. `percent` is a whole number, -1 (`known` false) when
 // this oysterAV doesn't say how far along it is, which the island shows as "scanning" alone.
