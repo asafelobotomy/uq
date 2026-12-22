@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Headless check that Notifi.qml finds noti-fi's control socket on a retry (N2 in
 # docs/notes/vm-live-check-results.md): qs starts with no socket, a fake notifd (python, a unix
-# socket in a private XDG_RUNTIME_DIR) appears at 2.5 s, goes away at 5 s and comes back at 5.5 s.
+# socket in a private XDG_RUNTIME_DIR) appears at 2.5 s, goes away at 7 s and comes back at 7.5 s.
 # The client must connect (hello, then subscribe) both times, and stay quiet while the socket is
 # missing. The session bus and any real noti-fi are never touched.
 set -u
@@ -55,7 +55,11 @@ ShellRoot {
         target: Notifi
         function onAvailableChanged() { console.log("AVAILABLE", Notifi.available); }
     }
-    Timer { interval: 12500; running: true; onTriggered: Qt.quit() }
+    Connections {
+        target: NotifBackend
+        function onBackendChanged() { console.log("BACKEND", NotifBackend.backend); }
+    }
+    Timer { interval: 14500; running: true; onTriggered: Qt.quit() }
 }
 QML
 
@@ -63,14 +67,15 @@ QML
 # and log its own "No such file" about it.
 env -u HYPRLAND_INSTANCE_SIGNATURE -u WAYLAND_DISPLAY -u QT_QPA_PLATFORMTHEME QT_QPA_PLATFORM=offscreen \
     XDG_RUNTIME_DIR="$tmp/run" DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/nobus" \
-    timeout 20 "$qs_bin" -p "$tmp/cfg/shell.qml" --no-duplicate > "$tmp/out" 2>&1 &
+    timeout 22 "$qs_bin" -p "$tmp/cfg/shell.qml" --no-duplicate > "$tmp/out" 2>&1 &
 qs_pid=$!
 pids+=("$qs_pid")
 sleep 2.5
 "$py" -I "$tmp/notifd.py" "$tmp/run/notifd.sock" "$tmp/log" &
 srv=$!
 pids+=("$srv")
-sleep 2.5
+# Past the first grace window (NOTIFI_GRACE_MS): a drop after it must open a fresh one.
+sleep 4.5
 cp "$tmp/out" "$tmp/out-first"
 kill "$srv"; wait "$srv" 2>/dev/null
 sleep 0.5
@@ -88,6 +93,12 @@ grep -q 'AVAILABLE true' "$tmp/out-first" || { echo "FAIL: no connection within 
 n=$(grep -c '"method":"subscribe"' "$tmp/log" 2>/dev/null); n=${n:-0}
 [ "$n" -ge 2 ] || { echo "FAIL: subscribed $n times, want 2 (connect, then reconnect)"; fail=1; }
 [ "$(grep -c 'AVAILABLE true' "$tmp/out")" -ge 2 ] || { echo "FAIL: not available again after the daemon came back"; fail=1; }
+# The built-in server can't give the notification name back once it has it, so a restart of
+# noti-fi must never bring it in, not even for a moment.
+grep -q 'BACKEND notifi' "$tmp/out" || { echo "FAIL: noti-fi was not chosen"; fail=1; }
+if grep -q 'BACKEND builtin' "$tmp/out"; then
+    echo "FAIL: the built-in server stepped in while noti-fi restarted"; fail=1
+fi
 # Quiet while the socket was missing: no warning about it before the daemon first appeared.
 if grep -v 'qt\.qpa\.' "$tmp/out-first" | grep -E 'notifd\.sock|Read of|Not a file|No such file'; then
     echo "FAIL: noisy while the socket was missing"; fail=1

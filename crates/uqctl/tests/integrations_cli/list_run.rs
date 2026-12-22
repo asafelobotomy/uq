@@ -66,7 +66,7 @@ fn problems_are_listed_and_fail() {
     put(&uq.join("integrations/empty/README.md"), "");
     let code = |id: &str| {
         format!(
-            "[[code]]\nid = \"{id}\"\nseverity = \"warn\"\ntitle = \"t\"\nmeans = \"m\"\nfix = \"f\"\n"
+            "[[code]]\nid = \"{id}\"\nseverity = \"warn\"\ntitle = \"t\"\nmeans = \"m\"\nfix = \"Nothing.\"\n"
         )
     };
     put(

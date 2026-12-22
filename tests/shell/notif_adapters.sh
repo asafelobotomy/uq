@@ -102,7 +102,7 @@ QML
     : > "$log"
     env -u HYPRLAND_INSTANCE_SIGNATURE -u WAYLAND_DISPLAY QT_QPA_PLATFORM=offscreen \
         PATH="$2" XDG_RUNTIME_DIR="$tmp/run" DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/nobus" \
-        "$timeout_bin" 20 "$qs_bin" -p "$tmp/cfg/shell.qml" --no-duplicate > "$tmp/out" 2>&1 &
+        "$timeout_bin" 32 "$qs_bin" -p "$tmp/cfg/shell.qml" --no-duplicate > "$tmp/out" 2>&1 &
     qs_pid=$!
     wait "$qs_pid"
     qs_pid=""
@@ -145,12 +145,12 @@ expect "re-poll after a wedged history-pop" '^dunstctl history-pop$' "$log"
 tail -n 1 "$log" | grep -qE '^dunstctl (count|is-paused)$' || { echo "FAIL: queue stalled behind a wedged command"; cat "$log"; exit 1; }
 pgrep -f "$tmp/bin/wedged" >/dev/null && { echo "FAIL: wedged command not killed"; exit 1; }
 
-# Ruling E: noti-fi drops under auto → pending for a fresh grace window, then built-in. The
-# startup grace ends at 5 s; the drop at 4 s restarts it, so MID (6 s) is still pending.
-run auto "$tmp/bin" 9500 '
+# Ruling E: noti-fi drops under auto → pending for a longer grace window (20 s: it may be
+# restarting), then built-in. The drop at 4 s starts it, so MID (12 s) is still pending.
+run auto "$tmp/bin" 25500 '
     Timer { interval: 1200; running: true; onTriggered: { Notifi.available = true; show("UP"); } }
     Timer { interval: 4000; running: true; onTriggered: { Notifi.available = false; show("DROP"); } }
-    Timer { interval: 6000; running: true; onTriggered: show("MID") }'
+    Timer { interval: 12000; running: true; onTriggered: show("MID") }'
 expect "notifi while up" '^.*UP notifi ' "$tmp/out"
 expect "pending right after the drop" 'DROP pending false' "$tmp/out"
 expect "still pending after the startup grace" 'MID pending false' "$tmp/out"

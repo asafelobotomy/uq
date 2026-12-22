@@ -4,6 +4,7 @@ pub mod background;
 pub mod camera_use;
 pub mod capture;
 pub mod compositor;
+pub mod computer_watch;
 mod config_recover;
 pub mod crashes;
 pub mod dbus;

@@ -1,6 +1,10 @@
-//! uQ's lines read back from the journal: `journalctl --user -o json` for uQ's units (and the
-//! units apps list in their code files), each line given its code, severity and source.
+//! uQ's lines read back from the journal, each given its code, severity and source: every line
+//! with a known code wherever it was logged, and everything uQ's own units (and the units apps
+//! list in their code files) logged. [`super::system`] adds what the computer itself logged.
 
+use std::sync::LazyLock;
+
+use regex::Regex;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -53,10 +57,16 @@ impl Default for Query {
     }
 }
 
-/// `uqd.service` → `uqd`, `uq-shell.service` → `shell`.
+/// `uqd.service` → `uqd`, `uq-shell.service` → `shell`, `dbus-:1.2-org.uq.Settings1@0.service`
+/// (what the bus started) → `settings`.
 pub fn source_of(unit: &str) -> String {
     let u = unit.trim_end_matches(".service");
+    let u = u
+        .strip_prefix("dbus-:")
+        .and_then(|r| r.split_once('-'))
+        .map_or(u, |(_, name)| name.split('@').next().unwrap_or(name));
     match u {
+        "org.uq.Settings1" => "settings".into(),
         "uq-shell" => "shell".into(),
         "uq-lock" => "lock".into(),
         other => other.into(),
@@ -111,7 +121,7 @@ fn leading_level(s: &str) -> (Option<Severity>, &str) {
 }
 
 /// A journal field as text: journald sends non-UTF-8 values as arrays of bytes.
-fn field(v: &Value, key: &str) -> Option<String> {
+pub(super) fn field(v: &Value, key: &str) -> Option<String> {
     match v.get(key)? {
         Value::String(s) => Some(s.clone()),
         Value::Array(bytes) => {
@@ -122,6 +132,33 @@ fn field(v: &Value, key: &str) -> Option<String> {
             Some(String::from_utf8_lossy(&b).into_owned())
         }
         other => Some(other.to_string()),
+    }
+}
+
+/// The code for a script error in uQ's own screens (`TypeError: …` with the file it is in), which
+/// Qt logs without one: the shell's (Quickshell writes its files as `@bar/X.qml[12:3]`), or
+/// Settings' and the pages apps add to it.
+fn script_error(unit: &str, message: &str) -> Option<&'static str> {
+    static ERROR: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\b(Type|Reference|Range|Syntax)Error: ").unwrap());
+    let settings = || {
+        ["qrc:/qt/qml/org/uq/settings/", "/usr/share/uq/settings/"]
+            .iter()
+            .any(|p| message.contains(p))
+    };
+    let shell = || {
+        ["uq-shell.service", "uq-lock.service"].contains(&unit)
+            && message.contains('@')
+            && message.contains("ml[")
+    };
+    if !ERROR.is_match(message) {
+        None
+    } else if settings() {
+        Some("SETTINGS-004")
+    } else if shell() {
+        Some("SHELL-004")
+    } else {
+        None
     }
 }
 
@@ -142,7 +179,9 @@ pub fn parse_line(line: &str, reg: &Registry) -> Option<Entry> {
     let clean = strip_ansi(&raw);
     let (word, rest) = leading_level(&clean);
     let message = rest.trim_end().to_string();
-    let code = code_in(&message).map(str::to_string);
+    let code = code_in(&message)
+        .or_else(|| script_error(&unit, &message))
+        .map(str::to_string);
     let severity = code
         .as_deref()
         .and_then(|c| reg.get(c))
@@ -248,158 +287,5 @@ pub fn group(entries: Vec<Entry>) -> Vec<Entry> {
     out
 }
 
-/// The `journalctl` arguments for `q` over `units`.
-pub fn args(q: &Query, units: &[String]) -> Vec<String> {
-    let mut a = base_args(q);
-    for u in units {
-        a.push("-u".into());
-        a.push(u.clone());
-    }
-    a
-}
-
-/// The `journalctl` arguments for `q` over syslog `identifiers` (a second read: journalctl
-/// would AND `-t` with `-u`).
-pub fn identifier_args(q: &Query, identifiers: &[String]) -> Vec<String> {
-    let mut a = base_args(q);
-    for i in identifiers {
-        a.push("-t".into());
-        a.push(i.clone());
-    }
-    a
-}
-
-fn base_args(q: &Query) -> Vec<String> {
-    let mut a: Vec<String> = vec![
-        "--user".into(),
-        "--no-pager".into(),
-        "-o".into(),
-        "json".into(),
-        "-n".into(),
-        q.limit.to_string(),
-    ];
-    match &q.since {
-        Some(s) => {
-            a.push("--since".into());
-            a.push(s.clone());
-        }
-        None => a.push("-b".into()),
-    }
-    if let Some(u) = &q.until {
-        a.push("--until".into());
-        a.push(u.clone());
-    }
-    a
-}
-
-/// Read the journal. An error only when `journalctl` can't run at all; no lines is `Ok(vec![])`.
-pub fn read(q: &Query, reg: &Registry) -> std::io::Result<Vec<Entry>> {
-    if which("journalctl").is_none() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::NotFound,
-            "journalctl isn't installed",
-        ));
-    }
-    // journalctl exits 1 when no entry matches; that is no lines, not a failure.
-    let run = |a: Vec<String>| {
-        let a: Vec<&str> = a.iter().map(String::as_str).collect();
-        super::report::run_for("journalctl", &a, READ_TIMEOUT, true).unwrap_or_default()
-    };
-    let mut out = run(args(q, reg.units()));
-    if !reg.identifiers().is_empty() {
-        out.push('\n');
-        out.push_str(&run(identifier_args(q, reg.identifiers())));
-    }
-    Ok(merge_reads(parse(&out, reg, q), q.limit))
-}
-
-/// The two reads as one, oldest first like [`parse`]: a line both matched (an app's unit and
-/// its identifier) once, and the newest `limit`.
-fn merge_reads(mut entries: Vec<Entry>, limit: usize) -> Vec<Entry> {
-    entries.sort_by_key(|e| e.time_us);
-    entries.dedup_by(|a, b| a.time_us == b.time_us && a.message == b.message);
-    let extra = entries.len().saturating_sub(limit);
-    entries.drain(..extra);
-    entries
-}
-
-/// How long reading the journal may take.
-const READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
-
-fn which(program: &str) -> Option<std::path::PathBuf> {
-    std::env::var_os("PATH")?
-        .to_str()?
-        .split(':')
-        .map(|d| std::path::Path::new(d).join(program))
-        .find(|p| p.is_file())
-}
-
-/// Raw lines (for a report's attachment): `journalctl --user -o short-iso` over uQ's units,
-/// then the apps' syslog identifiers.
-pub fn read_text_all(since: &str, until: Option<&str>, reg: &Registry, limit: usize) -> String {
-    let mut out = read_text(since, until, reg.units(), limit);
-    if !reg.identifiers().is_empty() {
-        let ids: Vec<String> = reg
-            .identifiers()
-            .iter()
-            .flat_map(|i| ["-t".to_string(), i.clone()])
-            .collect();
-        out.push_str(&read_text_with(since, until, &ids, limit));
-    }
-    out
-}
-
-/// Raw lines (for a report's attachment): `journalctl --user -o short-iso` over uQ's units.
-pub fn read_text(since: &str, until: Option<&str>, units: &[String], limit: usize) -> String {
-    let matches: Vec<String> = units
-        .iter()
-        .flat_map(|u| ["-u".to_string(), u.clone()])
-        .collect();
-    read_text_with(since, until, &matches, limit)
-}
-
-fn read_text_with(since: &str, until: Option<&str>, matches: &[String], limit: usize) -> String {
-    let mut a: Vec<String> = vec![
-        "--user".into(),
-        "--no-pager".into(),
-        "-o".into(),
-        "short-iso".into(),
-        "-n".into(),
-        limit.to_string(),
-        "--since".into(),
-        since.into(),
-    ];
-    if let Some(u) = until {
-        a.push("--until".into());
-        a.push(u.into());
-    }
-    a.extend(matches.iter().cloned());
-    let a: Vec<&str> = a.iter().map(String::as_str).collect();
-    super::report::run_for("journalctl", &a, READ_TIMEOUT, true)
-        .map(|o| strip_ansi(&o))
-        .unwrap_or_default()
-}
-
-#[cfg(test)]
-mod merge_tests {
-    use super::*;
-
-    fn e(t: i64, m: &str) -> Entry {
-        Entry {
-            time_us: t,
-            first_us: t,
-            source: "bindle".into(),
-            severity: Severity::Warn,
-            code: None,
-            message: m.into(),
-            count: 1,
-        }
-    }
-
-    #[test]
-    fn the_two_reads_merge_oldest_first_once_each() {
-        let got = merge_reads(vec![e(3, "c"), e(1, "a"), e(3, "c"), e(2, "b")], 2);
-        let msgs: Vec<&str> = got.iter().map(|x| x.message.as_str()).collect();
-        assert_eq!(msgs, ["b", "c"]);
-    }
-}
+mod read;
+pub use read::*;
