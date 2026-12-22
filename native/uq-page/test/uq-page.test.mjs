@@ -46,3 +46,46 @@ test("withNote sets or removes a note and never changes the object it was given"
   assert.deepEqual(U.withNote(set, "a", ""), { a: "", b: "two" });
   assert.deepEqual(U.withNote(null, "a", "x"), { a: "x" });
 });
+
+test("changedSettings names the default of each row that isn't at it", () => {
+  const rows = [
+    { id: "a", value: true, default: false },
+    { id: "b", value: "2", default: 2 },
+    { id: "c", value: "x", default: "" },
+    { id: "d", value: ["y"], default: ["x", "y"] },
+    { id: "e", value: "list", default: "grid", words: "Grid" },
+    { id: "f", value: 3 },
+    { id: "g", default: 3 },
+    { id: "h", value: null, default: "" },
+    { id: "i", value: [], default: [] },
+  ];
+  assert.deepEqual({ ...U.changedSettings(rows) }, { a: "Off", c: "Not set", d: "x, y", e: "Grid" });
+  assert.deepEqual({ ...U.changedSettings(undefined) }, {});
+});
+
+test("defaultWords says a value as a person would", () => {
+  assert.deepEqual([true, false, "on", "false", "", null, [], 5, { a: 1 }].map(U.defaultWords), ["On", "Off", "On", "Off", "Not set", "Not set", "None", "5", ""]);
+});
+
+test("changedFrom and defaultArg read what config show prints", () => {
+  const settings = [
+    { key: "view", value: "list", default: "grid" },
+    { key: "wrap", value: false, default: true },
+    { key: "width", value: 4, default: 4 },
+    { key: "font", value: "Mono", default: "" },
+    null,
+  ];
+  assert.deepEqual({ ...U.changedFrom(settings, { view: [["list", "grid"], ["List", "Grid"]] }) },
+                   { view: "Grid", wrap: "On", font: "Not set" });
+  assert.deepEqual({ ...U.changedFrom(null) }, {});
+  assert.equal(U.defaultArg(settings, "wrap"), "true");
+  assert.equal(U.defaultArg(settings, "font"), "");
+  assert.equal(U.defaultArg(settings, "nope"), null);
+});
+
+test("asSettings pairs values with their defaults", () => {
+  assert.deepEqual(U.asSettings({ a: 1, x: 2 }, { a: 3, b: 4 }),
+                   [{ key: "a", value: 1, default: 3 }, { key: "b", value: undefined, default: 4 }]);
+  assert.deepEqual({ ...U.changedFrom(U.asSettings({ a: 1, x: 2 }, { a: 3, b: 4 })) }, { a: "3" });
+  assert.equal(U.asSettings({ a: 1 }, undefined).length, 0);
+});

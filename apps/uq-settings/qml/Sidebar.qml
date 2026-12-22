@@ -15,6 +15,8 @@ QQC2.ScrollView {
     property var pages: []
     /// The id of the page on show.
     property string current
+    /// The ids of the pages with settings that aren't at their default, marked with a dot.
+    property var changedPages: []
     /// Icons only, for a narrow window.
     property bool compact: false
     /// The width it wants: room for the names, or for an icon.
@@ -119,6 +121,7 @@ QQC2.ScrollView {
                 readonly property string pageId: row.pageId
                 readonly property string name: row.name
                 readonly property string iconName: row.iconName
+                readonly property bool changed: sidebar.changedPages.indexOf(row.pageId) >= 0
 
                 width: parent.width
                 highlighted: row.ListView.isCurrentItem
@@ -130,6 +133,7 @@ QQC2.ScrollView {
                 Accessible.role: Accessible.ListItem
                 Accessible.name: name
                 Accessible.selected: pageId === sidebar.current
+                Accessible.description: item.changed ? "Has changed settings" : ""
                 onHoveredChanged: {
                     if (item.hovered)
                         sidebar.leaning(pageId);
@@ -161,6 +165,19 @@ QQC2.ScrollView {
                         Layout.fillWidth: true
                         Accessible.ignored: true
                     }
+                    ChangedDot {
+                        objectName: "changedDot"
+                        visible: item.changed && !sidebar.compact
+                        onHighlight: item.highlighted
+                        Layout.rightMargin: Kirigami.Units.smallSpacing
+                    }
+                }
+                ChangedDot {
+                    visible: item.changed && sidebar.compact
+                    onHighlight: item.highlighted
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Kirigami.Units.smallSpacing
                 }
             }
         }

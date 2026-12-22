@@ -2,6 +2,7 @@
 
 use super::*;
 use uq_core::qtstyle::QtStyle;
+use uq_core::theme::Theme;
 
 pub(crate) const USER_LUA_STUB: &str =
     "-- Your own Hyprland settings. uQ reads this file last and never rewrites it.\n";
@@ -147,10 +148,7 @@ impl Desktop {
     pub(crate) async fn render_candidate(&self, next: &State) -> Result<Candidate, DesktopError> {
         // The user's appearance overrides win over the theme's fonts, cursor, icons and accent.
         let theme = self.resolved_theme(next)?;
-        // tokens.json carries Reduce motion, so uQ's native apps follow it too.
-        let motion = Motion::new(next.settings.ui.reduce_motion);
-        let files = render_with(&theme, &self.paths.templates_dir, motion)
-            .map_err(|e| DesktopError::Io(e.to_string()))?;
+        let files = self.render_theme(&theme, next)?;
         // One read of the screens serves the main scale, the plan and the default monitor,
         // and only when one of them is in use (no read otherwise, as before).
         let monitors = &next.settings.monitors;
@@ -227,6 +225,23 @@ impl Desktop {
             main_scale,
             app_layouts: apps.layouts,
         })
+    }
+
+    /// The theme folder's files for `next`. tokens.json carries Reduce motion and Highlight
+    /// changed settings, so uQ's native apps follow them too.
+    fn render_theme(&self, theme: &Theme, next: &State) -> Result<RenderedFiles, DesktopError> {
+        let ui = &next.settings.ui;
+        let motion = Motion::new(ui.reduce_motion);
+        let templates = &self.paths.templates_dir;
+        render_with(theme, templates, motion, ui.highlight_changed)
+            .map_err(|e| DesktopError::Io(e.to_string()))
+    }
+
+    /// Writes the theme folder again for `next`, when only tokens.json changes with it: Hyprland's
+    /// config stays as it is, so nothing is verified or reloaded.
+    pub(crate) fn write_theme(&self, next: &State) -> Result<(), DesktopError> {
+        let files = self.render_theme(&self.resolved_theme(next)?, next)?;
+        atomic_replace_dir(&self.paths.theme_dir, &files).map_err(io_err("writing theme files"))
     }
 
     /// The colour filter's shader (`a11y.color_filter`), written beside `generated.lua` before

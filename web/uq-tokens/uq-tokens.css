@@ -1,4 +1,4 @@
-/* uq-tokens 1.1.0: fallback custom properties.
+/* uq-tokens 1.2.0: fallback custom properties.
  * Neutral defaults used when uQ's tokens are missing or broken (a plain browser, another
  * desktop, a bad file). uq-tokens.js sets the same properties inline on <html>, which wins over
  * these. Edit the values to your app's own theme; keep the property names. */

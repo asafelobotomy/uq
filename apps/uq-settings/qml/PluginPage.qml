@@ -33,6 +33,15 @@ Item {
     /// Made in the background (PageWarmer): the page file is compiled across frames too.
     property bool background: false
 
+    /// Which of the page's settings aren't at their default, by setting id: what its root item
+    /// declares as `changedSettings`. SettingRow stops looking here, so an app's row never takes
+    /// a mark from a setting of uQ's with the same id.
+    readonly property var changedSettings: (loader.item && loader.item.changedSettings) || ({})
+    function resetSetting(id) {
+        if (loader.item && typeof loader.item.resetSetting === "function")
+            loader.item.resetSetting(id);
+    }
+
     /// Settings shows the page again (from the kept pages, or the window came back to the
     /// front): the page's own `refresh()`, if its root item has one, reads again.
     function refresh() {

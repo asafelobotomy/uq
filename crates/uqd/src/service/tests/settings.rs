@@ -84,6 +84,31 @@ async fn mouse_setting_renders_verifies_and_reloads() {
     assert!(r.sys.applied.lock().unwrap().is_empty());
 }
 
+/// The mark on changed settings is only in tokens.json: Hyprland isn't asked to verify or reload,
+/// so a broken user.lua can't refuse it either.
+#[tokio::test]
+async fn highlighting_changed_settings_writes_the_tokens_and_leaves_hyprland_alone() {
+    let mut r = rig();
+    *r.comp.verify_error.lock().unwrap() = Some("user.lua: broken".into());
+    r.desktop
+        .set_setting(
+            "ui.highlight_changed",
+            serde_json::json!(false),
+            Origin::Settings,
+        )
+        .await
+        .unwrap();
+    let p = r.desktop.paths().clone();
+    let tokens: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(p.theme_dir.join("tokens.json")).unwrap())
+            .unwrap();
+    assert_eq!(tokens["highlight_changed"], false);
+    assert!(!State::load(&p.state_file).settings.ui.highlight_changed);
+    assert!(r.comp.calls().is_empty(), "{:?}", r.comp.calls());
+    let evs = drain(&mut r.events);
+    assert!(matches!(&evs[..], [Event::SettingsChanged(_)]), "{evs:?}");
+}
+
 #[tokio::test]
 async fn mouse_setting_rejected_by_verify_keeps_old_value() {
     let mut r = rig();

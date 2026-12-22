@@ -46,6 +46,13 @@ private slots:
         QCOMPARE(t["fontUi"].toString(), QStringLiteral("Inter"));
         QCOMPARE(uqtheme::parse(tokens("#ffffff", 500))["radius"].toInt(), 32);
     }
+    void changedSettingsAreHighlightedUnlessUqSaysNot()
+    {
+        QJsonObject t = QJsonDocument::fromJson(tokens("#ffffff")).object();
+        QCOMPARE(uqtheme::parse(QJsonDocument(t).toJson())["highlightChanged"].toBool(), true);
+        t["highlight_changed"] = false;
+        QCOMPARE(uqtheme::parse(QJsonDocument(t).toJson())["highlightChanged"].toBool(), false);
+    }
     void motionDefaultsFollowsAndReduces()
     {
         const QVariantMap old = uqtheme::parse(tokens("#ffffff"))["motion"].toMap();
