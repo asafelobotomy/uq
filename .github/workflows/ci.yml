@@ -1,9 +1,10 @@
 name: CI
 
 on:
-  # Branches only: a v* tag runs this through release.yml instead (workflow_call), not twice.
+  # main only: every other branch is covered by its pull request, and running both doubled the queue.
+  # A v* tag runs this through release.yml instead (workflow_call).
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_call:
   # release.yml's checksum PR: its branch is pushed with GITHUB_TOKEN, which starts no workflows.
