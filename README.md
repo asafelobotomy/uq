@@ -659,8 +659,8 @@ See [`docs/companion-pages.md`](docs/companion-pages.md).
   mode) and media. Each has a link to its Settings page. A right click on an app's tray icon
   opens that app's menu, drawn by uQ; the arrow keys, Enter and Esc work in it.
 - A click on the time opens the calendar: go through the months, pick a day to see what is on it,
-  and see your timers and alarms. Calendars are added by their iCal address in Settings › Date and
-  time. A 12-hour / 24-hour switch is at the bottom.
+  and see your timers and alarms. Calendars are added by their iCal address in the clock island's
+  settings (right click on the time). A 12-hour / 24-hour switch is at the bottom.
 - None of them works over the lock screen. All open on the focused monitor.
 
 Scripts can drive them through the shell's IPC (ignored while the screen is locked):
