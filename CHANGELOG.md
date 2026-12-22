@@ -33,6 +33,7 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 
 - The same crash is listed once with how often it happened, and **Dismiss all** clears the list.
 - Reports name every uQ app's version, once each, and the background services that are stopped.
+- **The Security island no longer repeats oysterAV's own warnings.** oysterAV 0.28 tells you about a threat itself, with buttons to put the file back, delete it or keep it, so the island only sends a notification for what oysterAV hasn't told you. It still turns red while a threat needs you.
 
 ### Fixed
 
