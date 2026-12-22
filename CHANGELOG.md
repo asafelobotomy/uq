@@ -36,6 +36,7 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 
 ### Fixed
 
+- **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
 - **noti-fi could be locked out after a restart.** When noti-fi restarted (an update, for one), uQ's bar took over showing notifications for a moment and couldn't give that back, so noti-fi gave up after five tries and stayed off. The bar now waits for it.
 - **Settings › Problems and `uqctl log` lost the newest problems on a busy day.** They read the log from its oldest line and stopped after a set amount; they now keep the newest.
 - Problems logged by system services (scdr, XZram), by apps started from the launcher and by things the desktop starts on demand (RomForge's search, Settings itself) never reached the page. A line with a known code is now found wherever it was logged.
