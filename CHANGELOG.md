@@ -7,8 +7,15 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.109] - 2026-12-21
+
+The bar and Settings do less in the background.
+
 ### Changed
 
+- The uq-speed kit for apps (`native/uq-speed`): `check-uq-speed.py` opens an app's window in CI and fails when it opens slowly, keeps working while idle or doesn't quit.
+- The uq-loc and uq-nav kits (1.0.1) check the files inside a CI container too. git refused to list a checkout owned by another user, so both passed there without looking at anything; now they list it, and fail when there is nothing to check.
+- **The bar starts fewer programs.** The Security island reads oysterAV when its event log changes and once a minute, not every 30 seconds; Tailscale's state follows the system's routes and is asked for once a minute, not every 10 seconds.
 - **The Security island no longer repeats oysterAV's own warnings.** oysterAV 0.28 tells you about a threat itself, with buttons to put the file back, delete it or keep it, so the island only sends a notification for what oysterAV hasn't told you. It still turns red while a threat needs you.
 
 ## [0.3.112] - 2026-12-22
