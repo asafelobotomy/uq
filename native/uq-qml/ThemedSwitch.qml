@@ -1,4 +1,4 @@
-// uq-qml 1.0.0
+// uq-qml 1.1.0
 // A switch in the theme's colours: the accent when on.
 import QtQuick
 import QtQuick.Controls

@@ -1,6 +1,6 @@
 # uq-page
 
-`uq-page.js`: the five small helpers every Settings page's `logic.js` wrote for itself.
+`uq-page.js`: the small helpers every Settings page's `logic.js` wrote for itself.
 
 | Function | What it does |
 |---|---|
@@ -9,6 +9,12 @@
 | `plural(n, one, many)` | `"1 file"`, `"3 files"`. |
 | `clip(value, limit)` | Anything as short single-line text: control characters become spaces, longer than `limit` (200) is cut with `…`. |
 | `withNote(notes, key, note)` | A new notes object with `key` set, or removed when `note` is `null` or `undefined`. |
+| `same(a, b)` | Whether two setting values are the same: as text, `null` like `""`, lists by what they hold. |
+| `defaultWords(value)` | A default in words: `On`, `Off`, `Not set`, or the value. |
+| `changedSettings(rows)` | The page's `changedSettings` map from `{id, value, default, words}` rows, so Settings marks what isn't at its default (1.1.0). |
+| `changedFrom(settings, words)` | The same straight from the `settings` list of `config show --json`; `words` names choices, `{key: [values, labels]}`. |
+| `asSettings(values, defaults)` | That list from two plain objects, for a config printed as `{key: value, …, defaults: {…}}`. |
+| `defaultArg(settings, key)` | A key's default there, as `config set` takes it. |
 
 What a page does with an answer (its `envelope`, `argsProblem`, `problemOf`) depends on what its
 own program prints and stays in the page.
@@ -33,7 +39,7 @@ calls `UqPage.plural`, or import `uq-page.js` itself. Pin the copy in `uq/native
 
 ```toml
 [uq-page]
-version = "1.0.0"
+version = "1.1.0"
 files = ["uq/pages/myapp/uq-page.js"]
 ```
 

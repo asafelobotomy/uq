@@ -60,7 +60,12 @@ pub enum Op {
     },
     /// Turn reduce motion (`ui.reduce_motion`, a `SetSetting` key) on or off.
     SetReduceMotion { on: bool },
+    /// Set `ui.scrollbar_<field>`, one of [`SCROLLBAR_FIELDS`].
+    SetScrollbar { field: String, value: Value },
 }
+
+/// The scroll bar settings the page may send, as `ui.scrollbar_<field>`.
+const SCROLLBAR_FIELDS: [&str; 2] = ["width", "autohide"];
 
 /// What applies when a field is `null`: `config/hypr/base.lua`'s value where it sets one, else
 /// Hyprland's own default. The page seeds "Use default" from this (state key `defaults`), so
@@ -162,6 +167,9 @@ impl PageLogic for LookState {
             Op::SetLook { field, .. } if !LOOK_FIELDS.contains(&field.as_str()) => {
                 return refuse(format!("unknown field {field:?}"));
             }
+            Op::SetScrollbar { field, .. } if !SCROLLBAR_FIELDS.contains(&field.as_str()) => {
+                return refuse(format!("unknown field {field:?}"));
+            }
             Op::SetLayoutOption {
                 group,
                 field,
@@ -197,6 +205,10 @@ impl PageLogic for LookState {
                     .set_setting("ui.reduce_motion", &json!(on).to_string(), ORIGIN)
                     .await
             }
+            Op::SetScrollbar { field, value } => {
+                let key = format!("ui.scrollbar_{field}");
+                proxy.set_setting(&key, &value.to_string(), ORIGIN).await
+            }
             Op::SetWorkspace { selector, layout } => {
                 patch_section(&proxy, "layouts", |section| {
                     let rules = section
@@ -226,7 +238,9 @@ impl PageLogic for LookState {
         let reduce_motion = settings["ui"]["reduce_motion"].as_bool().unwrap_or(false);
         Ok(
             json!({ "look": look, "layouts": layouts, "defaults": defaults(), "sources": sources,
-                   "reduce_motion": reduce_motion }),
+                   "reduce_motion": reduce_motion,
+                   "scrollbar_width": settings["ui"]["scrollbar_width"],
+                   "scrollbar_autohide": settings["ui"]["scrollbar_autohide"] }),
         )
     }
 }

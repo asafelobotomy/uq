@@ -69,6 +69,24 @@ SettingsPage {
         })
     property int noticeSeen: 0
 
+    /// What logind does unless it is told otherwise, for the marks on changed settings.
+    readonly property var actionDefaults: ({
+            "lid-action": ["lid", "suspend"],
+            "lid-action-ac": ["lid_on_ac", "suspend"],
+            "power-key-action": ["power_key", "poweroff"]
+        })
+    readonly property var changedSettings: {
+        const out = {};
+        for (const [id, [key, normal]] of Object.entries(page.actionDefaults))
+            if (page.saved[key] !== undefined && page.saved[key] !== normal)
+                out[id] = page.choiceLabels[normal];
+        return out;
+    }
+    function resetSetting(id) {
+        const [key, normal] = page.actionDefaults[id];
+        page.saveAction(key, page.offered.indexOf(normal));
+    }
+
     /// The combo's entries: the offered actions, and the saved one when it is something else.
     function actionItems(current) {
         const out = page.offered.map(c => ({

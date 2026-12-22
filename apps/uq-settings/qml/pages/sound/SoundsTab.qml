@@ -71,6 +71,8 @@ SettingsTab {
         }
         ValueSlider {
             id: loud
+            settingId: "sound-loudness"
+            highlight: App.highlight
             iconName: "audio-volume-medium"
             label: "How loud"
             help: "Compared with everything else you hear. The volume of your speakers or headphones still applies."

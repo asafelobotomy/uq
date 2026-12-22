@@ -331,16 +331,12 @@ impl Settings {
             "mouse.scroll_factor" => {
                 next.mouse.scroll_factor = as_ranged_f64(key, &value, 0.1, 10.0)?;
             }
-            "ui.reduce_motion" => next.ui.reduce_motion = as_bool(key, &value)?,
-            "ui.print_action" => {
-                next.ui.print_action = serde_json::from_value(value)
-                    .map_err(|_| invalid(key, "expected region, screen or window"))?;
-            }
             // The clock island's own switch (the bar writes it; Settings writes the section).
             "shell.clock_24h" => next.shell.clock_24h = as_bool(key, &value)?,
             _ if next.apply_extra(key, &value)? => {}
             _ if next.apply_surface(key, &value)? => {}
             _ if next.sounds.apply(key, &value)? => {}
+            _ if next.ui.apply(key, &value)? => {}
             _ => return Err(SettingError::UnknownKey(key.to_string())),
         }
         if key.starts_with("idle.") {

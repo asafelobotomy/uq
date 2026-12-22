@@ -16,6 +16,14 @@ impl Desktop {
         }
     }
 
+    /// After a `sounds.*` change; `old` is what it was before.
+    pub(crate) fn sounds_changed(&self, old: &sound::SoundSettings) {
+        self.sync_sounds();
+        if old.clear_voice != self.state.settings.sounds.clear_voice {
+            self.sync_clear_voice();
+        }
+    }
+
     pub(crate) fn sync_sounds(&self) {
         let s = &self.state.settings.sounds;
         if let Err(e) = sound::write_custom_theme(&self.paths.startup, s) {

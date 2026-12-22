@@ -2,7 +2,7 @@
 //! config.
 
 /// Every key `Settings::apply` accepts; anything else is rejected.
-pub const SETTING_KEYS: [&str; 51] = [
+pub const SETTING_KEYS: [&str; 54] = [
     "pinned",
     "weather_location",
     "idle.dim",
@@ -25,6 +25,9 @@ pub const SETTING_KEYS: [&str; 51] = [
     "mouse.scroll_factor",
     "ui.reduce_motion",
     "ui.print_action",
+    "ui.highlight_changed",
+    "ui.scrollbar_width",
+    "ui.scrollbar_autohide",
     "shell.clock_24h",
     "night.enabled",
     "night.temperature",
@@ -58,7 +61,8 @@ pub const SETTING_KEYS: [&str; 51] = [
 
 /// Keys that change Hyprland's config: uqd renders, verifies and reloads for these instead of
 /// taking the light commit path. `ui.reduce_motion` turns Hyprland's animations off; the
-/// night light (`night.*`) is hyprsunset's, not Hyprland's config.
+/// night light (`night.*`) is hyprsunset's, not Hyprland's config. `ui.highlight_changed` and
+/// `ui.scrollbar_*` are only in the theme folder's files, which uqd writes by themselves for them.
 pub fn renders_config(key: &str) -> bool {
     key.starts_with("mouse.")
         || (key.starts_with("a11y.") && key != "a11y.screen_keyboard")

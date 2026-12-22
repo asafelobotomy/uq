@@ -255,3 +255,12 @@ geary-conversation-viewer#conversation_viewer list.background.conversation-listb
 window.background:not(.solid-csd):not(.csd) > notebook > header tab { border-radius: {{ c }}px; }
 #settingsDialog .dialog-vbox.vertical tab { border-radius: {{ c }}px; }
 /* end of corners */
+/* scroll bars: Settings > Look and layouts > Scroll bars. Whether they hide while nothing scrolls
+   is GNOME's overlay-scrolling key, which uqd sets. */
+scrollbar, window.csd.unified scrollbar { background-color: transparent; border: none; }
+scrollbar trough, window.csd.unified scrollbar trough { margin: 0; background-color: transparent; }
+scrollbar slider, window.csd.unified scrollbar trough > slider { margin: 0; border: 2px solid transparent; background-clip: padding-box; background-color: alpha(currentColor, 0.45); }
+scrollbar slider:hover { background-color: alpha(currentColor, 0.65); }
+scrollbar slider:active { background-color: @accent_color; }
+scrollbar.vertical slider { min-width: {{ tokens.scrollbar.size }}px; min-height: 32px; }
+scrollbar.horizontal slider { min-height: {{ tokens.scrollbar.size }}px; min-width: 32px; }

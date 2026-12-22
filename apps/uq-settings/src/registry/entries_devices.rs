@@ -190,6 +190,11 @@ pub(crate) static SOUND_SETTINGS: [SearchEntry; 8] = [
         ],
     ),
     entry(
+        "sound-loudness",
+        "How loud event sounds are",
+        &["volume", "quieter", "louder", "alert"],
+    ),
+    entry(
         "sound-pack",
         "Sound pack",
         &[

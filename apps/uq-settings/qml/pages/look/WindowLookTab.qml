@@ -1,4 +1,4 @@
-// Look's Windows tab: gaps, borders, rounding and how new windows open.
+// Look's Windows tab: gaps, borders, rounding, how new windows open, and scroll bars.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -141,6 +141,50 @@ SettingsTab {
                     }
                 }
             }
+        }
+    }
+
+    SettingsCard {
+        title: "Scroll bars"
+        iconName: "transform-scale-vertical"
+        help: "In uQ, its apps and most other apps. Apps that are already open may need to be opened again."
+
+        SettingRow {
+            settingId: "scrollbar-width"
+            iconName: "transform-scale-horizontal"
+            label: "Width"
+            highlight: App.highlight
+            enabled: page.ready && !lm.busy
+            Layout.fillWidth: true
+
+            UqComboBox {
+                id: barWidth
+                objectName: "scrollbarWidth"
+                readonly property var ids: ["thin", "medium", "wide"]
+                function shown() {
+                    return Math.max(0, ids.indexOf(page.snap.scrollbar_width || "thin"));
+                }
+                model: ["Thin", "Medium", "Wide"]
+                currentIndex: shown()
+                enabled: page.ready && !lm.busy
+                Accessible.name: "Width of scroll bars"
+                onActivated: index => {
+                    lm.setScrollbar("width", JSON.stringify(barWidth.ids[index]));
+                    barWidth.currentIndex = Qt.binding(() => barWidth.shown());
+                }
+            }
+        }
+        SwitchRow {
+            objectName: "scrollbarAutohide"
+            settingId: "scrollbar-autohide"
+            iconName: "view-hidden"
+            label: "Hide when not scrolling"
+            help: "Off, a scroll bar always shows where there is more to see. On, it fades out about a second after the last scroll."
+            highlight: App.highlight
+            enabled: page.ready && !lm.busy
+            value: page.snap.scrollbar_autohide === true
+            onChosen: v => lm.setScrollbar("autohide", JSON.stringify(v))
+            Layout.fillWidth: true
         }
     }
 }

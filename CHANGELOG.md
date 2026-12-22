@@ -37,6 +37,28 @@ All notable changes to uQ are listed here. The format follows
 - **A picture of the window past the screen's edge no longer hides itself.** Hyprland announced uQ's own pictures of windows as screen sharing, and uQ blanks them while you share.
 - **A setting you search for opens on the right tab** when Settings wasn't open yet, instead of on the tab you used last.
 
+## [0.3.112] - 2026-12-22
+
+Scroll bars are thin and stay where you can see them, in uQ and in every app.
+
+### Added
+
+- **Scroll bars** in Settings › Look and layouts › Windows: how wide they are (Thin, Medium, Wide) and whether they hide until you scroll. Both apply at once to the shell, Settings, uQ's own apps, KDE and other Qt apps, and GTK apps. An open GTK app takes a new width the next time it starts, and Chromium and Electron apps keep their own width.
+- The kits carry both for apps: uq-theme 1.4.0 (`scrollSize`, `scrollAutoHide`), uq-qml 1.1.0 (`UqScrollBar`, `UqScrollView`), uq-consts 1.3.0 and uq-tokens 1.3.0 (`uq-scrollbar.css`). Widgets in the bar read `ctx.Theme.scrollSize` and `ctx.Theme.scrollAutoHide`.
+
+### Changed
+
+- **Every scroll bar is thin and never hides by itself.** Some faded out when idle, some were wide and some lists had none at all. Now a list with more than fits always shows a thin bar at its edge, in uQ's colours, with room of its own so that it never covers a row.
+
+## [0.3.111] - 2026-12-22
+
+Settings you changed stand out, here and in uQ's own apps.
+
+### Added
+
+- **Changed settings are highlighted**, like KDE's System Settings does. A setting that isn't at its default is tinted with a bar at its left, and a button on the row says what the default is and puts it back. A dot on a page in the sidebar and on a tab shows where to look. The highlighter button beside Search in Settings turns this off and on, in Settings and in the settings windows of uQ's apps alike; it is on to begin with.
+- App pages in Settings can mark their settings too (`changedSettings` and `resetSetting`, in `docs/settings-pages.md`), and the native app kits carry the same mark: **uq-changed** 1.0.0 (new), uq-page 1.1.0, uq-theme 1.3.0 and uq-tokens 1.2.0. `uqctl clip config` and `uqctl pad config` list each setting's default.
+
 ## [0.3.110] - 2026-12-22
 
 Settings › Problems now sees what goes wrong in the whole computer, not only in uQ, and every problem comes with a way out of it: a button that fixes it, a fix uQ makes by itself, a page to open or a command to copy.
@@ -66,6 +88,8 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 
 ### Fixed
 
+- **Settings pages of apps with a database no longer refresh in a loop.** Reading an SQLite database touches its files, which uQ took for a change and read again, for as long as Settings was open (appOFholding, romforge). A watched file that is the same as before is no longer a change, and a hidden page waits until it is shown to catch up.
+- **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
 - **noti-fi could be locked out after a restart.** When noti-fi restarted (an update, for one), uQ's bar took over showing notifications for a moment and couldn't give that back, so noti-fi gave up after five tries and stayed off. The bar now waits for it.
 - **Settings › Problems and `uqctl log` lost the newest problems on a busy day.** They read the log from its oldest line and stopped after a set amount; they now keep the newest.
 - Problems logged by system services (scdr, XZram), by apps started from the launcher and by things the desktop starts on demand (RomForge's search, Settings itself) never reached the page. A line with a known code is now found wherever it was logged.

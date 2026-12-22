@@ -3,6 +3,11 @@
 // App.highlight by the page) becomes this row's `settingId`, the row scrolls into view and
 // flashes for 2 s. Under the label, `source` (uqd's `{source, detail}` for the row) says where the
 // live value comes from; `uq` or none shows nothing, so the row keeps its height.
+// A setting that isn't at its default is marked (Highlight changed settings): a tinted row with a
+// bar at its left edge, and a button after the label that says what the default is and puts it
+// back. Which rows those are comes from the nearest item around the row with a `changedSettings`
+// map ({settingId: what the default is}): the window for uQ's own pages, the page itself for an
+// app's, so no page passes it to its rows.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -32,7 +37,7 @@ Rectangle {
             return false;
         const sp = Kirigami.Units.largeSpacing;
         const label = labelText.short ? labelText.fullWidth : Kirigami.Units.gridUnit * 10;
-        const help = rowHelp.visible ? rowHelp.implicitWidth + Kirigami.Units.smallSpacing : 0;
+        const help = (rowHelp.visible ? rowHelp.implicitWidth + Kirigami.Units.smallSpacing : 0) + (row.marked ? putBack.implicitWidth + Kirigami.Units.smallSpacing : 0);
         const icon = rowIcon.visible ? rowIcon.implicitWidth + sp : 0;
         const controls = row.wideControls ? Kirigami.Units.gridUnit * 10 : slot.implicitWidth;
         const need = Kirigami.Units.smallSpacing * 2 + icon + (labelColumn.visible ? label + help + sp : 0) + controls;
@@ -64,6 +69,25 @@ Rectangle {
             return "";
         }
     }
+    /// The item around the row whose `changedSettings` it follows, and the one that says whether
+    /// to mark them (`markChanges`, the window); null outside a page.
+    property var changesOwner: null
+    property var marksOwner: null
+    /// What names the row for the map (`changedKey`): an app's wrapper around it, or the row
+    /// itself, where the row's
+    /// `settingId` is a search target of a whole card, or empty.
+    property var keyedBy: null
+    readonly property string changeId: row.keyedBy ? String(row.keyedBy.changedKey) : row.settingId
+    /// This setting isn't at its default (whether or not it is marked).
+    readonly property bool changedHere: {
+        const map = row.changesOwner ? row.changesOwner.changedSettings : null;
+        return row.changeId !== "" && !!map && map[row.changeId] !== undefined;
+    }
+    readonly property string defaultText: row.changedHere ? String(row.changesOwner.changedSettings[row.changeId] || "") : ""
+    /// The row shows its mark.
+    readonly property bool marked: row.changedHere && !!row.marksOwner && row.marksOwner.markChanges === true
+    readonly property bool canPutBack: row.marked && typeof row.changesOwner.resetSetting === "function"
+    readonly property string changedText: "Changed from the default" + (row.defaultText !== "" ? " (" + row.defaultText + ")" : "")
     readonly property string userLuaUrl: sourceDetail.path ? "file://" + sourceDetail.path.split("/").map(encodeURIComponent).join("/") : ""
 
     /// **Open user.lua** was pressed; `line` is the line that sets this value.
@@ -82,6 +106,35 @@ Rectangle {
                 return p;
         }
         return null;
+    }
+    function findOwners() {
+        let owner = null;
+        let marks = null;
+        let keyed = null;
+        // The row itself first: a page's own row type can hold its `changedKey`.
+        for (let p = row; p && !marks; p = p.parent) {
+            if (!owner && !keyed && p.changedKey !== undefined)
+                keyed = p;
+            if (!owner && p.changedSettings !== undefined)
+                owner = p;
+            if (p.markChanges !== undefined)
+                marks = p;
+        }
+        row.keyedBy = keyed;
+        row.changesOwner = owner;
+        row.marksOwner = marks;
+    }
+    /// The tab counts its marked rows, for the dot on its button.
+    property var countedBy: null
+    function countOnTab() {
+        const tab = row.marked ? tabOf() : null;
+        if (tab === row.countedBy)
+            return;
+        if (row.countedBy)
+            row.countedBy.markedRows--;
+        if (tab)
+            tab.markedRows++;
+        row.countedBy = tab;
     }
     function check() {
         if (highlight === "" || highlight !== settingId)
@@ -109,20 +162,39 @@ Rectangle {
     // Every row at least one control tall, so a card's rows sit on an even rhythm.
     implicitHeight: Math.max(layout.implicitHeight + Kirigami.Units.smallSpacing * 2, Kirigami.Units.gridUnit * 2.25)
     radius: Kirigami.Units.cornerRadius
-    color: flashing ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g,
-                              Kirigami.Theme.highlightColor.b, 0.25) : "transparent"
+    color: flashing || marked ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g,
+                                        Kirigami.Theme.highlightColor.b, flashing ? 0.25 : 0.09) : "transparent"
     Behavior on color {
         ColorAnimation { duration: Kirigami.Units.shortDuration }
     }
 
     Accessible.role: Accessible.Grouping
     Accessible.name: label
-    Accessible.description: sourceText
+    Accessible.description: [marked ? changedText : "", sourceText].filter(t => t !== "").join(". ")
 
     onHighlightChanged: check()
-    Component.onCompleted: check()
+    Component.onCompleted: {
+        findOwners();
+        check();
+    }
+    onParentChanged: findOwners()
+    onMarkedChanged: countOnTab()
     // Layout may place the row after the highlight arrives (a page that just loaded); follow it.
     onYChanged: if (flashing) revealer.reveal(row, Kirigami.Units.largeSpacing)
+
+    Rectangle {
+        objectName: "changedBar"
+        visible: row.marked
+        width: 3
+        radius: 1.5
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.topMargin: Kirigami.Units.smallSpacing
+        anchors.bottomMargin: Kirigami.Units.smallSpacing
+        color: Kirigami.Theme.highlightColor
+        Accessible.ignored: true
+    }
 
     ScrollReveal {
         id: revealer
@@ -161,7 +233,7 @@ Rectangle {
             id: labelColumn
             spacing: 0
             // Wide controls: the label column shows only when there is a label or a source.
-            visible: !row.wideControls || row.label !== "" || row.sourceText !== ""
+            visible: !row.wideControls || row.label !== "" || row.sourceText !== "" || row.marked
             Layout.fillWidth: !row.wideControls || row.stacked
 
             RowLayout {
@@ -191,6 +263,23 @@ Rectangle {
                     id: rowHelp
                     objectName: "rowHelp"
                     tip: row.help
+                }
+                QQC2.ToolButton {
+                    id: putBack
+                    objectName: "putBack"
+                    visible: row.marked
+                    enabled: row.canPutBack && row.enabled
+                    icon.name: "edit-undo"
+                    display: QQC2.AbstractButton.IconOnly
+                    flat: true
+                    implicitWidth: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 2
+                    implicitHeight: implicitWidth
+                    Accessible.name: "Put back the default: " + row.label
+                    Accessible.description: row.changedText
+                    QQC2.ToolTip.visible: hovered || activeFocus
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.ToolTip.text: row.changedText + (row.canPutBack ? ". Click to put it back." : "")
+                    onClicked: row.changesOwner.resetSetting(row.changeId)
                 }
                 // Always there: without it the capped label made this row, and so the label
                 // column, stop stretching, and the controls sat just after short labels.

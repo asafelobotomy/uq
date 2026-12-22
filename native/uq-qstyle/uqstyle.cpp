@@ -77,6 +77,9 @@ Look lookFromTokens(const QVariantMap &tokens)
     l.error = colour(c, "error");
     l.radius = tokens.value(QStringLiteral("radius"), 8).toInt();
     l.borderWidth = tokens.value(QStringLiteral("borderWidth"), 1).toInt();
+    const QVariantMap bar = tokens.value(QStringLiteral("scrollbar")).toMap();
+    l.scrollSize = bar.value(QStringLiteral("size"), 4).toInt();
+    l.scrollAutoHide = bar.value(QStringLiteral("autoHide")).toBool();
     return l;
 }
 
@@ -159,11 +162,14 @@ void Style::unpolish(QApplication *app)
 
 void Style::setTokens(const QVariantMap &tokens)
 {
+    const Look was = m_look;
     m_look = lookFromTokens(tokens);
     m_palette = paletteFor(m_look, baseStyle()->standardPalette());
     if (QApplication::style() == this && m_look.present)
         QApplication::setPalette(paletteFor(m_look, QApplication::palette()));
     repolishAll();
+    if (was.scrollSize != m_look.scrollSize || was.scrollAutoHide != m_look.scrollAutoHide)
+        refreshQuickBars();
     emit lookChanged();
 }
 
@@ -240,7 +246,7 @@ int Style::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWi
 {
     switch (metric) {
     case PM_ScrollBarExtent:
-        return 12;
+        return m_look.scrollSize + 4; // the handle and 2 px each side
     case PM_ScrollBarSliderMin:
         return 32;
     case PM_MenuPanelWidth:

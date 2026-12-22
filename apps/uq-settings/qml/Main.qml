@@ -20,6 +20,18 @@ Kirigami.ApplicationWindow {
             return {};
         }
     }
+    /// Settings that aren't at their default (ChangesModel): `{highlight, changed, pages}`.
+    readonly property var changes: {
+        try {
+            return JSON.parse(ChangesModel.stateJson);
+        } catch (e) {
+            return {};
+        }
+    }
+    readonly property bool markChanges: root.changes.highlight === true
+    /// The pages with one, for the sidebar's dots: uQ's own, and each page made so far that keeps
+    /// its own map (an app's; Power and Login screen, whose settings aren't uQ's).
+    readonly property var changedPages: !root.markChanges ? [] : (root.changes.pages || []).concat(stack.entries.filter(e => Object.keys(e.item.changedSettings || {}).length > 0).map(e => e.key))
     /// The last confirmation and conflict shown, so each is shown once.
     property int noticeSeen: 0
     property int conflictSeen: 0
@@ -223,6 +235,23 @@ Kirigami.ApplicationWindow {
             Item {
                 Layout.fillWidth: true
             }
+            QQC2.ToolButton {
+                objectName: "highlightChanged"
+                text: "Highlight changed settings"
+                icon.name: "draw-highlight"
+                display: QQC2.AbstractButton.IconOnly
+                checkable: true
+                checked: root.markChanges
+                enabled: App.uqdUp && !ChangesModel.busy
+                Accessible.name: text
+                QQC2.ToolTip.visible: hovered || activeFocus
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                QQC2.ToolTip.text: "Highlight changed settings: mark everything that isn't at its default, here and in uQ's apps"
+                onToggled: {
+                    ChangesModel.setHighlight(checked);
+                    checked = Qt.binding(() => root.markChanges);
+                }
+            }
             Search {
                 id: search
                 searchFunction: query => App.search(query)
@@ -288,6 +317,13 @@ Kirigami.ApplicationWindow {
             objectName: "historyToast"
             type: Kirigami.MessageType.Positive
             showCloseButton: true
+            Layout.fillWidth: true
+        }
+        ErrorCard {
+            objectName: "changesError"
+            visible: ChangesModel.error !== ""
+            title: "That setting wasn't put back"
+            detail: ChangesModel.error
             Layout.fillWidth: true
         }
         ErrorCard {
@@ -361,6 +397,7 @@ Kirigami.ApplicationWindow {
                 Layout.preferredWidth: sidebar.wantedWidth
                 pages: root.pages
                 current: App.page
+                changedPages: root.changedPages
                 focus: true
                 onChosen: pageId => App.showPage(pageId, "")
                 onLeaning: pageId => warmer.prefetch(pageId)
@@ -372,6 +409,13 @@ Kirigami.ApplicationWindow {
             // going back to one shows what it last read at once while it reads again.
             PageCache {
                 id: stack
+                /// What the pages' rows read (SettingRow): which settings aren't at their
+                /// default, whether to mark them, and how to put one back.
+                readonly property var changedSettings: root.changes.changed || ({})
+                readonly property bool markChanges: root.markChanges
+                function resetSetting(id) {
+                    ChangesModel.reset(id);
+                }
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 activeFocusOnTab: true
@@ -408,8 +452,10 @@ Kirigami.ApplicationWindow {
             }
         }
         function onUqdUpChanged() {
-            if (App.uqdUp)
+            if (App.uqdUp) {
                 HistoryModel.refresh();
+                ChangesModel.refresh();
+            }
         }
         function onRaiseRequested() {
             // show() on a window that is already up re-applies its window state, which on

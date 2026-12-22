@@ -128,6 +128,11 @@ UqCard {
         contentHeight: cols.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        ScrollHint {
+            id: bar
+            parent: flick
+            flick: flick
+        }
 
         Row {
             id: cols
@@ -137,7 +142,7 @@ UqCard {
                 delegate: Column {
                     id: col
                     required property var modelData
-                    width: (flick.width - (root.count - 1) * cols.spacing) / root.count
+                    width: (flick.width - bar.room - (root.count - 1) * cols.spacing) / root.count
                     spacing: Theme.gapOut
                     Repeater {
                         model: col.modelData

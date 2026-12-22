@@ -7,7 +7,10 @@
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QScrollBar>
+#include <QTemporaryFile>
 #include <QStyleOptionSlider>
 #include <QTest>
 #include <QVBoxLayout>
@@ -146,6 +149,42 @@ private slots:
         QCOMPARE(handle.bottom(), 199);
         QCOMPARE(m_style->hitTestComplexControl(QStyle::CC_ScrollBar, &opt, QPoint(6, 10)),
                  QStyle::SC_ScrollBarSubPage);
+    }
+
+    // Thin and there without a scroll; wider, or gone until it moves, when the tokens say so.
+    void scrollBarsStayUnlessTheTokensSayHide()
+    {
+        const auto styled = [](int size, bool hide) {
+            QJsonObject t = QJsonDocument::fromJson(read(golden(QStringLiteral("graphite-dark")))).object();
+            t["scrollbar"] = QJsonObject{{"size", size}, {"auto_hide", hide}};
+            QTemporaryFile f;
+            [[maybe_unused]] const bool open = f.open();
+            f.write(QJsonDocument(t).toJson());
+            f.flush();
+            return std::make_unique<uqstyle::Style>(f.fileName());
+        };
+        const auto handle = [](QScrollBar &bar) {
+            const QImage img = bar.grab().toImage();
+            const QColor empty = img.pixelColor(0, 0);
+            int n = 0;
+            for (int x = 0; x < img.width(); ++x)
+                n += img.pixelColor(x, 20) != empty;
+            return n;
+        };
+        for (const auto &[size, hide] : {std::pair{4, false}, {11, false}, {4, true}}) {
+            const auto style = styled(size, hide);
+            QCOMPARE(style->pixelMetric(QStyle::PM_ScrollBarExtent), size + 4);
+            QScrollBar bar(Qt::Vertical);
+            bar.setStyle(style.get());
+            bar.setRange(0, 100);
+            bar.setPageStep(100);
+            bar.resize(size + 4, 200);
+            QCOMPARE(handle(bar), hide ? 0 : size);
+            bar.setValue(1);
+            QCOMPARE(handle(bar), size);
+            if (hide)
+                QTRY_COMPARE_WITH_TIMEOUT(handle(bar), 0, 3000);
+        }
     }
 };
 

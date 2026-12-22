@@ -28,6 +28,15 @@ SettingsPage {
         page.refresh();
     }
 
+    /// The rows that aren't at their default: Settings marks them, and puts one back.
+    readonly property var changedSettings: Logic.changed(page.config)
+    function resetSetting(id) {
+        if (id === "radial")
+            page.ctx.command.run("radial-reset", [], page.done);
+        else
+            page.setValue(id, Logic.defaultOf(page.config, id));
+    }
+
     function setValue(key, value) {
         page.ctx.command.run("set", [key, String(value)], page.done);
     }

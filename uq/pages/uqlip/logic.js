@@ -54,3 +54,29 @@ var PLACE_LABELS = ["In the centre of the screen", "As a dropdown from the bar i
 function placeIndex(config) {
     return Math.max(0, PLACES.indexOf(config ? config.popup : ""));
 }
+
+// The settings that aren't at their default, {settingId: the default in words}, from the
+// `defaults` the config comes with (none from an older uqctl).
+function changed(config) {
+    var out = {}, d = config && config.defaults;
+    if (!d)
+        return out;
+    function row(id, now, normal, words) {
+        if (now !== undefined && normal !== undefined && now !== normal)
+            out[id] = words !== undefined ? words : normal === true ? "On" : normal === false ? "Off" : String(normal);
+    }
+    ["enabled", "expire_hours", "clear_on_login", "max_items", "max_entry_mb"].forEach(function (k) { row(k, config[k], d[k]); });
+    row("popup", config.popup, d.popup, PLACE_LABELS[placeIndex(d)]);
+    var p = config.privacy || {}, dp = d.privacy || {};
+    row("skip_secret_looking", p.skip_secret_looking, dp.skip_secret_looking);
+    row("max_text_kb", textKb(config), textKb(d));
+    return out;
+}
+
+// What `set` takes to put setting `id` back.
+function defaultOf(config, id) {
+    var d = config.defaults;
+    if (id === "skip_secret_looking")
+        return d.privacy.skip_secret_looking;
+    return id === "max_text_kb" ? textKb(d) : d[id];
+}
