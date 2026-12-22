@@ -26,6 +26,9 @@ QtObject {
     property string fontUi: "Inter"
     property string fontMono: "JetBrains Mono"
     property int fontSize: 11
+    // Scroll bars (ScrollHint): the handle's width, and whether it hides while nothing scrolls.
+    property int scrollSize: 4
+    property bool scrollAutoHide: false
     property string variant: "dark"
     // The theme's id ("graphite", "user-..."); `id` itself is reserved in QML.
     property string themeId: "graphite"

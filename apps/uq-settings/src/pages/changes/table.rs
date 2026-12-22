@@ -40,6 +40,8 @@ pub const ROWS: &[Row] = &[
     row("gaps-outer", &["look.gaps_out"]),
     row("border-width", &["look.border_width"]),
     row("rounding", &["look.rounding"]),
+    row("scrollbar-width", &["ui.scrollbar_width"]),
+    row("scrollbar-autohide", &["ui.scrollbar_autohide"]),
     row("blur", &["look.blur"]),
     row("blur-size", &["look.blur_size"]),
     row("blur-passes", &["look.blur_passes"]),

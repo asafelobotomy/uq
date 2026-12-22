@@ -2,7 +2,9 @@
 #include "uqstyle.h"
 
 #include <QPainter>
+#include <QDateTime>
 #include <QStyleOption>
+#include <QTimer>
 #include <QWidget>
 
 namespace uqstyle {
@@ -141,20 +143,79 @@ QRect Style::scrollBarRect(const QStyleOptionComplex *option, SubControl sub) co
     return horizontal ? visualRect(option->direction, groove, r) : r;
 }
 
+namespace {
+
+// How long a bar that hides stays after its last move.
+constexpr int RestAfterMs = 1000;
+
+// Paint a scroll bar again: a widget, or the item qqc2-desktop-style draws a Qt Quick bar with.
+void repaintBar(QObject *bar)
+{
+    if (auto *w = qobject_cast<QWidget *>(bar))
+        w->update();
+    else
+        QMetaObject::invokeMethod(bar, "updateItem");
+}
+
+} // namespace
+
+// With "hide scroll bars when idle" on: whether this one has not moved for a while and the
+// pointer isn't on it. The bar's own properties remember its last position and when it moved, so
+// widgets and Qt Quick bars (which have no QScrollBar) hide the same way, and keep their room, so
+// nothing beside them jumps.
+bool Style::scrollBarResting(const QStyleOptionComplex *option) const
+{
+    const auto *sb = qstyleoption_cast<const QStyleOptionSlider *>(option);
+    QObject *bar = option->styleObject;
+    if (!m_look.scrollAutoHide || !sb || !bar)
+        return false;
+    if (option->state & State_Sunken || (option->state & State_MouseOver && option->activeSubControls != SC_None))
+        return false;
+    static const char Position[] = "_uq_scroll_position", Moved[] = "_uq_scroll_moved";
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    const QVariant last = bar->property(Position);
+    if (last.toInt() != sb->sliderPosition || !last.isValid()) {
+        bar->setProperty(Position, sb->sliderPosition);
+        // Not on the first paint: a bar that has just appeared hasn't moved.
+        if (last.isValid()) {
+            bar->setProperty(Moved, now);
+            QTimer::singleShot(RestAfterMs + 50, bar, [bar] { repaintBar(bar); });
+        }
+    }
+    return now - bar->property(Moved).toLongLong() >= RestAfterMs;
+}
+
+// A Qt Quick bar takes its width once and paints only when it moves: ask for both again.
+void Style::refreshQuickBars()
+{
+    m_quickBars.removeIf([](const QPointer<QObject> &bar) { return !bar; });
+    for (const QPointer<QObject> &bar : std::as_const(m_quickBars)) {
+        QMetaObject::invokeMethod(bar, "updateSizeHint");
+        QMetaObject::invokeMethod(bar, "updateItem");
+    }
+}
+
 bool Style::drawScrollBar(const QStyleOptionComplex *option, QPainter *painter) const
 {
+    QObject *item = option->styleObject;
+    const bool quick = item && !item->isWidgetType();
+    if (quick && !m_quickBars.contains(item)) {
+        m_quickBars.removeIf([](const QPointer<QObject> &bar) { return !bar; });
+        m_quickBars.append(item);
+    }
     const QPalette &pal = option->palette;
-    painter->fillRect(option->rect, pal.color(QPalette::Window));
+    if (!quick) // a QScrollBar paints its whole strip; a Qt Quick page shows through
+        painter->fillRect(option->rect, pal.color(QPalette::Window));
     const QRect slider = scrollBarRect(option, SC_ScrollBarSlider);
-    if (slider.isEmpty() || !(option->state & State_Enabled))
+    if (slider.isEmpty() || !(option->state & State_Enabled) || scrollBarResting(option))
         return true;
     const bool over = (option->activeSubControls & SC_ScrollBarSlider) && (option->state & State_MouseOver);
     const bool down = (option->activeSubControls & SC_ScrollBarSlider) && (option->state & State_Sunken);
     const QColor text = pal.color(QPalette::WindowText);
-    QColor fill = mix(pal.color(QPalette::Window), text, over ? 0.5 : 0.3);
+    QColor fill = mix(pal.color(QPalette::Window), text, over ? 0.65 : 0.45);
     if (down)
         fill = pal.color(QPalette::Highlight);
-    const QRectF pill = QRectF(slider).adjusted(3, 3, -3, -3);
+    const QRectF pill = QRectF(slider).adjusted(2, 2, -2, -2);
     drawPanel(pill, painter, fill, QColor(), qMin(pill.width(), pill.height()) / 2);
     return true;
 }

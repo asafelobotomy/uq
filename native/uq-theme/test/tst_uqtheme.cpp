@@ -53,6 +53,19 @@ private slots:
         t["highlight_changed"] = false;
         QCOMPARE(uqtheme::parse(QJsonDocument(t).toJson())["highlightChanged"].toBool(), false);
     }
+    void scrollBarsAreThinAndStayUnlessUqSaysNot()
+    {
+        QJsonObject t = QJsonDocument::fromJson(tokens("#ffffff")).object();
+        const auto bar = [&] { return uqtheme::parse(QJsonDocument(t).toJson())["scrollbar"].toMap(); };
+        QCOMPARE(bar()["size"].toInt(), 4);
+        QCOMPARE(bar()["autoHide"].toBool(), false);
+        t["scrollbar"] = QJsonObject{{"size", 900}, {"auto_hide", true}};
+        QCOMPARE(bar()["size"].toInt(), 24);
+        QCOMPARE(bar()["autoHide"].toBool(), true);
+        t["scrollbar"] = QJsonObject{{"size", 0}, {"auto_hide", "yes"}};
+        QCOMPARE(bar()["size"].toInt(), 2);
+        QCOMPARE(bar()["autoHide"].toBool(), false);
+    }
     void motionDefaultsFollowsAndReduces()
     {
         const QVariantMap old = uqtheme::parse(tokens("#ffffff"))["motion"].toMap();

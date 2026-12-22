@@ -5,7 +5,8 @@ for each language, and apps vendor those files unchanged. uQ compiles the same R
 (`uq_core::uq_consts`), and `crates/uq-core/tests/native_consts.rs` holds the shell's `Motion.qml`
 and `Theme.qml`, the Graphite theme and uqd's paths to it, so uQ can't drift from what it hands out.
 
-Version: **1.2.0** (the first line of each output says `uq-consts 1.2.0`). 1.2.0: inside a Flatpak
+Version: **1.3.0** (the first line of each output says `uq-consts 1.3.0`). 1.3.0: scroll bars
+(`scroll`; `scrollSize`, `scrollInset`, `scrollRoom` and `scrollAutoHide` in the theme base). 1.2.0: inside a Flatpak
 (`$FLATPAK_ID` set) the path helpers name the host's folders (`$HOST_XDG_STATE_HOME`, else
 `~/.local/state`), where uQ writes, not the app's own under `~/.var/app`.
 
@@ -30,6 +31,7 @@ Version: **1.2.0** (the first line of each output says `uq-consts 1.2.0`). 1.2.0
 | `api` | the newest `uq_api` a manifest may declare, and a page's default |
 | `motion` | fast 100, base 140, slow 220 ms, pop scale 0.96, OutCubic in, InCubic out |
 | `shape` | fallback radius 10; controls use radius − 2, chips radius − 4; gap 8 |
+| `scroll` | a scroll bar's handle off uQ: 4 px wide with 2 px on each side |
 | `select` | a choice's look: the frame is the accent mixed 0.4 of the way to the text colour; under the pointer or the keyboard the fill shows at 0.22 and the frame at 0.55; the frame is 1 px |
 | `type` | fallback size 11 pt; small = body − 1 (at least 8); heading = body × 1.5 |
 | `palette.dark`, `palette.light` | uQ's Graphite theme, the palette to fall back to off uQ |

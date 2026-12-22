@@ -4,7 +4,8 @@ Makes a web app (Tauri, Electron, or a plain page) follow the uQ theme. `uq-toke
 uQ's `tokens.json` into CSS custom properties on `<html>`; `uq-tokens.css` holds the fallbacks
 your app uses when uQ isn't there. No dependencies, no build step.
 
-Version: **1.2.0** (the first line of `uq-tokens.js` says `// uq-tokens 1.2.0`).
+Version: **1.3.0** (the first line of `uq-tokens.js` says `// uq-tokens 1.3.0`). 1.3.0 added
+`uq-scrollbar.css`, uQ's scroll bars for the whole page: import it after `uq-tokens.css`.
 
 ## Vendoring
 
@@ -28,7 +29,7 @@ your own hover and selection colours; the comment at the end of the file shows h
 Pin the version in CI so drift is visible:
 
 ```sh
-scripts/check-uq-tokens.sh 1.2.0 src/vendor/uq-tokens/uq-tokens.js
+scripts/check-uq-tokens.sh 1.3.0 src/vendor/uq-tokens/uq-tokens.js
 ```
 
 It exits 0 when the header matches, 1 on a mismatch, a missing header or a missing file, and 2

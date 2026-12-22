@@ -21,7 +21,7 @@ use uq_core::lua::{
 };
 use uq_core::paths::Paths;
 use uq_core::profile::{ActiveProfile, ProfileStore, holds, load_active};
-use uq_core::render::{Motion, RenderedFiles, render_with};
+use uq_core::render::{RenderedFiles, render_with};
 use uq_core::schedule::{Schedule, last_event, next_event, variant_at};
 use uq_core::settings::{
     SECTION_DOMAINS, Settings, Strategy, plan, provenance, renders_config, renders_section,
@@ -395,9 +395,7 @@ impl Desktop {
         if renders {
             return self.commit(next, Change::Input, origin).await;
         }
-        if next.settings.ui.highlight_changed != self.state.settings.ui.highlight_changed {
-            self.write_theme(&next)?;
-        }
+        self.write_theme_for_ui(&next)?;
         self.persist(next, origin)?;
         let _ = self.events.send(Event::SettingsChanged(Box::new(
             self.state.settings.clone(),

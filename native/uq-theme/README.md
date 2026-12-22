@@ -4,8 +4,8 @@ Makes a native app (Qt 6 C++ or Rust) follow the uQ theme live. One copy of the 
 uQ's `tokens.json` and follows it with a file watch, instead of one per app. Web apps (Tauri,
 Electron) use [`web/uq-tokens`](../../web/uq-tokens) instead.
 
-Version: **1.3.0** (the first lines of each file say `uq-theme 1.3.0`). 1.3.0 added
-`highlightChanged`. 1.2.0: inside a Flatpak
+Version: **1.4.0** (the first lines of each file say `uq-theme 1.4.0`). 1.4.0 added
+`scrollbar`. 1.3.0 added `highlightChanged`. 1.2.0: inside a Flatpak
 (`$FLATPAK_ID` set) the file is the host's (`$HOST_XDG_STATE_HOME`, else `~/.local/state`), not
 the app's own under `~/.var/app`; the app needs `--filesystem=~/.local/state/uq:ro` (the folder
 above `theme/`, which uqd swaps on every change). 1.1.0 added `motion`, the
@@ -28,12 +28,16 @@ Both languages give the same object, the shape uQ native apps' QML `Theme` singl
  colors: {bg, surface, surface_alt, overlay, text, text_muted, accent, accent_text, border,
           success, warning, error},
  radius, gapIn, gapOut, borderWidth, fontUi, fontMono, fontSize, iconTheme,
- motion: {fast, base, slow, reduce}, highlightChanged}
+ motion: {fast, base, slow, reduce}, highlightChanged,
+ scrollbar: {size, autoHide}}
 ```
 
 `motion` is in milliseconds and all 0 when the user turned on **Reduce motion** in uQ (uQ 0.3.36
 writes it to `tokens.json`). With an older uQ it is uQ's defaults, 100, 140 and 220. uq-consts'
 `UqThemeBase.qml` reads it, so a QML app built on that base follows Reduce motion with no code.
+
+`scrollbar` is the scroll bar handle's width in px (thin is 4) and whether bars hide while nothing
+scrolls, from uQ's **Look and layouts › Scroll bars**. uq-qml's `UqScrollBar` draws it.
 
 `highlightChanged` is false only when the user turned off **Highlight changed settings** in uQ
 Settings (uQ 0.3.111 writes it): an app's settings window marks what isn't at its default unless

@@ -4,6 +4,8 @@ UqPick UqPick.qml
 UqCopy UqCopy.qml
 UqMenuItem UqMenuItem.qml
 UqCombo UqCombo.qml
+UqScrollBar UqScrollBar.qml
+UqScrollView UqScrollView.qml
 IconButton IconButton.qml
 PillButton PillButton.qml
 ThemedSwitch ThemedSwitch.qml

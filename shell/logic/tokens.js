@@ -8,6 +8,7 @@ function defaults() {
         border: "#5a5a5d", success: "#81c995", warning: "#fdd663", error: "#f28b82",
         radius: 10, gapIn: 5, gapOut: 12, borderWidth: 2,
         fontUi: "Inter", fontMono: "JetBrains Mono", fontSize: 11,
+        scrollSize: 4, scrollAutoHide: false,
         variant: "dark", themeId: "graphite"
     };
 }
@@ -41,7 +42,7 @@ function sub(o, k) {
 // Flattens a tokens object to the Theme property set, per-key falling back to the defaults.
 function toTheme(o) {
     var d = defaults();
-    var c = sub(o, "colors"), u = sub(o, "ui"), f = sub(o, "fonts");
+    var c = sub(o, "colors"), u = sub(o, "ui"), f = sub(o, "fonts"), b = sub(o, "scrollbar");
     return {
         bg: color(c.bg, d.bg), surface: color(c.surface, d.surface),
         surfaceAlt: color(c.surface_alt, d.surfaceAlt), overlay: color(c.overlay, d.overlay),
@@ -53,6 +54,7 @@ function toTheme(o) {
         gapOut: int(u.gap_out, d.gapOut, 0), borderWidth: int(u.border_width, d.borderWidth, 0),
         fontUi: str(f.ui, d.fontUi), fontMono: str(f.mono, d.fontMono),
         fontSize: int(f.size, d.fontSize, 1),
+        scrollSize: Math.min(24, int(b.size, d.scrollSize, 2)), scrollAutoHide: b.auto_hide === true,
         variant: (o && (o.variant === "dark" || o.variant === "light")) ? o.variant : d.variant,
         themeId: str(o && o.id, d.themeId)
     };

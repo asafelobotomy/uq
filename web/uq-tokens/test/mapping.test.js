@@ -31,6 +31,8 @@ test("maps the real graphite-dark tokens.json", () => {
     assert.equal(v("--uq-gap-out"), "12px");
     assert.equal(v("--uq-border-width"), "2px");
     assert.equal(v("--uq-font-size"), "11px");
+    assert.equal(v("--uq-scrollbar-size"), "4px");
+    assert.equal(r.getAttribute("data-uq-scrollbar"), null);
     assert.equal(v("--uq-font-ui"), '"Inter"');
     assert.equal(v("--uq-font-mono"), '"JetBrains Mono"');
     assert.equal(r.getAttribute("data-uq-variant"), "dark");
@@ -69,7 +71,7 @@ test("clearTokens removes everything", () => {
 });
 
 test("version and property list", () => {
-    assert.equal(VERSION, "1.2.0");
+    assert.equal(VERSION, "1.3.0");
     assert.ok(PROPERTIES.includes("--uq-font-ui") && PROPERTIES.includes("--uq-gap"));
     assert.ok(Object.isFrozen(PROPERTIES));
 });
@@ -87,4 +89,18 @@ test("the root says when changed settings are not to be highlighted", () => {
         applyTokens({ highlight_changed: on }, root);
         assert.equal(root.getAttribute("data-uq-changed"), null);
     }
+});
+
+test("scroll bars hide only when uQ says so", () => {
+    const r = fakeRoot();
+    const t = parseTokens(golden("graphite-dark"));
+    applyTokens({ ...t, scrollbar: { size: 11, auto_hide: true } }, r);
+    assert.equal(r.style.getPropertyValue("--uq-scrollbar-size"), "11px");
+    assert.equal(r.getAttribute("data-uq-scrollbar"), "hide");
+    applyTokens({ ...t, scrollbar: { size: "4;}", auto_hide: "yes" } }, r);
+    assert.equal(r.style.getPropertyValue("--uq-scrollbar-size"), "");
+    assert.equal(r.getAttribute("data-uq-scrollbar"), null);
+    applyTokens({ ...t, scrollbar: { size: 7, auto_hide: true } }, r);
+    clearTokens(r);
+    assert.equal(r.getAttribute("data-uq-scrollbar"), null);
 });

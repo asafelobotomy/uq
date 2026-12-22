@@ -24,8 +24,6 @@ QQC2.ScrollView {
         ? Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.largeSpacing * 4
         : Kirigami.Units.gridUnit * 12
 
-    // Compact: no scroll bar eating the narrow column (the wheel and the keys still scroll).
-    QQC2.ScrollBar.vertical.policy: compact ? QQC2.ScrollBar.AlwaysOff : QQC2.ScrollBar.AsNeeded
     readonly property ListModel pageModel: ListModel {}
     signal chosen(string pageId)
     /// The person is probably about to open `pageId` (the pointer rests on it, it was pressed,

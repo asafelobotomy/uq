@@ -41,9 +41,14 @@ Flickable {
             contentY = p.y + item.height - height;
     }
 
+    ScrollHint {
+        id: bar
+        parent: flick
+        flick: flick
+    }
     Column {
         id: results
-        width: flick.width
+        width: flick.width - bar.room
         spacing: 2
 
         Repeater {

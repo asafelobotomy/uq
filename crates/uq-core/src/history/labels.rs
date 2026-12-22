@@ -91,6 +91,8 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("settings", "ui.reduce_motion") => "Reduce motion",
         ("settings", "ui.print_action") => "Print key",
         ("settings", "ui.highlight_changed") => "Highlight changed settings",
+        ("settings", "ui.scrollbar_width") => "Scroll bar width",
+        ("settings", "ui.scrollbar_autohide") => "Hide scroll bars when idle",
         ("settings", "night.enabled") => "Night light",
         ("settings", "night.temperature") => "Night light warmth",
         ("settings", "night.schedule") => "Night light hours",

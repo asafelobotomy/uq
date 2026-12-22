@@ -24,6 +24,9 @@ struct Look {
     QColor bg, surface, surfaceAlt, overlay, text, textMuted, accent, accentText, border, error;
     int radius = 8;
     int borderWidth = 1;
+    /// Scroll bars: the handle's width, and whether they hide while nothing scrolls.
+    int scrollSize = 4;
+    bool scrollAutoHide = false;
 };
 
 /// The look in uq-theme's token map (`uqtheme::parse`).
@@ -95,6 +98,8 @@ private:
     bool drawTab(const QStyleOption *option, QPainter *painter) const;
     bool drawProgress(ControlElement element, const QStyleOption *option, QPainter *painter) const;
     bool drawScrollBar(const QStyleOptionComplex *option, QPainter *painter) const;
+    bool scrollBarResting(const QStyleOptionComplex *option) const;
+    void refreshQuickBars();
     bool drawSlider(const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const;
     QRect scrollBarRect(const QStyleOptionComplex *option, SubControl sub) const;
 
@@ -102,6 +107,9 @@ private:
     QPointer<uqtheme::Watcher> m_watcher;
     Look m_look;
     QPalette m_palette;
+    /// The Qt Quick items drawn as scroll bars (qqc2-desktop-style's), to redraw when their
+    /// settings change: no widget event reaches them.
+    mutable QList<QPointer<QObject>> m_quickBars;
 };
 
 } // namespace uqstyle

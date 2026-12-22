@@ -1,5 +1,6 @@
 //! Render a theme's tokens into every app's config format (spec §2.5).
 
+use crate::settings::UiSettings;
 use crate::theme::Theme;
 use minijinja::{Environment, UndefinedBehavior, context};
 use std::collections::BTreeMap;
@@ -110,27 +111,46 @@ impl Motion {
     }
 }
 
-/// What `tokens.json` holds: the theme, then `motion` and `highlight_changed` (whether settings
-/// windows mark what isn't at its default; native apps read it through uq-theme 1.3.0).
+/// `tokens.json`'s `scrollbar` block: the handle's width in pixels and whether the bars fade out
+/// while nothing scrolls. Native apps read it through uq-theme 1.4.0, web ones through uq-tokens
+/// 1.3.0, Qt Widgets apps through uQ's Qt style; the GTK templates use it too.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub struct Scrollbar {
+    pub size: u32,
+    pub auto_hide: bool,
+}
+
+impl Scrollbar {
+    pub fn new(ui: &UiSettings) -> Scrollbar {
+        Scrollbar {
+            size: ui.scrollbar_width.px(),
+            auto_hide: ui.scrollbar_autohide,
+        }
+    }
+}
+
+/// What `tokens.json` holds: the theme, then `motion`, `highlight_changed` (whether settings
+/// windows mark what isn't at its default; native apps read it through uq-theme 1.3.0) and
+/// `scrollbar`.
 #[derive(serde::Serialize)]
 struct Tokens<'a> {
     #[serde(flatten)]
     theme: &'a Theme,
     motion: Motion,
     highlight_changed: bool,
+    scrollbar: Scrollbar,
 }
 
-/// [`render_with`] with motion on (the default settings).
+/// [`render_with`] with the default settings.
 pub fn render(theme: &Theme, templates_dir: &Path) -> Result<RenderedFiles, RenderError> {
-    render_with(theme, templates_dir, Motion::new(false), true)
+    render_with(theme, templates_dir, &UiSettings::default())
 }
 
-/// Render every target for `theme`, with `motion` and `highlight_changed` in `tokens.json`.
+/// Render every target for `theme`, with the interface settings apps follow in `tokens.json`.
 pub fn render_with(
     theme: &Theme,
     templates_dir: &Path,
-    motion: Motion,
-    highlight_changed: bool,
+    ui: &UiSettings,
 ) -> Result<RenderedFiles, RenderError> {
     let mut env = Environment::new();
     env.set_undefined_behavior(UndefinedBehavior::Strict);
@@ -145,8 +165,9 @@ pub fn render_with(
     env.add_filter("rgb", rgb);
     let tokens = Tokens {
         theme,
-        motion,
-        highlight_changed,
+        motion: Motion::new(ui.reduce_motion),
+        highlight_changed: ui.highlight_changed,
+        scrollbar: Scrollbar::new(ui),
     };
     let ctx = context! { theme => minijinja::Value::from(minijinja::value::Serde(theme)), tokens => minijinja::Value::from(minijinja::value::Serde(&tokens)), variant => theme.variant.as_str(), is_dark => theme.variant == crate::theme::Variant::Dark };
     let mut out = BTreeMap::new();
