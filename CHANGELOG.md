@@ -9,6 +9,7 @@ All notable changes to uQ are listed here. The format follows
 
 ### Fixed
 
+- The shared controls for apps (uq-qml 1.1.1: toast, menu rows, drop-downs, buttons, switches) show every text as plain text. Before, a name from outside written as web markup, such as a torrent's or a file's, could make the app fetch a picture from the internet when a toast or menu showed it.
 - The uq-speed kit for apps (1.0.1) no longer fails after all its checks passed. An app that uses the desktop portal could leave a mounted folder behind that couldn't be deleted; whatever an app leaves is now ended, unmounted and removed, and never changes the result.
 
 ## [0.3.114] - 2026-12-22

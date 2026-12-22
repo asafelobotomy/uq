@@ -85,5 +85,24 @@ Item {
             compare(toast.text, "Couldn't save: disk full");
             tryVerify(function () { return toast.visible; });
         }
+
+        // A name from outside must never be read as markup: Qt would fetch an <img> in it.
+        function plainBelow(item, seen) {
+            if (item.textFormat !== undefined && item.text !== undefined) {
+                compare(item.textFormat, Text.PlainText, "plain text: " + item);
+                seen.n++;
+            }
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; i++)
+                plainBelow(kids[i], seen);
+            if (item.contentItem && item.contentItem !== item)
+                plainBelow(item.contentItem, seen);
+        }
+        function test_every_label_is_plain_text() {
+            toast.show("<img src='http://127.0.0.1:9/x.png'>name");
+            const seen = { n: 0 };
+            plainBelow(root, seen);
+            verify(seen.n >= 3, "labels found: " + seen.n);
+        }
     }
 }

@@ -1,4 +1,4 @@
-// uq-qml 1.1.0
+// uq-qml 1.1.1
 // A text button in the theme: filled with the accent when `primary` (the error colour when
 // `danger` too), else a quiet surface. An optional icon is `<iconDir><iconName>.svg`.
 import QtQuick
@@ -49,6 +49,7 @@ AbstractButton {
                 color: btn.fg
             }
             Label {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: btn.text
                 color: btn.fg

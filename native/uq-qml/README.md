@@ -15,6 +15,10 @@ row in nine versions, so a menu or a button looked a little different in each ap
 | `ThemedSwitch.qml` | a `Switch` in the theme's colours |
 | `Toast.qml` | `toast.show(text)`: a message at the bottom that fades by itself; a failure ("Couldn't …", "… failed", "…: error") gets a Copy button and stays longer |
 
+Every label in them is plain text (1.1.1, `textFormat: Text.PlainText`): a name from outside, such as
+a file's or a torrent's, shown in a toast or a menu must never be read as markup, because Qt would
+fetch an `<img>` in it from the network. Do the same for every `Label` and `Text` of your own.
+
 They need, in the same QML module (no `import` of the app's module is needed or wanted):
 `Theme.qml` (a singleton over `UqThemeBase`, from uq-consts), `UqPick.qml` (uq-consts) and, for
 `Toast`, `UqCopy.qml` (uq-copy). Put them in the same folder as `Theme.qml` too: QML looks up an

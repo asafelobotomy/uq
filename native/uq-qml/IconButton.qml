@@ -1,4 +1,4 @@
-// uq-qml 1.1.0
+// uq-qml 1.1.1
 // A round, flat button with one of the app's icons, tinted to `tint`, and a tooltip. Icons are
 // `<iconDir><iconName>.svg`; iconDir defaults to the module's icons/ folder beside qml/.
 import QtQuick
