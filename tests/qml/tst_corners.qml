@@ -30,7 +30,7 @@ TestCase {
         compare(L.read('[{"app":3,"n":1},{"app":"x","n":-1},{"app":"y","n":5000}]'), [{ app: "y", n: 999 }]);
     }
     function test_the_lock_reads_its_own_group() {
-        var t = "[settings.shell]\nclock_24h = false\nmedia = true\n[settings.lockscreen]\nmedia = true # yes\nbattery = false\n";
+        var t = "[shell]\nclock_24h = false\nmedia = true\n[lockscreen]\nmedia = true # yes\nbattery = false\n";
         compare(Prefs.lockExtras(t), { media: true, battery: false, notifications: false });
         compare(Prefs.lockExtras(""), { media: false, battery: false, notifications: false });
         compare(Prefs.clock24FromState(t), false);

@@ -92,7 +92,7 @@ function edgeStyle(shell) {
     return shell && shell.edge_style === "peek" ? "peek" : "tab";
 }
 
-// The value of `key` in [settings.<group>] of uqd's state.toml, as written ("true", "false", a
+// The value of `key` in [<group>] of uqd's state.toml, as written ("true", "false", a
 // quoted word), or "" when it isn't there. For the lock screen: a process of its own, which never
 // talks to uqd.
 function fromState(text, group, key) {
@@ -102,7 +102,7 @@ function fromState(text, group, key) {
     for (var i = 0; i < lines.length; i++) {
         var head = /^\s*\[([^\]]*)\]\s*(#.*)?$/.exec(lines[i]);
         if (head) {
-            inside = head[1].trim() === "settings." + group;
+            inside = head[1].trim() === group;
             continue;
         }
         var row = inside ? /^\s*([a-z0-9_]+)\s*=\s*("[^"]*"|[^\s#]+)\s*(#.*)?$/.exec(lines[i]) : null;
@@ -118,7 +118,7 @@ function clock24FromState(text) {
     return fromState(text, "shell", "clock_24h") !== "false";
 }
 
-// What the lock screen may show (settings.lockscreen); all of it off unless turned on.
+// What the lock screen may show ([lockscreen]); all of it off unless turned on.
 function lockExtras(text) {
     function on(key) { return fromState(text, "lockscreen", key) === "true"; }
     return { media: on("media"), battery: on("battery"), notifications: on("notifications") };
