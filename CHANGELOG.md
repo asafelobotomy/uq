@@ -36,6 +36,7 @@ All notable changes to uQ are listed here. The format follows
 ### Fixed
 
 - **A new shortcut in uQ no longer pushes yours out.** When an update brought a shortcut on keys you already use, uQ dropped yours. Now yours stays, and the new one starts switched off in Settings › Keyboard shortcuts.
+- **A very quick Alt+Tab always switches.** On a busy computer the switcher could stay on the screen after Alt was let go, because Hyprland didn't pass that on once Tab had been pressed.
 - **The lock screen's clock follows your 12-hour setting.** It always showed 24 hours, because it looked for the setting in the wrong part of uQ's settings file.
 - **A picture of the window past the screen's edge no longer hides itself.** Hyprland announced uQ's own pictures of windows as screen sharing, and uQ blanks them while you share.
 - **A setting you search for opens on the right tab** when Settings wasn't open yet, instead of on the tab you used last.

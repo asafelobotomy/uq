@@ -179,7 +179,8 @@ shot switcher
 pictured switcher blue
 send "mod alt up"; drain; sleep 0.7
 
-# A bar tab under the pointer: red and green side by side on a workspace, the focus on green.
+# A bar tab under the pointer: red covers the workspace, so blue is only on its tab's picture. The
+# tabs are in the middle of the bar, which starts below the gap at the top.
 hc dispatch "hl.dsp.focus({ workspace = 1 })" >/dev/null; sleep 0.4
 open_win red
 hc dispatch "hl.dsp.window.fullscreen({ mode = \"maximized\", window = \"address:$(addr_of red)\" })" >/dev/null
@@ -187,7 +188,7 @@ sleep 0.8
 shot bar-before
 read -r n0 _ _ <<<"$(spot bar-before "${colour[blue]}")"
 for x in 260 330 400 470 540 610 680; do
-    send "move $x 18"; drain; sleep 1.1
+    send "move $x 38"; drain; sleep 1.1
     shot tab
     read -r n _ _ <<<"$(spot tab "${colour[blue]}")"
     [ "$n" -gt $((n0 + 1500)) ] && break

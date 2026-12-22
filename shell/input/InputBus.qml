@@ -48,6 +48,9 @@ QtObject {
     // through the global-shortcuts protocol and Alt's release through Hyprland's event socket,
     // which can overtake it: a quick Alt+Tab then finds Alt already up (Switcher.show).
     property real altUpAt: 0
+    // When the switcher last closed: it may have seen Alt come up itself (it has the keyboard),
+    // and the same release then arrives again as an event, which says nothing new.
+    property real switchedAt: 0
     // How recent that release must be to count as the end of the Alt+Tab just pressed.
     readonly property int altUpGrace: 250
 }

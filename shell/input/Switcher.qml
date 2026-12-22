@@ -79,6 +79,8 @@ PanelWindow {
     // The window that had the keyboard when it opened: it gets it back on a cancel.
     property string opener: ""
     function close() {
+        if (root.open)
+            InputBus.switchedAt = Date.now();
         root.open = false;
         root.app = "";
         InputBus.switching = false;
