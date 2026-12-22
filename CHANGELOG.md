@@ -20,6 +20,7 @@ The bar and Settings do less in the background.
 ### Fixed
 
 - **Settings pages of apps with a database no longer refresh in a loop.** Reading an SQLite database touches its files, which uQ took for a change and read again, for as long as Settings was open (appOFholding, romforge). A watched file that is the same as before is no longer a change, and a hidden page waits until it is shown to catch up.
+- **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
 
 ## [0.3.108] - 2026-12-21
 

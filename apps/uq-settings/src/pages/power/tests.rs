@@ -269,7 +269,6 @@ async fn sleep_modes_follow_logind_and_hibernate_actions_save() {
 
 #[tokio::test]
 async fn hibernate_on_runs_bindle_and_reports() {
-    use std::os::unix::fs::PermissionsExt;
     let (_rig, _p, h, page) = setup(true, true, true).await;
     let none = PowerState::with(_rig.system(), h.root.path().to_path_buf()).with_bindle(None);
     let out = run(&none, Op::HibernateOn).await;
@@ -278,8 +277,7 @@ async fn hibernate_on_runs_bindle_and_reports() {
 
     let dir = tempfile::tempdir().unwrap();
     let bindle = dir.path().join("bindle");
-    std::fs::write(&bindle, "#!/bin/sh\necho 'Hibernation is on.'\n").unwrap();
-    std::fs::set_permissions(&bindle, std::fs::Permissions::from_mode(0o755)).unwrap();
+    crate::pages::restore::tests::write_exe(&bindle, "#!/bin/sh\necho 'Hibernation is on.'\n");
     let page = page.with_bindle(Some(bindle));
     let out = run(&page, Op::HibernateOn).await;
     assert_eq!(out.error, None);
