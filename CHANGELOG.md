@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The Security island no longer repeats oysterAV's own warnings.** oysterAV 0.28 tells you about a threat itself, with buttons to put the file back, delete it or keep it, so the island only sends a notification for what oysterAV hasn't told you. It still turns red while a threat needs you.
+
 ## [0.3.112] - 2026-12-22
 
 Scroll bars are thin and stay where you can see them, in uQ and in every app.
