@@ -33,17 +33,31 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 
 - The same crash is listed once with how often it happened, and **Dismiss all** clears the list.
 - Reports name every uQ app's version, once each, and the background services that are stopped.
-- **The Security island no longer repeats oysterAV's own warnings.** oysterAV 0.28 tells you about a threat itself, with buttons to put the file back, delete it or keep it, so the island only sends a notification for what oysterAV hasn't told you. It still turns red while a threat needs you.
 
 ### Fixed
 
-- **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
 - **noti-fi could be locked out after a restart.** When noti-fi restarted (an update, for one), uQ's bar took over showing notifications for a moment and couldn't give that back, so noti-fi gave up after five tries and stayed off. The bar now waits for it.
 - **Settings › Problems and `uqctl log` lost the newest problems on a busy day.** They read the log from its oldest line and stopped after a set amount; they now keep the newest.
 - Problems logged by system services (scdr, XZram), by apps started from the launcher and by things the desktop starts on demand (RomForge's search, Settings itself) never reached the page. A line with a known code is now found wherever it was logged.
 - Many small requests from the shell at login were refused as "busy" and lost; they now wait their turn.
 - The app launcher logged an error for every row each time its results changed, and the window menu some as it closed.
 - Two drives of the same model that report no serial number shared one warning; each now gets its own.
+
+## [0.3.109] - 2026-12-21
+
+The bar and Settings do less in the background.
+
+### Changed
+
+- The uq-speed kit for apps (`native/uq-speed`): `check-uq-speed.py` opens an app's window in CI and fails when it opens slowly, keeps working while idle or doesn't quit.
+- The uq-loc and uq-nav kits (1.0.1) check the files inside a CI container too. git refused to list a checkout owned by another user, so both passed there without looking at anything; now they list it, and fail when there is nothing to check.
+- **The bar starts fewer programs.** The Security island reads oysterAV when its event log changes and once a minute, not every 30 seconds; Tailscale's state follows the system's routes and is asked for once a minute, not every 10 seconds.
+- **The Security island no longer repeats oysterAV's own warnings.** oysterAV 0.28 tells you about a threat itself, with buttons to put the file back, delete it or keep it, so the island only sends a notification for what oysterAV hasn't told you. It still turns red while a threat needs you.
+
+### Fixed
+
+- **Settings pages of apps with a database no longer refresh in a loop.** Reading an SQLite database touches its files, which uQ took for a change and read again, for as long as Settings was open (appOFholding, romforge). A watched file that is the same as before is no longer a change, and a hidden page waits until it is shown to catch up.
+- **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
 
 ## [0.3.108] - 2026-12-21
 

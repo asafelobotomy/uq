@@ -11,9 +11,11 @@ import "../logic/vpnretry.js" as Retry
 // and the bridge hears NetworkChanged once per change.
 //
 // NetworkManager is followed by `nmcli monitor`, which prints a line on every change; the active
-// connections are read again after one. Only while the monitor can't run is nmcli polled. Tailscale
-// has no such stream, so `tailscale status` is polled: every 10 s while tailscaled answers, every
-// minute while it doesn't (not running, logged out), and after any network change. A missing tool
+// connections are read again after one. Only while the monitor can't run is nmcli polled.
+// Tailscale has no such stream, but an exit node going on or off changes the routes through
+// tailscale0, which `ip monitor route` prints: `tailscale status` is read after one, after any
+// NetworkManager change and once a minute (every 10 s while the route monitor can't run and
+// tailscaled answers). A missing tool
 // is tried again after 5 minutes. An error answer keeps the last VPN for a short grace with a
 // couple of quick retries (Retry), then clears it.
 Singleton {
@@ -50,7 +52,7 @@ Singleton {
         var now = Date.now();
         if ((force || !root.nmMonitor.running) && !root.nm.running && Net.retryDue(nmFailedAt, now, retryMs))
             root.nm.running = true;
-        var due = force || !tsDownAt || now - tsLastRun >= idleMs - 500;
+        var due = force || (!tsDownAt && !root.routeMonitor.running) || now - tsLastRun >= idleMs - 500;
         if (due && !root.ts.running && Net.retryDue(tsFailedAt, now, retryMs)) {
             tsLastRun = now;
             root.ts.running = true;
@@ -135,6 +137,29 @@ Singleton {
     property Timer monRetry: Timer {
         interval: root.retryMs
         onTriggered: root.monFailedAt = 0
+    }
+
+    // `ip monitor route`: a line per route change, those of Tailscale's own table included.
+    property double routeFailedAt: 0
+    property Process routeMonitor: Process {
+        command: ["/usr/bin/setpriv", "--pdeathsig", "TERM", "--", "ip", "monitor", "route"]
+        running: Net.retryDue(root.routeFailedAt, Date.now(), root.retryMs)
+        stdout: SplitParser {
+            onRead: function (line) {
+                if (Net.tailscaleRoute(line))
+                    root.changed.restart();
+            }
+        }
+        onRunningChanged: {
+            if (!running) {
+                root.routeFailedAt = Date.now();
+                root.routeRetry.restart();
+            }
+        }
+    }
+    property Timer routeRetry: Timer {
+        interval: root.retryMs
+        onTriggered: root.routeFailedAt = 0
     }
 
     // A failed start (missing tool) emits runningChanged(false) without started(); a non-zero
