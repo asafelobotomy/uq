@@ -126,8 +126,8 @@ Two kinds are caught:
   parts (noti-fi's notification daemon). Quickshell writes its own report to
   `~/.cache/quickshell/crashes/<run id>/` (`report.txt`, `log.qslog.log`); uQ reads its
   `Config Path` to tell which part it was.
-- **Program crashes**: a panic in uqd, uqlip, uqctl, the settings helper or Settings, and any
-  app built with uq-diag (a Rust panic or a C++ crash signal). They leave `crash.json` in
+- **Program crashes**: a panic, or an error nothing caught, in uqd, uqlip, uqctl, the settings helper or Settings, and any
+  app built with uq-diag (Rust, C++, Python, Node and Electron). They leave `crash.json` in
   `~/.local/state/uq/crashes/<program>-<time>-<pid>/`.
 
 uqd watches both folders. For each crash it hasn't seen it writes `report.md` into
@@ -140,6 +140,7 @@ points to Settings › Problems. Several crashes at once give two notifications 
 uqctl crashes                       # newest first: code, id, what crashed, why and where
 uqctl report --crash latest         # the newest crash's report; prints its path
 uqctl report                        # a report on now, for a problem that isn't a crash
+uqctl report --app oysterav         # about one app: its last week, whichever app it is
 uqctl report --stdout | wl-copy     # straight to the clipboard
 uqctl crashes dismiss <id>          # hide it from Settings › Problems (files stay)
 ```
@@ -211,6 +212,10 @@ One Markdown file, made to be pasted into an issue or handed to someone helping:
 - the last 150 lines the crashed part logged (Quickshell's own log, decoded with `qs log`), its
   backtrace, Quickshell's report, and uQ's journal around the crash.
 
+**About one app** (`uqctl report --app NAME`, by its name, its code prefix or its program): what
+each code it logged in the last week means, its last five crashes with the newest's backtrace, the
+versions it stands on and its own journal. It works for every app that installs a code list.
+
 **Taken out before it is saved:** window titles (in Hyprland's events and Quickshell's lines), the
 home folder (shown as `~`), the user and computer names, e-mail addresses, IP and MAC addresses.
 App classes, workspace numbers and uQ's own paths stay. `uqctl report --no-redact` keeps
@@ -238,7 +243,8 @@ libraries') are counted, not listed.
 |---|---|
 | `crates/uq-core/src/diag/` | the registry (`mod.rs`, `codes.toml`), journal reading, the computer's own problems (`system`), stopped services, crash finding, the report and redaction |
 | `native/uq-diag/uq_diag.rs` | the log format and panic hook; uq-core and uqlip use it in place, apps vendor it |
-| `native/uq-diag/uqdiag.{h,cpp}` | the same for Qt 6 C++ apps, with a crash signal handler |
+| `native/uq-diag/uqdiag.{h,cpp}`, `uq_diag.py`, `uq-diag.js`, `uq_problem.rs` | the same for Qt 6 C++, Python, Node and Electron, and Rust without tracing |
+| `native/check-uq-native.sh` | every app's CI: its copies are current, its codes and its list agree, every warning has a code |
 | `crates/uqd/src/crashes.rs` | the crash watch, reports and notifications |
 | `crates/uqd/src/computer_watch.rs` | notifications for apps closed for memory, services given up on and a start that never shut down |
 | `crates/uqctl/src/diag_cmd.rs` | `uqctl log`, `explain`, `crashes`, `report` |

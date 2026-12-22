@@ -152,9 +152,10 @@ async fn main() -> ExitCode {
         Cmd::Duplicates { json, all } => return dupes_cmd::run(json, all),
         Cmd::Report {
             crash,
+            app,
             stdout,
             no_redact,
-        } => return diag_cmd::report(crash, stdout, no_redact),
+        } => return diag_cmd::report(crash, app, stdout, no_redact),
         _ => {}
     }
     if let Cmd::Brightness { change } = cli.cmd {

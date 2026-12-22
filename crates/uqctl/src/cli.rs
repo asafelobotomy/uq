@@ -133,6 +133,10 @@ pub(crate) enum Cmd {
     Report {
         #[arg(long)]
         crash: Option<String>,
+        /// About one app (`oysterav`, `noti-fi`…): its problems and crashes of the last week,
+        /// what its codes mean and its log.
+        #[arg(long, conflicts_with = "crash")]
+        app: Option<String>,
         /// Print the report instead of saving it.
         #[arg(long)]
         stdout: bool,

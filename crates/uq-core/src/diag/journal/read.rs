@@ -136,22 +136,33 @@ fn which(program: &str) -> Option<std::path::PathBuf> {
 /// Raw lines (for a report's attachment): `journalctl --user -o short-iso` over uQ's units,
 /// then the apps' syslog identifiers.
 pub fn read_text_all(since: &str, until: Option<&str>, reg: &Registry, limit: usize) -> String {
+    read_text_flags(since, until, reg.units(), reg.identifiers(), limit)
+}
+
+/// [`read_text_all`] for one app's units and identifiers.
+pub fn read_text_of(since: &str, units: &[String], ids: &[String], limit: usize) -> String {
+    read_text_flags(since, None, units, ids, limit)
+}
+
+fn read_text_flags(
+    since: &str,
+    until: Option<&str>,
+    units: &[String],
+    ids: &[String],
+    limit: usize,
+) -> String {
     let flags = |flag: &str, names: &[String]| -> Vec<String> {
         names
             .iter()
             .flat_map(|n| [flag.to_string(), n.clone()])
             .collect()
     };
-    let mut out = read_text(since, until, &flags("-u", reg.units()), limit);
-    if !reg.identifiers().is_empty() {
-        out.push_str(&read_text(
-            since,
-            until,
-            &flags("-t", reg.identifiers()),
-            limit,
-        ));
-    }
-    out
+    // Without a match journalctl would give the whole journal.
+    [("-u", units), ("-t", ids)]
+        .iter()
+        .filter(|(_, names)| !names.is_empty())
+        .map(|(flag, names)| read_text(since, until, &flags(flag, names), limit))
+        .collect()
 }
 
 fn read_text(since: &str, until: Option<&str>, matches: &[String], limit: usize) -> String {

@@ -1,0 +1,11 @@
+# uq_problem.rs with no crates at all: cargo test --manifest-path native/uq-diag/test/problem/Cargo.toml
+[package]
+name = "uq-problem-test"
+version = "1.0.0"
+edition = "2021"  # what uq_problem.rs must build on
+publish = false
+
+[workspace]
+
+[lib]
+path = "../../uq_problem.rs"

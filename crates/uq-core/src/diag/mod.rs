@@ -134,10 +134,24 @@ struct File {
     code: Vec<Code>,
 }
 
+/// An app that installed a code list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct App {
+    /// Its list's file name without `.toml`: `oysterav`.
+    pub id: String,
+    /// The name people know: "oysterAV".
+    pub name: String,
+    /// What its codes start with: `OYSTERAV`.
+    pub prefix: String,
+    pub units: Vec<String>,
+    pub identifiers: Vec<String>,
+}
+
 /// Every known code, uQ's first.
 #[derive(Debug, Clone, Default)]
 pub struct Registry {
     codes: Vec<Code>,
+    apps: Vec<App>,
     /// The user units to read logs from (uQ's own and each app's).
     units: Vec<String>,
     /// Apps' syslog identifiers, read wherever their lines came from.
@@ -165,6 +179,7 @@ impl Registry {
             let mut r = Registry::default();
             r.add(UQ_CODES, "uQ")
                 .expect("codes.toml parses (tested in diag::tests)");
+            r.apps.clear();
             r.units = UQ_UNITS.iter().map(|s| s.to_string()).collect();
             r
         });
@@ -220,6 +235,13 @@ impl Registry {
                 return Err(format!("{} is defined twice", c.id));
             }
         }
+        self.apps.push(App {
+            id: fallback_owner.to_string(),
+            name: owner.clone(),
+            prefix: f.code.first().map_or("", |c| c.area()).to_string(),
+            units: f.units.clone(),
+            identifiers: f.identifiers.clone(),
+        });
         for mut c in f.code {
             c.owner = owner.clone();
             self.codes.push(c);
@@ -295,6 +317,11 @@ impl Registry {
 
     pub fn all(&self) -> &[Code] {
         &self.codes
+    }
+
+    /// The apps with a code list (uQ itself isn't one).
+    pub fn apps(&self) -> &[App] {
+        &self.apps
     }
 
     pub fn units(&self) -> &[String] {

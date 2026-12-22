@@ -242,7 +242,12 @@ pub fn crashes(cmd: Option<CrashesCmd>) -> ExitCode {
     }
 }
 
-pub fn report(crash_id: Option<String>, stdout: bool, no_redact: bool) -> ExitCode {
+pub fn report(
+    crash_id: Option<String>,
+    app: Option<String>,
+    stdout: bool,
+    no_redact: bool,
+) -> ExitCode {
     let reg = Registry::installed();
     let paths = Paths::from_env();
     let redact = if no_redact {
@@ -260,7 +265,24 @@ pub fn report(crash_id: Option<String>, stdout: bool, no_redact: bool) -> ExitCo
         },
         None => None,
     };
-    let input = report::gather(found.as_ref(), &reg, &paths, &redact);
+    let input = match app.as_deref() {
+        Some(name) => match report::find_app(&reg, name) {
+            Some(a) => report::gather_app(a, &reg, &paths, &Dirs::from_env(), &redact),
+            None => {
+                let known: Vec<&str> = reg.apps().iter().map(|a| a.id.as_str()).collect();
+                eprintln!(
+                    "uqctl report: no app {name} with a list of problem codes (installed: {})",
+                    if known.is_empty() {
+                        "none".into()
+                    } else {
+                        known.join(", ")
+                    }
+                );
+                return ExitCode::FAILURE;
+            }
+        },
+        None => report::gather(found.as_ref(), &reg, &paths, &redact),
+    };
     let text = report::render(&input, &reg);
     if stdout {
         print!("{text}");

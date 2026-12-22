@@ -16,7 +16,9 @@ use super::redact::Redactor;
 use super::{Registry, Severity, services};
 use crate::history::Journal;
 use crate::paths::Paths;
+mod app;
 mod gather;
+pub use app::*;
 pub use gather::*;
 
 /// How long one command may take.
@@ -91,6 +93,8 @@ pub struct Input {
     /// Seconds since the epoch, when the report was made.
     pub made: i64,
     pub crash: Option<Crash>,
+    /// Set for a report on one app.
+    pub app: Option<AppPart>,
     /// The crash's Quickshell `report.txt` (redacted), when it has one.
     pub qs_report: Option<String>,
     /// The crashed program's backtrace (a panic).
@@ -156,8 +160,9 @@ fn fence(out: &mut String, lang: &str, body: &str) {
 /// The report as Markdown.
 pub fn render(i: &Input, reg: &Registry) -> String {
     let mut o = String::new();
-    match &i.crash {
-        Some(c) => {
+    match (&i.app, &i.crash) {
+        (Some(a), _) => render_head(&mut o, a, &i.problems, reg),
+        (None, Some(c)) => {
             o.push_str(&format!("# {} — uQ crash report\n\n", c.title()));
             o.push_str(&format!(
                 "- **Code:** {} ({})\n- **When:** {}\n- **What:** {}\n",
@@ -171,7 +176,7 @@ pub fn render(i: &Input, reg: &Registry) -> String {
             }
             o.push_str(&format!("- **Crash id:** `{}`\n", c.id));
         }
-        None => o.push_str("# uQ problem report\n\n"),
+        (None, None) => o.push_str("# uQ problem report\n\n"),
     }
     o.push_str(&format!("- **Report made:** {}\n\n", iso(i.made)));
     o.push_str(
@@ -207,7 +212,9 @@ pub fn render(i: &Input, reg: &Registry) -> String {
     }
     o.push('\n');
 
-    o.push_str(if i.crash.is_some() {
+    o.push_str(if i.app.is_some() {
+        "## Problems logged in the last 7 days\n\n"
+    } else if i.crash.is_some() {
         "## Problems logged in the 15 minutes before\n\n"
     } else {
         "## Problems logged in the last 30 minutes\n\n"
@@ -241,8 +248,12 @@ pub fn render(i: &Input, reg: &Registry) -> String {
         o.push('\n');
     }
 
-    o.push_str("## Last setting changes\n\n");
-    if i.changes.is_empty() {
+    if i.app.is_none() {
+        o.push_str("## Last setting changes\n\n");
+    }
+    if i.app.is_some() {
+        // uQ's settings, not the app's.
+    } else if i.changes.is_empty() {
         o.push_str("None recorded.\n\n");
     } else {
         for c in &i.changes {
@@ -270,7 +281,8 @@ pub fn render(i: &Input, reg: &Registry) -> String {
         fence(&mut o, "text", r);
     }
     if !i.journal.trim().is_empty() {
-        o.push_str("## uQ's journal\n\n");
+        let whose = i.app.as_ref().map_or("uQ", |a| a.name.as_str());
+        o.push_str(&format!("## {whose}'s journal\n\n"));
         fence(&mut o, "text", &i.journal);
     }
     o

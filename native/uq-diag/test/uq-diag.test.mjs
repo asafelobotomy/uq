@@ -1,0 +1,75 @@
+// Tests for uq-diag.js: node --test native/uq-diag/test/uq-diag.test.mjs
+// Each crash is a real one, in a program of its own.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const kit = fileURLToPath(new URL('../uq-diag.js', import.meta.url));
+const diag = createRequire(import.meta.url)(kit);
+
+function run(t, code, env = {}) {
+  const state = fs.mkdtempSync(path.join(os.tmpdir(), 'uq-diag-'));
+  t.after(() => fs.rmSync(state, { recursive: true }));
+  const { JOURNAL_STREAM: _, ...own } = process.env;
+  const r = spawnSync(process.execPath, ['-e', `const diag = require(${JSON.stringify(kit)}).init('demo', '1.2.3');\n${code}`],
+    { env: { ...own, XDG_STATE_HOME: state, ...env }, encoding: 'utf8' });
+  const dir = path.join(state, 'uq', 'crashes');
+  const records = fs.existsSync(dir)
+    ? fs.readdirSync(dir).map((d) => JSON.parse(fs.readFileSync(path.join(dir, d, 'crash.json'), 'utf8'))) : [];
+  return { ...r, records };
+}
+
+test('lines, codes and the crash folder', () => {
+  assert.equal(diag.formatLine(4, 'a', '[A-001] x\ny\n', true), '<4>a: [A-001] x\n<4>  y');
+  assert.equal(diag.formatLine(3, 'a', 'x', false), 'a: x');
+  assert.equal(diag.codeIn('demo[DEMO-010] gone'), 'DEMO-010');
+  assert.equal(diag.codeIn('arr[3] [ab-123]'), '');
+  assert.equal(diag.crashDir({ HOME: '/home/a', XDG_STATE_HOME: 'relative' }), '/home/a/.local/state/uq/crashes');
+  assert.equal(diag.crashDir({ XDG_STATE_HOME: '/s' }), '/s/uq/crashes');
+});
+
+test('a warning goes to the journal at its level', (t) => {
+  const r = run(t, "diag.warn('[DEMO-001] x')", { JOURNAL_STREAM: '1:2' });
+  assert.equal(r.stderr, '<4>demo: [DEMO-001] x\n');
+  assert.deepEqual(r.records, []);
+});
+
+test('an error nothing caught leaves a record, and Node ends as before', (t) => {
+  for (const code of ["throw new TypeError('a \"b\"')", "Promise.reject(new TypeError('a \"b\"'))"]) {
+    const r = run(t, code);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /\[CRASH-004\] demo stopped on an internal error/);
+    assert.equal(r.records.length, 1);
+    const [rec] = r.records;
+    assert.deepEqual([rec.program, rec.version, rec.message, rec.thread], ['demo', '1.2.3', 'TypeError: a "b"', 'main']);
+    assert.match(rec.backtrace, /TypeError/);
+  }
+});
+
+test('a closed pipe is no crash', (t) => {
+  assert.deepEqual(run(t, "throw Object.assign(new Error('x'), { code: 'EPIPE' })").records, []);
+});
+
+test("an app's own handler still runs, after the record", (t) => {
+  const r = run(t, "process.on('uncaughtException', () => process.exit(7)); throw new Error('x')");
+  assert.equal(r.status, 7);
+  assert.equal(r.records.length, 1);
+});
+
+test('a window that crashed is recorded; one that was closed is not', (t) => {
+  const state = fs.mkdtempSync(path.join(os.tmpdir(), 'uq-diag-'));
+  t.after(() => { delete process.env.XDG_STATE_HOME; fs.rmSync(state, { recursive: true }); });
+  process.env.XDG_STATE_HOME = state;
+  const app = new EventEmitter();
+  diag.init('demo', '1').watchApp(app);
+  app.emit('render-process-gone', {}, {}, { reason: 'clean-exit', exitCode: 0 });
+  assert.equal(fs.existsSync(path.join(state, 'uq')), false);
+  app.emit('render-process-gone', {}, {}, { reason: 'crashed', exitCode: 139 });
+  assert.equal(fs.readdirSync(path.join(state, 'uq', 'crashes')).length, 1);
+});

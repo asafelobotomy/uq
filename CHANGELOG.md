@@ -7,6 +7,11 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **One report for every app**: `uqctl report --app oysterav` (or any app of uQ's) gives its problems and crashes of the last week, what each code means, the versions it stands on and its log, with names and addresses taken out.
+- uq-diag 1.1.0: apps in Python, Node and Electron, and small Rust tools, can log with problem codes and leave crash records like the rest. An app's check now fails on a warning without a code.
+
 ## [0.3.109] - 2026-12-21
 
 Settings › Problems now sees what goes wrong in the whole computer, not only in uQ, and nothing recent gets lost.
