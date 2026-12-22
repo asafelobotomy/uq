@@ -42,6 +42,17 @@ SettingsCard {
         onChosen: v => page.setShell("close_buttons", v)
         Layout.fillWidth: true
     }
+    SwitchRow {
+        settingId: "window-pictures"
+        iconName: "view-preview"
+        label: "Show pictures of windows"
+        help: "In the overview (Super+Tab), the Alt+Tab switcher and under the bar's tabs. Off shows each app's icon. While your screen is shared, icons are always shown."
+        highlight: App.highlight
+        enabled: page.ready
+        value: page.shell.window_pictures !== false
+        onChosen: v => page.setShell("window_pictures", v)
+        Layout.fillWidth: true
+    }
     SettingRow {
         settingId: "esc-close"
         iconName: "input-keyboard"

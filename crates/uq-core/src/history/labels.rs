@@ -69,6 +69,7 @@ pub fn label(domain: &str, key: &str) -> Option<String> {
         ("shell", "fit_windows") => "Keep windows on screen",
         ("shell", "esc_close") => "Esc closes popup windows",
         ("shell", "close_buttons") => "Close buttons on windows without one",
+        ("shell", "window_pictures") => "Pictures of windows",
         ("settings", "pinned") => "Pinned apps",
         ("settings", "weather_location") => "Weather location",
         ("settings", "idle.dim") => "Dim the screen",

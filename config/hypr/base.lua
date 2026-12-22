@@ -552,6 +552,7 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + F",              hl.dsp.window.fullscreen({ mode = "maximized" }))
 -- Alt+Tab switches windows (letting go of Alt picks), Alt+Space opens the window's menu, and
 -- SUPER+R moves or resizes the window with the arrow keys (uq.arrange, in generated.lua).
+hl.bind(mainMod .. " + Tab",            hl.dsp.global("uq:overview"))
 hl.bind("ALT + Tab",                    hl.dsp.global("uq:switcher"))
 hl.bind("SHIFT + ALT + Tab",            hl.dsp.global("uq:switcher-back"))
 hl.bind("ALT + Space",                  hl.dsp.global("uq:window-menu"))

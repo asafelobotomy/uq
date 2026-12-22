@@ -55,6 +55,8 @@ pub enum Action {
     LookSeeDo,
     #[serde(rename = "uq:quick-settings")]
     QuickSettings,
+    #[serde(rename = "uq:overview")]
+    Overview,
 }
 
 /// The directions a direction stands for once an axis is split: Hyprland refuses a gesture

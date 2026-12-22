@@ -21,6 +21,7 @@ import "desktop"
 import "clip"
 import "osk"
 import "input"
+import "overview"
 
 ShellRoot {
     // NotifBackend is a lazily created singleton: this binding touches it so it picks a backend
@@ -135,6 +136,7 @@ ShellRoot {
     // uqRadial, the ring of shortcuts (SUPER+`, the left stick's click).
     InputRoutes {}
     Switcher {}
+    Overview {}
     ArrangeHud {}
     PadGuide {}
     Radial {}

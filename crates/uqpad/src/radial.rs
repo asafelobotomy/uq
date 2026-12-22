@@ -38,7 +38,7 @@ const fn b(id: &'static str, label: &'static str, icon: &'static str, run: Run) 
 }
 
 /// Everything the ring can hold besides apps and commands, in the order Settings offers them.
-pub const BUILTINS: [Builtin; 24] = [
+pub const BUILTINS: [Builtin; 25] = [
     b(
         "appmenu",
         "App menu",
@@ -56,6 +56,12 @@ pub const BUILTINS: [Builtin; 24] = [
         "Switch windows",
         "preferences-system-windows",
         Run::Shell("switcher"),
+    ),
+    b(
+        "overview",
+        "All workspaces",
+        "view-grid",
+        Run::Shell("overview"),
     ),
     b(
         "osk",

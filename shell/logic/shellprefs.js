@@ -117,3 +117,9 @@ function clock24FromState(text) {
 function closeButtons(shell) {
     return !(shell && shell.close_buttons === false);
 }
+
+// shell.window_pictures: pictures of the windows in the overview, the switcher and under the
+// bar's tabs (core/WindowShot.qml). On unless set to false.
+function windowPictures(shell) {
+    return !(shell && shell.window_pictures === false);
+}

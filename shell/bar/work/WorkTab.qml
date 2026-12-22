@@ -65,42 +65,10 @@ Rectangle {
     HoverHandler {
         id: pillHover
     }
-    // At icon size the title shows in a tooltip under the pointer.
-    Timer {
-        id: tipDelay
-        interval: 350
-        running: pillHover.hovered && pill.tier === "icon" && root.dragIndex < 0
-        onTriggered: pill.tipShown = true
-    }
-    property bool tipShown: false
-    Connections {
-        target: pillHover
-        function onHoveredChanged() { if (!pillHover.hovered) pill.tipShown = false; }
-    }
-    Loader {
-        active: pill.tipShown && pill.tier === "icon" && pill.name !== ""
-        sourceComponent: PopupWindow {
-            anchor.item: pill
-            anchor.edges: Edges.Bottom
-            anchor.gravity: Edges.Bottom
-            implicitWidth: tipText.implicitWidth + Theme.gapIn * 2
-            implicitHeight: tipText.implicitHeight + Theme.gapIn * 2
-            color: "transparent"
-            visible: true
-            Rectangle {
-                anchors.fill: parent
-                color: Theme.surface
-                radius: Theme.radius
-                border.color: Theme.border
-                border.width: Theme.borderWidth
-                UqText {
-                    id: tipText
-                    anchors.centerIn: parent
-                    width: Math.min(implicitWidth, 320)
-                    text: pill.name + (pill.win.minimised ? " (minimised)" : "")
-                }
-            }
-        }
+    TabTip {
+        root: pill.root
+        tab: pill
+        hovered: pillHover.hovered
     }
     MouseArea {
         id: pillMouse

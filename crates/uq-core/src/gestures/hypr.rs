@@ -99,7 +99,7 @@ pub struct ActionName {
     pub only_with: &'static str,
 }
 
-pub const ACTIONS: [ActionName; 9] = [
+pub const ACTIONS: [ActionName; 10] = [
     ActionName {
         uq: Action::Workspace,
         lua: ActionLua::Word("workspace"),
@@ -161,6 +161,13 @@ pub const ACTIONS: [ActionName; 9] = [
         lua: ActionLua::Global("quick-settings"),
         allowed: ANY,
         label: "Open quick settings",
+        only_with: "",
+    },
+    ActionName {
+        uq: Action::Overview,
+        lua: ActionLua::Global("overview"),
+        allowed: ANY,
+        label: "Show every workspace and its windows",
         only_with: "",
     },
 ];

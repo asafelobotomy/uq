@@ -234,6 +234,10 @@ pub struct ShellSettings {
     /// uQ's own close button on floating windows whose app draws none.
     #[serde(deserialize_with = "lenient_true")]
     pub close_buttons: bool,
+    /// Pictures of the windows themselves in the overview, the switcher and under the bar's
+    /// tabs; off shows each app's icon instead.
+    #[serde(deserialize_with = "lenient_true")]
+    pub window_pictures: bool,
 }
 
 impl Default for ShellSettings {
@@ -252,6 +256,7 @@ impl Default for ShellSettings {
             fit_windows: true,
             esc_close: EscClose::Twice,
             close_buttons: true,
+            window_pictures: true,
         }
     }
 }
@@ -272,7 +277,7 @@ fn expect_bool(key: &str, v: &Value) -> Result<bool, SettingError> {
 
 impl ShellSettings {
     /// Every key of the `shell` section.
-    pub const FIELDS: [&str; 13] = [
+    pub const FIELDS: [&str; 14] = [
         "islands",
         "bar",
         "providers",
@@ -286,6 +291,7 @@ impl ShellSettings {
         "fit_windows",
         "esc_close",
         "close_buttons",
+        "window_pictures",
     ];
 
     /// Rules shared by the API and the loader: ids valid, unique, at most 64, terminal valid.
@@ -407,6 +413,9 @@ impl ShellSettings {
         }
         if let Some(f) = obj.get("close_buttons") {
             out.close_buttons = expect_bool("shell.close_buttons", f)?;
+        }
+        if let Some(f) = obj.get("window_pictures") {
+            out.window_pictures = expect_bool("shell.window_pictures", f)?;
         }
         if let Some(e) = obj.get("esc_close") {
             out.esc_close = serde_json::from_value(e.clone()).map_err(|_| {

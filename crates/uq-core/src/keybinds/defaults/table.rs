@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DEFAULTS: [Default; 84] = [
+pub(crate) static DEFAULTS: [Default; 85] = [
     Default {
         id: "uq.terminal",
         label: "Open a terminal",
@@ -628,6 +628,17 @@ pub(crate) static DEFAULTS: [Default; 84] = [
         group: Group::Windows,
         combo: Some("SUPER + F"),
         action: DefaultAction::Raw("hl.dsp.window.fullscreen({ mode = \"maximized\" })"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.overview",
+        label: "Show every workspace and its windows",
+        group: Group::Windows,
+        combo: Some("SUPER + Tab"),
+        action: DefaultAction::Global("overview"),
         locked: false,
         repeating: false,
         release: false,

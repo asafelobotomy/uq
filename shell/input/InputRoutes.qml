@@ -5,7 +5,7 @@ import "../core"
 import "../osk"
 
 // Where the keyboard-and-controller doors come in. The shortcuts are uQ's own (Settings ›
-// Shortcuts: Alt+Tab, Alt+Shift+Tab, Alt+Space, SUPER+B); uqpad sends the controller's home
+// Shortcuts: Alt+Tab, Alt+Shift+Tab, Super+Tab, Alt+Space, SUPER+B); uqpad sends the controller's home
 // button as the shell surface "switcher"; Hyprland's custom events come from generated.lua
 // (crates/uq-core/src/lua/input.lua): uq-switch:pick when Alt comes up, and
 // uq-arrange:begin|move|size|end around the arrange key mode. No windows here.
@@ -23,6 +23,12 @@ Scope {
         name: "switcher-back"
         description: "Switch windows, backwards"
         onPressed: if (!Bridge.locked) InputBus.switcher("prev")
+    }
+    GlobalShortcut {
+        appid: "uq"
+        name: "overview"
+        description: "Show every workspace and its windows"
+        onPressed: if (!Bridge.locked) InputBus.overview()
     }
     GlobalShortcut {
         appid: "uq"
@@ -75,6 +81,8 @@ Scope {
                 return;
             if (name === "switcher")
                 InputBus.switcher("toggle");
+            else if (name === "overview")
+                InputBus.overview();
             else if (name === "window-menu")
                 InputBus.windowMenu();
             else if (name === "osk")

@@ -81,6 +81,21 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
         ],
     ),
     entry(
+        "window-pictures",
+        "Pictures of windows",
+        &[
+            "picture",
+            "preview",
+            "thumbnail",
+            "live",
+            "overview",
+            "switcher",
+            "alt tab",
+            "task view",
+            "window",
+        ],
+    ),
+    entry(
         "esc-close",
         "Esc closes popup windows",
         &["esc", "escape", "close", "popup", "dialog", "window", "key"],

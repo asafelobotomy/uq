@@ -12,6 +12,8 @@ QtObject {
     // (Alt+Shift+Tab), "toggle" (the controller's home button: open and stay open), "pick"
     // (Alt came up) or "cancel".
     signal switcher(string how)
+    // Super+Tab: the overview of every workspace (overview/Overview.qml), open or closed.
+    signal overview()
     // SUPER+B: walk the bar on the focused monitor with the arrow keys.
     signal barFocus()
     // Alt+Space: open the focused window's menu (the Open windows island's, on the focused

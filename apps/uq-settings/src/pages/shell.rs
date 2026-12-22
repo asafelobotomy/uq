@@ -46,6 +46,7 @@ const SHELL_FIELDS: [&str; 9] = [
     "fit_windows",
     "esc_close",
     "close_buttons",
+    "window_pictures",
 ];
 
 #[derive(Debug, Clone)]
