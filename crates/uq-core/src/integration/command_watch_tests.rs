@@ -148,11 +148,12 @@ async fn file_changes_are_reported_once_quiet() {
         "quiet at start"
     );
 
-    // The folder doesn't exist yet: it appears, then the file is written.
+    // The folder doesn't exist yet: it appears, which changes nothing for the file, then the file
+    // is written.
     std::fs::create_dir(d.path().join("conf")).unwrap();
     assert!(
-        changed(&mut w, Duration::from_secs(3)).await,
-        "its folder appeared"
+        !changed(&mut w, Duration::from_millis(500)).await,
+        "only its folder appeared"
     );
     std::fs::write(d.path().join("conf/x.toml"), "a = 1").unwrap();
     assert!(changed(&mut w, Duration::from_secs(3)).await, "written");
@@ -177,6 +178,30 @@ async fn file_changes_are_reported_once_quiet() {
     std::fs::write(d.path().join("conf/.x.tmp"), "a = 9").unwrap();
     std::fs::rename(d.path().join("conf/.x.tmp"), d.path().join("conf/x.toml")).unwrap();
     assert!(changed(&mut w, Duration::from_secs(3)).await, "replaced");
+}
+
+/// What an SQLite reader does to a database in WAL mode: opens it for writing without writing,
+/// and makes and removes the `-wal` beside it.
+#[tokio::test]
+async fn a_read_that_leaves_the_files_as_they_were_is_not_a_change() {
+    let d = tempfile::tempdir().unwrap();
+    let (db, wal) = (d.path().join("x.db"), d.path().join("x.db-wal"));
+    std::fs::write(&db, "data").unwrap();
+    let spec = WatchSpec {
+        files: vec!["~/x.db".into(), "~/x.db-wal".into()],
+        signals: Vec::new(),
+    };
+    let debounce = Duration::from_millis(150);
+    let mut w = start(&spec, d.path(), None, None, debounce).await.unwrap();
+    drop(std::fs::OpenOptions::new().append(true).open(&db).unwrap());
+    std::fs::write(&wal, "").unwrap();
+    std::fs::remove_file(&wal).unwrap();
+    assert!(!changed(&mut w, Duration::from_millis(500)).await, "a read");
+
+    std::fs::write(&db, "atad").unwrap();
+    assert!(changed(&mut w, Duration::from_secs(3)).await, "same size");
+    std::fs::write(&wal, "frames").unwrap();
+    assert!(changed(&mut w, Duration::from_secs(3)).await, "a live wal");
 }
 
 #[tokio::test]

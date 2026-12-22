@@ -16,12 +16,20 @@ Settings you changed stand out, here and in uQ's own apps.
 - **Changed settings are highlighted**, like KDE's System Settings does. A setting that isn't at its default is tinted with a bar at its left, and a button on the row says what the default is and puts it back. A dot on a page in the sidebar and on a tab shows where to look. The highlighter button beside Search in Settings turns this off and on, in Settings and in the settings windows of uQ's apps alike; it is on to begin with.
 - App pages in Settings can mark their settings too (`changedSettings` and `resetSetting`, in `docs/settings-pages.md`), and the native app kits carry the same mark: **uq-changed** 1.0.0 (new), uq-page 1.1.0, uq-theme 1.3.0 and uq-tokens 1.2.0. `uqctl clip config` and `uqctl pad config` list each setting's default.
 
+## [0.3.109] - 2026-12-21
+
+The bar and Settings do less in the background.
+
 ### Changed
 
+- The uq-speed kit for apps (`native/uq-speed`): `check-uq-speed.py` opens an app's window in CI and fails when it opens slowly, keeps working while idle or doesn't quit.
+- The uq-loc and uq-nav kits (1.0.1) check the files inside a CI container too. git refused to list a checkout owned by another user, so both passed there without looking at anything; now they list it, and fail when there is nothing to check.
+- **The bar starts fewer programs.** The Security island reads oysterAV when its event log changes and once a minute, not every 30 seconds; Tailscale's state follows the system's routes and is asked for once a minute, not every 10 seconds.
 - **The Security island no longer repeats oysterAV's own warnings.** oysterAV 0.28 tells you about a threat itself, with buttons to put the file back, delete it or keep it, so the island only sends a notification for what oysterAV hasn't told you. It still turns red while a threat needs you.
 
 ### Fixed
 
+- **Settings pages of apps with a database no longer refresh in a loop.** Reading an SQLite database touches its files, which uQ took for a change and read again, for as long as Settings was open (appOFholding, romforge). A watched file that is the same as before is no longer a change, and a hidden page waits until it is shown to catch up.
 - **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
 
 ## [0.3.108] - 2026-12-21
