@@ -16,6 +16,10 @@ Settings you changed stand out, here and in uQ's own apps.
 - **Changed settings are highlighted**, like KDE's System Settings does. A setting that isn't at its default is tinted with a bar at its left, and a button on the row says what the default is and puts it back. A dot on a page in the sidebar and on a tab shows where to look. The highlighter button beside Search in Settings turns this off and on, in Settings and in the settings windows of uQ's apps alike; it is on to begin with.
 - App pages in Settings can mark their settings too (`changedSettings` and `resetSetting`, in `docs/settings-pages.md`), and the native app kits carry the same mark: **uq-changed** 1.0.0 (new), uq-page 1.1.0, uq-theme 1.3.0 and uq-tokens 1.2.0. `uqctl clip config` and `uqctl pad config` list each setting's default.
 
+### Fixed
+
+- **Settings fits again when you make its window narrower.** The tabs of a page with many of them move under its title as they should, instead of pushing the page's switches out of the window.
+
 ## [0.3.108] - 2026-12-21
 
 uQ now watches your drives and warns you when one starts to fail.
