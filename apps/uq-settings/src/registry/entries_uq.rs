@@ -1,8 +1,8 @@
-//! Search entries for the uQ pages: shell, profiles, rules, history, problems, keybinds and startup.
+//! Search entries for the uQ pages: shell, profiles, rules, history, problems and keybinds.
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 21] = [
     entry(
         "pins",
         "Pinned apps",
@@ -290,7 +290,7 @@ pub(crate) static HISTORY_SETTINGS: [SearchEntry; 2] = [
     ),
 ];
 
-pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 3] = [
+pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 4] = [
     entry(
         "crashes",
         "Crash reports",
@@ -301,6 +301,21 @@ pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 3] = [
         "Warnings and errors",
         &[
             "error", "errors", "warning", "log", "journal", "debug", "code",
+        ],
+    ),
+    entry(
+        "drive-health",
+        "Drive health",
+        &[
+            "drive",
+            "disk",
+            "ssd",
+            "smart",
+            "failing",
+            "bad sectors",
+            "wear",
+            "hard disk",
+            "storage",
         ],
     ),
     entry(
@@ -343,59 +358,5 @@ pub(crate) static KEYBINDS_SETTINGS: [SearchEntry; 5] = [
         "shortcut-capture",
         "Press keys to set a shortcut",
         &["record", "capture"],
-    ),
-];
-
-pub(crate) static STARTUP_SETTINGS: [SearchEntry; 11] = [
-    entry(
-        "login-apps",
-        "Apps that start when you log in",
-        &["autostart", "login", "startup", "boot"],
-    ),
-    entry(
-        "add-startup",
-        "Add an app or command",
-        &["autostart", "add", "command"],
-    ),
-    entry("start-delay", "Start delay", &["delay", "wait", "later"]),
-    entry(
-        "start-stagger",
-        "Space out the starts",
-        &["stagger", "gap", "one at a time", "order"],
-    ),
-    entry(
-        "start-retry",
-        "Try again if an app fails",
-        &["retry", "again", "fail", "crash"],
-    ),
-    entry(
-        "start-restore",
-        "Restore your last session",
-        &["restore", "session", "reopen", "resume", "workspace"],
-    ),
-    entry(
-        "logout-commands",
-        "Commands at logout",
-        &["logout", "log out", "shutdown", "script", "backup"],
-    ),
-    entry(
-        "background-services",
-        "Background services",
-        &["service", "systemd", "daemon", "unit", "background"],
-    ),
-    entry(
-        "services-show-all",
-        "Show every service",
-        &["service", "static", "all"],
-    ),
-    entry(
-        "background-apps",
-        "Apps allowed to run in the background",
-        &["background", "flatpak", "permission", "portal", "tray"],
-    ),
-    entry(
-        "env-vars",
-        "Environment variables",
-        &["env", "variable", "path", "export"],
     ),
 ];

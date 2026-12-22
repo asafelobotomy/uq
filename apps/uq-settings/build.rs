@@ -136,6 +136,8 @@ fn main() {
         QmlFile::from("qml/pages/WallpaperPage.qml"),
         QmlFile::from("qml/pages/PowerPage.qml"),
         QmlFile::from("qml/pages/power/BatteryCard.qml"),
+        QmlFile::from("qml/pages/problems/DriveHealthCard.qml"),
+        QmlFile::from("qml/pages/problems/drives.js"),
         QmlFile::from("qml/pages/problems/DuplicateAppsCard.qml"),
         QmlFile::from("qml/pages/power/SleepModesCard.qml"),
         QmlFile::from("qml/pages/UsersPage.qml"),

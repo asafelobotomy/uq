@@ -13,6 +13,14 @@ All notable changes to uQ are listed here. The format follows
 - **Copy text and QR codes from anything on the screen.** Super+Shift+T, then drag over the text, click a window or press Enter for the whole screen: the words are on the clipboard, and a card shows what was read. Screenshots have a Copy text button too. A QR code says what it is (a link to a site, a Wi-Fi network with its password) and a link opens only when you press Open. Everything is read on your own computer; text needs `tesseract` and its data for your language (`tesseract-data-eng`), QR codes need nothing. `uqctl read` does the same from a terminal.
 - **Pictures of windows in Alt+Tab and on the bar.** Each card in the switcher shows its window, and resting the pointer on a tab in the bar shows the window behind it. Settings › Shell › Show pictures of windows turns them all off, and while the screen is shared uQ shows icons instead.
 
+## [0.3.108] - 2026-12-21
+
+uQ now watches your drives and warns you when one starts to fail.
+
+### Added
+
+- **A warning when a drive starts to fail.** uQ looks at what each drive reports about itself every hour, and a notification says which drive has a problem, what it holds and what to do: once per problem, and again when it gets worse. It doesn't stop at the drive's own "passed", since a hard disk with a thousand unreadable spots still passes. Settings › Problems › **Drive health** lists every drive with its condition, temperature, age and wear, and `uqctl drives` does the same in a terminal. It needs the optional udisks2 package and never asks for a password.
+
 ## [0.3.107] - 2026-12-21
 
 The clipboard history popup is laid out more clearly.

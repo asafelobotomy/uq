@@ -7,6 +7,7 @@ pub mod compositor;
 mod config_recover;
 pub mod crashes;
 pub mod dbus;
+pub mod drive_health;
 pub mod dupe_apps;
 mod file_manager_bus;
 mod files;
