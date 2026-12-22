@@ -7,7 +7,7 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.3.109] - 2026-12-22
+## [0.3.111] - 2026-12-22
 
 Settings you changed stand out, here and in uQ's own apps.
 

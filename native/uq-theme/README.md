@@ -36,7 +36,7 @@ writes it to `tokens.json`). With an older uQ it is uQ's defaults, 100, 140 and 
 `UqThemeBase.qml` reads it, so a QML app built on that base follows Reduce motion with no code.
 
 `highlightChanged` is false only when the user turned off **Highlight changed settings** in uQ
-Settings (uQ 0.3.109 writes it): an app's settings window marks what isn't at its default unless
+Settings (uQ 0.3.111 writes it): an app's settings window marks what isn't at its default unless
 `tokens.highlightChanged === false`, so it does off uQ too. See [`uq-changed`](../uq-changed).
 
 or `{present: false}` when uQ isn't running there, the file doesn't parse, or any colour is
