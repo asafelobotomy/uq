@@ -125,6 +125,12 @@ function parseTailscale(json) {
     return none;
 }
 
+// Whether a line of `ip monitor route` is about Tailscale: a route through its interface, or one in
+// its own table (52), where an exit node's default route goes.
+function tailscaleRoute(line) {
+    return /\b(dev tailscale\d+|table 52)\b/.test(String(line));
+}
+
 // One nmcli terse field: split at the first unescaped ':' and unescape `\:` and `\\`.
 function _terseLine(line) {
     var key = "", val = "", inKey = true;

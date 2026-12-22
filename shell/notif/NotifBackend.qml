@@ -23,9 +23,14 @@ QtObject {
     readonly property bool showSummary: notifSettings.show_summary === true
 
     property bool graceOver: false
+    // Notifi.available, but its going away only counts once graceOver is false again: read
+    // directly, `choice` would be built-in for a moment, and built-in can't let go of the name
+    // (Quickshell keeps it until the shell ends), so the restarted noti-fi would never get it.
+    property bool notifiUp: false
+    Component.onCompleted: notifiUp = Notifi.available
 
     readonly property var choice: N.chooseBackend(setting, {
-        notifi: Notifi.available,
+        notifi: notifiUp,
         graceOver: graceOver,
         detected: { swaync: swaync.detected, mako: mako.detected, dunst: dunst.detected }
     })
@@ -126,8 +131,10 @@ QtObject {
         function onAvailableChanged() {
             if (!Notifi.available) {
                 root.graceOver = false;
+                root.graceTimer.interval = N.NOTIFI_RESTART_MS;
                 root.graceTimer.restart();
             }
+            root.notifiUp = Notifi.available;
         }
     }
 

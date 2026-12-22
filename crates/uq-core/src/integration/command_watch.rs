@@ -17,12 +17,17 @@
 //! given bus: type signal, interface and member, and optionally path and sender; a
 //! `PropertiesChanged` match may also name `properties`, so only a change to one of them counts.
 //! Every burst of
-//! changes becomes one report once quiet for the debounce time. Nothing is read: the host only
-//! re-runs the declared command.
+//! changes becomes one report once quiet for the debounce time. A burst that leaves every file as
+//! it was is not reported: opening an SQLite database to read it closes the file "for writing"
+//! and makes and removes its `-wal`, so the read a report causes would cause the next one.
+//! Nothing is read: the host only re-runs the declared command.
 
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use futures_util::StreamExt;
@@ -268,6 +273,33 @@ fn arm(
     map
 }
 
+/// What tells one state of a file from another without reading it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Stamp {
+    dev: u64,
+    ino: u64,
+    mode: u32,
+    size: u64,
+    modified: (i64, i64),
+}
+
+/// Each file's state now; `None` for one that isn't there.
+fn stamps(files: &[PathBuf]) -> Vec<Option<Stamp>> {
+    files
+        .iter()
+        .map(|f| {
+            let m = std::fs::metadata(f).ok()?;
+            Some(Stamp {
+                dev: m.dev(),
+                ino: m.ino(),
+                mode: m.mode(),
+                size: m.size(),
+                modified: (m.mtime(), m.mtime_nsec()),
+            })
+        })
+        .collect()
+}
+
 fn watch_files(files: Vec<PathBuf>, tx: mpsc::Sender<()>) -> std::io::Result<JoinHandle<()>> {
     let inotify = Inotify::init()?;
     let mut watches = inotify.watches();
@@ -293,6 +325,7 @@ async fn watch_signal(
     conn: &zbus::Connection,
     s: &SignalMatch,
     tx: mpsc::Sender<()>,
+    signalled: Arc<AtomicBool>,
 ) -> Result<JoinHandle<()>, String> {
     let mut b = zbus::MatchRule::builder()
         .msg_type(zbus::message::Type::Signal)
@@ -314,6 +347,7 @@ async fn watch_signal(
         while let Some(m) = stream.next().await {
             if wanted.is_empty() || m.is_err() || names_a_wanted_property(m.as_ref().ok(), &wanted)
             {
+                signalled.store(true, Ordering::SeqCst);
                 let _ = tx.try_send(());
             }
         }
@@ -352,9 +386,12 @@ pub async fn start(
         changes,
         tasks: Vec::new(),
     };
-    if !spec.files.is_empty() {
-        let files: Vec<PathBuf> = spec.files.iter().map(|f| expand(f, home)).collect();
-        let t = watch_files(files, raw_tx.clone())
+    let files: Vec<PathBuf> = spec.files.iter().map(|f| expand(f, home)).collect();
+    let mut seen = stamps(&files);
+    // Set by a signal, which always counts, whatever the files say.
+    let signalled = Arc::new(AtomicBool::new(false));
+    if !files.is_empty() {
+        let t = watch_files(files.clone(), raw_tx.clone())
             .map_err(|e| format!("can't follow the files: {e}"))?;
         w.tasks.push(t);
     }
@@ -363,7 +400,8 @@ pub async fn start(
             Bus::Session => session.ok_or("the session bus is not reachable")?,
             Bus::System => system.ok_or("the system bus is not reachable")?,
         };
-        w.tasks.push(watch_signal(conn, s, raw_tx.clone()).await?);
+        w.tasks
+            .push(watch_signal(conn, s, raw_tx.clone(), signalled.clone()).await?);
     }
     drop(raw_tx);
     w.tasks.push(tokio::spawn(async move {
@@ -375,6 +413,11 @@ pub async fn start(
                     Err(_) => break,
                 }
             }
+            let now = stamps(&files);
+            if !signalled.swap(false, Ordering::SeqCst) && now == seen {
+                continue;
+            }
+            seen = now;
             match tx.try_send(()) {
                 Ok(()) | Err(mpsc::error::TrySendError::Full(())) => {}
                 Err(mpsc::error::TrySendError::Closed(())) => return,

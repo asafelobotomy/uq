@@ -1927,7 +1927,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "uq-core"
-version = "0.3.109"
+version = "0.3.110"
 dependencies = [
  "futures-util",
  "inotify",
@@ -1950,7 +1950,7 @@ dependencies = [
 
 [[package]]
 name = "uq-settings"
-version = "0.3.109"
+version = "0.3.110"
 dependencies = [
  "async-trait",
  "clap",
@@ -1974,7 +1974,7 @@ dependencies = [
 
 [[package]]
 name = "uq-settings-helper"
-version = "0.3.109"
+version = "0.3.110"
 dependencies = [
  "async-trait",
  "libc",
@@ -1992,7 +1992,7 @@ dependencies = [
 
 [[package]]
 name = "uqctl"
-version = "0.3.109"
+version = "0.3.110"
 dependencies = [
  "clap",
  "futures-util",
@@ -2020,7 +2020,7 @@ dependencies = [
 
 [[package]]
 name = "uqd"
-version = "0.3.109"
+version = "0.3.110"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -2041,7 +2041,7 @@ dependencies = [
 
 [[package]]
 name = "uqlip"
-version = "0.3.109"
+version = "0.3.110"
 dependencies = [
  "libc",
  "serde",
@@ -2059,7 +2059,7 @@ dependencies = [
 
 [[package]]
 name = "uqpad"
-version = "0.3.109"
+version = "0.3.110"
 dependencies = [
  "libc",
  "serde",

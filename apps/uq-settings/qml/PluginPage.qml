@@ -45,6 +45,7 @@ Item {
     /// Settings shows the page again (from the kept pages, or the window came back to the
     /// front): the page's own `refresh()`, if its root item has one, reads again.
     function refresh() {
+        context.catchUp();
         if (loader.item && typeof loader.item.refresh === "function")
             loader.item.refresh();
     }
@@ -78,6 +79,7 @@ Item {
         host: page.host
         pageId: page.pageId
         theme: page.theme
+        active: page.visible
         onConfirmNeeded: (request, text, plan) => confirmDialog.ask(request, text, plan)
     }
 

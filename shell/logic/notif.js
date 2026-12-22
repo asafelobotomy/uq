@@ -6,6 +6,9 @@
 // cleanText.
 
 var NOTIFI_GRACE_MS = 5000;
+// After noti-fi was there and went: its service gets five tries of up to 12 s, but a person
+// shouldn't wait a minute for a notification either.
+var NOTIFI_RESTART_MS = 20000;
 var MAX_APP = 64;
 var MAX_SUMMARY = 200;
 

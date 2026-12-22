@@ -22,7 +22,8 @@ ColumnLayout {
 
     spacing: 2
     width: Theme.fontSize * 20
-    readonly property var w: root.menuWindow
+    // Null, never undefined: the rows test for null, also while the menu is being taken down.
+    readonly property var w: root ? (root.menuWindow || null) : null
     readonly property var tl: w ? root.toplevelFor(w.address) : null
     readonly property var ipc: tl && tl.lastIpcObject ? tl.lastIpcObject : ({})
     function done() { menuPopup.hide(); }

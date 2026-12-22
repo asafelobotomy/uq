@@ -11,7 +11,7 @@ use uq_core::dupe_apps::{self, Group, Record, Sources, Stack};
 use uq_core::integration::watch::watch_dirs_flat;
 use uq_core::paths::Paths;
 
-use crate::notify::Notifier;
+use crate::notify::{Note, Notifier};
 
 /// The first look waits until login is over: nothing here is urgent.
 pub const START_DELAY: Duration = Duration::from_secs(90);
@@ -93,15 +93,15 @@ pub async fn pass(src: Sources, state_dir: &Path, notifier: &dyn Notifier) {
     }
     for g in new.iter().take(ANNOUNCE_MAX) {
         let (summary, body) = notice(g);
-        notifier.notify(&summary, &body).await;
+        notifier.tell(Note::problem(summary, body)).await;
     }
     if new.len() > ANNOUNCE_MAX {
         let more = new.len() - ANNOUNCE_MAX;
         notifier
-            .notify(
-                &format!("{more} more apps are installed more than once"),
+            .tell(Note::problem(
+                format!("{more} more apps are installed more than once"),
                 "Settings › Problems lists them, with the copy worth keeping.",
-            )
+            ))
             .await;
     }
 }

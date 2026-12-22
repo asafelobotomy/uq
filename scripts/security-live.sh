@@ -30,10 +30,12 @@ trap cleanup EXIT
 
 "$root/tests/live/tools/build-uqinput.sh" "$tmp/uqinput" || skip "uqinput didn't build"
 
-mkdir -p "$tmp/bin" "$tmp/oyst" "$tmp/data/icons/hicolor/48x48/apps"
+log="$tmp/home/.local/share/oysterav/events.db"   # the island reads again when it changes
+mkdir -p "$tmp/bin" "$tmp/oyst" "${log%/*}" "$tmp/data/icons/hicolor/48x48/apps"
 # oysterAV's own icon, so the island shows it the way it does on a desktop with oysterAV installed.
 cp "$root/tests/live/fixtures/oysterav.png" "$tmp/data/icons/hicolor/48x48/apps/oysterav.png"
 echo -1 >"$tmp/oyst/pct"
+echo 0 >"$log"
 echo ok >"$tmp/oyst/state"
 echo '[]' >"$tmp/oyst/checks"
 cat >"$tmp/bin/oyst-cli" <<SH
@@ -55,7 +57,7 @@ case "\$1 \$2" in
     echo '{"schema":1,"state":"'\$st'","reasons":[],'\$s',"last_scan_age_hours":2,"last_scan_profile":"quick","last_scan_state":"done","open_findings":0,"signature_age_hours":3,"signatures_stale":false,"quarantine_count":0,"checks":'"\$(cat "\$d/checks")"',"setup_completed":true}'
     ;;
 "scan --profile")
-    ( i=0; while [ \$i -le 100 ]; do echo \$i >"\$d/pct"; i=\$((i + 4)); sleep 1; done; echo -1 >"\$d/pct" ) >/dev/null 2>&1 &
+    ( echo scan >>"$log"; i=0; while [ \$i -le 100 ]; do echo \$i >"\$d/pct"; i=\$((i + 4)); sleep 1; done; echo -1 >"\$d/pct" ) >/dev/null 2>&1 &
     ;;
 esac
 SH
@@ -116,7 +118,7 @@ sleep 0.5
 
 shell_env=(env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" HYPRLAND_INSTANCE_SIGNATURE="$sig"
     DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/bus" PATH="$tmp/bin:$(dirname "$uqctl"):$PATH"
-    XDG_STATE_HOME="$tmp/state" UQ_OYST_POLICY="$tmp/oyst/policy.toml" XDG_DATA_DIRS="$tmp/data:/usr/local/share:/usr/share" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
+    HOME="$tmp/home" XDG_STATE_HOME="$tmp/state" UQ_OYST_POLICY="$tmp/oyst/policy.toml" XDG_DATA_DIRS="$tmp/data:/usr/local/share:/usr/share" QT_QPA_PLATFORM=wayland LC_ALL=C.UTF-8)
 "${shell_env[@]}" qs -p "$tmp/harness/shell.qml" --no-duplicate >"$tmp/qs.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 1 50); do hc layers -j | grep -q uq-bar && break; sleep 0.2; done
@@ -172,17 +174,17 @@ send "key Escape" "sleep 500"; drain
 wait_word 'Protected' 40 || check "the island never went back to Protected, reads: $(word)"
 still 4-done
 # The other states keep oysterAV's icon too, in their own colours.
-echo warning >"$tmp/oyst/state"
-wait_word 'Needs attention' 40 || check "the island never said Needs attention, reads: $(word)"
+echo warning >"$tmp/oyst/state"; echo 1 >>"$log"
+wait_word 'Needs attention' 10 || check "the island never said Needs attention, reads: $(word)"
 sleep 1; still 5-warning
-echo threat >"$tmp/oyst/state"
-wait_word 'Threat found' 40 || check "the island never said Threat found, reads: $(word)"
+echo threat >"$tmp/oyst/state"; echo 2 >>"$log"
+wait_word 'Threat found' 10 || check "the island never said Threat found, reads: $(word)"
 sleep 1; still 6-threat
 
 # Tamper protection off: red, with the fix as the popup's first row.
 echo ok >"$tmp/oyst/state"
 echo '[{"id":"protection","state":"warning","detail":"Protection is off"}]' >"$tmp/oyst/checks"
-wait_word 'Protection is off' 40 || check "the island never said Protection is off, reads: $(word)"
+wait_word 'Protection is off' 70 || check "the island never said Protection is off, reads: $(word)"
 sleep 1; still 7-protection-off
 click $cx $cy
 still 8-protection-off-popup
@@ -190,10 +192,10 @@ send "key Escape" "sleep 500"; drain
 # On again: the policy file says so and the check is fine.
 printf 'protection = "on"\nchanged_by = "tester"\n' >"$tmp/oyst/policy.toml"
 echo '[{"id":"protection","state":"ok","detail":"Protection is on and guarded"}]' >"$tmp/oyst/checks"
-wait_word 'Protected' 40 || check "the island never went back to Protected, reads: $(word)"
+wait_word 'Protected' 70 || check "the island never went back to Protected, reads: $(word)"
 # oysterAV's program goes while protection is on: the island stays and says so.
 rm -f "$tmp/bin/oyst-cli"
-wait_word 'oysterAV missing' 45 || check "the island never said oysterAV missing, reads: $(word)"
+wait_word 'oysterAV missing' 75 || check "the island never said oysterAV missing, reads: $(word)"
 grep 'WORD' "$tmp/qs.log" | tail -n1 | grep -q 'WORD true' || check "the island hid while oysterAV is missing"
 sleep 1; still 9-missing
 click $cx $cy
