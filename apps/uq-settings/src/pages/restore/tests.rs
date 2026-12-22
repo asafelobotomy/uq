@@ -32,10 +32,21 @@ esac
     exe
 }
 
+/// Write a script a test then runs. A child process writes it, so this one never holds it open
+/// for writing: another test thread's fork would inherit that descriptor, and running the script
+/// meanwhile fails with ETXTBSY ("Text file busy").
 pub fn write_exe(path: &std::path::Path, body: &str) {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::write(path, body).unwrap();
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    use std::io::Write;
+    let mut child = std::process::Command::new("/bin/sh")
+        .args(["-c", "cat > \"$1\" && chmod 755 \"$1\"", "sh"])
+        .arg(path)
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    stdin.write_all(body.as_bytes()).unwrap();
+    drop(stdin);
+    assert!(child.wait().unwrap().success(), "write {}", path.display());
 }
 
 fn calls(dir: &std::path::Path) -> String {
