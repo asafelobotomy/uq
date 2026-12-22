@@ -121,13 +121,13 @@ min = { uq = "0.3.86" }
 repo = "asafelobotomy/scale_tail"
 aur = ["scale_tail"]
 pkgbuild = ["packaging/aur/scale_tail/PKGBUILD"]
-needs = { uq-api = 3, uq-desktop = 1 }
+needs = { uq-api = 3, uq-diag = 1, uq-desktop = 1 }
 
 [package.crumbs]
 repo = "asafelobotomy/crumbs"
 aur = ["crum-bs", "crum-bs-bin"]
 pkgbuild = ["packaging/aur/crum-bs/PKGBUILD", "packaging/aur/crum-bs-bin/PKGBUILD"]
-needs = { uq-api = 2 }
+needs = { uq-api = 2, uq-diag = 1 }
 
 [package.scdr]
 repo = "asafelobotomy/scdr"
@@ -157,13 +157,13 @@ needs = { uq-api = 2, uq-theme = 1, uq-diag = 1, uq-desktop = 1 }
 repo = "asafelobotomy/oysterAV"
 aur = ["oysterav"]
 pkgbuild = ["packaging/arch/PKGBUILD"]
-needs = { uq-api = 3, uq-theme = 1 }
+needs = { uq-api = 3, uq-theme = 1, uq-diag = 1 }
 
 [package.av-morning-star]
 repo = "asafelobotomy/AV-Morning-Star"
 aur = ["av-morning-star"]
 pkgbuild = ["packaging/aur/av-morning-star/PKGBUILD"]
-needs = { uq-theme = 1 }
+needs = { uq-theme = 1, uq-diag = 1 }
 
 [package.bindaru]
 repo = "asafelobotomy/bindaru"
