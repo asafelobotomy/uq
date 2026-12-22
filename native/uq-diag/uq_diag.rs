@@ -16,7 +16,7 @@
 //! Problems page can say what each one means.
 
 use std::fmt;
-use std::io::{IsTerminal, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -29,6 +29,14 @@ use tracing_subscriber::registry::LookupSpan;
 /// The version of this file; `check-uq-diag.sh` compares it with the one a repo pins.
 pub const VERSION: &str = "1.1.0";
 
+/// Whether stderr is the journal stream `JOURNAL_STREAM` names (`device:inode`). A program whose
+/// stderr another one reads inherits the variable too, but not the stream: it writes for people.
+fn stderr_is_journal() -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let named = std::env::var("JOURNAL_STREAM").unwrap_or_default();
+    std::fs::metadata("/proc/self/fd/2").is_ok_and(|m| named == format!("{}:{}", m.dev(), m.ino()))
+}
+
 /// How lines look: [`Style::Journal`] under systemd, [`Style::Terminal`] otherwise.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
@@ -37,9 +45,9 @@ pub enum Style {
 }
 
 impl Style {
-    /// `Journal` when stderr is systemd's journal stream (`JOURNAL_STREAM` set, not a terminal).
+    /// `Journal` when stderr is systemd's journal stream.
     pub fn detect() -> Style {
-        if std::env::var_os("JOURNAL_STREAM").is_some() && !std::io::stderr().is_terminal() {
+        if stderr_is_journal() {
             Style::Journal
         } else {
             Style::Terminal

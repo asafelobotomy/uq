@@ -24,8 +24,13 @@ const path = require('node:path');
 const VERSION = '1.1.0';
 const CODE = /\[([A-Z][A-Z0-9]{0,11}-[0-9]{3})\]/;
 
-function isJournal(env = process.env, stderr = process.stderr) {
-  return env.JOURNAL_STREAM !== undefined && !stderr.isTTY;
+// Whether stderr is the journal stream JOURNAL_STREAM names ("device:inode"). A program whose
+// stderr another one reads inherits the variable too, but not the stream: it writes for people.
+function isJournal(env = process.env) {
+  try {
+    const st = fs.fstatSync(2);
+    return env.JOURNAL_STREAM === `${st.dev}:${st.ino}`;
+  } catch { return false; } // a closed one
 }
 
 // The first [AREA-NNN] in a message, or ''.

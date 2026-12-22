@@ -7,7 +7,8 @@ of one per app. The whole scheme is in [`docs/diagnostics.md`](../../docs/diagno
 Version: **1.1.0** (the first line of each file says `uq-diag 1.1.0`). 1.1.0 adds Python
 (`uq_diag.py`), Node and Electron (`uq-diag.js`) and Rust without tracing (`uq_problem.rs`), and
 `check-uq-native.sh` now fails on a warning or error without a code. The Rust and C++ files of
-1.0.1 only changed their version.
+1.0.1 now write the journal's format only when stderr is the journal itself (a program whose stderr
+another one reads inherits `JOURNAL_STREAM` too).
 
 | File | For | Needs |
 |---|---|---|

@@ -13,12 +13,12 @@ import { fileURLToPath } from 'node:url';
 const kit = fileURLToPath(new URL('../uq-diag.js', import.meta.url));
 const diag = createRequire(import.meta.url)(kit);
 
-function run(t, code, env = {}) {
+function run(t, code, env = {}, stderr = 'pipe') {
   const state = fs.mkdtempSync(path.join(os.tmpdir(), 'uq-diag-'));
   t.after(() => fs.rmSync(state, { recursive: true }));
   const { JOURNAL_STREAM: _, ...own } = process.env;
   const r = spawnSync(process.execPath, ['-e', `const diag = require(${JSON.stringify(kit)}).init('demo', '1.2.3');\n${code}`],
-    { env: { ...own, XDG_STATE_HOME: state, ...env }, encoding: 'utf8' });
+    { env: { ...own, XDG_STATE_HOME: state, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', stderr] });
   const dir = path.join(state, 'uq', 'crashes');
   const records = fs.existsSync(dir)
     ? fs.readdirSync(dir).map((d) => JSON.parse(fs.readFileSync(path.join(dir, d, 'crash.json'), 'utf8'))) : [];
@@ -35,8 +35,15 @@ test('lines, codes and the crash folder', () => {
 });
 
 test('a warning goes to the journal at its level', (t) => {
-  const r = run(t, "diag.warn('[DEMO-001] x')", { JOURNAL_STREAM: '1:2' });
-  assert.equal(r.stderr, '<4>demo: [DEMO-001] x\n');
+  // stderr is a file here, and JOURNAL_STREAM names it.
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'uq-diag-')), 'err');
+  t.after(() => fs.rmSync(path.dirname(file), { recursive: true }));
+  const fd = fs.openSync(file, 'w');
+  const st = fs.fstatSync(fd);
+  const r = run(t, "diag.warn('[DEMO-001] x')", { JOURNAL_STREAM: `${st.dev}:${st.ino}` }, fd);
+  assert.equal(fs.readFileSync(file, 'utf8'), '<4>demo: [DEMO-001] x\n');
+  // The variable alone isn't the journal: something else reads this program's stderr.
+  assert.equal(run(t, "diag.warn('[DEMO-001] x')", { JOURNAL_STREAM: '1:2' }).stderr, 'demo: [DEMO-001] x\n');
   assert.deepEqual(r.records, []);
 });
 

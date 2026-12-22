@@ -43,21 +43,31 @@ class Programs(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.crashes = Path(self.tmp.name) / "uq/crashes"
 
-    def run_app(self, code, **env):
+    def run_app(self, code, *, journal=False, **env):
+        out = tempfile.TemporaryFile("w+")
+        self.addCleanup(out.close)
+        if journal:
+            st = os.fstat(out.fileno())
+            env["JOURNAL_STREAM"] = f"{st.st_dev}:{st.st_ino}"
         env = {**os.environ, "XDG_STATE_HOME": self.tmp.name, "PYTHONPATH": str(KIT), **env}
         env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
         if "JOURNAL_STREAM" not in env:
             env.pop("JOURNAL_STREAM", None)
-        return subprocess.run(
-            [sys.executable, "-c", START + code], env=env, capture_output=True, text=True
+        r = subprocess.run(
+            [sys.executable, "-c", START + code], env=env, stderr=out, stdout=subprocess.PIPE, text=True
         )
+        out.seek(0)
+        r.stderr = out.read()
+        return r
 
     def records(self):
         return [json.loads(p.read_text()) for p in sorted(self.crashes.glob("*/crash.json"))]
 
     def test_logging(self):
-        r = self.run_app("logging.getLogger('x').warning('[DEMO-001] %s', 1)", JOURNAL_STREAM="1:2")
-        self.assertEqual(r.stderr, "<4>demo: [DEMO-001] 1\n")
+        warn = "logging.getLogger('x').warning('[DEMO-001] %s', 1)"
+        self.assertEqual(self.run_app(warn, journal=True).stderr, "<4>demo: [DEMO-001] 1\n")
+        # The variable alone isn't the journal: something else reads this program's stderr.
+        self.assertEqual(self.run_app(warn, JOURNAL_STREAM="1:2").stderr, " WARN demo: [DEMO-001] 1\n")
         self.assertEqual(self.records(), [])
         self.assertEqual(list(self.crashes.iterdir()), [], "a clean exit leaves nothing")
 

@@ -20,7 +20,7 @@
 //! `uq/diag/<app>.toml`.
 
 use std::fmt::Write as _;
-use std::io::{IsTerminal, Write as _};
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -35,9 +35,12 @@ pub enum Level {
     Info = 6,
 }
 
-/// Whether stderr is systemd's journal stream (`JOURNAL_STREAM` set, not a terminal).
+/// Whether stderr is the journal stream `JOURNAL_STREAM` names (`device:inode`). A program whose
+/// stderr another one reads inherits the variable too, but not the stream: it writes for people.
 pub fn journal() -> bool {
-    std::env::var_os("JOURNAL_STREAM").is_some() && !std::io::stderr().is_terminal()
+    use std::os::unix::fs::MetadataExt;
+    let named = std::env::var("JOURNAL_STREAM").unwrap_or_default();
+    std::fs::metadata("/proc/self/fd/2").is_ok_and(|m| named == format!("{}:{}", m.dev(), m.ino()))
 }
 
 /// The line for `msg`: `<4>crumbs: [CRUMBS-002] …` for the journal, `crumbs: [CRUMBS-002] …` for
