@@ -114,7 +114,9 @@ FocusScope {
                     + pageTitle.implicitWidth
                     + (bar.visible ? bar.oneLineWidth + sp * 2 : 0)
                     + (headerExtra.implicitWidth > 0 ? headerExtra.implicitWidth + sp : 0);
-                return need <= titleRow.width;
+                // The page's width, not this row's: a row never gets narrower than its tabs side
+                // by side, so it would stay on one line, wider than a window made smaller.
+                return need <= page.width - titleRow.Layout.leftMargin - titleRow.Layout.rightMargin;
             }
             columns: oneLine ? 5 : 3
             columnSpacing: Kirigami.Units.largeSpacing

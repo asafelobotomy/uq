@@ -7,6 +7,10 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # cxx and its generators must move together, or the bridge symbols (cxxbridge1$<ver>$...)
+      # fail to link. cxx-gen is a direct build-dependency so that it is bumped here.
+      cxx:
+        patterns: ["cxx", "cxx-*", "cxxbridge-*"]
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
