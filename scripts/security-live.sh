@@ -57,7 +57,9 @@ case "\$1 \$2" in
     echo '{"schema":1,"state":"'\$st'","reasons":[],'\$s',"last_scan_age_hours":2,"last_scan_profile":"quick","last_scan_state":"done","open_findings":0,"signature_age_hours":3,"signatures_stale":false,"quarantine_count":0,"checks":'"\$(cat "\$d/checks")"',"setup_completed":true}'
     ;;
 "scan --profile")
-    ( echo scan >>"$log"; i=0; while [ \$i -le 100 ]; do echo \$i >"\$d/pct"; i=\$((i + 4)); sleep 1; done; echo -1 >"\$d/pct" ) >/dev/null 2>&1 &
+    # Written beside and moved into place: a read between emptying and writing it says no scan runs.
+    put() { echo "\$1" >"\$d/pct.new"; mv "\$d/pct.new" "\$d/pct"; }
+    ( echo scan >>"$log"; i=0; while [ \$i -le 100 ]; do put \$i; i=\$((i + 4)); sleep 1; done; put -1 ) >/dev/null 2>&1 &
     ;;
 esac
 SH
