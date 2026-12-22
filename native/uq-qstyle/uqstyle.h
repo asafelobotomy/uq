@@ -99,6 +99,7 @@ private:
     bool drawProgress(ControlElement element, const QStyleOption *option, QPainter *painter) const;
     bool drawScrollBar(const QStyleOptionComplex *option, QPainter *painter) const;
     bool scrollBarResting(const QStyleOptionComplex *option) const;
+    void refreshQuickBars();
     bool drawSlider(const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const;
     QRect scrollBarRect(const QStyleOptionComplex *option, SubControl sub) const;
 
@@ -106,6 +107,9 @@ private:
     QPointer<uqtheme::Watcher> m_watcher;
     Look m_look;
     QPalette m_palette;
+    /// The Qt Quick items drawn as scroll bars (qqc2-desktop-style's), to redraw when their
+    /// settings change: no widget event reaches them.
+    mutable QList<QPointer<QObject>> m_quickBars;
 };
 
 } // namespace uqstyle

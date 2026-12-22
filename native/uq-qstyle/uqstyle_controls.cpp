@@ -185,10 +185,27 @@ bool Style::scrollBarResting(const QStyleOptionComplex *option) const
     return now - bar->property(Moved).toLongLong() >= RestAfterMs;
 }
 
+// A Qt Quick bar takes its width once and paints only when it moves: ask for both again.
+void Style::refreshQuickBars()
+{
+    m_quickBars.removeIf([](const QPointer<QObject> &bar) { return !bar; });
+    for (const QPointer<QObject> &bar : std::as_const(m_quickBars)) {
+        QMetaObject::invokeMethod(bar, "updateSizeHint");
+        QMetaObject::invokeMethod(bar, "updateItem");
+    }
+}
+
 bool Style::drawScrollBar(const QStyleOptionComplex *option, QPainter *painter) const
 {
+    QObject *item = option->styleObject;
+    const bool quick = item && !item->isWidgetType();
+    if (quick && !m_quickBars.contains(item)) {
+        m_quickBars.removeIf([](const QPointer<QObject> &bar) { return !bar; });
+        m_quickBars.append(item);
+    }
     const QPalette &pal = option->palette;
-    painter->fillRect(option->rect, pal.color(QPalette::Window));
+    if (!quick) // a QScrollBar paints its whole strip; a Qt Quick page shows through
+        painter->fillRect(option->rect, pal.color(QPalette::Window));
     const QRect slider = scrollBarRect(option, SC_ScrollBarSlider);
     if (slider.isEmpty() || !(option->state & State_Enabled) || scrollBarResting(option))
         return true;

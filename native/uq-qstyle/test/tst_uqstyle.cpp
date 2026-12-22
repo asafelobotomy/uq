@@ -7,10 +7,22 @@
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QStyleFactory>
+#include <QPainter>
+#include <QStyleOptionSlider>
 #include <QTest>
 
 
 using uqstyle::Style;
+
+// Stands in for the item qqc2-desktop-style draws a Qt Quick scroll bar with.
+class QuickBar : public QObject {
+    Q_OBJECT
+public:
+    int sized = 0, painted = 0;
+public slots:
+    void updateSizeHint() { ++sized; }
+    void updateItem() { ++painted; }
+};
 
 class TstUqStyle : public QObject {
     Q_OBJECT
@@ -116,6 +128,30 @@ private slots:
         QCOMPARE(qApp->palette().color(QPalette::Window), QColor(c.value(QStringLiteral("bg")).toString()));
         QCOMPARE(style->look().radius, 3);
         QVERIFY(restyled > 0);
+    }
+
+    // No widget event reaches a Qt Quick bar: it is asked to measure and draw itself again.
+    void quickScrollBarsFollowTheirSettingsLive()
+    {
+        const QByteArray thin = read(golden(QStringLiteral("graphite-dark")));
+        QByteArray wide = thin;
+        QVERIFY(wide.contains("\"size\": 4"));
+        wide.replace("\"size\": 4", "\"size\": 11");
+        QTemporaryDir dir;
+        QVERIFY(writeTokens(dir, thin));
+        auto *style = new Style(dir.filePath(QStringLiteral("tokens.json")));
+        QApplication::setStyle(style);
+        QuickBar bar;
+        QStyleOptionSlider opt;
+        opt.styleObject = &bar;
+        opt.rect = QRect(0, 0, 8, 100);
+        QImage img(8, 100, QImage::Format_ARGB32_Premultiplied);
+        QPainter painter(&img);
+        style->drawComplexControl(QStyle::CC_ScrollBar, &opt, &painter);
+        QVERIFY(writeTokens(dir, wide));
+        QTRY_COMPARE_WITH_TIMEOUT(bar.sized, 1, 5000);
+        QCOMPARE(bar.painted, 1);
+        QCOMPARE(style->pixelMetric(QStyle::PM_ScrollBarExtent), 15);
     }
 };
 

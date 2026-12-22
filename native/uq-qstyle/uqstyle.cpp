@@ -162,11 +162,14 @@ void Style::unpolish(QApplication *app)
 
 void Style::setTokens(const QVariantMap &tokens)
 {
+    const Look was = m_look;
     m_look = lookFromTokens(tokens);
     m_palette = paletteFor(m_look, baseStyle()->standardPalette());
     if (QApplication::style() == this && m_look.present)
         QApplication::setPalette(paletteFor(m_look, QApplication::palette()));
     repolishAll();
+    if (was.scrollSize != m_look.scrollSize || was.scrollAutoHide != m_look.scrollAutoHide)
+        refreshQuickBars();
     emit lookChanged();
 }
 
