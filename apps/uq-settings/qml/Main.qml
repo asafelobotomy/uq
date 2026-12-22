@@ -227,7 +227,7 @@ Kirigami.ApplicationWindow {
         RowLayout {
             anchors.fill: parent
             SessionChanges {
-                id: sessionChanges
+                page: App.page
                 entries: root.history.entries || []
                 sessionStart: root.history.session_start || 0
                 profileNames: root.history.profiles || ({})
@@ -453,7 +453,6 @@ Kirigami.ApplicationWindow {
                 root.welcomeAtStart = false;
         }
         function onPageChanged() {
-            sessionChanges.close(); // a page asked for from the bar isn't left under the sheet
             root.showCurrent();
             if (App.screenshotDir === "" && !root.benchRun) {
                 windowState.lastPage = App.page;
