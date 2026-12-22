@@ -12,6 +12,9 @@ T.ScrollBar {
     /// Shown now: there is more than fits, and it isn't hiding.
     readonly property bool shown: size < 1 && size > 0 && policy !== T.ScrollBar.AlwaysOff
                                   && (!Theme.scrollAutoHide || active || recent.running)
+    /// The room to keep free for it, so it never covers a row's end:
+    /// `width: list.width - list.ScrollBar.vertical.room`. 0 while everything fits.
+    readonly property int room: visible ? Math.ceil(orientation === Qt.Horizontal ? implicitHeight : implicitWidth) : 0
 
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     implicitHeight: implicitContentHeight + topPadding + bottomPadding

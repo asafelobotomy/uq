@@ -11,7 +11,7 @@ ScrollView {
     /// Keep room for the vertical bar while it shows.
     property bool reserve: true
     /// The room kept now.
-    readonly property int barRoom: reserve && vbar.visible ? Math.ceil(vbar.implicitWidth) : 0
+    readonly property int barRoom: reserve ? vbar.room : 0
 
     rightPadding: leftToRight ? barRoom : 0
     leftPadding: leftToRight ? 0 : barRoom
