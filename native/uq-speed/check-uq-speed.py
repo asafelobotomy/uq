@@ -127,6 +127,19 @@ def until(done, ms):
     return None
 
 
+def leftovers(home):
+    """End what the app left running (an engine, a daemon): all that got our home folder."""
+    mark = f"UQ_SPEED_HOME={home}".encode()
+    for p in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{p}/environ", "rb") as f:
+                ours = mark in f.read().split(b"\0")
+            if ours and int(p) != os.getpid():
+                os.kill(int(p), signal.SIGTERM)
+        except OSError:
+            pass
+
+
 class App:
     """One start of the app: the bus is started once, before, so it isn't part of the time."""
 
@@ -195,7 +208,7 @@ def check(o, env, log):
         if app.gone():
             say("idle", f"the app left with {app.p.returncode}", False)
             return failed
-        percent, rate = (cpu2 - cpu) / o.idle * 100, (wakes2 - wakes) / o.idle
+        percent, rate = max(0, cpu2 - cpu) / o.idle * 100, max(0, wakes2 - wakes) / o.idle
         say("idle", f"{percent:.1f}% of a core (at most {o.cpu:g})", percent <= o.cpu)
         say("idle", f"{rate:.0f} wake-ups a second (at most {o.wakeups:g})", rate <= o.wakeups)
 
@@ -226,9 +239,11 @@ def main():
             for name in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME",
                          "WAYLAND_DISPLAY"):
                 env.pop(name, None)
-            sys.exit(subprocess.call(
+            code = subprocess.call(
                 ["dbus-run-session", "--", sys.executable, os.path.abspath(__file__),
-                 *sys.argv[1:]], env=env))
+                 *sys.argv[1:]], env=env)
+            leftovers(home)
+            sys.exit(code)
     o = options()
     env = dict(os.environ)
     env.setdefault("QT_QPA_PLATFORM", "xcb")
