@@ -33,7 +33,12 @@ still() {
     env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim "$UQ_CAPTURE_DIR/pad-$1.png" 2>/dev/null
 }
 hc() { env XDG_RUNTIME_DIR="$rt" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@"; }
-layer_mapped() { [ -n "$sway" ] || hc layers -j | grep -q "\"$1\""; }
+# The layer $1 is on screen. The shell says "open" a few frames before the window is drawn, so wait.
+layer_mapped() {
+    [ -n "$sway" ] && return 0
+    for _ in $(seq 1 30); do hc layers -j | grep -q "\"$1\"" && return 0; sleep 0.1; done
+    return 1
+}
 active() { hc activewindow -j | jq -r '.address // empty'; }
 windows() { hc clients -j | jq 'length'; }
 # A window whose class is $1, focused when this returns (Hyprland only).
