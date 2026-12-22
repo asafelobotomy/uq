@@ -155,7 +155,7 @@ mod tests {
             .collect();
         assert_eq!(titles, ["Other", "Kept"]);
         assert_eq!(
-            c.preview("http://x.org/a.ics").await.unwrap_err(),
+            c.preview("http://192.168.1.1/a.ics").await.unwrap_err(),
             "not an https address"
         );
     }
@@ -164,7 +164,7 @@ mod tests {
     async fn events_come_with_their_calendar() {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let url = format!("http://{}/a.ics", l.local_addr().unwrap());
+        let url = format!("http://127.0.0.1:{}/a.ics", l.local_addr().unwrap().port());
         let day = jiff::ZonedDateTime::now()
             .date()
             .strftime("%Y%m%d")
