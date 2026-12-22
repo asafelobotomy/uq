@@ -43,6 +43,8 @@ _WORDS = {3: "ERROR", 4: "WARN", 6: "INFO", 7: "DEBUG"}
 # Kept open for the life of the program: faulthandler writes to it as the program dies.
 _fault_file: Any = None
 _installed: tuple[str, str] | None = None
+# What was recorded already: an error in a timer or a paint event comes back many times a second.
+_recorded: set[tuple[str, str]] = set()
 
 
 def is_journal() -> bool:
@@ -125,9 +127,13 @@ def record_exception(
     trace: TracebackType | None = None,
 ) -> Path | None:
     """Save `error` as a crash and log it as [CRASH-004], uQ's code for "a program stopped on an
-    internal error". For a main loop that catches everything itself; the hooks call it too."""
+    internal error". For a main loop that catches everything itself; the hooks call it too. The same
+    error at the same place is recorded once per run."""
     frames = traceback.extract_tb(trace or error.__traceback__)
     location = f"{frames[-1].filename}:{frames[-1].lineno}" if frames else ""
+    if (type(error).__name__, location) in _recorded:
+        return None
+    _recorded.add((type(error).__name__, location))
     message = "".join(traceback.format_exception_only(type(error), error)).strip()
     record = {
         "program": program,

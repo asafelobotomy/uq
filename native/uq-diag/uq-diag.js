@@ -68,6 +68,9 @@ function placeOf(stack) {
   return m ? m[1] : '';
 }
 
+const recorded = new Set();
+
+// The same error at the same place is recorded once per run (a timer may throw it every tick).
 // `thread` names where it happened (a window, a worker); 'main' otherwise.
 function recordCrash(program, version, err, thread = 'main') {
   const isError = err instanceof Error;
@@ -77,6 +80,9 @@ function recordCrash(program, version, err, thread = 'main') {
     message: isError ? `${err.name}: ${err.message}` : String(err),
     location: isError ? placeOf(stack) : '', backtrace: stack,
   };
+  const same = `${thread} ${isError ? err.name : record.message} ${record.location}`;
+  if (recorded.has(same)) return null;
+  recorded.add(same);
   const what = `${program} stopped on an internal error`;
   let folder;
   try { folder = saveCrash(record); } catch (e) {

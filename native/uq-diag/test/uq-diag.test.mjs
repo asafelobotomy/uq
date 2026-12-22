@@ -52,6 +52,11 @@ test('an error nothing caught leaves a record, and Node ends as before', (t) => 
   }
 });
 
+test('the same error again is recorded once', (t) => {
+  const r = run(t, "for (const x of [1, 2, 3]) diag.recordCrash(new Error(String(x)))");
+  assert.equal(r.records.length, 1);
+});
+
 test('a closed pipe is no crash', (t) => {
   assert.deepEqual(run(t, "throw Object.assign(new Error('x'), { code: 'EPIPE' })").records, []);
 });

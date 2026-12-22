@@ -81,6 +81,14 @@ class Programs(unittest.TestCase):
         self.assertEqual(rec["thread"], "worker")
         self.assertIn("ZeroDivisionError", rec["message"])
 
+    def test_the_same_error_again_is_recorded_once(self):
+        self.run_app(
+            "def f(x): raise ValueError(x)\nfor i in range(3):\n"
+            "    try: f(i)\n"
+            "    except ValueError as e: uq_diag.record_exception('demo', '1', e)"
+        )
+        self.assertEqual(len(self.records()), 1)
+
     def test_leaving_is_no_crash(self):
         for code in ("sys.exit(3)", "raise KeyboardInterrupt"):
             self.run_app(code)
