@@ -58,6 +58,19 @@ ok scripts/check-uq-native.sh
 echo 'log("[APP-002] y");' >> src/main.rs
 no scripts/check-uq-native.sh
 sed -i '$d' src/main.rs
+# Every warning needs a code, whatever the language: on its line, or on the next few of a call.
+printf 'fn a() {\n    tracing::warn!(\n        "[APP-001] {}", 1\n    );\n    // warn!("a comment")\n}\n' >> src/main.rs
+printf '#[cfg(test)]\nmod tests { fn t() { tracing::warn!("x"); } }\n' >> src/main.rs
+printf '// uq-diag: passed on\nfunction say(m) { console.warn(m) }\n' > src/pass.js
+ok scripts/check-uq-native.sh
+uncoded() { printf '%s\n' "$2" > "src/$1"; no scripts/check-uq-native.sh; rm "src/$1"; }
+uncoded a.rs 'fn a() { tracing::warn!("no code"); }'
+uncoded b.cpp 'void b() { qWarning() << "no code"; }'
+uncoded c.qml 'Item { Component.onCompleted: console.warn("no code") }'
+uncoded d.tsx 'console.error("no code", e);'
+uncoded e.py '_logger.warning("no code: %s", exc)'
+uncoded f.rs "$(printf 'fn a() {\n    error!("no code");\n    log("[APP-001] the next line");\n}')"
+ok scripts/check-uq-native.sh
 
 # A kit placed as a folder (uq-pagetest): --sync copies every file to its place under `dir`,
 # an edited or missing file fails, and a skipped one may be the repo's own.

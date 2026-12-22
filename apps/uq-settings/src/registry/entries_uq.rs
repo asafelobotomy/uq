@@ -1,4 +1,4 @@
-//! Search entries for the uQ pages: shell, profiles, rules, history, problems, keybinds and startup.
+//! Search entries for the uQ pages: shell, profiles, rules, history, keybinds and startup.
 
 use super::*;
 
@@ -272,49 +272,6 @@ pub(crate) static HISTORY_SETTINGS: [SearchEntry; 2] = [
         "restore-points",
         "Restore points",
         &["backup", "snapshot", "restore", "go back"],
-    ),
-];
-
-pub(crate) static PROBLEMS_SETTINGS: [SearchEntry; 4] = [
-    entry(
-        "crashes",
-        "Crash reports",
-        &["crash", "crashed", "report", "bug", "copy report"],
-    ),
-    entry(
-        "problems",
-        "Warnings and errors",
-        &[
-            "error", "errors", "warning", "log", "journal", "debug", "code",
-        ],
-    ),
-    entry(
-        "drive-health",
-        "Drive health",
-        &[
-            "drive",
-            "disk",
-            "ssd",
-            "smart",
-            "failing",
-            "bad sectors",
-            "wear",
-            "hard disk",
-            "storage",
-        ],
-    ),
-    entry(
-        "duplicate-apps",
-        "Apps installed more than once",
-        &[
-            "duplicate",
-            "twice",
-            "flatpak",
-            "appimage",
-            "aur",
-            "snap",
-            "same app",
-        ],
     ),
 ];
 

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 # kit  folder  file that carries the version  vendored files
 kits=(
     "uq-theme native/uq-theme uq_theme.rs uq_theme.rs uqtheme.h uqtheme.cpp uqkdetheme.h uqkdetheme.cpp uq_theme.py"
-    "uq-diag native/uq-diag uq_diag.rs uq_diag.rs uqdiag.h uqdiag.cpp"
+    "uq-diag native/uq-diag uq_diag.rs uq_diag.rs uq_problem.rs uqdiag.h uqdiag.cpp uq_diag.py uq-diag.js"
     "uq-consts native/uq-consts uq_consts.rs uq_consts.rs uqconsts.h uq_consts.py uq-consts.js uq-consts.sh UqThemeBase.qml UqPick.qml"
     "uq-tokens web/uq-tokens uq-tokens.js uq-tokens.js uq-tokens.css uq-scrollbar.css"
     "uq-loc native/uq-loc check-loc.sh check-loc.sh"

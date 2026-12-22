@@ -10,15 +10,22 @@
 //! - [`journal`]: reading uQ's lines back from the journal.
 //! - [`crash`]: finding crashes (Quickshell's own reports and uQ's panics).
 //! - [`report`]: the Markdown report a person can paste into an issue.
+//! - [`system`]: what the computer itself logged: memory, freezes, hardware, any app's crash.
+//! - [`services`]: background services that stopped and stayed stopped.
 //! - [`redact`]: what is taken out of a report before it leaves the computer.
 
 pub mod crash;
+pub mod fix;
 pub mod journal;
 /// The shared file other apps vendor (`native/uq-diag/uq_diag.rs`), used here as it is.
 #[path = "../../../../native/uq-diag/uq_diag.rs"]
 pub mod log;
 pub mod redact;
 pub mod report;
+pub mod services;
+pub mod system;
+
+pub use fix::Remedy;
 
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -93,6 +100,12 @@ pub struct Code {
     /// A code no longer logged. Kept so old logs still explain, never reused.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub retired: bool,
+    /// The Settings page that helps with it (its id, as `uqctl settings PAGE` takes it): the
+    /// Problems page then has a button that opens it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<String>,
+    #[serde(flatten)]
+    pub remedy: Remedy,
     /// Who defines it: "uQ", or the app named in its file.
     #[serde(default)]
     pub owner: String,
@@ -126,10 +139,24 @@ struct File {
     code: Vec<Code>,
 }
 
+/// An app that installed a code list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct App {
+    /// Its list's file name without `.toml`: `oysterav`.
+    pub id: String,
+    /// The name people know: "oysterAV".
+    pub name: String,
+    /// What its codes start with: `OYSTERAV`.
+    pub prefix: String,
+    pub units: Vec<String>,
+    pub identifiers: Vec<String>,
+}
+
 /// Every known code, uQ's first.
 #[derive(Debug, Clone, Default)]
 pub struct Registry {
     codes: Vec<Code>,
+    apps: Vec<App>,
     /// The user units to read logs from (uQ's own and each app's).
     units: Vec<String>,
     /// Apps' syslog identifiers, read wherever their lines came from.
@@ -157,6 +184,7 @@ impl Registry {
             let mut r = Registry::default();
             r.add(UQ_CODES, "uQ")
                 .expect("codes.toml parses (tested in diag::tests)");
+            r.apps.clear();
             r.units = UQ_UNITS.iter().map(|s| s.to_string()).collect();
             r
         });
@@ -212,6 +240,13 @@ impl Registry {
                 return Err(format!("{} is defined twice", c.id));
             }
         }
+        self.apps.push(App {
+            id: fallback_owner.to_string(),
+            name: owner.clone(),
+            prefix: f.code.first().map_or("", |c| c.area()).to_string(),
+            units: f.units.clone(),
+            identifiers: f.identifiers.clone(),
+        });
         for mut c in f.code {
             c.owner = owner.clone();
             self.codes.push(c);
@@ -263,6 +298,13 @@ impl Registry {
                     return Err(format!("{} has no {k}", c.id));
                 }
             }
+            c.remedy.check().map_err(|e| format!("{}: {e}", c.id))?;
+            if !fix::leads_somewhere(c) {
+                return Err(format!(
+                    "{} leaves the person with words only: give it a `page`, `restart`, `run` or `command`, or say that there is nothing to do or to copy a report",
+                    c.id
+                ));
+            }
         }
         let mut r = Registry::default();
         r.add(text, "")?;
@@ -287,6 +329,11 @@ impl Registry {
 
     pub fn all(&self) -> &[Code] {
         &self.codes
+    }
+
+    /// The apps with a code list (uQ itself isn't one).
+    pub fn apps(&self) -> &[App] {
+        &self.apps
     }
 
     pub fn units(&self) -> &[String] {
