@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.109] - 2026-12-21
+
 Settings › Problems now sees what goes wrong in the whole computer, not only in uQ, and nothing recent gets lost.
 
 ### Added
