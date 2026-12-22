@@ -106,7 +106,8 @@ Kirigami.ApplicationWindow {
         const comp = Qt.createComponent(Qt.resolvedUrl(page.plugin ? "PluginPage.qml" : page.qml));
         if (comp.status !== Component.Ready)
             return null;
-        const all = page.plugin ? root.pluginProps(page, Object.assign({ background: true }, props)) : props;
+        // Told its id: `App.page` is still the page on show, whose tab it would remember.
+        const all = page.plugin ? root.pluginProps(page, Object.assign({ background: true }, props)) : Object.assign({ pageId: page.id }, props);
         return comp.incubateObject(parent, all, Qt.Asynchronous);
     }
 
@@ -130,7 +131,7 @@ Kirigami.ApplicationWindow {
         stack.show(page.id, page.qml, parent => {
             const comp = Qt.createComponent(Qt.resolvedUrl(page.qml));
             if (comp.status === Component.Ready)
-                return comp.createObject(parent);
+                return comp.createObject(parent, { pageId: page.id });
             return root.pageFailed(page, comp.errorString(), parent);
         });
     }
@@ -444,6 +445,12 @@ Kirigami.ApplicationWindow {
 
     Connections {
         target: App
+        // Another page was asked for while Welcome was up: opened again later, its Finish goes
+        // back to the pages instead of closing the window.
+        function onWelcomeChanged() {
+            if (!App.welcome)
+                root.welcomeAtStart = false;
+        }
         function onPageChanged() {
             root.showCurrent();
             if (App.screenshotDir === "" && !root.benchRun) {

@@ -90,7 +90,7 @@ jobs:
             scripts/lint-settings.sh
             for t in tests/shell/*.sh; do echo \"== \$t\"; bash \"\$t\"; done
             QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import shell -input tests/qml
-            QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import apps/uq-settings/qml -input tests/settings-qml
+            QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import apps/uq-settings/qml -import tests/settings-qml/imports -input tests/settings-qml
             node --test 'web/uq-tokens/test/*.test.js' 'tests/pages/*.test.js'"
       # A real wheel (a virtual pointer on headless sway) over each kind of control in Settings:
       # nothing changes and the page scrolls (native/uq-wheel). Exit 77 (can't run) fails here.

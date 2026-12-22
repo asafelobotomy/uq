@@ -9,6 +9,16 @@ All notable changes to uQ are listed here. The format follows
 
 ### Fixed
 
+- **Every tab in Settings opens.** kyko's Plugins tab reported "kyko failed." instead: a function on the app's page had the same name as one of Settings' own. An app's page can no longer get in the way like that.
+- **Links to a Settings page work while Welcome is open.** Opening a page from the bar, a notification or `uqctl settings` did nothing until Welcome was finished.
+- **Settings goes back to the tab you left on every page.** On most pages it opened the first tab again.
+- **Screen readers say what each setting is.** About 150 drop-downs, fields, sliders and number boxes on the apps' pages had no name; they take it from their row now. A page's tabs and what they show are told apart as well.
+- **Text files and Markdown open in uQword** when nothing else was chosen for them, as pictures, PDFs, video and torrents already open in uQ's own apps. Before, they opened in nothing.
+- When a part of the system can't start, the Settings page says so in plain words and what to do. Before, Printers, Bluetooth and others showed the raw error.
+- The Sound page says that the sound service isn't running and what to do, not only "can't connect".
+- Privacy says "Needs Bindle" where an "Open Bindle" button would lead nowhere.
+- The arrow of a drop-down no longer sits on the end of a long choice, and "Use default" on an app's own setting says what the default is.
+- look=see>do_ says that the emoji search didn't answer. It said that none was installed.
 - The shared controls for apps (uq-qml 1.1.1: toast, menu rows, drop-downs, buttons, switches) show every text as plain text. Before, a name from outside written as web markup, such as a torrent's or a file's, could make the app fetch a picture from the internet when a toast or menu showed it.
 - The uq-speed kit for apps (1.0.1) no longer fails after all its checks passed. An app that uses the desktop portal could leave a mounted folder behind that couldn't be deleted; whatever an app leaves is now ended, unmounted and removed, and never changes the result.
 

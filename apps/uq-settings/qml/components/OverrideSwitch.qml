@@ -40,7 +40,8 @@ SettingRow {
         }
     }
     UqLabel {
-        text: "Use default"
+        // Says what the default is: the greyed switch alone is hard to read.
+        text: "Use default (" + (root.fallback ? "on" : "off") + ")"
         MouseArea {
             anchors.fill: parent
             enabled: useDefault.enabled

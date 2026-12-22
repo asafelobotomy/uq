@@ -27,10 +27,11 @@ pub struct Kind {
 pub const UQVIEW: &str = "io.github.asafelobotomy.uqview.desktop";
 pub const REELO: &str = "io.github.asafelobotomy.reelo.desktop";
 pub const UQBIT: &str = "io.github.asafelobotomy.uqbit.desktop";
+pub const UQWORD: &str = "io.github.asafelobotomy.uqword.desktop";
 pub const KYKO: &str = "org.kyko.Kyko.desktop";
 
 /// Every desktop id of uQ's own apps, for the page's "uQ app" mark.
-pub const NATIVE_APPS: [&str; 4] = [UQVIEW, REELO, UQBIT, KYKO];
+pub const NATIVE_APPS: [&str; 5] = [UQVIEW, REELO, UQBIT, UQWORD, KYKO];
 
 pub const KINDS: [Kind; 11] = [
     Kind {
@@ -69,9 +70,9 @@ pub const KINDS: [Kind; 11] = [
     Kind {
         id: "text",
         label: "Text editor",
-        mimes: &["text/plain"],
+        mimes: &["text/plain", "text/markdown"],
         family: None,
-        native: &[],
+        native: &[UQWORD],
     },
     Kind {
         id: "images",

@@ -265,7 +265,7 @@ function asyncImageOk(url) {
     return s.indexOf("file://") === 0 || s.indexOf("image://qsimage/") === 0;
 }
 
-// The "No emoji provider installed" hint: a `:` query with text, the provider deadline has
+// The hint that no emoji search answered: a `:` query with text, the provider deadline has
 // passed, and no external provider answered for this generation.
 function showEmojiHint(query, gotExternal, deadlinePassed) {
     if (classify(query) !== "emoji")

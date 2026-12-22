@@ -1,0 +1,2 @@
+module org.uq.settings
+singleton App 1.0 App.qml

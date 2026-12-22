@@ -38,7 +38,7 @@ QQC2.ComboBox {
         // the same room clear there, or the longest choice ran into the arrow.
         readonly property int indicatorPad: combo.indicator
             ? combo.indicator.width + Kirigami.Units.smallSpacing
-            : Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing
+            : Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing
         leftPadding: combo.mirrored ? indicatorPad : Kirigami.Units.smallSpacing
         rightPadding: combo.mirrored ? Kirigami.Units.smallSpacing : indicatorPad
     }

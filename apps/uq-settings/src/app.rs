@@ -364,6 +364,11 @@ impl App {
         let Some(id) = target_page(&self.entries, page).map(str::to_owned) else {
             return;
         };
+        // Asked for from the bar or the terminal while Welcome is up: the page is what they
+        // want to see. Settings › About opens Welcome again.
+        if *self.welcome() {
+            self.as_mut().set_welcome(false);
+        }
         self.as_mut().set_page(QString::from(&id));
         self.as_mut().set_page_requested(true);
         self.as_mut().set_highlight(QString::default());

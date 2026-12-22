@@ -46,7 +46,8 @@ QQC2.ScrollView {
 
     contentWidth: availableWidth
     contentHeight: grid.height + Kirigami.Units.largeSpacing * 4
-    Accessible.role: Accessible.PageTab
+    // What the tab's button shows; the button itself is the PageTab.
+    Accessible.role: Accessible.Pane
     Accessible.name: tab.title
 
     CardFlow {
