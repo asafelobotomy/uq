@@ -10,6 +10,7 @@ All notable changes to uQ are listed here. The format follows
 ### Added
 
 - **The overview: every workspace at a glance.** Super+Tab shows a card for each workspace with live pictures of the windows on it, the minimised windows, and a new workspace to go to. Click a window or a workspace to go there, type to find a window by its name or app, and drag a window onto another workspace to move it. By keyboard: the arrows and Enter, Ctrl and a number to move a window, Ctrl+W to close one. uqRadial and touchpad gestures can open it too.
+- **Copy text and QR codes from anything on the screen.** Super+Shift+T, then drag over the text, click a window or press Enter for the whole screen: the words are on the clipboard, and a card shows what was read. Screenshots have a Copy text button too. A QR code says what it is (a link to a site, a Wi-Fi network with its password) and a link opens only when you press Open. Everything is read on your own computer; text needs `tesseract` and its data for your language (`tesseract-data-eng`), QR codes need nothing. `uqctl read` does the same from a terminal.
 - **Pictures of windows in Alt+Tab and on the bar.** Each card in the switcher shows its window, and resting the pointer on a tab in the bar shows the window behind it. Settings › Shell › Show pictures of windows turns them all off, and while the screen is shared uQ shows icons instead.
 
 ## [0.3.107] - 2026-12-21

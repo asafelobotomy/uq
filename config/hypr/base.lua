@@ -519,6 +519,7 @@ hl.bind(mainMod .. " + grave",   hl.dsp.global("uq:radial"))
 hl.bind("Print",                  hl.dsp.exec_cmd("uq-screenshot print"))
 hl.bind("CTRL + Print",           hl.dsp.exec_cmd("uq-screenshot screen"))
 hl.bind(mainMod .. " + Print",    hl.dsp.exec_cmd("uq-screenshot window"))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("uqctl read pick"))
 hl.bind("SHIFT + Print",          hl.dsp.exec_cmd("uq-record"))
 
 -- Per-workspace layout (persisted by uqd)

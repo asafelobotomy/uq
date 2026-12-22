@@ -23,6 +23,22 @@ TestCase {
         compare(S.show("/etc/passwd", "copied"), null);
     }
 
+    function test_found() {
+        var link = { data: "https://example.org/a", kind: "link", name: "example.org", secret: "" };
+        var f = S.found(JSON.stringify({ text: "Scan to join", codes: [link, { data: "WIFI:S:Cafe;;", kind: "wifi", name: "Cafe", secret: "x" }], missing: "", copied: "code" }));
+        compare(f.title, "QR code copied");
+        compare(f.codes.map(function (c) { return c.heading; }), ["Link to example.org", "Wi-Fi: Cafe"]);
+        // Only a web address is ever offered to open, whatever the kind says.
+        link.data = "file:///etc/passwd";
+        compare(S.found(JSON.stringify({ text: "", codes: [link], missing: "", copied: "code" })).codes[0].kind, "text");
+        compare(S.found(JSON.stringify({ text: "hi", codes: [], missing: "", copied: "text" })).title, "Text copied");
+        compare(S.found(JSON.stringify({ text: "", codes: [], missing: "", copied: "" })).title, "No text found there");
+        verify(S.found(JSON.stringify({ text: "", codes: [], missing: "tesseract", copied: "" })).note.indexOf("tesseract-data-eng") > 0);
+        compare(S.found("nope"), null);
+        compare(S.found("{}"), null);
+        compare(S.readCommand("/a/-b.png"), ["uqctl", "read", "file", "--", "/a/-b.png"]);
+    }
+
     function test_labels() {
         compare(S.baseName("/a/b/c.png"), "c.png");
         compare(S.folderLabel("/home/me/Pictures/Screenshots/c.png", "/home/me"), "~/Pictures/Screenshots");

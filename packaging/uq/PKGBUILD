@@ -53,6 +53,7 @@ optdepends=(
   'libcanberra: event sounds in GTK and other apps that follow the sound theme'
   'xorg-xrandr: tells X11 apps which display is the main one'
   'grim: screenshots (Print)'
+  'tesseract: copy text from the screen (SUPER+SHIFT+T), with tesseract-data-eng or your language'
   'slurp: pick an area for a screenshot when the uQ shell is not running'
   'gpu-screen-recorder: screen recording (Shift+Print)'
   'wf-recorder: screen recording where gpu-screen-recorder is not installed'

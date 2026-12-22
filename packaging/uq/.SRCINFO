@@ -70,6 +70,7 @@ pkgbase = uq
 	optdepends = libcanberra: event sounds in GTK and other apps that follow the sound theme
 	optdepends = xorg-xrandr: tells X11 apps which display is the main one
 	optdepends = grim: screenshots (Print)
+	optdepends = tesseract: copy text from the screen (SUPER+SHIFT+T), with tesseract-data-eng or your language
 	optdepends = slurp: pick an area for a screenshot when the uQ shell is not running
 	optdepends = gpu-screen-recorder: screen recording (Shift+Print)
 	optdepends = wf-recorder: screen recording where gpu-screen-recorder is not installed

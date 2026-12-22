@@ -72,6 +72,8 @@ TestCase {
         compare(A.command("record", { kind: "nope", rect: r }, false), null);
         compare(A.command("other", { kind: "area", rect: r }, false), null);
         compare(A.command("shot", null, false), null);
+        compare(A.command("read", { kind: "window", rect: r }, true), ["uqctl", "read", "area", "10,20 30x40"]);
+        compare(A.command("read", { kind: "screen", output: "DP-1" }, true), ["uqctl", "read", "screen", "DP-1"]);
         verify(A.validPurpose("shot") && A.validPurpose("record") && !A.validPurpose("x"));
         verify(A.hint("record").indexOf("record it") > 0);
         verify(A.hint("shot").indexOf("capture it") > 0);

@@ -118,10 +118,19 @@ ShellRoot {
     // The floating preview a screenshot ends in (copy, discard), shown by `uq-screenshot`.
     ShotPreview {
         id: shotPreview
+        onOpened: foundCard.close()
+    }
+    // What `uqctl read` found on the screen or in a screenshot: text and QR codes, copied.
+    FoundCard {
+        id: foundCard
+        onOpened: shotPreview.close()
     }
     // The area picker for screenshots (Print) and recordings (Shift+Print), in place of slurp.
     AreaPicker {
-        onOpened: shotPreview.close()
+        onOpened: {
+            shotPreview.close();
+            foundCard.close();
+        }
     }
 
     // The on-screen keyboard and the line to uqpad, which types for it and reads game

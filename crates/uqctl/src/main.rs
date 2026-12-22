@@ -13,6 +13,7 @@ mod lockguard;
 mod pad_cmd;
 mod pad_radial;
 mod profile_cmd;
+mod read_cmd;
 mod render_themes;
 mod reset_cmd;
 mod settings_app;
@@ -158,6 +159,9 @@ async fn main() -> ExitCode {
     if let Cmd::Brightness { change } = cli.cmd {
         // sysfs and logind only: no uqd.
         return brightness_cmd::main(change).await;
+    }
+    if let Cmd::Read { cmd } = cli.cmd {
+        return read_cmd::run(cmd);
     }
     if let Cmd::Sound { cmd } = cli.cmd {
         // state.toml and the sound themes only: no uqd.

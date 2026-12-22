@@ -119,6 +119,7 @@ hl.bind("SUPER + grave", hl.dsp.global("uq:radial"), { description = "uq:uq.radi
 hl.bind("Print", hl.dsp.exec_cmd("uq-screenshot print"), { description = "uq:uq.screenshot.area" })
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("uq-screenshot screen"), { description = "uq:uq.screenshot.screen" })
 hl.bind("SUPER + Print", hl.dsp.exec_cmd("uq-screenshot window"), { description = "uq:uq.screenshot.window" })
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("uqctl read pick"), { description = "uq:uq.read" })
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("uq-record"), { description = "uq:uq.record" })
 hl.bind("SUPER + ALT + D", hl.dsp.exec_cmd("uqctl layout set current dwindle"), { description = "uq:uq.layout.dwindle" })
 hl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("uqctl layout set current master"), { description = "uq:uq.layout.master" })

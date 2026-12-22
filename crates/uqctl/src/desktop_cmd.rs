@@ -215,6 +215,7 @@ pub(crate) async fn run(cmd: Cmd) -> Result<(), String> {
         | Cmd::Clip { .. }
         | Cmd::Brightness { .. }
         | Cmd::Sound { .. }
+        | Cmd::Read { .. }
         | Cmd::Pad { .. }
         | Cmd::Osk { .. }
         | Cmd::Profile { .. }

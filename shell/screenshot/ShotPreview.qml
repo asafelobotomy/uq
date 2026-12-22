@@ -9,7 +9,7 @@ import "../core"
 import "../logic/screenshot.js" as S
 
 // The floating preview every screenshot and screen recording ends in (never a new window): the
-// capture, where it was saved, and Copy, Mark up, Open, Discard and a close button (Mark up and
+// capture, where it was saved, and Copy, Copy text, Mark up, Open, Discard and a close button (Mark up and
 // Open only when the uqview image viewer is installed; it's checked each time a preview shows).
 // `uq-screenshot` calls
 //   qs ipc -p /usr/share/uq/shell call screenshot present <file.png> <copied|none>
@@ -30,6 +30,9 @@ PanelWindow {
     property bool hasViewer: false
     readonly property bool shown: shot !== null && !Bridge.locked
     readonly property real dpr: screen ? screen.devicePixelRatio : 1
+
+    // A capture came up: the card of what was read gets out of its place (shell.qml).
+    signal opened()
 
     function screenFor(monitor) {
         if (!monitor)
@@ -53,6 +56,7 @@ PanelWindow {
         root.copyFailed = false;
         root.discarded = false;
         root.shot = s;
+        root.opened();
         viewerCheck.running = true;
         hideTimer.interval = S.SHOW_MS;
         hideTimer.restart();
@@ -154,44 +158,6 @@ PanelWindow {
         }
     }
 
-    // A small button: the primary one is filled with the accent, the others are outlined.
-    component ShotButton: Rectangle {
-        id: b
-        property string label: ""
-        property bool primary: false
-        signal activated()
-
-        implicitHeight: 28
-        implicitWidth: bText.implicitWidth + Theme.gapIn * 5
-        radius: Theme.radiusControl
-        color: primary ? (bMouse.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent)
-                       : (bMouse.containsMouse ? Theme.surfaceAlt : "transparent")
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
-        border.color: primary ? Theme.accent : (activeFocus ? Theme.accent : Theme.border)
-        border.width: primary ? 0 : 1
-        activeFocusOnTab: true
-        Accessible.role: Accessible.Button
-        Accessible.name: b.label
-        Accessible.onPressAction: b.activated()
-        Keys.onSpacePressed: b.activated()
-        Keys.onReturnPressed: b.activated()
-
-        UqText {
-            id: bText
-            anchors.centerIn: parent
-            text: b.label
-            baseBold: b.primary
-            color: b.primary ? Theme.accentText : Theme.text
-        }
-        MouseArea {
-            id: bMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: b.activated()
-        }
-    }
-
     Rectangle {
         id: card
         width: root.cardWidth
@@ -281,6 +247,14 @@ PanelWindow {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.shot && root.shot.video ? root.view(false) : root.copy()
+                }
+                // The words (or a QR code) in it: FoundCard shows what was read.
+                ShotButton {
+                    visible: root.shot !== null && !root.shot.video && !root.discarded
+                    anchors { right: parent.right; bottom: parent.bottom; margins: Theme.gapIn }
+                    label: "Copy text"
+                    rest: Theme.surface
+                    onActivated: Quickshell.execDetached(S.readCommand(root.shot.path))
                 }
             }
 

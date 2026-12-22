@@ -38,7 +38,7 @@ const fn b(id: &'static str, label: &'static str, icon: &'static str, run: Run) 
 }
 
 /// Everything the ring can hold besides apps and commands, in the order Settings offers them.
-pub const BUILTINS: [Builtin; 25] = [
+pub const BUILTINS: [Builtin; 26] = [
     b(
         "appmenu",
         "App menu",
@@ -147,6 +147,12 @@ pub const BUILTINS: [Builtin; 25] = [
         "Screenshot the screen",
         "video-display",
         Run::Exec(&["uq-screenshot", "screen"]),
+    ),
+    b(
+        "read",
+        "Copy text from the screen",
+        "edit-copy",
+        Run::Exec(&["uqctl", "read", "pick"]),
     ),
     b(
         "record",

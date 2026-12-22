@@ -164,6 +164,11 @@ pub(crate) enum Cmd {
     /// The screen backlight: print it, or `up`, `down` or a percent (`40%`). What the
     /// brightness keys and the quick-settings slider run.
     Brightness { change: Option<String> },
+    /// Copy the text, or what a QR code says, from the screen or a picture.
+    Read {
+        #[command(subcommand)]
+        cmd: crate::read_cmd::ReadCmd,
+    },
     /// Event sounds: play one as Settings says, print its file, or list packs and events.
     Sound {
         #[command(subcommand)]

@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static DEFAULTS: [Default; 85] = [
+pub(crate) static DEFAULTS: [Default; 86] = [
     Default {
         id: "uq.terminal",
         label: "Open a terminal",
@@ -232,6 +232,17 @@ pub(crate) static DEFAULTS: [Default; 85] = [
         group: Group::AppsAndDesktop,
         combo: Some("SUPER + Print"),
         action: DefaultAction::Exec("uq-screenshot window"),
+        locked: false,
+        repeating: false,
+        release: false,
+        mouse: false,
+    },
+    Default {
+        id: "uq.read",
+        label: "Copy text or a QR code from the screen",
+        group: Group::AppsAndDesktop,
+        combo: Some("SUPER + SHIFT + T"),
+        action: DefaultAction::Exec("uqctl read pick"),
         locked: false,
         repeating: false,
         release: false,
