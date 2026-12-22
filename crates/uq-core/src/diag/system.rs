@@ -55,6 +55,9 @@ const SIGNATURES: &[Signature] = &[
     },
 ];
 
+/// systemd's line about starting uQ's bar again. It is never given up on, so a bar that can't run
+/// has to be noticed by how often this comes.
+const BAR_RESTARTED: &str = r"^uq-shell\.service: Scheduled restart job";
 /// systemd's line about a service that kept stopping and won't be started again.
 const GAVE_UP: &str = r"^(\S+): Failed with result 'start-limit-hit'";
 
@@ -121,6 +124,11 @@ pub fn gave_up(message: &str) -> Option<&str> {
     RE.captures(message)
         .and_then(|c| c.get(1))
         .map(|m| m.as_str())
+}
+
+/// Whether a line is systemd starting uQ's bar again after it stopped by itself.
+pub fn bar_restarted(message: &str) -> bool {
+    message.starts_with("uq-shell.service: Scheduled restart job")
 }
 
 /// `app-uq-firefox-1a2b.scope` → `firefox`; a name it can't read stays as it is.
@@ -206,14 +214,22 @@ const LOGGED_BY: &[&str] = &[
     "UNIT_RESULT=start-limit-hit",
 ];
 
-/// The `journalctl` arguments that follow, from now on, the lines [`parse_line`] makes SYS-003
-/// (closed for memory) and SYS-010 (a service given up on) of.
-pub fn follow_args() -> Vec<String> {
-    let mut a: Vec<String> = ["--no-pager", "-q", "-f", "-n", "0", "-o", "json", FIELDS]
+/// The `journalctl` arguments that follow, from now on, the lines [`parse_line`] and
+/// [`apps::one`] make a problem of: closed for memory (SYS-003), a service given up on
+/// (SYS-010), an app that crashed, and the kernel's that `reg` says to tell about.
+pub fn follow_args(reg: &Registry) -> Vec<String> {
+    let told = |s: &&Signature| reg.get(s.code).is_some_and(|c| c.remedy.notify);
+    let wanted: Vec<&str> = [KILLED, GAVE_UP, apps::LINE, BAR_RESTARTED]
+        .into_iter()
+        .chain(SIGNATURES.iter().filter(told).map(|s| s.pattern))
+        .collect();
+    let mut a: Vec<String> = ["--no-pager", "-q", "-f", "-n", "0", "-o", "json", "--all"]
         .map(String::from)
         .to_vec();
-    a.extend(["--grep".into(), format!("{KILLED}|{GAVE_UP}")]);
+    a.push(format!("{FIELDS},{}", apps::DUMP_FIELDS));
+    a.extend(["--grep".into(), wanted.join("|")]);
     a.extend(LOGGED_BY.iter().map(|s| s.to_string()));
+    a.extend(["+", apps::DUMPED, "+", "USER_UNIT=uq-shell.service"].map(String::from));
     a
 }
 

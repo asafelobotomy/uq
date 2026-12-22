@@ -1,4 +1,4 @@
-// uq-diag 1.1.1
+// uq-diag 1.1.2
 //! uQ's log lines and crash records for a Rust command-line tool or small daemon, with the
 //! standard library alone. The same lines and the same `crash.json` as `uq_diag.rs`, without
 //! tracing: vendor this one when the program has no tracing of its own (tracing-subscriber adds
@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The version of this file; `check-uq-native.sh` compares it with the one a repo pins.
-pub const VERSION: &str = "1.1.1";
+pub const VERSION: &str = "1.1.2";
 
 /// How serious a line is: the syslog priority journald stores for it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

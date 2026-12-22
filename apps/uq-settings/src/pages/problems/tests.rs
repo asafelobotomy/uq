@@ -64,6 +64,38 @@ fn setup() -> (tempfile::TempDir, ProblemsState) {
 }
 
 #[tokio::test]
+async fn a_fix_runs_and_the_problem_leaves_the_page() {
+    let list = "app = 'Demo'\n[[code]]\nid = 'DEMO-001'\nseverity = 'warn'\ntitle = 't'\nmeans = 'm'\nfix = 'f'\nrun = ['true']\nbutton = 'Mend it'\nask = 'Sure?'\npage = 'demo'\n[[code]]\nid = 'DEMO-002'\nseverity = 'warn'\ntitle = 't'\nmeans = 'm'\nfix = 'f'\nrun = ['false']\nbutton = 'Try'\ncommand = 'x y'\n";
+    let (root, mut s) = setup();
+    let d = root.path().join("diag");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("demo.toml"), list).unwrap();
+    s.reg = Registry::with_apps(&d);
+    s.read = |_, _| Ok(vec![entry(Some("DEMO-001"), 1), entry(Some("DEMO-002"), 2)]);
+    let v = s.snapshot().await.unwrap();
+    assert_eq!(v["problems"][0]["command"], "x y");
+    let p = &v["problems"][1];
+    assert_eq!(
+        (&p["button"], &p["ask"]),
+        (&"Mend it".into(), &"Sure?".into())
+    );
+    assert_eq!((&p["page"], &p["pageName"]), (&"demo".into(), &"".into()));
+    let fix = |c: &str| s.apply(Op::Fix { code: c.into() });
+    fix("DEMO-001").await.unwrap();
+    assert!(fix("DEMO-002").await.is_err());
+    assert!(fix("NOPE-001").await.is_err());
+    let v = s.snapshot().await.unwrap();
+    assert_eq!(v["problems"].as_array().unwrap().len(), 1);
+    assert_eq!(v["problems"][0]["code"], "DEMO-002");
+    assert!(
+        v["notice"]["text"]
+            .as_str()
+            .unwrap()
+            .starts_with("Mend it: done.")
+    );
+}
+
+#[tokio::test]
 async fn crashes_and_grouped_problems_are_shown() {
     let (_root, s) = setup();
     let v = s.snapshot().await.unwrap();

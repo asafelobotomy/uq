@@ -105,6 +105,14 @@ pub(crate) enum Cmd {
     /// What a problem code means and what to do about it (`uqctl explain HYPR-003`); every code
     /// without one.
     Explain { code: Option<String> },
+    /// Fix a problem by its code (`uqctl fix NOTIF-001`): does what the Fix button on Settings ›
+    /// Problems does, or prints the command or opens the page that helps.
+    Fix {
+        code: String,
+        /// Don't ask first, for a fix that asks.
+        #[arg(long, short)]
+        yes: bool,
+    },
     /// Crashes of the shell, the lock screen, uQ's programs and apps: list them, or dismiss one.
     Crashes {
         #[command(subcommand)]

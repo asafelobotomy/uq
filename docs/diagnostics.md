@@ -18,6 +18,25 @@ each with a severity, a title, what it means and what to do, in plain words. `uq
 prints one, `uqctl explain` lists them all. A code whose fix is on a Settings page names it
 (`page = "displays"`), and its card on Settings › Problems then has an **Open …** button.
 
+### Fixes
+
+No problem leaves a person with words only. A code has at least one of these, or its `fix` says
+that nothing needs doing or asks for a report (every card has **Copy report**); `diag_codes` and
+`uqctl integrations check` hold uQ and apps to it.
+
+- `restart` or `run`, with `button`: the fix itself. Settings › Problems, uqd's notifications and
+  `uqctl fix CODE` run it (`uq_core::diag::fix`), as the person, without a shell, and only what an
+  installed list says. `ask` is asked first; from a notification it opens Settings, which asks.
+- `command`: to copy into a terminal, for what needs an administrator or a look first.
+- `page`: a Settings page, uQ's or an app's.
+- `notify`: uqd says it in a notification when it is logged, with those buttons. Once in six
+  hours, or in ten minutes for an app that crashed or was closed.
+- `auto`: uqd fixes it by itself, and says something only when it is back within six hours.
+
+When a problem was fixed is kept in `~/.local/state/uq/problems-fixed.json`; it is off the page
+until it is logged again. All the keys are in
+[`native/uq-diag/README.md`](../native/uq-diag/README.md#codes).
+
 | Area | Who logs it |
 |---|---|
 | `STATE` | saved settings, profiles, history and restore points |
@@ -89,6 +108,7 @@ uqctl log --only HYPR          # one area (or --only HYPR-003 for one code)
 uqctl log --coded              # leave out Qt's and other libraries' lines
 uqctl log --summary            # one line per problem: how often, first and last time, what to do
 uqctl log --json
+uqctl fix CLIP-002             # do what the Fix button does, or say what to do
 ```
 
 When there are too many lines to read, it is the oldest that are left out.
@@ -113,9 +133,10 @@ run in a terminal, crash helpers, and what falls over while the session ends. An
 report of its own is listed under Crashes only. The system's lines need a user who may read the
 system journal (on Arch, one in `wheel`).
 
-uqd follows the journal for `SYS-003` and `SYS-010` and says so in a notification (the same app at
-most every ten minutes; through Hyprland when it is the notification service that stopped). A
-minute and a half after login it also says when the last start ended in `SYS-001` or `SYS-002`,
+uqd follows the journal for these, app crashes and every code with `notify` or `auto`, and says so in a
+notification (through Hyprland when it is the notification service that stopped). A crash is said
+ten seconds later, so what falls over at logout isn't. The bar is started again for as long as it
+stops, so uqd counts: five times in a minute is `SHELL-005`. A minute and a half after login it also says when the last start ended in `SYS-001` or `SYS-002`,
 once for each time.
 
 ## Crashes
@@ -232,7 +253,8 @@ starts one (the computer's ask for a password).
 
 Then one card per warning or error in the last hour, day or week: its title, code, which part
 logged it, how often and when, what it means and what to do, the logged line itself, and a button
-to the Settings page that helps. **Hide** leaves a problem off the page, also when it happens
+that fixes it, a command to copy, one to the Settings page that helps, and **Copy report** about
+the app it belongs to. **Hide** leaves a problem off the page, also when it happens
 again (a stopped service only until it stops again); the page says how many are hidden and lists
 them on request (`~/.local/state/uq/problems-hidden.json`). Lines without a code (Qt's, other
 libraries') are counted, not listed.
@@ -246,7 +268,9 @@ libraries') are counted, not listed.
 | `native/uq-diag/uqdiag.{h,cpp}`, `uq_diag.py`, `uq-diag.js`, `uq_problem.rs` | the same for Qt 6 C++, Python, Node and Electron, and Rust without tracing |
 | `native/check-uq-native.sh` | every app's CI: its copies are current, its codes and its list agree, every warning has a code |
 | `crates/uqd/src/crashes.rs` | the crash watch, reports and notifications |
-| `crates/uqd/src/computer_watch.rs` | notifications for apps closed for memory, services given up on and a start that never shut down |
-| `crates/uqctl/src/diag_cmd.rs` | `uqctl log`, `explain`, `crashes`, `report` |
+| `crates/uq-core/src/diag/fix.rs` | what a code's fix may be, running it, and what was fixed |
+| `crates/uqd/src/computer_watch.rs` | follows the journal: what is said, and what uqd fixes by itself |
+| `crates/uqd/src/notify.rs`, `notify/acts.rs` | uqd's notifications and what their buttons do |
+| `crates/uqctl/src/diag_cmd.rs` | `uqctl log`, `explain`, `crashes`, `report`; `fix_cmd.rs`: `uqctl fix` |
 | `apps/uq-settings/src/pages/problems.rs` and `problems/`, `qml/pages/ProblemsPage.qml` and `problems/` | the Problems page |
 | `crates/uq-core/tests/diag_codes.rs` | every warning has a known code; every code is used |

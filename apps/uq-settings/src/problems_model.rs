@@ -50,6 +50,14 @@ pub mod qobject {
         #[qinvokable]
         fn start_service(self: Pin<&mut ProblemsModel>, unit: &QString, system: bool);
 
+        /// Run the fix of problem code `code`.
+        #[qinvokable]
+        fn fix(self: Pin<&mut ProblemsModel>, code: &QString);
+
+        /// Copy a report about the app problem code `code` belongs to.
+        #[qinvokable]
+        fn report_on(self: Pin<&mut ProblemsModel>, code: &QString);
+
         /// Look back this many hours.
         #[qinvokable]
         fn set_hours(self: Pin<&mut ProblemsModel>, hours: i32);
@@ -152,6 +160,16 @@ impl ProblemsModel {
     fn start_service(self: Pin<&mut Self>, unit: &QString, system: bool) {
         let unit = unit.to_string();
         model_core::start(self, Op::StartService { unit, system });
+    }
+
+    fn fix(self: Pin<&mut Self>, code: &QString) {
+        let code = code.to_string();
+        model_core::start(self, Op::Fix { code });
+    }
+
+    fn report_on(self: Pin<&mut Self>, code: &QString) {
+        let code = code.to_string();
+        model_core::start(self, Op::ReportOn { code });
     }
 
     fn ignore_dupe(self: Pin<&mut Self>, sig: &QString, on: bool) {

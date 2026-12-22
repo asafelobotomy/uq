@@ -374,7 +374,7 @@ fn cpp_backtraces_say_where() {
 fn app_lists_are_checked() {
     let code = |id: &str| {
         format!(
-            "[[code]]\nid = \"{id}\"\nseverity = \"warn\"\ntitle = \"t\"\nmeans = \"m\"\nfix = \"f\"\n"
+            "[[code]]\nid = \"{id}\"\nseverity = \"warn\"\ntitle = \"t\"\nmeans = \"m\"\nfix = \"Nothing.\"\n"
         )
     };
     let ok = format!(
@@ -408,7 +408,7 @@ fn app_lists_are_checked() {
     assert!(err("app = \"x\"\n").contains("no [[code]]"));
     let no_fix = format!(
         "app = \"x\"\n{}",
-        code("A-001").replace("fix = \"f\"", "fix = \" \"")
+        code("A-001").replace("fix = \"Nothing.\"", "fix = \" \"")
     );
     assert!(err(&no_fix).contains("no fix"));
 }

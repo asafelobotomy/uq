@@ -13,8 +13,13 @@ use super::super::journal::{Entry, Query, base_args, field, journalctl};
 use super::entry;
 
 /// systemd-coredump's "a process crashed" and systemd's "a unit stopped".
-const DUMPED: &str = "MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1";
+pub(super) const DUMPED: &str = "MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1";
 const STOPPED: &str = "MESSAGE_ID=9d1aaa27d60140bd96365438aad20286";
+/// How systemd-coredump's line about a crash starts.
+pub(super) const LINE: &str = r"^Process [0-9]+ \(.*\) of user [0-9]+ ";
+/// What it says beside its message.
+pub(super) const DUMP_FIELDS: &str =
+    "COREDUMP_EXE,COREDUMP_SIGNAL_NAME,COREDUMP_USER_UNIT,COREDUMP_UNIT";
 const SESSION: &str = "USER_UNIT=graphical-session.target";
 /// A crash this long before the session is seen to end, or after, is part of its ending.
 const BEFORE_END_US: i64 = 5_000_000;
@@ -129,15 +134,20 @@ pub fn parse(text: &str, reg: &Registry) -> Vec<Entry> {
     out
 }
 
+/// The crash one journal line tells of. Whether the session was ending isn't known yet.
+pub fn one(line: &str, reg: &Registry) -> Option<Entry> {
+    if !line.contains("COREDUMP_EXE") {
+        return None;
+    }
+    parse(line, reg).pop()
+}
+
 pub(super) fn read(q: &Query, reg: &Registry) -> Vec<Entry> {
     let mut a: Vec<String> = base_args(q)
         .into_iter()
         .filter(|x| !x.starts_with("--output-fields"))
         .collect();
-    a.push(
-        "--output-fields=MESSAGE,COREDUMP_EXE,COREDUMP_SIGNAL_NAME,COREDUMP_USER_UNIT,COREDUMP_UNIT"
-            .into(),
-    );
+    a.push(format!("--output-fields=MESSAGE,{DUMP_FIELDS}"));
     // Without it a long message, as a stack is, comes back empty.
     a.push("--all".into());
     a.extend([DUMPED, "+", STOPPED, SESSION].map(String::from));

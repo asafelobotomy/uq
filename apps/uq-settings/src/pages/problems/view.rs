@@ -3,6 +3,7 @@
 
 use serde_json::{Value, json};
 use uq_core::diag::crash::{Crash, Kind};
+use uq_core::diag::fix::Fixed;
 use uq_core::diag::journal::{self, Entry};
 use uq_core::diag::services::Service;
 use uq_core::diag::{Registry, Severity};
@@ -76,9 +77,23 @@ fn problem_json(e: &Entry, reg: &Registry) -> Value {
         "means": code.map_or("", |c| c.means.as_str()),
         "fix": code.map_or("", |c| c.fix.as_str()),
         "owner": code.map_or("", |c| c.owner.as_str()),
-        "page": page.map_or("", |p| p.id),
+        "button": code.filter(|c| c.remedy.runs()).map_or("", |c| c.remedy.label()),
+        "ask": code.and_then(|c| c.remedy.ask.as_deref()).unwrap_or_default(),
+        "command": code.and_then(|c| c.remedy.command.as_deref()).unwrap_or_default(),
+        // An app's own page isn't one of uQ's: ProblemsPage.qml knows whether it is installed.
+        "page": code.and_then(|c| c.page.as_deref()).unwrap_or_default(),
         "pageName": page.map_or("", |p| p.name),
     })
+}
+
+/// `entries` without the problems that were fixed after they were last logged.
+pub fn not_fixed(entries: Vec<Entry>, fixed: &Fixed) -> Vec<Entry> {
+    let over = |e: &Entry| {
+        e.code
+            .as_deref()
+            .is_some_and(|c| fixed.since(c, e.time_us / 1_000_000))
+    };
+    entries.into_iter().filter(|e| !over(e)).collect()
 }
 
 /// Whether the system's note of an app crashing is about a crash that has its own report.

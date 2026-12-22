@@ -31,6 +31,14 @@ SettingsPage {
     property bool showHidden: false
     readonly property int hours: snap.hours || 24
     property int noticeSeen: 0
+    /// The name of each page there is, apps' own among them.
+    readonly property var pageNames: {
+        try {
+            return Object.fromEntries(JSON.parse(App.pagesJson).map(p => [p.id, p.name]));
+        } catch (e) {
+            return {};
+        }
+    }
 
     function refresh() {
         pm.refresh();
@@ -220,7 +228,10 @@ SettingsPage {
                 problem: modelData
                 aside: index >= page.problems.length
                 busy: pm.busy
+                pageName: String(modelData.pageName || page.pageNames[modelData.page] || "")
                 onHide: (key, on) => pm.hide(key, on)
+                onFix: code => pm.fix(code)
+                onReport: code => pm.reportOn(code)
             }
         }
     }

@@ -15,6 +15,7 @@
 //! - [`redact`]: what is taken out of a report before it leaves the computer.
 
 pub mod crash;
+pub mod fix;
 pub mod journal;
 /// The shared file other apps vendor (`native/uq-diag/uq_diag.rs`), used here as it is.
 #[path = "../../../../native/uq-diag/uq_diag.rs"]
@@ -23,6 +24,8 @@ pub mod redact;
 pub mod report;
 pub mod services;
 pub mod system;
+
+pub use fix::Remedy;
 
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -101,6 +104,8 @@ pub struct Code {
     /// Problems page then has a button that opens it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page: Option<String>,
+    #[serde(flatten)]
+    pub remedy: Remedy,
     /// Who defines it: "uQ", or the app named in its file.
     #[serde(default)]
     pub owner: String,
@@ -292,6 +297,13 @@ impl Registry {
                 if v.trim().is_empty() {
                     return Err(format!("{} has no {k}", c.id));
                 }
+            }
+            c.remedy.check().map_err(|e| format!("{}: {e}", c.id))?;
+            if !fix::leads_somewhere(c) {
+                return Err(format!(
+                    "{} leaves the person with words only: give it a `page`, `restart`, `run` or `command`, or say that there is nothing to do or to copy a report",
+                    c.id
+                ));
             }
         }
         let mut r = Registry::default();

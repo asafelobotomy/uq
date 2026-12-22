@@ -24,6 +24,12 @@ declare -A SUMS=(
     [1.1.1/uq_problem.rs]=0462687530f7f7d5f9c6c20475017dd74eaf8d96d95fd8d501cddf5154d14c35
     [1.1.1/uqdiag.cpp]=7b9aaa1dec5ec40f6bd2c053355fcf82928ac462b58fb4beaeac522bd0247da4
     [1.1.1/uqdiag.h]=dc7cdbbd755bad5785ad79daa5ae9ac44a00953497737679e4241ed772630559
+    [1.1.2/uq-diag.js]=b7d0a52179f0d287d902e0cbe0db1c4874c9d4a87328563175e3d4d3345bd8ea
+    [1.1.2/uq_diag.py]=63ebfb55065d63780b65972218ac9b6ec15204444b3b1b4b34b1610581cd66dc
+    [1.1.2/uq_diag.rs]=736619ca64d71cd6e81a64b578e570f18f8fe35d01df90279c0b7acbf2b70db2
+    [1.1.2/uq_problem.rs]=d459ddbc91680d5d61429cfc069726d985bf3faa00ca4e28f002699862500f60
+    [1.1.2/uqdiag.cpp]=1df5ed1815be51a32c1ee0071d8bc73900919e5600f5a4a1fcd0a1fe17e9aa8c
+    [1.1.2/uqdiag.h]=e74d574d42539f092908aba1f93aa0076ce578ce28b0ab3d4742342ed40c9180
 )
 if [ $# -lt 2 ] || ! [[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "usage: check-uq-diag.sh <pinned-version X.Y.Z> <vendored file>..." >&2

@@ -28,6 +28,15 @@ pub fn coded_args(q: &Query) -> Vec<String> {
     a
 }
 
+/// The `journalctl` arguments that follow, from now on, the lines with one of `codes`.
+pub fn follow_args(codes: &[&str]) -> Vec<String> {
+    let mut a: Vec<String> = ["--no-pager", "-q", "-f", "-n", "0", "-o", "json", FIELDS]
+        .map(String::from)
+        .to_vec();
+    a.extend(["--grep".into(), format!(r"\[({})\]", codes.join("|"))]);
+    a
+}
+
 /// The `journalctl` arguments for `q` over `units`.
 pub fn args(q: &Query, units: &[String]) -> Vec<String> {
     let mut a = user_args(q);

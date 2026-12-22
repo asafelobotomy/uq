@@ -56,7 +56,7 @@ pub fn why(result: &str) -> &'static str {
 
 /// Whether a unit is a service somebody set up: not a program that was started once (an app, a
 /// command, something the bus started), nor a part of the hardware or the file system.
-fn is_service(unit: &str) -> bool {
+pub fn is_service(unit: &str) -> bool {
     (unit.ends_with(".service") || unit.ends_with(".timer") || unit.ends_with(".socket"))
         && !["app-", "run-", "dbus-:", "systemd-coredump@"]
             .iter()

@@ -87,6 +87,9 @@ pub fn log_lines(entries: &[Entry], reg: &Registry, summary: bool) -> Vec<String
             }
             if summary && let Some(c) = e.code.as_deref().and_then(|c| reg.get(c)) {
                 l.push_str(&format!("\n{:>40}{} — {}", "", c.title, c.fix));
+                for w in crate::fix_cmd::ways(c) {
+                    l.push_str(&format!("\n{:>40}{w}", ""));
+                }
             }
             l
         })
@@ -140,8 +143,12 @@ pub fn log(a: LogArgs) -> ExitCode {
 
 pub fn explain_text(reg: &Registry, code: &str) -> Option<String> {
     let c = reg.get(code)?;
+    let ways: String = crate::fix_cmd::ways(c)
+        .iter()
+        .map(|w| format!("\n  {w}"))
+        .collect();
     Some(format!(
-        "{} ({}, from {}){}\n  {}\n\nWhat it means: {}\nWhat to do: {}",
+        "{} ({}, from {}){}\n  {}\n\nWhat it means: {}\nWhat to do: {}{ways}",
         c.id,
         c.severity.as_str(),
         c.owner,

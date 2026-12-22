@@ -7,12 +7,19 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.3.109] - 2026-12-21
+## [0.3.110] - 2026-12-22
 
-Settings › Problems now sees what goes wrong in the whole computer, not only in uQ, and nothing recent gets lost.
+Settings › Problems now sees what goes wrong in the whole computer, not only in uQ, and every problem comes with a way out of it: a button that fixes it, a fix uQ makes by itself, a page to open or a command to copy.
 
 ### Added
 
+- **Fix buttons.** Settings › Problems and uQ's own notifications have a button that does what used to be written there as a command: restart notifications, the clipboard, the bar or controller support, set the look up again, turn protection back on. One that could lose something asks first. How it went is said, and a fixed problem leaves the page until it happens again.
+- **Commands to copy**, for what needs an administrator or a look first, each with a copy button, and **Copy report** on every problem, about the app it belongs to.
+- `uqctl fix CODE` does the same in a terminal, and `uqctl explain` and `uqctl log --summary` say what each problem's fix is.
+- **More of what matters is said when it happens**, with its button: an app that crashed, the graphics card, a drive or the hardware failing, too much heat, settings that couldn't be read, a screen that didn't lock, the clipboard or controllers that stopped, and what apps mark as important in their code lists. The same problem isn't said again for hours.
+- **uQ fixes some problems by itself** (shortcuts that stay off after a new one was recorded, a bar that kept old icons, noti-fi waiting for the bar) and speaks up only when they come back.
+- **A bar that can't stay up is noticed.** It used to start again every second forever with nothing said; now a notification offers your restore points.
+- Apps' code lists can say `restart`, `run`, `command`, `ask`, `notify` and `auto`, and `uqctl integrations check` refuses a warning that leaves the person with words only.
 - **Settings › Problems shows the computer's own problems**: an app that was closed because memory ran out, any app that crashed, graphics, drive, hardware and heat faults, freezes, a time the computer stopped without shutting down, and a time it didn't wake from sleep. Each says what it means and what to do, like uQ's own.
 - **A notification when an app is closed because memory ran out**, which used to look like a crash with no reason, when a background service keeps stopping and is given up on, and after login when the computer didn't shut down or wake up properly the last time.
 - **Stopped services** on Settings › Problems: background programs that stopped by themselves, why and since when, with a button that starts each again.
@@ -20,7 +27,7 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 - Problems whose fix is on a Settings page have a button that opens it. Apps can name one for their codes too (`page` in their code list).
 - Script errors in the shell and in Settings, which only showed in the log, are problems with a code (`SHELL-004`, `SETTINGS-004`).
 - **One report for every app**: `uqctl report --app oysterav` (or any app of uQ's) gives its problems and crashes of the last week, what each code means, the versions it stands on and its log, with names and addresses taken out.
-- uq-diag 1.1.1: apps in Python, Node and Electron, and small Rust tools, can log with problem codes and leave crash records like the rest. An app's check now fails on a warning without a code.
+- uq-diag 1.1.2: apps in Python, Node and Electron, and small Rust tools, can log with problem codes and leave crash records like the rest. An app's check now fails on a warning without a code.
 
 ### Changed
 
@@ -29,6 +36,7 @@ Settings › Problems now sees what goes wrong in the whole computer, not only i
 
 ### Fixed
 
+- **noti-fi could be locked out after a restart.** When noti-fi restarted (an update, for one), uQ's bar took over showing notifications for a moment and couldn't give that back, so noti-fi gave up after five tries and stayed off. The bar now waits for it.
 - **Settings › Problems and `uqctl log` lost the newest problems on a busy day.** They read the log from its oldest line and stopped after a set amount; they now keep the newest.
 - Problems logged by system services (scdr, XZram), by apps started from the launcher and by things the desktop starts on demand (RomForge's search, Settings itself) never reached the page. A line with a known code is now found wherever it was logged.
 - Many small requests from the shell at login were refused as "busy" and lost; they now wait their turn.

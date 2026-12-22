@@ -1,4 +1,4 @@
-// uq-diag 1.1.1
+// uq-diag 1.1.2
 //
 // uQ's log format and crash records for a Node or Electron app. Vendor this file unchanged (see
 // uQ's native/uq-diag/README.md); it needs only Node's own modules.

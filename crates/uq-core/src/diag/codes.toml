@@ -6,6 +6,9 @@
 # severity: "error" (something the person asked for, or a part of uQ, isn't working),
 #           "warn" (uQ worked around it; it may need a look), "info" (worth knowing, not a fault).
 # page: the Settings page that helps (its id), for the "Open …" button on Settings › Problems.
+# restart / run + button: what the Fix button does and says (a user service, or a program with its
+#           arguments, never a shell); ask: asked first; command: to copy into a terminal.
+# notify: uqd says so when it is logged. auto: uqd runs the fix alone. (diag/fix.rs checks them.)
 # area: who logs it, for filtering (`uqctl log --area HYPR`).
 
 # ---- STATE: saved settings, profiles, history and restore points --------------------------------
@@ -16,13 +19,14 @@ title = "Settings file couldn't be read"
 means = "uQ couldn't read its saved settings (state.toml), so it started with the defaults. A damaged file is kept beside it with a .bad suffix."
 fix = "Your settings are not lost if the .bad copy exists: open Settings › History and bring back a restore point, or compare the .bad file with the new one."
 page = "history"
+notify = true
 
 [[code]]
 id = "STATE-002"
 severity = "warn"
 title = "A saved setting was dropped"
 means = "One saved setting didn't fit this version of uQ (a wrong type, a repeated name, over a limit), so uQ left it out and used its default. Everything else loaded."
-fix = "Set it again in Settings. If it keeps happening after an update, report it with `uqctl report`."
+fix = "Set it again in Settings. If it keeps happening after an update, report it: Copy report makes the text to send."
 
 [[code]]
 id = "STATE-003"
@@ -39,6 +43,7 @@ title = "The active profile couldn't be saved"
 means = "uQ couldn't write or remove the file that remembers which profile is on. The profile works now but may not come back after a restart."
 fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
 page = "profiles"
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
 
 [[code]]
 id = "STATE-005"
@@ -47,6 +52,7 @@ title = "A restore point couldn't be saved"
 means = "uQ saves restore points before big changes (an import, a profile, a restore, an update, once a day). One of them couldn't be saved or tidied up. The change itself went ahead."
 fix = "Check that ~/.local/state/uq/restore is writable and the disk isn't full."
 page = "restore"
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
 
 [[code]]
 id = "STATE-006"
@@ -54,6 +60,7 @@ severity = "warn"
 title = "Settings history couldn't be written"
 means = "A change was applied but couldn't be added to the settings history, so it can't be undone from History."
 fix = "Check that ~/.local/state/uq/history is writable and the disk isn't full."
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
 
 [[code]]
 id = "STATE-007"
@@ -61,6 +68,7 @@ severity = "warn"
 title = "Launch counts couldn't be saved"
 means = "uQ couldn't save how often apps are opened (used to sort look=see>do_). It tries again in a while."
 fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
 
 [[code]]
 id = "STATE-008"
@@ -85,6 +93,7 @@ severity = "warn"
 title = "A theme was skipped"
 means = "A theme folder couldn't be used (a broken file, or a system theme using the reserved user- name), so it isn't listed."
 fix = "Fix or remove the folder named in the message (your own themes are in ~/.local/share/uq/themes)."
+page = "appearance"
 
 [[code]]
 id = "THEME-003"
@@ -92,6 +101,8 @@ severity = "warn"
 title = "An app's look couldn't be updated"
 means = "uQ couldn't write one of the files that make other apps follow the theme (GTK, Qt, KDE, Flatpak, the terminal). Those apps keep their old look."
 fix = "The message names the file. Check it isn't read-only or owned by another user, then switch theme again."
+run = ["uqctl", "reload"]
+button = "Set the look again"
 
 [[code]]
 id = "THEME-004"
@@ -99,6 +110,9 @@ severity = "error"
 title = "The desktop couldn't be set up at start"
 means = "uqd couldn't write the desktop's config when it started, so the last good config is still in use."
 fix = "Run `uqctl reload` and `uqctl log --since 10m` to see what failed."
+run = ["uqctl", "reload"]
+button = "Set it up again"
+notify = true
 
 [[code]]
 id = "THEME-005"
@@ -106,6 +120,7 @@ severity = "warn"
 title = "The dark/light switch didn't happen"
 means = "The scheduled switch between dark and light failed. uQ tries again at the next change."
 fix = "Switch by hand in Quick settings; check `uqctl log` for the reason."
+page = "appearance"
 
 [[code]]
 id = "THEME-006"
@@ -113,6 +128,9 @@ severity = "warn"
 title = "The shell didn't restart for new icons"
 means = "A new icon theme needs the shell to restart, and that failed. Old icons show until the next login."
 fix = "Run `systemctl --user restart uq-shell`."
+restart = "uq-shell.service"
+button = "Restart the bar"
+auto = true
 
 # ---- HYPR: Hyprland's config and its socket -----------------------------------------------------
 [[code]]
@@ -121,6 +139,8 @@ severity = "error"
 title = "Hyprland refused a change"
 means = "Hyprland rejected the config uQ wrote for a change, so the change didn't take effect live."
 fix = "Settings puts the old value back. If you edited ~/.config/hypr/uq/user.lua, check it for mistakes."
+run = ["hyprctl", "reload"]
+button = "Reload Hyprland"
 
 [[code]]
 id = "HYPR-002"
@@ -142,13 +162,14 @@ severity = "warn"
 title = "A config change wasn't checked first"
 means = "uQ normally asks Hyprland to check a new config before using it; that check couldn't run, so the config was applied without it."
 fix = "Make sure the Hyprland package matches the version uQ supports (uq-hyprland-pin)."
+command = "sudo pacman -Syu"
 
 [[code]]
 id = "HYPR-005"
 severity = "warn"
 title = "Hyprland missed a config file"
 means = "Hyprland reloaded while one of uQ's config files was being replaced, and found it missing or half-written. uQ reloads Hyprland again once the file is back and the update has finished."
-fix = "Nothing to do unless it repeats: then report it with `uqctl report`."
+fix = "Nothing to do unless it repeats. Then report it: Copy report makes the text to send."
 
 [[code]]
 id = "HYPR-006"
@@ -157,6 +178,9 @@ title = "Shortcuts didn't come back after a capture"
 means = "uQ pauses shortcuts while it records a new one; turning them back on after the timeout failed."
 fix = "Press Escape, or run `hyprctl dispatch submap reset`."
 page = "keybinds"
+run = ["hyprctl", "eval", "hl.dispatch(hl.dsp.submap(\"reset\"))"]
+button = "Bring them back"
+auto = true
 
 # ---- DISPLAY: screens and workspaces ------------------------------------------------------------
 [[code]]
@@ -181,6 +205,7 @@ severity = "warn"
 title = "Workspaces weren't moved for a screen change"
 means = "When screens were added or removed, uQ couldn't move workspaces to where they belong."
 fix = "Move them by hand; it is tried again at the next screen change."
+page = "displays"
 
 [[code]]
 id = "DISPLAY-004"
@@ -188,6 +213,7 @@ severity = "warn"
 title = "The main display for X11 apps wasn't set"
 means = "uQ couldn't tell X11 apps (games, older apps) which screen is the main one."
 fix = "Check that xrandr is installed."
+command = "sudo pacman -S --needed xorg-xrandr"
 
 # ---- START: startup apps, launcher files, environment -------------------------------------------
 [[code]]
@@ -196,6 +222,8 @@ severity = "error"
 title = "Startup apps can't be started"
 means = "uqd is missing what it needs to start apps at login (XDG_RUNTIME_DIR, systemd-run or systemd-cat)."
 fix = "Log in through uQ's session (uq-session) and check that systemd is installed."
+command = "systemctl --user status graphical-session.target"
+notify = true
 
 [[code]]
 id = "START-002"
@@ -219,6 +247,8 @@ severity = "warn"
 title = "A startup file couldn't be written"
 means = "uQ couldn't write a file it keeps for startup (environment, app flags, launcher files, the startup record, or an app's own login file it moves to turn it off or on)."
 fix = "The message names the file. Check the folder is writable."
+page = "startup"
+command = "sudo chown -R \"$USER\": ~/.config/autostart ~/.local/share/applications"
 
 [[code]]
 id = "START-005"
@@ -226,6 +256,9 @@ severity = "warn"
 title = "Files dragged out of browsers won't drop"
 means = "The Documents portal didn't answer at login. Browsers and Electron apps hand dragged files over through it, so files dragged out of them drop as nothing in Dolphin and other KDE apps."
 fix = "Run `systemctl --user status xdg-document-portal`. It needs the fuse3 package and /dev/fuse; reinstall xdg-desktop-portal if it is missing, then log out and back in."
+restart = "xdg-document-portal.service"
+button = "Restart file sharing"
+command = "sudo pacman -S --needed fuse3 xdg-desktop-portal"
 
 [[code]]
 id = "START-006"
@@ -233,6 +266,8 @@ severity = "warn"
 title = "Apps can't ask to start at login"
 means = "uqd couldn't offer its Background portal backend, so Flatpak apps (and apps that ask through the portal) can't turn on their own Start at login or run in the background."
 fix = "Restart uqd with `systemctl --user restart uqd`. If another program holds the name org.freedesktop.impl.portal.desktop.uqd, close it."
+restart = "uqd.service"
+button = "Restart uQ's helper"
 
 [[code]]
 id = "START-007"
@@ -240,13 +275,16 @@ severity = "warn"
 title = "Your own portal settings replace uQ's"
 means = "~/.config/xdg-desktop-portal/hyprland-portals.conf is a file of your own, and xdg-desktop-portal reads it instead of uQ's routing (/usr/share/xdg-desktop-portal/uq-portals.conf). File pickers, notifications from Flatpak apps and apps asking to start at login may go to other programs than uQ's."
 fix = "If you didn't mean to replace uQ's routing, delete the file and log out and back in. To change one thing, copy uQ's file to ~/.config/xdg-desktop-portal/uq-portals.conf and edit that."
+command = "ls -l ~/.config/xdg-desktop-portal"
 
 [[code]]
 id = "START-008"
 severity = "warn"
 title = "Apps can't read uQ's look through the portal"
 means = "uqd couldn't offer its Settings portal backend, so Firefox, Chromium, Electron, libadwaita and Flatpak apps read dark or light from the GTK backend only, without uQ's accent colour or Reduce motion."
-fix = "Restart uqd with `systemctl --user restart uqd`. If it keeps happening, report it with `uqctl report`."
+fix = "Restart uqd with `systemctl --user restart uqd`. If it keeps happening, report it: Copy report makes the text to send."
+restart = "uqd.service"
+button = "Restart uQ's helper"
 
 [[code]]
 id = "START-009"
@@ -254,6 +292,8 @@ severity = "warn"
 title = "Notifications from Flatpak apps don't show"
 means = "uqd couldn't offer its Notification portal backend, so notifications Flatpak apps send through the portal are lost."
 fix = "Restart uqd with `systemctl --user restart uqd`. If another program holds the name org.freedesktop.impl.portal.desktop.uqd, close it."
+restart = "uqd.service"
+button = "Restart uQ's helper"
 
 [[code]]
 id = "START-010"
@@ -261,6 +301,8 @@ severity = "warn"
 title = "Apps can't keep the screen awake through the portal"
 means = "uqd couldn't offer its Inhibit portal backend, so a video or a call in a Flatpak app doesn't stop the screen dimming, locking or going to sleep."
 fix = "Restart uqd with `systemctl --user restart uqd`. Until then, Stay awake in quick settings keeps the screen on."
+restart = "uqd.service"
+button = "Restart uQ's helper"
 
 # ---- INTEG: other apps' integrations -------------------------------------------------------------
 [[code]]
@@ -269,6 +311,7 @@ severity = "warn"
 title = "An app's window rules were skipped"
 means = "Window rules shipped by an app (in /usr/share/uq/integrations) couldn't be read, so they aren't used."
 fix = "Update or reinstall the app named in the message."
+command = "bindleup"
 
 # ---- WATCH, DBUS, NOTIF: uqd's own plumbing -----------------------------------------------------
 [[code]]
@@ -277,13 +320,14 @@ severity = "warn"
 title = "A file watch stopped"
 means = "uqd couldn't watch a folder or the clock for changes, so it checks every minute instead. Changes can take up to a minute to show."
 fix = "Usually too many watches are in use system-wide; raise fs.inotify.max_user_watches."
+command = "echo fs.inotify.max_user_watches=1048576 | sudo tee /etc/sysctl.d/90-watches.conf && sudo sysctl --system"
 
 [[code]]
 id = "DBUS-001"
 severity = "warn"
 title = "Desktop events were dropped"
 means = "uqd couldn't send some change signals in time, so an open Settings page or the shell may show stale values."
-fix = "Close and reopen the page. If it repeats, report it with `uqctl report`."
+fix = "Close and reopen the page. If it repeats, report it: Copy report makes the text to send."
 
 [[code]]
 id = "NOTIF-001"
@@ -291,6 +335,8 @@ severity = "warn"
 title = "A notification couldn't be shown"
 means = "uqd tried to show a notification and the notification service didn't answer."
 fix = "Check that the shell (or your notification daemon) is running."
+restart = "notifd.service"
+button = "Restart notifications"
 
 [[code]]
 id = "NOTIF-002"
@@ -298,6 +344,7 @@ severity = "warn"
 title = "The notification server warned"
 means = "The shell's notification server reported a problem (another server holding the name, a bad notification)."
 fix = "Check that only one notification daemon runs (`busctl --user status org.freedesktop.Notifications`)."
+command = "busctl --user status org.freedesktop.Notifications"
 
 [[code]]
 id = "NOTIF-003"
@@ -305,6 +352,15 @@ severity = "warn"
 title = "A notification's action failed"
 means = "A notification rule's command, or an app's callback for a notification button, failed."
 fix = "Check the rule in Settings › Notifications."
+command = "uqctl log --only NOTIF --since 1h"
+
+[[code]]
+id = "NOTIF-004"
+severity = "warn"
+title = "A notification's button didn't work"
+means = "uQ showed a notification with a button that fixes something, and the fix failed or the button couldn't be followed."
+fix = "The notification after it says why. Settings › Problems has the same button and more about the problem."
+page = "problems"
 
 # ---- CLIP: uqlip, the clipboard history ---------------------------------------------------------
 [[code]]
@@ -313,6 +369,7 @@ severity = "warn"
 title = "Clipboard history couldn't be saved"
 means = "uqlip couldn't record, expire or clear a copy."
 fix = "Check that ~/.local/share/uqlip is writable and the disk isn't full."
+command = "sudo chown -R \"$USER\": ~/.local/share/uqlip"
 
 [[code]]
 id = "CLIP-002"
@@ -320,6 +377,9 @@ severity = "error"
 title = "The clipboard can't be watched"
 means = "uqlip lost or couldn't open its connection to the compositor, so new copies aren't recorded."
 fix = "Run `systemctl --user restart uqlip`. Hyprland must support the data-control protocol."
+restart = "uqlip.service"
+button = "Restart the clipboard"
+notify = true
 
 # ---- PAD: uqpad, game controllers and the on-screen keyboard -----------------------------------
 [[code]]
@@ -328,6 +388,9 @@ severity = "error"
 title = "Controller support stopped"
 means = "uqpad couldn't start or its connection to the compositor failed while the session was running (it stops quietly when you log out), so game controllers don't drive the desktop and the on-screen keyboard can't type. systemd starts it again."
 fix = "Run `systemctl --user restart uqpad`. The message says what was missing; Hyprland must support the virtual-keyboard and virtual-pointer protocols."
+restart = "uqpad.service"
+button = "Restart controllers"
+notify = true
 
 [[code]]
 id = "PAD-002"
@@ -335,6 +398,8 @@ severity = "warn"
 title = "A controller couldn't be opened"
 means = "uqpad found a controller it couldn't read."
 fix = "Unplug it and plug it in again. If it keeps happening, check `ls -l /dev/input/` shows your user has access (logind grants it to the active session)."
+restart = "uqpad.service"
+button = "Look for it again"
 
 [[code]]
 id = "PAD-003"
@@ -342,13 +407,15 @@ severity = "warn"
 title = "A controller command didn't reach Hyprland"
 means = "A window command from the controller (focus, move, close, a shell surface) was refused or Hyprland didn't answer. Keys and the pointer still work."
 fix = "Check `uqctl log --area HYPR` for a config problem; `uqctl doctor` checks the socket."
+restart = "uqpad.service"
+button = "Restart controllers"
 
 [[code]]
 id = "PAD-004"
 severity = "warn"
 title = "A character couldn't be typed"
 means = "uqpad couldn't send the keymap for a character outside the US layout, so the on-screen keyboard skipped it."
-fix = "Try again. If it keeps happening, report it with `uqctl report`."
+fix = "Try again. If it keeps happening, report it: Copy report makes the text to send."
 
 [[code]]
 id = "PAD-005"
@@ -356,6 +423,7 @@ severity = "warn"
 title = "A uqRadial item couldn't run"
 means = "An item picked on uqRadial, the ring of shortcuts, failed: an app that couldn't start, or a window item with no window to act on."
 fix = "Check the item in Settings › Controller › uqRadial, or with `uqctl pad radial list`. A pinned app that was uninstalled drops off the ring by itself."
+page = "input"
 
 # ---- HELPER: the root helper behind Settings ----------------------------------------------------
 [[code]]
@@ -364,6 +432,9 @@ severity = "error"
 title = "The settings helper stopped"
 means = "uq-settings-helper, which makes system-wide changes for Settings, failed and stopped."
 fix = "Run `journalctl -u uq-settings-helper` to see why."
+run = ["systemctl", "restart", "uq-settings-helper.service"]
+button = "Start it again"
+command = "journalctl -u uq-settings-helper"
 
 [[code]]
 id = "HELPER-002"
@@ -371,6 +442,7 @@ severity = "warn"
 title = "A permission check failed"
 means = "polkit couldn't be asked whether a system change is allowed, so it was refused."
 fix = "Check that polkit is running (`systemctl status polkit`)."
+command = "sudo systemctl restart polkit"
 
 # ---- The shell: windows, bar, launcher, power, lock, widgets ------------------------------------
 [[code]]
@@ -379,6 +451,8 @@ severity = "warn"
 title = "The shell couldn't read uQ's settings"
 means = "The shell asked uqd for something (default apps, a mode, a layout) and the request failed, so it used what it had."
 fix = "Check that uqd is running (`systemctl --user status uqd`)."
+restart = "uqd.service"
+button = "Restart uQ's helper"
 
 [[code]]
 id = "SHELL-002"
@@ -392,21 +466,32 @@ id = "SHELL-003"
 severity = "warn"
 title = "The shell's requests were turned away as busy"
 means = "Too many of the shell's requests to uQ were waiting at once, so `uqctl bridge` refused new ones until some finished. The refused actions didn't happen. Logged once per busy spell."
-fix = "Try the action again. If it keeps happening, report it with `uqctl report`."
+fix = "Try the action again. If it keeps happening, report it: Copy report makes the text to send."
 
 [[code]]
 id = "SHELL-004"
 severity = "warn"
 title = "A part of the shell hit a script error"
 means = "A line of the shell's own code failed, so something small may not have shown or updated. The shell carried on."
-fix = "Nothing you did. If it keeps happening, report it with `uqctl report`: the line names the file and place."
+fix = "Nothing you did. If it keeps happening, report it: Copy report makes the text to send, with the file and place in it."
+restart = "uq-shell.service"
+button = "Restart the bar"
+
+[[code]]
+id = "SHELL-005"
+severity = "error"
+title = "The bar can't stay up"
+means = "uQ's bar stops right after it starts, again and again. Your apps and Settings still work without it."
+fix = "Go back to a restore point from before it began, or update uQ. If neither helps, copy a report."
+page = "restore"
+command = "bindleup"
 
 [[code]]
 id = "WIN-001"
 severity = "warn"
 title = "A window action failed"
 means = "Moving, resizing, focusing or arranging a window or workspace failed, usually because the window closed at that moment."
-fix = "Try again. If it keeps failing, report it with `uqctl report`."
+fix = "Try again. If it keeps failing, report it: Copy report makes the text to send."
 
 [[code]]
 id = "BAR-001"
@@ -421,7 +506,9 @@ id = "BAR-002"
 severity = "warn"
 title = "An island's popup didn't load"
 means = "A bar island's popup failed to load, so clicking it shows nothing."
-fix = "Report it with `uqctl report`; the message names the island."
+fix = "Report it (Copy report makes the text); the message names the island."
+restart = "uq-shell.service"
+button = "Restart the bar"
 
 [[code]]
 id = "BAR-003"
@@ -437,6 +524,7 @@ severity = "error"
 title = "An app didn't launch"
 means = "Starting an app from the dock, the app menu, the desktop menu or look=see>do_ failed."
 fix = "Check that the app is still installed; `uqctl launch <id>` shows the full error."
+command = "uqctl log --only LAUNCH --since 1h"
 
 [[code]]
 id = "LAUNCH-002"
@@ -444,6 +532,7 @@ severity = "warn"
 title = "A search failed"
 means = "look=see>do_'s search, or one search provider from another app, failed. Other results still show."
 fix = "If it names a provider, update or reinstall that app."
+command = "bindleup"
 
 [[code]]
 id = "LAUNCH-003"
@@ -451,6 +540,8 @@ severity = "warn"
 title = "The docked terminal didn't respond"
 means = "Docking, tucking away, bringing back or opening a tab in look=see>do_'s terminal failed."
 fix = "Close the terminal window and open it again from look=see>do_."
+restart = "uq-shell.service"
+button = "Restart the bar"
 
 [[code]]
 id = "LAUNCH-004"
@@ -458,6 +549,7 @@ severity = "warn"
 title = "An app's right-click menu choice failed"
 means = "Opening an app's own action, changing favourites or uninstalling from the app menu or look=see>do_ failed, or uQ couldn't tell what installed the app."
 fix = "Uninstalling a package needs bindaru (install it with Bindle); a Flatpak's own error is shown in the menu."
+command = "paru -S --needed bindaru"
 
 [[code]]
 id = "POWER-001"
@@ -465,6 +557,7 @@ severity = "error"
 title = "A power action failed"
 means = "Shutting down, restarting, suspending, logging out, a scheduled shutdown or turning screens off failed."
 fix = "Try `systemctl poweroff` (or suspend) in a terminal to see the reason; another app may be blocking it."
+command = "systemd-inhibit --list"
 
 [[code]]
 id = "LOCK-001"
@@ -472,6 +565,10 @@ severity = "error"
 title = "The screen didn't lock"
 means = "Locking the screen, or locking before sleep, failed."
 fix = "Run `systemctl --user status uq-lock` to see why. Lock by hand before leaving."
+run = ["loginctl", "lock-session"]
+button = "Lock now"
+command = "systemctl --user status uq-lock"
+notify = true
 
 [[code]]
 id = "QUICK-001"
@@ -479,6 +576,7 @@ severity = "warn"
 title = "A quick setting failed"
 means = "A Quick settings or bar control (theme, dark/light, wallpaper, a VPN switch, the 12/24-hour clock) couldn't be applied."
 fix = "Try it again in Settings; `uqctl log` shows uqd's side."
+command = "uqctl log --since 1h"
 
 [[code]]
 id = "WIDGET-001"
@@ -486,6 +584,7 @@ severity = "warn"
 title = "A widget was turned off"
 means = "A desktop or bar widget from another app failed to load or broke, so uQ unloaded it."
 fix = "Update or reinstall the app that ships the widget."
+command = "bindleup"
 
 [[code]]
 id = "WIDGET-002"
@@ -493,6 +592,7 @@ severity = "warn"
 title = "An app action failed"
 means = "A button another app added to the shell failed when pressed."
 fix = "Update or reinstall the app that ships the action."
+command = "bindleup"
 
 # ---- SETTINGS: the Settings app -----------------------------------------------------------------
 [[code]]
@@ -500,7 +600,8 @@ id = "SETTINGS-001"
 severity = "error"
 title = "A Settings page didn't load"
 means = "One page of the Settings app failed to load, so it shows as empty."
-fix = "If it's another app's page, update that app. Otherwise report it with `uqctl report`."
+fix = "If it's another app's page, update that app. Otherwise report it: Copy report makes the text to send."
+command = "bindleup"
 
 [[code]]
 id = "SETTINGS-002"
@@ -508,6 +609,7 @@ severity = "warn"
 title = "A page's button failed"
 means = "A Settings page from another app ran an action and it failed."
 fix = "Update or reinstall the app that ships the page."
+command = "bindleup"
 
 [[code]]
 id = "SETTINGS-003"
@@ -515,13 +617,14 @@ severity = "warn"
 title = "A page screenshot wasn't saved"
 means = "The page screenshot run (for docs and tests) couldn't save a picture."
 fix = "Check the output folder is writable."
+command = "uqctl log --only SETTINGS-003 --since 1h"
 
 [[code]]
 id = "SETTINGS-004"
 severity = "warn"
 title = "A part of Settings hit a script error"
 means = "A line of code in Settings, or in a page an app adds to it, failed, so something on the page may not have shown or updated."
-fix = "Nothing you did. If it keeps happening, report it with `uqctl report`: the line names the file and place."
+fix = "Nothing you did. If it keeps happening, report it: Copy report makes the text to send, with the file and place in it."
 
 # ---- CRASH: crashes and crash reports -----------------------------------------------------------
 [[code]]
@@ -529,14 +632,14 @@ id = "CRASH-001"
 severity = "error"
 title = "uQ's shell crashed"
 means = "The shell (bar, dock, launcher, notifications) crashed and was restarted. A crash report was saved."
-fix = "Open Settings › Problems and copy the report, or run `uqctl report --crash latest`."
+fix = "Update, and if it happens again send us its report: Copy report on Settings › Problems makes it."
 
 [[code]]
 id = "CRASH-002"
 severity = "error"
 title = "The lock screen crashed"
 means = "uQ's lock screen crashed. Hyprland keeps the screen locked; it restarts the lock screen."
-fix = "Open Settings › Problems and copy the report, or run `uqctl report --crash latest`."
+fix = "Update, and if it happens again send us its report: Copy report on Settings › Problems makes it."
 
 [[code]]
 id = "CRASH-003"
@@ -550,7 +653,7 @@ id = "CRASH-004"
 severity = "error"
 title = "A program stopped on an internal error"
 means = "One of uQ's programs (uqd, uqlip, uqctl, the settings helper or Settings), or an app built on uQ, hit an internal error or crashed and stopped. systemd restarts the services."
-fix = "Open Settings › Problems and copy the report, or run `uqctl report --crash latest`."
+fix = "Update, and if it happens again send us its report: Copy report on Settings › Problems makes it."
 
 [[code]]
 id = "CRASH-005"
@@ -558,6 +661,7 @@ severity = "warn"
 title = "A crash report couldn't be saved"
 means = "A crash happened but its report couldn't be written."
 fix = "Check that ~/.local/state/uq/crashes is writable and the disk isn't full."
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
 
 [[code]]
 id = "CRASH-006"
@@ -565,13 +669,17 @@ severity = "warn"
 title = "An app crashed"
 means = "An app stopped by itself because of a fault in it. Work it hadn't saved may be lost."
 fix = "Update it, and if it keeps crashing report it to its developer: `coredumpctl info NAME` in a terminal shows the details they need."
+command = "coredumpctl info"
+notify = true
 
 [[code]]
 id = "CRASH-007"
 severity = "error"
 title = "Hyprland crashed"
 means = "Hyprland, which draws every window, stopped by itself, and the whole session ended with it."
-fix = "Update it. If it keeps crashing, report it to Hyprland with the newest file in ~/.cache/hyprland and `uqctl report`."
+fix = "Update it. If it keeps crashing, report it to Hyprland with the newest file in ~/.cache/hyprland and what Copy report gives you."
+command = "ls -t ~/.cache/hyprland | head -n 1"
+notify = true
 
 # ---- NIGHT: the night light -----------------------------------------------------------------
 [[code]]
@@ -581,6 +689,7 @@ title = "The night light couldn't be changed"
 means = "uQ asked hyprsunset to warm the screen or to put its colours back, and it didn't answer. uQ tries again at the next change."
 fix = "Check that hyprsunset is installed (`pacman -Q hyprsunset`) and that nothing else is changing the screen's colours (gammastep, wlsunset). `uqctl log --area NIGHT` shows the reason."
 page = "displays"
+command = "sudo pacman -S --needed hyprsunset"
 
 # ---- SEC: the Security island's watch on oysterAV ------------------------------------------------
 [[code]]
@@ -589,6 +698,7 @@ severity = "error"
 title = "oysterAV is missing"
 means = "oysterAV's tamper protection was on, and its program is no longer installed. Nobody turned protection off first, which is what a person removing it on purpose would do."
 fix = "If you didn't remove it, treat this as a warning sign. Put it back with `bindleup` (or install the `oysterav` package), then run a full scan. If you removed it on purpose, take the Security island off the bar in Settings › Bar."
+command = "bindleup"
 
 [[code]]
 id = "SEC-002"
@@ -596,6 +706,8 @@ severity = "warn"
 title = "Tamper protection is off"
 means = "oysterAV is installed but its tamper protection isn't on, so its scanners, settings and quarantine aren't guarded against being switched off or changed."
 fix = "Turn it on from the Security island, in Settings › Security › Protection, or with `oyst-cli protection on`. It asks for an administrator's password."
+run = ["oyst-cli", "protection", "on"]
+button = "Turn it on"
 
 # ---- SOUND: event sounds and sound packs ---------------------------------------------------------
 [[code]]
@@ -613,6 +725,7 @@ title = "A sound couldn't be played"
 means = "uQ found the sound to play but couldn't start a player for it, so the event was silent."
 fix = "Make sure PipeWire's pw-play (the pipewire package) or PulseAudio's paplay is installed, and that sound works in Settings › Sound."
 page = "sound"
+command = "sudo pacman -S --needed pipewire pipewire-pulse"
 
 # ---- DUPE: apps installed more than once ---------------------------------------------------------
 [[code]]
@@ -621,6 +734,7 @@ severity = "warn"
 title = "Duplicate apps couldn't be remembered"
 means = "uQ found apps installed more than once but couldn't save which ones it already told you about, so it may tell you again after the next login."
 fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
 
 # ---- DRIVE: drives that report they are failing --------------------------------------------------
 [[code]]
@@ -629,6 +743,7 @@ severity = "warn"
 title = "Drive warnings couldn't be remembered"
 means = "uQ found a problem with a drive but couldn't save that it told you, so it may tell you again in an hour."
 fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
 
 [[code]]
 id = "DRIVE-002"
@@ -636,6 +751,7 @@ severity = "error"
 title = "A drive is failing"
 means = "One of your drives reports that it is failing, or has so many bad spots that it is about to. Files on it can be lost at any time."
 fix = "Copy everything you want to keep to another drive now, then replace this one. Settings › Problems › Drive health names the drive, or run `uqctl drives`."
+command = "uqctl drives"
 
 [[code]]
 id = "DRIVE-003"
@@ -643,6 +759,7 @@ severity = "warn"
 title = "A drive needs a look"
 means = "One of your drives reports something that often comes before it fails, such as a few bad spots, wear or heat. It may still work for years."
 fix = "Make sure the files on it are backed up. Settings › Problems › Drive health says what it reported, or run `uqctl drives`."
+command = "uqctl drives"
 
 # ---- SYS: what the computer itself logged (diag::system) -----------------------------------------
 [[code]]
@@ -651,6 +768,7 @@ severity = "error"
 title = "The computer stopped without shutting down"
 means = "It froze, lost power, or was switched off with the power button held. Work that wasn't saved may be lost."
 fix = "Nothing, if you held the button or the power went. If it froze or switched itself off, look at what else is listed here from just before, and check for heat and for a drive or graphics problem."
+command = "uqctl log --summary --since 24h"
 
 [[code]]
 id = "SYS-002"
@@ -666,6 +784,9 @@ severity = "warn"
 title = "An app was closed because memory ran out"
 means = "Memory and swap were nearly full, so the biggest user was closed to keep the computer from freezing. The app didn't crash."
 fix = "Close what you don't need before opening more. If it keeps happening, add swap or compressed memory (XZram)."
+run = ["uqctl", "launch", "io.github.asafelobotomy.uqtasks"]
+button = "See what uses memory"
+notify = true
 
 [[code]]
 id = "SYS-004"
@@ -673,6 +794,8 @@ severity = "error"
 title = "The graphics card stopped answering"
 means = "The graphics driver reported a fault and reset the card or closed what was using it. The screen may have frozen or flickered."
 fix = "Update the graphics driver and the kernel. If one game or app always sets it off, look at that app's settings first."
+command = "sudo pacman -Syu"
+notify = true
 
 [[code]]
 id = "SYS-005"
@@ -680,6 +803,8 @@ severity = "error"
 title = "A drive had errors"
 means = "The kernel couldn't read or write part of a drive, or found its files in a bad state."
 fix = "Copy what matters to another drive first, then look at Settings › Problems › Drive health."
+command = "uqctl drives"
+notify = true
 
 [[code]]
 id = "SYS-006"
@@ -687,6 +812,8 @@ severity = "error"
 title = "The hardware reported a fault"
 means = "The processor or memory reported an error of its own. One that was corrected does no harm; many mean a part is failing."
 fix = "Undo any overclocking, and test the memory (memtest86+) if it happens again."
+command = "sudo pacman -S --needed memtest86+-efi"
+notify = true
 
 [[code]]
 id = "SYS-007"
@@ -695,6 +822,7 @@ title = "The computer got too hot"
 means = "The processor reached its heat limit and slowed itself down."
 fix = "Clear the vents and fans of dust and keep them uncovered. Settings › Power has a cooler power mode."
 page = "power"
+notify = true
 
 [[code]]
 id = "SYS-008"
@@ -702,6 +830,7 @@ severity = "error"
 title = "The computer froze for a while"
 means = "The kernel noticed that a processor or a program was stuck for a long time, often waiting for a drive or a driver."
 fix = "Look at what else is listed from the same time, such as a drive or graphics problem, and update the kernel."
+command = "sudo pacman -Syu"
 
 [[code]]
 id = "SYS-009"
@@ -715,4 +844,6 @@ id = "SYS-010"
 severity = "error"
 title = "A background service kept stopping"
 means = "It stopped several times in a short while, so it isn't being started any more. What it does isn't working until it is started again or you log in again."
-fix = "Settings › Problems › Stopped services has a button that starts it again. If it stops again, update the app it belongs to, or report it with `uqctl report`."
+fix = "Settings › Problems › Stopped services has a button that starts it again. If it stops again, update the app it belongs to, or report it: Copy report makes the text to send."
+command = "systemctl --user --failed"
+notify = true

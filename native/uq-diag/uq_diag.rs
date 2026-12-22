@@ -1,4 +1,4 @@
-//! uq-diag 1.1.1
+//! uq-diag 1.1.2
 //!
 //! uQ's log format and crash records for a Rust program. Vendor this file unchanged (see uQ's
 //! `native/uq-diag/README.md`); it needs only `tracing`, `tracing-subscriber` (with `env-filter`)
@@ -27,7 +27,7 @@ use tracing_subscriber::fmt::{FmtContext, FormatEvent, FormatFields};
 use tracing_subscriber::registry::LookupSpan;
 
 /// The version of this file; `check-uq-diag.sh` compares it with the one a repo pins.
-pub const VERSION: &str = "1.1.1";
+pub const VERSION: &str = "1.1.2";
 
 /// Whether stderr is the journal stream `JOURNAL_STREAM` names (`device:inode`). A program whose
 /// stderr another one reads inherits the variable too, but not the stream: it writes for people.

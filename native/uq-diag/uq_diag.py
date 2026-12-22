@@ -1,4 +1,4 @@
-# uq-diag 1.1.1
+# uq-diag 1.1.2
 """uQ's log format and crash records for a Python app. Vendor this file unchanged (see uQ's
 native/uq-diag/README.md); it needs only the standard library.
 
@@ -36,7 +36,7 @@ from types import TracebackType
 from typing import Any
 
 # The version of this file; check-uq-native.sh compares it with the one a repo pins.
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 
 _CODE = re.compile(r"\[([A-Z][A-Z0-9]{0,11}-[0-9]{3})\]")
 _WORDS = {3: "ERROR", 4: "WARN", 6: "INFO", 7: "DEBUG"}
@@ -103,7 +103,8 @@ def crash_dir(env: dict[str, str] | None = None) -> Path:
     """$XDG_STATE_HOME/uq/crashes (only an absolute one counts), else ~/.local/state/uq/crashes."""
     get = (os.environ if env is None else env).get
     state = get("XDG_STATE_HOME") or ""
-    base = Path(state) if os.path.isabs(state) else Path(get("HOME") or "/tmp") / ".local/state"
+    home = Path(get("HOME") or os.path.expanduser("~"))
+    base = Path(state) if os.path.isabs(state) else home / ".local/state"
     return base / "uq" / "crashes"
 
 

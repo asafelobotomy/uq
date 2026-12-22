@@ -3,7 +3,6 @@
 //! itself, one card per problem with what it means and what to do ([`view`] puts it together).
 //! Everything is read from files, the journal and systemd; nothing here needs uqd.
 
-use std::io::Write;
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::sync::Mutex as StdMutex;
@@ -16,7 +15,7 @@ use uq_core::diag::crash::{self, Dirs};
 use uq_core::diag::journal::{self, Entry, Query};
 use uq_core::diag::redact::Redactor;
 use uq_core::diag::services::{self, Service};
-use uq_core::diag::{Registry, Severity, report};
+use uq_core::diag::{Code, Registry, Severity, fix, report};
 use uq_core::integration::watch::watch_dirs;
 use uq_core::paths::Paths;
 
@@ -25,6 +24,7 @@ use super::sysbus::{SystemBus, failure};
 
 /// How far back the page looks unless asked otherwise.
 pub const DEFAULT_HOURS: u32 = 24;
+const COPIED: &str = "Report copied. Paste it into an issue or a message; window titles and names are already taken out.";
 /// The journal is read again this often while the page is open.
 const JOURNAL_EVERY: Duration = Duration::from_secs(30);
 
@@ -52,6 +52,14 @@ pub enum Op {
     StartService {
         unit: String,
         system: bool,
+    },
+    /// Run the fix of a problem code (uq_core::diag::fix).
+    Fix {
+        code: String,
+    },
+    /// Copy a report about the app a problem code belongs to, or about uQ.
+    ReportOn {
+        code: String,
     },
     /// Look back this many hours (1 to 168).
     SetHours {
@@ -93,33 +101,6 @@ pub struct ProblemsState {
     start: fn(&str, bool) -> Result<(), String>,
 }
 
-/// `wl-copy`, which keeps serving the text after it returns.
-pub fn wl_copy(text: &str) -> Result<(), String> {
-    let mut child = Command::new("wl-copy")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                "copying needs wl-clipboard, which isn't installed".to_string()
-            } else {
-                format!("couldn't start wl-copy: {e}")
-            }
-        })?;
-    child
-        .stdin
-        .take()
-        .ok_or("wl-copy has no input")?
-        .write_all(text.as_bytes())
-        .map_err(|e| format!("couldn't copy: {e}"))?;
-    match child.wait() {
-        Ok(s) if s.success() => Ok(()),
-        Ok(s) => Err(format!("wl-copy failed ({s})")),
-        Err(e) => Err(format!("wl-copy failed: {e}")),
-    }
-}
-
 pub fn xdg_open(path: &std::path::Path) -> Result<(), String> {
     Command::new("xdg-open")
         .arg(path)
@@ -151,7 +132,7 @@ impl ProblemsState {
             hours: AtomicU32::new(DEFAULT_HOURS),
             write: Mutex::new(()),
             notice: StdMutex::new((0, String::new())),
-            copy: wl_copy,
+            copy: fix::copy,
             open: xdg_open,
             read: journal::read,
             stopped: services::read,
@@ -193,6 +174,12 @@ impl ProblemsState {
         self.stopped = stopped;
         self.start = start;
         self
+    }
+
+    /// The code a button of the page is about. Only what the installed lists say is ever run.
+    fn code(&self, id: &str) -> zbus::Result<Code> {
+        let c = self.reg.get(id).cloned();
+        c.ok_or_else(|| failure("that problem isn't known any more"))
     }
 
     fn say(&self, text: impl Into<String>) {
@@ -288,11 +275,40 @@ impl PageLogic for ProblemsState {
                 ));
                 Ok(())
             }
+            Op::Fix { code } => {
+                let c = self.code(&code)?;
+                let (dir, label) = (self.state_dir.clone(), c.remedy.label().to_string());
+                tokio::task::spawn_blocking(move || fix::fix(&c, &dir))
+                    .await
+                    .map_err(|e| failure(e.to_string()))?
+                    .map_err(failure)?;
+                self.say(format!(
+                    "{label}: done. If the problem comes back, it is listed here again."
+                ));
+                Ok(())
+            }
+            Op::ReportOn { code } => {
+                let app = self.code(&code)?.owner;
+                let (d, p, r) = (self.dirs.clone(), self.paths.clone(), self.reg.clone());
+                let text = tokio::task::spawn_blocking(move || match report::find_app(&r, &app) {
+                    Some(a) => {
+                        let input = report::gather_app(a, &r, &p, &d, &Redactor::from_env());
+                        Ok(report::render(&input, &r))
+                    }
+                    None => report_for(&d, &p, &r, "").map(|(_, text)| text),
+                })
+                .await
+                .map_err(|e| failure(e.to_string()))?
+                .map_err(failure)?;
+                (self.copy)(&text).map_err(failure)?;
+                self.say(COPIED);
+                Ok(())
+            }
             Op::Copy { id } => {
                 let (path, text) = self.report(id).await?;
                 match (self.copy)(&text) {
                     Ok(()) => {
-                        self.say("Report copied. Paste it into an issue or a message; window titles and names are already taken out.");
+                        self.say(COPIED);
                         Ok(())
                     }
                     Err(e) => Err(failure(format!(
@@ -332,6 +348,8 @@ impl PageLogic for ProblemsState {
             };
             let entries = read(&q, &reg).unwrap_or_default();
             let hidden = hidden::Hidden::load(&state_dir);
+            let fixed = fix::Fixed::load(&state_dir);
+            let entries = view::not_fixed(entries, &fixed);
             let crashes = crash::scan(&dirs);
             let mut v = view::state(&crashes, entries, &stopped(), &hidden, &reg, hours);
             v["duplicates"] = dupes.state();
