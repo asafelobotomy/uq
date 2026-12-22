@@ -13,18 +13,24 @@ QQC2.ToolButton {
     property var entries: []
     /// Unix seconds the app started at: entries from then on are this session's.
     property real sessionStart: 0
+    /// The page the window shows: another one closes the sheet.
+    property string page: ""
     /// Profile names by id (history's `profiles`), so an origin says "from the Gaming profile".
     property var profileNames: ({})
     readonly property var session: (root.entries || []).filter(e => e.time >= root.sessionStart)
     /// The sheet's rows, one per entry of `session` (for tests).
     readonly property alias rows: rowRepeater
     readonly property bool sheetOpen: sheet.visible
+    readonly property alias sheetWidth: sheet.width
     /// The user asked to undo entry `id`.
     signal undoRequested(string id)
 
     function open() {
         sheet.open();
     }
+
+    // A page asked for from the bar or the terminal isn't left under the sheet.
+    onPageChanged: sheet.close()
 
     objectName: "sessionChangesButton"
     Accessible.name: countLabel.text
@@ -39,6 +45,10 @@ QQC2.ToolButton {
     Kirigami.OverlaySheet {
         id: sheet
 
+        // Over the whole window. A popup's own parent is the item it is written in: this button,
+        // which would leave it a box no wider than the button.
+        parent: QQC2.Overlay.overlay
+        focus: true // so Escape closes it and Tab stays in it
         title: "Changed this session"
 
         ColumnLayout {

@@ -162,6 +162,9 @@ fn argv(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| s.to_string()).collect()
 }
 
+/// What the page says while PipeWire isn't running.
+const NOT_RUNNING: &str = "The sound service isn't running. Log out and in again to start it.";
+
 /// A tool's failure as the page shows it.
 fn tool_error(e: ToolError) -> zbus::Error {
     match e {
@@ -169,6 +172,8 @@ fn tool_error(e: ToolError) -> zbus::Error {
         ToolError::Missing(p) if p == "wpctl" => failure(WIREPLUMBER.missing_text()),
         ToolError::Missing(p) => failure(format!("{p} isn't installed.")),
         ToolError::TimedOut => failure("The sound service didn't answer in time."),
+        // PipeWire is installed but not running ("can't connect: Host is down").
+        ToolError::Failed(text) if text.contains("can't connect") => failure(NOT_RUNNING),
         ToolError::Failed(text) => failure(text),
     }
 }

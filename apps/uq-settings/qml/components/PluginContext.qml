@@ -44,8 +44,13 @@ QtObject {
     /// `plan` is the previewed plan ({summary, changes, more, would_refuse, reason}) or null.
     signal confirmNeeded(int request, string text, var plan)
 
+    /// One object for the page's whole life: a page starts its watches in onCtxChanged, so a new
+    /// one for each theme change would start them all again. The getter keeps bindings on
+    /// `ctx.theme` live.
     readonly property var ctx: ({
-            theme: context.theme,
+            get theme() {
+                return context.theme;
+            },
             command: {
                 run: (id, args, callback) => context.run(id, args, callback),
                 stream: (id, args, onEvent, onDone) => context.stream(id, args, onEvent, onDone),

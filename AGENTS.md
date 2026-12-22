@@ -17,7 +17,7 @@ scripts/lint-settings.sh                                  # apps/uq-settings/qml
 cargo build --locked -p uq-settings                       # tests/shell/settings_pages_load.sh opens every page with this build
 for t in tests/shell/*.sh; do bash "$t"; done
 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import shell -input tests/qml
-QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import apps/uq-settings/qml -input tests/settings-qml
+QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import apps/uq-settings/qml -import tests/settings-qml/imports -input tests/settings-qml
 node --test 'web/uq-tokens/test/*.test.js'
 native/uq-loc/check-loc.sh                                # no file over 400 lines of code (counts git-tracked files: git add new ones first)
 cargo test --manifest-path native/uq-theme/test/Cargo.toml   # + cmake -S native/uq-theme/test for the C++ copy

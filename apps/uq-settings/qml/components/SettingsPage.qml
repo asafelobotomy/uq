@@ -41,43 +41,58 @@ FocusScope {
     readonly property var shownTabs: page.tabList.filter(t => t.available)
     readonly property string key: page.pageId !== "" ? page.pageId : App.page
 
+    /// Show a tab, or the one `by` places along. The page's own parts call `tabs_` below, never
+    /// these: an app's page may have a `show()` of its own (kyko's did, and its second tab
+    /// couldn't be opened).
     function show(tab) {
-        const i = page.tabList.indexOf(tab);
-        if (i < 0)
-            return;
-        stack.currentIndex = i;
-        if (App.screenshotDir === "")
-            store.setValue(page.key, tab.title);
+        tabs_.show(tab);
     }
     function step(by) {
-        const shown = page.shownTabs;
-        if (shown.length < 2)
-            return;
-        const at = shown.indexOf(page.tabList[stack.currentIndex]);
-        page.show(shown[(at + by + shown.length) % shown.length]);
+        tabs_.step(by);
     }
-    /// Show the tab a search result asked for, else the remembered one, else the first available.
-    function restore() {
-        for (const t of page.tabList)
-            t.activateHook = page.show;
-        const asked = page.shownTabs.find(t => t.wanted);
-        page.tabList.forEach(t => t.wanted = false);
-        if (asked) {
-            page.show(asked);
-            return;
+
+    QtObject {
+        id: tabs_
+
+        function show(tab) {
+            const i = page.tabList.indexOf(tab);
+            if (i < 0)
+                return;
+            stack.currentIndex = i;
+            if (App.screenshotDir === "")
+                store.setValue(page.key, tab.title);
         }
-        const want = App.screenshotDir === "" ? String(store.value(page.key, "")) : "";
-        const remembered = page.shownTabs.find(t => t.title === want);
-        const first = remembered || page.shownTabs[0];
-        if (first)
-            stack.currentIndex = page.tabList.indexOf(first);
+        function step(by) {
+            const shown = page.shownTabs;
+            if (shown.length < 2)
+                return;
+            const at = shown.indexOf(page.tabList[stack.currentIndex]);
+            tabs_.show(shown[(at + by + shown.length) % shown.length]);
+        }
+        /// Show the tab a search result asked for, else the remembered one, else the first
+        /// available.
+        function restore() {
+            for (const t of page.tabList)
+                t.activateHook = tabs_.show;
+            const asked = page.shownTabs.find(t => t.wanted);
+            page.tabList.forEach(t => t.wanted = false);
+            if (asked) {
+                tabs_.show(asked);
+                return;
+            }
+            const want = App.screenshotDir === "" ? String(store.value(page.key, "")) : "";
+            const remembered = page.shownTabs.find(t => t.title === want);
+            const first = remembered || page.shownTabs[0];
+            if (first)
+                stack.currentIndex = page.tabList.indexOf(first);
+        }
     }
 
     Accessible.role: Accessible.Pane
     Accessible.name: page.title
 
     Component.onCompleted: {
-        Qt.callLater(page.restore);
+        Qt.callLater(tabs_.restore);
         bar.remeasure();
     }
     // A tab that stops being available while shown (the touchpad was unplugged).
@@ -96,12 +111,12 @@ FocusScope {
     Shortcut {
         sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
         enabled: page.visible
-        onActivated: page.step(1)
+        onActivated: tabs_.step(1)
     }
     Shortcut {
         sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab", "Ctrl+PgUp"]
         enabled: page.visible
-        onActivated: page.step(-1)
+        onActivated: tabs_.step(-1)
     }
 
     ColumnLayout {
@@ -208,10 +223,11 @@ FocusScope {
                         Accessible.description: modelData.markedRows > 0 ? "Has changed settings" : ""
                         leftPadding: Kirigami.Units.largeSpacing
                         rightPadding: Kirigami.Units.largeSpacing
-                        onClicked: page.show(modelData)
+                        onClicked: tabs_.show(modelData)
+                        Accessible.onPressAction: tabs_.show(modelData)
                         onImplicitWidthChanged: bar.remeasure()
-                        Keys.onLeftPressed: page.step(-1)
-                        Keys.onRightPressed: page.step(1)
+                        Keys.onLeftPressed: tabs_.step(-1)
+                        Keys.onRightPressed: tabs_.step(1)
                         contentItem: RowLayout {
                             spacing: Kirigami.Units.smallSpacing
                             Kirigami.Icon {

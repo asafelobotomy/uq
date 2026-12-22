@@ -103,7 +103,7 @@ Rectangle {
         UqText {
             Layout.fillWidth: true
             visible: root.emojiHint
-            text: "No emoji provider installed"
+            text: "The emoji search didn't answer. It comes with emobie."
             color: Theme.textMuted
         }
         UqText {

@@ -86,6 +86,7 @@ TestCase {
         verify(s.open);
         verify(s.emptyLabel.visible);
         verify(s.resultsPopup.height > 0);
+        compare(s.resultsPopup.x + s.resultsPopup.width, s.width); // never past the window's edge
         verify(s.emptyLabel.height > 0 && s.emptyLabel.y >= 0);
     }
 }

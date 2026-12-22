@@ -102,8 +102,17 @@ pub fn error_name(e: &zbus::Error) -> Option<String> {
     }
 }
 
+/// The D-Bus errors of a service that is installed but couldn't be started; their own text is
+/// the launcher's ("Failed to execute program org.freedesktop.locale1: …").
+const NOT_STARTED: &str = "org.freedesktop.DBus.Error.Spawn.";
+
 /// The text a service sent with its error, else the error itself.
 pub fn error_text(e: &zbus::Error) -> String {
+    if error_name(e).is_some_and(|n| n.starts_with(NOT_STARTED)) {
+        return "This part of the system couldn't start. Restart the computer; if it stays like \
+                this, Settings › Problems says more."
+            .to_string();
+    }
     match e {
         zbus::Error::MethodError(_, Some(text), _) => text.clone(),
         zbus::Error::FDO(f) => f
@@ -268,6 +277,19 @@ mod tests {
             settle(Err::<(), _>(method_error(QUIET[0], "denied")), &TIMEDATE).ok(),
             Some(())
         );
+    }
+
+    #[test]
+    fn a_service_that_cannot_start_is_told_in_plain_words() {
+        let e = method_error(
+            "org.freedesktop.DBus.Error.Spawn.ExecFailed",
+            "Failed to execute program org.freedesktop.locale1: Permission denied",
+        );
+        let Failure::Shown(text) = classify(&e) else {
+            panic!("shown on the page");
+        };
+        assert!(text.starts_with("This part of the system couldn't start."));
+        assert!(!text.contains("org.freedesktop"));
     }
 
     #[test]

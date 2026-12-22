@@ -26,6 +26,7 @@ SettingsPage {
     readonly property var privacy: (snap.settings || {}).privacy || {}
     readonly property bool ready: App.uqdUp
     // oysterAV's own page, when it is installed.
+    readonly property bool hasBindle: JSON.parse(App.pagesJson || "[]").some(p => p.id === "bindle")
     readonly property bool hasOysterav: JSON.parse(App.pagesJson || "[]").some(p => p.id === "oysterav-security")
 
     function setSetting(key, value) {
@@ -150,6 +151,18 @@ SettingsPage {
                 help: "With Bindle's \"Ask before new USB devices work\" (in its Privacy add-on), a USB device plugged in later stays switched off until you allow it, and uQ asks when one is plugged in. Plain keyboards and mice always work."
                 highlight: App.highlight
                 Layout.fillWidth: true
+                QQC2.Button {
+                    objectName: "openBindle"
+                    visible: page.hasBindle
+                    text: "Open Bindle"
+                    icon.name: "go-next"
+                    onClicked: App.showPage("bindle", "")
+                }
+                UqLabel {
+                    visible: !page.hasBindle
+                    text: "Needs Bindle"
+                    opacity: 0.7
+                }
             }
             SettingRow {
                 settingId: "privacy-network"
@@ -164,6 +177,11 @@ SettingsPage {
                     text: "Open oysterAV"
                     icon.name: "go-next"
                     onClicked: App.showPage("oysterav-security", "")
+                }
+                UqLabel {
+                    visible: !page.hasOysterav
+                    text: "Needs oysterAV"
+                    opacity: 0.7
                 }
             }
         }

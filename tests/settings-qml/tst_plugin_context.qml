@@ -110,6 +110,17 @@ Item {
     }
 
     Component {
+        id: probeComp
+        Item {
+            property var host: null
+            readonly property var ctx: host ? host.ctx : null
+            readonly property color accent: ctx && ctx.theme ? ctx.theme.accent : "black"
+            property int started: 0
+            onCtxChanged: if (ctx) started += 1
+        }
+    }
+
+    Component {
         id: dialogComp
         CommandConfirmDialog {}
     }
@@ -136,6 +147,17 @@ Item {
 
         function collect(r) {
             tc.results.push(r);
+        }
+
+        // A page starts its watches in onCtxChanged, so a new theme must not make a new ctx.
+        function test_a_theme_change_keeps_the_ctx_and_its_watches() {
+            const [c] = make(fakeHost);
+            const probe = createTemporaryObject(probeComp, root, { host: c });
+            compare(probe.started, 1);
+            compare(String(probe.accent), "#ff0000");
+            c.theme = { accent: "#00ff00" };
+            compare(String(probe.accent), "#00ff00", "bindings on ctx.theme follow the theme");
+            compare(probe.started, 1, "the page isn't started again");
         }
 
         function test_theme_and_shape() {

@@ -136,6 +136,22 @@ Rectangle {
             tab.markedRows++;
         row.countedBy = tab;
     }
+    /// A control with no name of its own is read out by the row's label: a screen reader said
+    /// only "combo box" for the controls of an app's page.
+    function nameControls(item, depth) {
+        for (const c of item.children) {
+            // A field, a number box, a drop-down or a slider; a switch or a tick without text.
+            const control = c.placeholderText !== undefined || c.valueFromText !== undefined || c.currentIndex !== undefined && c.displayText !== undefined || c.visualPosition !== undefined && c.text === undefined || c.checkable === true && c.text === "";
+            if (control && c.Accessible.name === "") {
+                c.Accessible.name = Qt.binding(() => row.label);
+                // A number box's own field takes the focus.
+                if (c.valueFromText !== undefined && c.contentItem)
+                    c.contentItem.Accessible.name = Qt.binding(() => row.label);
+            }
+            if (!control && depth > 0)
+                nameControls(c, depth - 1);
+        }
+    }
     function check() {
         if (highlight === "" || highlight !== settingId)
             return;
@@ -176,6 +192,7 @@ Rectangle {
     Component.onCompleted: {
         findOwners();
         check();
+        nameControls(slot, 3);
     }
     onParentChanged: findOwners()
     onMarkedChanged: countOnTab()
