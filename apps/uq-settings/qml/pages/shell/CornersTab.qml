@@ -89,16 +89,19 @@ SettingsTab {
         }
         CornerRow {
             corner: "top_right"
+            settingId: "corner-top-right"
             iconName: "go-up"
             label: "Top right"
         }
         CornerRow {
             corner: "bottom_left"
+            settingId: "corner-bottom-left"
             iconName: "go-down"
             label: "Bottom left"
         }
         CornerRow {
             corner: "bottom_right"
+            settingId: "corner-bottom-right"
             iconName: "go-down"
             label: "Bottom right"
         }

@@ -165,6 +165,7 @@ fn words(key: &str, s: &str) -> String {
         ("shell.date_format", "uk") => "Day first".into(),
         ("shell.temp_unit", _) => "Celsius".into(),
         ("shell.esc_close", "twice") => "Press Esc twice".into(),
+        (k, "none") if k.starts_with("corners.") => "Nothing".into(),
         ("shell.edge_style", _) => "An icon tab".into(),
         ("notif.backend", _) => "Automatic".into(),
         ("ui.print_action", _) => "An area".into(),

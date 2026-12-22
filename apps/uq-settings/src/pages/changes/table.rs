@@ -91,6 +91,7 @@ pub const ROWS: &[Row] = &[
     row("night-schedule", &["night.schedule"]),
     row("night-from", &["night.from"]),
     row("night-to", &["night.to"]),
+    row("brightness-linked", &["brightness.linked"]),
     // Apps and scaling
     row("sharp-x11", &["compat.sharp_x11"]),
     row("electron-wayland", &["compat.electron_wayland"]),
@@ -143,6 +144,7 @@ pub const ROWS: &[Row] = &[
     row("sound-loudness", &["sounds.volume"]),
     row("sound-pack", &["sounds.pack"]),
     row("sound-what-plays", &["sounds.groups", "sounds.events"]),
+    row("sound-clear-voice", &["sounds.clear_voice"]),
     // Bar and shell
     row("pins", &["pinned"]),
     row("providers", &["shell.providers"]),
@@ -156,6 +158,14 @@ pub const ROWS: &[Row] = &[
     row("fit-windows", &["shell.fit_windows"]),
     row("close-buttons", &["shell.close_buttons"]),
     row("esc-close", &["shell.esc_close"]),
+    row("window-pictures", &["shell.window_pictures"]),
+    row("screen-corners", &["corners.top_left"]),
+    row("corner-top-right", &["corners.top_right"]),
+    row("corner-bottom-left", &["corners.bottom_left"]),
+    row("corner-bottom-right", &["corners.bottom_right"]),
+    row("lock-media", &["lockscreen.media"]),
+    row("lock-battery", &["lockscreen.battery"]),
+    row("lock-notifications", &["lockscreen.notifications"]),
     row("notif-backend", &["notif.backend"]),
     row("notif-summary", &["notif.show_summary"]),
     row("print-key", &["ui.print_action"]),
@@ -174,6 +184,7 @@ pub const ROWS: &[Row] = &[
     row("privacy-indicator", &["privacy.indicator"]),
     row("privacy-ip", &["privacy.public_ip_lookup"]),
     row("privacy-launches", &["privacy.record_launches"]),
+    row("privacy-currency", &["privacy.currency_rates"]),
     // Date and time, Region, Default apps
     row("datetime-clock-24h", &["shell.clock_24h"]),
     row("datetime-date-format", &["shell.date_format"]),

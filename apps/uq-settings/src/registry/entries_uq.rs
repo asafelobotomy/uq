@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 25] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 28] = [
     entry(
         "pins",
         "Pinned apps",
@@ -104,6 +104,13 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 25] = [
         "screen-corners",
         "Screen corners",
         &["hot corners", "corner", "pointer", "overview", "lock"],
+    ),
+    entry("corner-top-right", "Top right corner", &["hot corners"]),
+    entry("corner-bottom-left", "Bottom left corner", &["hot corners"]),
+    entry(
+        "corner-bottom-right",
+        "Bottom right corner",
+        &["hot corners"],
     ),
     entry(
         "lock-media",
