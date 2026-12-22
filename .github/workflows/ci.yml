@@ -1,9 +1,10 @@
 name: CI
 
 on:
-  # Branches only: a v* tag runs this through release.yml instead (workflow_call), not twice.
+  # main only: every other branch is covered by its pull request, and running both doubled the queue.
+  # A v* tag runs this through release.yml instead (workflow_call).
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_call:
   # release.yml's checksum PR: its branch is pushed with GITHUB_TOKEN, which starts no workflows.
@@ -35,7 +36,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install toolchain, dbus, lua, Hyprland and Quickshell
-        run: pacman -Syu --noconfirm --needed rust dbus lua hyprland git quickshell qt6-declarative jq ttf-dejavu libnotify kirigami qqc2-desktop-style nodejs sway wl-clipboard grim gcc pkgconf wayland libxkbcommon
+        run: pacman -Syu --noconfirm --needed rust dbus lua hyprland git quickshell qt6-declarative jq ttf-dejavu libnotify kirigami qqc2-desktop-style nodejs sway wl-clipboard grim gcc ccache pkgconf wayland libxkbcommon
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -49,6 +50,23 @@ jobs:
       # Hyprland refuses to run as root and needs XDG_RUNTIME_DIR, even for --verify-config.
       - name: Create an unprivileged test user
         run: useradd -m tester && chown -R tester:tester "$GITHUB_WORKSPACE"
+      # The Settings app's generated C++ (over 200 files) is most of this job, and clippy, the tests
+      # and the app itself each compile it. ccache does it once, and starts from main's last run.
+      - name: Compiler cache
+        id: ccache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/tester/ccache
+          key: ccache-test-${{ github.sha }}
+          restore-keys: ccache-test-
+      - name: Compile C++ through it
+        run: |
+          mkdir -p /home/tester/ccache && chown -R tester:tester /home/tester/ccache
+          {
+            echo "CCACHE_DIR=/home/tester/ccache"
+            echo "CCACHE_MAXSIZE=1G"
+            echo "CXX=$GITHUB_WORKSPACE/scripts/ci-cxx.sh"
+          } >> "$GITHUB_ENV"
       # No source file over 400 lines of code (native/uq-loc). It counts the files git tracks;
       # uq/loc-ignore lists the data files it skips.
       - name: File length (at most 400 lines of code per file)
@@ -78,6 +96,15 @@ jobs:
       # nothing changes and the page scrolls (native/uq-wheel). Exit 77 (can't run) fails here.
       - name: The wheel only scrolls in Settings
         run: su tester -c "cd '$GITHUB_WORKSPACE' && timeout 240 scripts/wheel-live.sh target/debug/uq-settings"
+      # Only main's runs save it: a pull request reads main's copy and cannot change it.
+      - name: Compiler cache use
+        run: su tester -c "ccache -s"
+      - name: Save the compiler cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/tester/ccache
+          key: ccache-test-${{ github.sha }}
 
   native-uq-theme:
     # native/uq-theme: the theme-follow files the Qt and Rust apps vendor. Their tests (parsing,
