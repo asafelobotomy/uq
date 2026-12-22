@@ -15,7 +15,7 @@ run. Apps vendor them unchanged and pin a version; CI checks the copies.
 | [`uq-wheel`](uq-wheel/) | 1.0.0 | the mouse wheel only scrolls: it never changes a combo box, slider, spin box or tab it passes over (Qt Quick, Qt Widgets, Python) |
 | [`uq-copy`](uq-copy/) | 1.0.0 | "Copy to clipboard" beside every error, problem code or id: `UqCopy.qml` and `UqErrorLine.qml` (Qt Quick), `UqCopyAction.qml` (a Kirigami message's action), `uq_copy.py` (GTK 4, Qt Widgets) |
 | [`uq-nav`](uq-nav/) | 1.0.1 | every click has a keyboard path, so the keyboard alone and a controller alone do all a mouse does: `UqTapArea.qml` (a MouseArea that Tab reaches and Return/Space/Menu press), `UqFocusRing.qml` (the keyboard's mark), `check-uq-nav.sh` (CI names any click target the keyboard can't reach) |
-| [`uq-speed`](uq-speed/) | 1.0.0 | `check-uq-speed.py`: CI opens the app's real window and fails when it opens slowly, keeps working while idle, or doesn't quit |
+| [`uq-speed`](uq-speed/) | 1.0.1 | `check-uq-speed.py`: CI opens the app's real window and fails when it opens slowly, keeps working while idle, or doesn't quit |
 | [`uq-changed`](uq-changed/) | 1.0.0 | `UqChangedMark.qml`: marks a setting that isn't at its default and puts it back, as uQ Settings does (Qt Quick) |
 | [`uq-qml`](uq-qml/) | 1.1.0 | the controls every native Qt Quick app drew for itself: `UqMenuItem` (a menu or drop-down row with a choice's look), `UqCombo`, `IconButton`, `PillButton`, `ThemedSwitch`, `Toast`, `UqScrollBar` and `UqScrollView` (the one scroll bar), built on `Theme` (a `UqThemeBase`), `UqPick` and `UqCopy` |
 | [`uq-handoff`](uq-handoff/) | 1.0.0 | handing a virus check to oysterAV and a download to hauler: the paths, exit codes, busy wait and how the answer reads (Rust, C++) |

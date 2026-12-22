@@ -20,11 +20,12 @@ python3 scripts/check-uq-speed.py --hides -- ./target/debug/myapp    # closing k
 The limits leave room for a slow, shared CI machine and a debug build: they catch a page that
 never stops animating or a timer that runs wild, not a few milliseconds. Raise one only with a
 comment saying what the app does with the time. The app gets a home folder, a session bus and an X
-server of its own, so it starts as on its first run. Needs Python 3 and Xvfb
-(`xorg-server-xvfb`).
+server of its own, so it starts as on its first run. Afterwards
+whatever it left running or mounted there is ended, unmounted and removed; that never changes the
+result. Needs Python 3 and Xvfb (`xorg-server-xvfb`).
 
 ```toml
 [uq-speed]
-version = "1.0.0"
+version = "1.0.1"
 files = ["scripts/check-uq-speed.py"]
 ```
