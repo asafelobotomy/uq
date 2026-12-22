@@ -26,9 +26,10 @@ futures-util = "0.3.34"
 
 [features]
 # A private dbus-daemon for tests in this and other crates (`uq_core::test_bus`).
-test-bus = ["dep:tempfile"]
+test-bus = ["dep:tempfile", "zbus/object-manager"]
 
 [dev-dependencies]
+zbus = { version = "6", default-features = false, features = ["object-manager"] }
 tempfile.workspace = true
 tokio.workspace = true
 

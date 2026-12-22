@@ -7,6 +7,14 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.108] - 2026-12-21
+
+uQ now watches your drives and warns you when one starts to fail.
+
+### Added
+
+- **A warning when a drive starts to fail.** uQ looks at what each drive reports about itself every hour, and a notification says which drive has a problem, what it holds and what to do: once per problem, and again when it gets worse. It doesn't stop at the drive's own "passed", since a hard disk with a thousand unreadable spots still passes. Settings › Problems › **Drive health** lists every drive with its condition, temperature, age and wear, and `uqctl drives` does the same in a terminal. It needs the optional udisks2 package and never asks for a password.
+
 ## [0.3.107] - 2026-12-21
 
 The clipboard history popup is laid out more clearly.
