@@ -20,7 +20,7 @@ import argparse, json, os, re, shutil, signal, socket, statistics, subprocess, s
 # Frame timing and spawn counting (bench/live_frames.py). This runs as `python3 -I`, so its own
 # directory isn't on the path: it is added for that import.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from live_frames import blocked_in, count_execve, explain_layers, frames_in, popup_frames  # noqa: E402
+from live_frames import blocked_in, count_execve, execs, explain_layers, frames_in, popup_frames  # noqa: E402
 
 CLK = os.sysconf("SC_CLK_TCK")
 metrics, notes = {}, []
@@ -247,14 +247,9 @@ class Env:
 def spawn_summary(path, since, who):
     """Which commands were started (while idle, or since 0: at startup), for the notes (the count alone says only that)."""
     seen = {}
-    for line in open(path, errors="replace"):
+    for line in execs(path, since):
         m = re.search(r"execve\(\"([^\"]+)\", \[(.*?)\]", line)
-        if not m or "= -1" in line:
-            continue
-        try:
-            if float(line.split()[1]) < since:
-                continue
-        except (ValueError, IndexError):
+        if not m:
             continue
         key = m.group(2).replace('"', "")[:110]
         seen[key] = seen.get(key, 0) + 1

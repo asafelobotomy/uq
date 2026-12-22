@@ -380,6 +380,10 @@ signals = [
   names): only a change to, or invalidation of, one of them counts, so a fast-changing property
   you don't show doesn't re-run the read. Settings before 0.3.0 reject a page that uses it.
 - Changes are debounced: a burst re-runs the command once, half a second after it goes quiet.
+  A burst that leaves every file as it was (same size, time and inode) doesn't count, so a read
+  that opens an SQLite database can't set off its own watch.
+- A page that is kept alive while another is shown doesn't run anything on a change; it catches up
+  when it is shown again. A page's own `Timer` should do the same: `running: page.visible`.
   One run at a time: a change while it runs makes one more run afterwards.
 - At most 8 watches per page at once. If a watch can't start (its bus isn't there, say), the page
   still gets the first result, and Settings logs why.
