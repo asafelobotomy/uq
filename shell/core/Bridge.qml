@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import "../logic/backoff.js" as Backoff
+import "../logic/sharing.js" as Sharing
 
 // Protocol side of the `uqctl bridge` link. Pure QML (testable under qmltestrunner); the
 // Process lives in BridgeIo.qml, which feeds lines in and reports start/exit.
@@ -72,6 +73,7 @@ QtObject {
         connected = false;
         uqdUp = false;
         locked = false;
+        shares = Sharing.start();
         sharing = false;
         weather = null;
         publicIp = null;
@@ -234,11 +236,16 @@ QtObject {
         event(name, data);
     }
 
-    // Hyprland rawEvent "screencast": data "<state>,<owner>", state 1 = started.
+    property var shares: Sharing.start()
     function handleRawEvent(name, data) {
-        if (name !== "screencast")
+        if (name !== "screencastv2")
             return;
-        sharing = String(data).split(",")[0] === "1";
+        shares = Sharing.event(shares, data, Date.now());
+        sharing = Sharing.sharing(shares);
+    }
+    // OwnShot: uQ takes a picture of the window called `title`, or is done with it.
+    function ownPicture(title, taking) {
+        shares = Sharing.claim(shares, title, taking, Date.now());
     }
 
     property Timer restartTimer: Timer {

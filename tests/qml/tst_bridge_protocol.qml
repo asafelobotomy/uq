@@ -134,11 +134,14 @@ TestCase {
 
     function test_sharing_from_screencast() {
         verify(!Bridge.sharing);
-        Bridge.handleRawEvent("screencast", "1,0");
+        Bridge.handleRawEvent("screencastv2", "1,monitor,DP-1");
         verify(Bridge.sharing);
-        Bridge.handleRawEvent("screencast", "0,0");
+        Bridge.handleRawEvent("screencastv2", "0,monitor,DP-1");
         verify(!Bridge.sharing);
-        Bridge.handleRawEvent("other", "1,0");
+        Bridge.handleRawEvent("other", "1,monitor,DP-1");
+        verify(!Bridge.sharing);
+        Bridge.ownPicture("Inbox, 3 new", true);
+        Bridge.handleRawEvent("screencastv2", "1,window,Inbox, 3 new");
         verify(!Bridge.sharing);
     }
 

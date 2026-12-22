@@ -62,11 +62,12 @@ Item {
         ShotQueue.done(shot);
     }
 
-    // A window that never answers (closing, or not drawn yet) keeps its icon and frees the turn.
+    // A window slow to answer (closing, not drawn yet, a busy computer) lets the next ones go
+    // ahead; its picture is still taken if it comes.
     Timer {
         id: giveUp
         interval: 1500
-        onTriggered: shot.finish()
+        onTriggered: ShotQueue.done(shot)
     }
 
     ScreencopyView {
@@ -77,6 +78,7 @@ Item {
         live: shot.live
         onHasContentChanged: if (hasContent && shot.turn) shot.copy()
     }
+    readonly property OwnShot own: OwnShot { source: view.captureSource }
     ShaderEffectSource {
         id: still
         anchors.fill: parent
