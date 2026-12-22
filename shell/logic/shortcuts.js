@@ -3,9 +3,11 @@
 // The shortcut guide (Super+/): every shortcut that is on, from uqd's ListBinds, so it shows the
 // keys as you have set them. Pure data in, data out; shell/keys/ draws it.
 
-// "Super + Shift + 1" → ["Super", "Shift", "1"].
+// "Super + Shift + 1" → ["Super", "Shift", "1"]. Super tapped alone reads "Super + Super key": one
+// key.
 function caps(text) {
-    return String(text || "").split(" + ").filter(function (s) { return s !== ""; });
+    var keys = String(text || "").split(" + ").filter(function (s) { return s !== ""; });
+    return keys.length === 2 && keys[1] === keys[0] + " key" ? [keys[0]] : keys;
 }
 
 // Rows that only differ in a number or a direction are one line: ten workspaces, four arrows.

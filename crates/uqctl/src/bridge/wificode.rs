@@ -7,8 +7,8 @@ use std::collections::HashMap;
 
 use qrcodegen::{QrCode, QrCodeEcc};
 use serde_json::{Value, json};
-use zbus::zvariant::{OwnedObjectPath, OwnedValue};
 use zbus::{Connection, proxy};
+use zbus::{OwnedObjectPath, OwnedVariant as OwnedValue};
 
 type Settings = HashMap<String, HashMap<String, OwnedValue>>;
 
@@ -158,7 +158,7 @@ pub(crate) async fn codes() -> Result<Value, String> {
 mod tests {
     use super::*;
     use uq_core::test_bus::{connect, private_bus};
-    use zbus::zvariant::Value as V;
+    use zbus::Variant as V;
 
     fn settings(list: &[(&str, &[(&str, V<'_>)])]) -> Settings {
         list.iter()

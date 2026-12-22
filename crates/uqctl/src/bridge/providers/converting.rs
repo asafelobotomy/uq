@@ -88,13 +88,9 @@ impl Providers {
     }
 
     async fn send_rows(&self, generation: u64, items: &[ProviderItem]) {
-        let ev = results_event(
-            generation,
-            convert::PROVIDER,
-            convert::NAME,
-            "builtin",
-            items,
-        );
+        let timer = items.first().is_some_and(|i| i.id == convert::TIMER_ROW);
+        let name = if timer { "Timer" } else { convert::NAME };
+        let ev = results_event(generation, convert::PROVIDER, name, "builtin", items);
         let _ = self.tx.send(ev).await;
     }
 }

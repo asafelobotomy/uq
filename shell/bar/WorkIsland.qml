@@ -421,6 +421,7 @@ Island {
 
     // The window menu, for window `w` under `anchor`.
     property var menuWindow: null
+    readonly property bool menuOpen: menuPopup.open || askPopup.open || listPopup.open
     function openMenu(anchor, w) {
         menuWindow = w;
         menuPopup.show(anchor, menuBody);

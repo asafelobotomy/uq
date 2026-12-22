@@ -43,7 +43,8 @@ function clock(time, h24) {
 
 // "Weekdays", "Mon, Wed", or "" for an alarm that rings once.
 function days(list) {
-    var d = Array.isArray(list) ? list : [];
+    // A row's own copy (modelData) is a list QML made, which Array.isArray doesn't know.
+    var d = list && list.length > 0 ? Array.prototype.slice.call(list) : [];
     var key = d.join("");
     if (key === "")
         return "";
@@ -66,6 +67,15 @@ function detail(e) {
     if (!isTimer(e))
         return e.off ? "Off" : days(e.days) || "Once";
     return typeof e.paused === "number" ? "Paused" : "";
+}
+
+// The two in one, for a narrow row: "Tea (paused)", "Bins (mon)"; an alarm without a name is said by
+// its days alone, since its time stands beside it.
+function line(e) {
+    var d = detail(e);
+    if (!isTimer(e) && !e.name)
+        return d;
+    return title(e) + (d !== "" ? " (" + d.toLowerCase() + ")" : "");
 }
 
 function ringing(all) {

@@ -31,7 +31,8 @@ ColumnLayout {
         spacing: Theme.gapIn
         UqText {
             Layout.fillWidth: true
-            text: "Timers and alarms"
+            text: "Timers"
+            Accessible.name: "Timers and alarms"
             baseBold: true
         }
         Repeater {
@@ -81,10 +82,7 @@ ColumnLayout {
             }
             UqText {
                 Layout.fillWidth: true
-                text: {
-                    var detail = T.detail(row.modelData);
-                    return T.title(row.modelData) + (detail !== "" ? " (" + detail.toLowerCase() + ")" : "");
-                }
+                text: T.line(row.modelData)
                 elide: Text.ElideRight
                 color: row.held ? Theme.textMuted : Theme.text
             }

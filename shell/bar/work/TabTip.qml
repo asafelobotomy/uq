@@ -6,6 +6,7 @@ import "../../logic/shellprefs.js" as ShellPrefs
 
 // What shows under a tab while the pointer rests on it: a picture of its window with its title.
 // The focused window is on screen already, so it gets none; at icon size its title still shows.
+// An open menu of the island hides it.
 // With pictures off (or the screen being shared) only an icon-size tab says its title.
 Item {
     id: tip
@@ -18,7 +19,7 @@ Item {
     readonly property var win: tab.win
     readonly property bool pictured: !win.focused && !Bridge.sharing
         && ShellPrefs.windowPictures(Settings.values && Settings.values.shell)
-    readonly property bool wanted: tab.name !== "" && (pictured || tab.tier === "icon")
+    readonly property bool wanted: tab.name !== "" && !root.menuOpen && (pictured || tab.tier === "icon")
     property bool shown: false
     onHoveredChanged: if (!hovered) shown = false
     onWantedChanged: if (!wanted) shown = false

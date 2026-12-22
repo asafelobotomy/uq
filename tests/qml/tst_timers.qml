@@ -64,6 +64,19 @@ TestCase {
         compare(T.detail(alarm({})), "Once");
         compare(T.detail(alarm({ off: true, days: [6, 7] })), "Off");
     }
+    function test_a_row_says_it_in_one_line() {
+        compare(T.line({ time: "07:30", days: [1, 2, 3, 4, 5] }), "Weekdays");
+        compare(T.line({ time: "07:30", name: "Bins", days: [1] }), "Bins (mon)");
+        compare(T.line({ seconds: 60, name: "Tea", paused: 12 }), "Tea (paused)");
+        compare(T.line({ seconds: 60, name: "" }), "Timer");
+    }
+
+    // A row's copy of the list isn't an Array to JavaScript.
+    function test_days_of_a_rows_own_copy() {
+        compare(T.days({ length: 5, 0: 1, 1: 2, 2: 3, 3: 4, 4: 5 }), "Weekdays");
+        compare(T.days(undefined), "");
+    }
+
     function test_what_was_typed() {
         compare(T.request("10 min tea"), "timer 10 min tea");
         compare(T.request("7:30 weekdays"), "alarm 7:30 weekdays");

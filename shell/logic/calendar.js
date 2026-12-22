@@ -64,6 +64,8 @@ function note(data) {
     var bad = all.filter(function (c) { return c && c.ok === false; });
     if (bad.length === 0)
         return "";
-    var names = bad.map(function (c) { return c.name || "a calendar"; });
+    var names = bad.map(function (c) { return c.name; }).filter(Boolean);
+    if (names.length < bad.length)
+        names = [bad.length === 1 ? "the calendar" : bad.length + " of the calendars"];
     return "Couldn't read " + names.join(", ") + " just now";
 }

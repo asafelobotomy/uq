@@ -15,8 +15,8 @@ use futures_util::StreamExt;
 use serde_json::{Map, Value, json};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+use zbus::OwnedVariant as OwnedValue;
 use zbus::fdo::DBusProxy;
-use zbus::zvariant::OwnedValue;
 use zbus::{Connection, MatchRule, MessageStream, message};
 
 use super::protocol::Outbound;
@@ -203,7 +203,7 @@ mod tests {
     use super::*;
     use std::time::Duration;
     use uq_core::test_bus::{connect, private_bus};
-    use zbus::zvariant::Value as V;
+    use zbus::Variant as V;
 
     fn props(list: &[(&str, V<'_>)]) -> HashMap<String, OwnedValue> {
         list.iter()

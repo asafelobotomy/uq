@@ -1,5 +1,5 @@
 import QtQuick
-import "../../services"
+import "../../core"
 import "../../logic/badges.js" as Badges
 import "../../logic/work.js" as Work
 
