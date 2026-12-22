@@ -17,8 +17,11 @@ Cancel) stays the app's, since each app does that differently.
 
 The rules every app keeps:
 
-- oysterAV only looks. Nothing is moved or deleted unless the person picks Quarantine, which
-  goes to oysterAV too (`oyst-cli quarantine add`).
+- The app never moves or deletes a file because of a scan. oysterAV does that: from 0.28 it
+  quarantines a confirmed threat itself and tells the person, and still answers exit 1, so the
+  file may be gone from its path. For anything less certain the person picks Quarantine, which
+  goes to oysterAV too (`oyst-cli quarantine add`); that failing because the file is already
+  gone is no error to show.
 - Busy (exit 3): ask again every `OYST_BUSY_DELAY` (5 s), `OYST_BUSY_TRIES` (60) times, as oysterAV's contract says.
 - Only exit 0 with `clean: true` and no pack errors is clean. Exit 1 is a threat even when none is named; exit 5 means ClamAV is missing; anything else could not check, never clean.
 - hauler exit 2 (or no hauler, or one too old for `fetch`): download it yourself. Exit 3:

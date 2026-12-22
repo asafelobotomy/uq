@@ -29,6 +29,10 @@ All notable changes to uQ are listed here. The format follows
 - **Screen corners.** Push the pointer into a corner to open the overview, show the desktop, open quick settings, lock and more. Each corner is chosen on its own and all are off until you choose.
 - **Small helpers.** A screenshot after 3 or 10 seconds with a countdown (`uq-screenshot after 5`), a colour picker (`pick a colour` in look=see>do_, needs the optional `hyprpicker`), and a code on the screen that lets a phone join your Wi-Fi or hotspot by pointing its camera at it.
 
+### Changed
+
+- **The Security island no longer repeats oysterAV's own warnings.** oysterAV 0.28 tells you about a threat itself, with buttons to put the file back, delete it or keep it, so the island only sends a notification for what oysterAV hasn't told you. It still turns red while a threat needs you.
+
 ### Fixed
 
 - **A new shortcut in uQ no longer pushes yours out.** When an update brought a shortcut on keys you already use, uQ dropped yours. Now yours stays, and the new one starts switched off in Settings › Keyboard shortcuts.

@@ -13,6 +13,17 @@ TestCase {
         verify(!S.readable(null));
     }
 
+    function test_news_leaves_out_what_oysterav_told() {
+        var s = { state: "threat", reasons: ["1 threat is waiting for your choice"],
+            notify_state: "warning", notify_reasons: ["Virus signatures are 3 days old"] };
+        compare(S.news(s).state, "warning");
+        compare(S.news(s).reasons, ["Virus signatures are 3 days old"]);
+        compare(S.news({ state: "threat", reasons: ["x"], notify_state: "ok" }).reasons, []);
+        compare(S.news({ state: "threat", reasons: ["x"] }).state, "threat", "an older oysterAV");
+        compare(S.news({ state: "threat", reasons: ["x"] }).reasons, ["x"]);
+        compare(S.news(null).state, "");
+    }
+
     function test_ago() {
         compare(S.ago(null), "never");
         compare(S.ago(0.2), "just now");
