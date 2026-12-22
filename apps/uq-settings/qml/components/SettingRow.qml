@@ -88,7 +88,9 @@ Rectangle {
             return;
         // A search result on another tab: show that tab first, then scroll to the row.
         const tab = tabOf();
-        if (tab && !tab.visible) {
+        // On a page still being made, ask even for the visible one: the page opens on the tab
+        // it remembers otherwise.
+        if (tab && (!tab.visible || !tab.activateHook)) {
             tab.activate();
             Qt.callLater(flashNow);
         } else {

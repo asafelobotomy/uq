@@ -56,10 +56,16 @@ FocusScope {
         const at = shown.indexOf(page.tabList[stack.currentIndex]);
         page.show(shown[(at + by + shown.length) % shown.length]);
     }
-    /// Show the remembered tab, or the first one that is available.
+    /// Show the tab a search result asked for, else the remembered one, else the first available.
     function restore() {
         for (const t of page.tabList)
             t.activateHook = page.show;
+        const asked = page.shownTabs.find(t => t.wanted);
+        page.tabList.forEach(t => t.wanted = false);
+        if (asked) {
+            page.show(asked);
+            return;
+        }
         const want = App.screenshotDir === "" ? String(store.value(page.key, "")) : "";
         const remembered = page.shownTabs.find(t => t.title === want);
         const first = remembered || page.shownTabs[0];

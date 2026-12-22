@@ -30,12 +30,16 @@ QQC2.ScrollView {
     readonly property bool isSettingsTab: true
     /// Set by SettingsPage: show this tab.
     property var activateHook: null
+    /// Asked for before SettingsPage was ready: it opens on this tab.
+    property bool wanted: false
     default property alias content: grid.data
 
     /// Show this tab (a search result inside it).
     function activate() {
         if (tab.activateHook)
             tab.activateHook(tab);
+        else
+            tab.wanted = true;
     }
 
     contentWidth: availableWidth
