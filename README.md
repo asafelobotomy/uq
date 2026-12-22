@@ -25,6 +25,10 @@ included (see [CHANGELOG.md](CHANGELOG.md)). What it gives you:
   time), `SUPER+ALT+G` grid and `SUPER+ALT+C` columns. The same shortcuts work in all of them:
   `SUPER` + arrows moves focus, with `SHIFT` it moves the window, with `CTRL` it makes the window
   narrower or wider, and `SUPER+V` floats it in the middle of the screen.
+- **An overview of every workspace**: `SUPER+Tab` shows each workspace with live pictures of its
+  windows. Click or press Enter to go to one, type to find one, drag it (or press Ctrl and a number)
+  to move it to another workspace, `Ctrl+W` to close it. `Alt+Tab` and the bar's tabs show the same
+  pictures; Settings › Shell turns them off.
 
 ## Install (Arch, Manjaro)
 
@@ -498,10 +502,6 @@ checks are in [docs/notes/settings-slice-d-live-check.md](docs/notes/settings-sl
 
 Five switches, each applying to apps started after the change:
 
-- **An overview of every workspace**: `SUPER+Tab` shows each workspace with live pictures of its
-  windows. Click or press Enter to go to one, type to find one, drag it (or press Ctrl and a number)
-  to move it to another workspace, `Ctrl+W` to close it. `Alt+Tab` and the bar's tabs show the same
-  pictures; Settings › Shell turns them off.
 - **Sharp X11 apps** turns on Hyprland's `xwayland:force_zero_scaling` and sets `GDK_SCALE` (the
   main screen's scale, rounded to a whole number) for new apps. uQ doesn't set `QT_SCALE_FACTOR`
   for everyone, because it would also enlarge Qt apps that already run on Wayland.
