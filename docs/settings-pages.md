@@ -350,7 +350,7 @@ Item {
 Settings marks every setting that isn't at its default (a tinted row, a button that puts the
 default back, and a dot on the tab and in the sidebar) unless the person turns off **Highlight
 changed settings** in its header. An app's page takes part with two members on its root item (uQ
-0.3.109 and later; an older uQ ignores them, so they need no newer `uq_api`):
+0.3.111 and later; an older uQ ignores them, so they need no newer `uq_api`):
 
 ```qml
 SettingsPage {
