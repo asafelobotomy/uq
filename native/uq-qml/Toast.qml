@@ -1,4 +1,4 @@
-// uq-qml 1.1.0
+// uq-qml 1.1.1
 // A short message at the bottom of the window that fades out by itself: `toast.show(text)`. One
 // that says something failed has a "Copy to clipboard" button (UqCopy, from uq-copy) and stays
 // while the pointer is on it.
@@ -30,6 +30,7 @@ Rectangle {
     HoverHandler { id: hover }
     Label {
         id: label
+        textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
         x: 16
         width: Math.min(implicitWidth, toast.width - 32 - (toast.failure ? copy.width + 8 : 0))

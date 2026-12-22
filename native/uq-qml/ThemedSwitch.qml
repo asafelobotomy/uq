@@ -1,4 +1,4 @@
-// uq-qml 1.1.0
+// uq-qml 1.1.1
 // A switch in the theme's colours: the accent when on.
 import QtQuick
 import QtQuick.Controls
@@ -29,6 +29,7 @@ Switch {
         }
     }
     contentItem: Label {
+        textFormat: Text.PlainText
         leftPadding: sw.indicator.width + sw.spacing
         verticalAlignment: Text.AlignVCenter
         text: sw.text

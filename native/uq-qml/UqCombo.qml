@@ -1,4 +1,4 @@
-// uq-qml 1.1.0
+// uq-qml 1.1.1
 // A drop-down in uQ's look: closed, a quiet field with a chevron; open, a card whose rows are
 // UqMenuItems (the choice in effect solid, the one under the pointer or the keyboard seen
 // through), below the field or above it when the window ends first. Its box (background,
@@ -30,6 +30,7 @@ ComboBox {
         }
     }
     contentItem: Text {
+        textFormat: Text.PlainText
         text: combo.displayText
         color: Theme.text
         font: combo.font
@@ -37,6 +38,7 @@ ComboBox {
         verticalAlignment: Text.AlignVCenter
     }
     indicator: Text {
+        textFormat: Text.PlainText
         x: combo.width - width - 12
         anchors.verticalCenter: parent.verticalCenter
         text: "⌄"
