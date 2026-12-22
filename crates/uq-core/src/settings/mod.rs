@@ -91,14 +91,13 @@ pub const SETTING_KEYS: [&str; 39] = [
 
 /// Keys that change Hyprland's config: uqd renders, verifies and reloads for these instead of
 /// taking the light commit path. `ui.reduce_motion` turns Hyprland's animations off; the
-/// night light (`night.*`) is hyprsunset's, not Hyprland's config. `ui.highlight_changed` is in
-/// `tokens.json`, which is rendered with it.
+/// night light (`night.*`) is hyprsunset's, not Hyprland's config. `ui.highlight_changed` is only
+/// in `tokens.json`, which uqd writes by itself for it.
 pub fn renders_config(key: &str) -> bool {
     key.starts_with("mouse.")
         || (key.starts_with("a11y.") && key != "a11y.screen_keyboard")
         || key.starts_with("pointer.")
         || key == "ui.reduce_motion"
-        || key == "ui.highlight_changed"
 }
 
 /// Whole-section domains handled by [`Settings::section`] / [`Settings::set_section`].

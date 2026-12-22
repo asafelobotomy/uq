@@ -395,6 +395,9 @@ impl Desktop {
         if renders {
             return self.commit(next, Change::Input, origin).await;
         }
+        if next.settings.ui.highlight_changed != self.state.settings.ui.highlight_changed {
+            self.write_theme(&next)?;
+        }
         self.persist(next, origin)?;
         let _ = self.events.send(Event::SettingsChanged(Box::new(
             self.state.settings.clone(),

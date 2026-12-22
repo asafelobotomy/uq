@@ -247,7 +247,7 @@ fn changed_settings_are_highlighted_unless_turned_off() {
     s.apply("ui.highlight_changed", json!(false)).unwrap();
     assert!(!s.ui.highlight_changed);
     assert!(s.apply("ui.highlight_changed", json!("no")).is_err());
-    assert!(renders_config("ui.highlight_changed"));
+    assert!(!renders_config("ui.highlight_changed"));
 }
 
 #[test]
