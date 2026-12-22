@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.115] - 2026-12-22
+
 ### Fixed
 
 - **Every tab in Settings opens.** kyko's Plugins tab reported "kyko failed." instead: a function on the app's page had the same name as one of Settings' own. An app's page can no longer get in the way like that.
