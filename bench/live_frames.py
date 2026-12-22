@@ -81,15 +81,28 @@ def popup_frames(env, diag=False):
     return out
 
 
-def count_execve(path, since=None):
-    n = 0
+def execs(path, since=None):
+    """The execve lines of an `strace -f -ttt` log that started a program, from the time `since` on.
+
+    strace splits a call that another thread or process interrupts into "execve(... <unfinished ...>"
+    and "<... execve resumed>) = 0". Only the second half has the result, so the halves are joined
+    first: otherwise each failed try along $PATH that was split counts as a program started.
+    """
+    waiting = {}
     for line in open(path, errors="replace"):
-        if "execve(" in line and "ENOENT" not in line and "= -1" not in line:
-            if since is not None:
-                try:
-                    if float(line.split()[1 if line.split()[0].isdigit() else 0]) < since:
-                        continue
-                except ValueError:
-                    pass
-            n += 1
-    return n
+        m = re.match(r"\s*(\d+)\s+(\d+\.\d+)\s+(.*)", line)
+        if not m:
+            continue
+        pid, at, rest = m.group(1), float(m.group(2)), m.group(3)
+        if rest.startswith("execve(") and rest.endswith("<unfinished ...>"):
+            waiting[pid] = (at, rest.removesuffix("<unfinished ...>"))
+            continue
+        if rest.startswith("<... execve resumed>"):
+            at, start = waiting.pop(pid, (at, "execve("))
+            rest = start + rest.removeprefix("<... execve resumed>")
+        if rest.startswith("execve(") and re.search(r"= 0$", rest) and (since is None or at >= since):
+            yield rest
+
+
+def count_execve(path, since=None):
+    return sum(1 for _ in execs(path, since))

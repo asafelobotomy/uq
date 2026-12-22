@@ -66,7 +66,20 @@ done
 
 cap=${UQ_CAPTURE_DIR:-$tmp/captures}
 mkdir -p "$cap"
-shot() { env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim -t ppm "$tmp/$1.ppm" 2>/dev/null; env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim "$cap/overview-$1.png" 2>/dev/null; }
+# One capture only, kept as a PNG too: a capture counts as sharing the screen, so uQ hides its
+# pictures of windows after it and a second one would show them empty.
+shot() {
+    env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$wl" grim -t ppm "$tmp/$1.ppm" 2>/dev/null
+    python3 - "$tmp/$1.ppm" "$cap/overview-$1.png" <<'PY'
+import struct, sys, zlib
+_, size, _, body = open(sys.argv[1], "rb").read().split(b"\n", 3)
+w, h = map(int, size.split())
+rows = b"".join(b"\0" + body[y * w * 3 : (y + 1) * w * 3] for y in range(h))
+part = lambda name, data: struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+head = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+open(sys.argv[2], "wb").write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"IDAT", zlib.compress(rows)) + part(b"IEND", b""))
+PY
+}
 # spot SHOT COLOUR: where that colour is, as "COUNT X Y" (pixels and their centre).
 spot() {
     python3 - "$tmp/$1.ppm" "$2" <<'PY'

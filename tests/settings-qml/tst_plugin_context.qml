@@ -259,6 +259,27 @@ Item {
             compare(c.ctx.command.watch("nope", collect), 0, "no watch in page.toml");
         }
 
+        function test_a_hidden_page_catches_up_when_it_is_shown() {
+            const [c] = make(fakeHost);
+            c.active = false;
+            c.ctx.command.watch("status", collect);
+            tryCompare(tc.results, "length", 1, 5000, "the first read runs while it is hidden");
+            fakeHost.commandChanged(77);
+            fakeHost.commandChanged(77);
+            wait(50);
+            compare(tc.results.length, 1, "nothing runs on a change");
+            c.active = true;
+            tryCompare(tc.results, "length", 2);
+            c.active = false;
+            c.active = true;
+            wait(50);
+            compare(tc.results.length, 2, "nothing changed, nothing runs");
+            c.active = false;
+            fakeHost.commandChanged(77);
+            c.catchUp();
+            tryCompare(tc.results, "length", 3);
+        }
+
         function test_closing_the_page_stops_its_watches() {
             const [c] = make(fakeHost);
             c.ctx.command.watch("status", collect);
