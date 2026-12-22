@@ -172,7 +172,11 @@ fn tokens_json_carries_motion() {
         let out = uq_core::render::render_with(
             t,
             &repo().join("templates"),
-            uq_core::render::Motion::new(reduce),
+            &uq_core::settings::UiSettings {
+                reduce_motion: reduce,
+                highlight_changed: !reduce,
+                ..Default::default()
+            },
         )
         .unwrap();
         serde_json::from_str::<serde_json::Value>(&out.0[Path::new("tokens.json")]).unwrap()
@@ -186,4 +190,12 @@ fn tokens_json_carries_motion() {
         serde_json::json!({"fast": 0, "base": 0, "slow": 0, "reduce": true})
     );
     assert_eq!(tokens(true)["colors"]["bg"], palette::DARK[0].1);
+    // uQ's apps mark changed settings unless the person turned it off (uq-theme 1.3.0).
+    assert_eq!(tokens(false)["highlight_changed"], true);
+    assert_eq!(tokens(true)["highlight_changed"], false);
+    // Thin scroll bars that stay (uq-theme 1.4.0).
+    assert_eq!(
+        tokens(false)["scrollbar"],
+        serde_json::json!({"size": 4, "auto_hide": false})
+    );
 }

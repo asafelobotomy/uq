@@ -34,12 +34,17 @@ RowLayout {
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: root.categoryList
+        ScrollHint {
+            id: catsBar
+            parent: cats
+            flick: cats
+        }
         delegate: UqPick {
             id: catRow
             required property var modelData
             readonly property bool current: !root.searching
                 && root.currentCategory === modelData.key
-            width: cats.width
+            width: cats.width - catsBar.room
             height: 28
             selected: current
             hovered: catMouse.containsMouse
@@ -83,7 +88,12 @@ RowLayout {
             anchors.fill: parent
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            cellWidth: Math.floor(width / root.columns)
+            cellWidth: Math.floor((width - gridBar.room) / root.columns)
+            ScrollHint {
+                id: gridBar
+                parent: grid
+                flick: grid
+            }
             cellHeight: 76
             model: root.gridModel
             currentIndex: 0

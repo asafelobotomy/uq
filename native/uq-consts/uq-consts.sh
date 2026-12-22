@@ -1,10 +1,10 @@
-# uq-consts 1.2.0
+# uq-consts 1.3.0
 # The values uQ, Bindle and uQ's native apps share, for shell scripts and PKGBUILDs.
 # Generated from uQ's native/uq-consts/consts.toml by gen.py: vendor this file unchanged and
 # source it (`. scripts/uq-consts.sh`). It only sets variables and defines functions.
 # shellcheck shell=sh disable=SC2034
 
-UQ_CONSTS_VERSION=1.2.0
+UQ_CONSTS_VERSION=1.3.0
 UQ_STATE_UQ_DIR=uq
 UQ_STATE_THEME_DIR=uq/theme
 UQ_STATE_TOKENS=uq/theme/tokens.json
@@ -40,6 +40,8 @@ UQ_SELECT_FRAME_MIX=0.4
 UQ_SELECT_HOVER_FILL=0.22
 UQ_SELECT_HOVER_FRAME=0.55
 UQ_SELECT_FRAME_WIDTH=1
+UQ_SCROLL_SIZE=4
+UQ_SCROLL_INSET=2
 UQ_TYPE_FALLBACK_SIZE=11
 UQ_TYPE_SMALL_OFFSET=1
 UQ_TYPE_SMALL_MIN=8

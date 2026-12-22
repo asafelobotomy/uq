@@ -22,7 +22,8 @@ pub mod qobject {
     unsafe extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// `{look, layouts, defaults, sources, reduce_motion}`; `{}` until uqd has been read.
+        /// `{look, layouts, defaults, sources, reduce_motion, scrollbar_width,
+        /// scrollbar_autohide}`; `{}` until uqd has been read.
         #[qproperty(QString, state_json)]
         /// The message of the last refused change, "" when there is none.
         #[qproperty(QString, error)]
@@ -59,6 +60,10 @@ pub mod qobject {
         /// Turn reduce motion (`ui.reduce_motion`) on or off.
         #[qinvokable]
         fn set_reduce_motion(self: Pin<&mut LookModel>, on: bool);
+
+        /// Set how scroll bars look (`ui.scrollbar_<field>`: `width` or `autohide`).
+        #[qinvokable]
+        fn set_scrollbar(self: Pin<&mut LookModel>, field: &QString, json_value: &QString);
     }
 
     impl cxx_qt::Threading for LookModel {}
@@ -90,7 +95,7 @@ impl PageModel for LookModel {
     const FOLLOW: Follow = Follow {
         sections: &["look", "layouts"],
         theme: true,
-        // `ui.reduce_motion` is a setting, not a section.
+        // `ui.*` are settings, not a section.
         settings: true,
         history: false,
         monitors: false,
@@ -165,6 +170,19 @@ impl LookModel {
 
     fn set_reduce_motion(self: Pin<&mut Self>, on: bool) {
         model_core::start(self, Op::SetReduceMotion { on });
+    }
+
+    fn set_scrollbar(self: Pin<&mut Self>, field: &QString, json_value: &QString) {
+        match serde_json::from_str(&json_value.to_string()) {
+            Ok(value) => model_core::start(
+                self,
+                Op::SetScrollbar {
+                    field: field.to_string(),
+                    value,
+                },
+            ),
+            Err(e) => self.set_error(QString::from(&format!("{field}: not valid JSON ({e})"))),
+        }
     }
 
     fn set_workspace(self: Pin<&mut Self>, selector: &QString, layout: &QString) {

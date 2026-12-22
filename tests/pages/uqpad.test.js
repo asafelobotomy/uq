@@ -7,7 +7,7 @@ const src = readFileSync(new URL("../../uq/pages/uqpad/logic.js", import.meta.ur
     .replace(/^\.pragma library/m, "");
 const L = new Function(`${src}; return { problemOf, describe, pausedByHand, classes, validClass, number,
     CONFIRM, CONFIRM_LABELS, confirmIndex, OSK_AUTO, OSK_AUTO_LABELS, oskAutoIndex, BUTTONS, radialRing,
-    radialFree, radialFull, radialWhere, validCommand };`)();
+    radialFree, radialFull, radialWhere, validCommand, changed, defaultOf };`)();
 const toml = readFileSync(new URL("../../uq/pages/uqpad/page.toml", import.meta.url), "utf8");
 
 test("problemOf ignores success and cancel", () => {
@@ -111,4 +111,13 @@ test("uqRadial items and commands match page.toml's pattern", () => {
     assert.ok(L.validCommand(" kyko "));
     assert.ok(!L.validCommand("  "));
     assert.ok(!L.validCommand("a\nb"));
+});
+
+test("changed names the default of each setting that isn't at it", () => {
+    const defaults = { enabled: true, pointer_speed: 1, scroll_speed: 1, deadzone: 0.18, confirm: "auto", pause_in_games: true, osk_auto: "pad", radial: ["a", "b"] };
+    assert.deepEqual({ ...L.changed({ ...defaults, defaults }) }, {});
+    const now = { ...defaults, deadzone: 0.3, confirm: "east", pause_in_games: false, radial: ["b"], defaults };
+    assert.deepEqual({ ...L.changed(now) }, { deadzone: "0.18", confirm: "Automatic (B on Nintendo pads, A on others)", pause_in_games: "On", radial: "" });
+    assert.equal(L.defaultOf(now, "deadzone"), "0.18");
+    assert.deepEqual({ ...L.changed(null) }, {});
 });

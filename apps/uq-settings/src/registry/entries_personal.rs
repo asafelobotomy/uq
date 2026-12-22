@@ -233,7 +233,7 @@ pub(crate) static WALLPAPER_SETTINGS: [SearchEntry; 11] = [
     ),
 ];
 
-pub(crate) static LOOK_SETTINGS: [SearchEntry; 22] = [
+pub(crate) static LOOK_SETTINGS: [SearchEntry; 24] = [
     entry(
         "gaps-inner",
         "Gaps between windows",
@@ -253,6 +253,16 @@ pub(crate) static LOOK_SETTINGS: [SearchEntry; 22] = [
         "rounding",
         "Corner rounding",
         &["radius", "round corners", "corners"],
+    ),
+    entry(
+        "scrollbar-width",
+        "Scroll bar width",
+        &["scrollbar", "thin", "wide", "scrolling", "slider"],
+    ),
+    entry(
+        "scrollbar-autohide",
+        "Hide scroll bars when not scrolling",
+        &["scrollbar", "auto hide", "overlay", "fade", "idle"],
     ),
     entry(
         "blur",

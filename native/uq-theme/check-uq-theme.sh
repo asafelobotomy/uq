@@ -21,6 +21,18 @@ declare -A SUMS=(
     [1.2.0/uqkdetheme.h]=77177cda0b0a605bf7eb35fd41c86ff7b98454f60229bd46e700084173e97fe8
     [1.2.0/uqtheme.cpp]=73715abedc383e576e482a1095b91a90426ba1b729b75dbaad6a2bee7480b8ec
     [1.2.0/uqtheme.h]=a3876f6e298f5a6a291830bdc1a4a99777b559e77cc21c96b1d672bbe8941db7
+    [1.3.0/uq_theme.py]=b24bd1a3031da970d47057b57abdd5b9aae7fea60005bc21f3f99afb2ef24b5e
+    [1.3.0/uq_theme.rs]=2a79e24ee33cd05af7dd4f21d64934bcc0da557b77d59244b26a9daf8f69853e
+    [1.3.0/uqkdetheme.cpp]=3a265ff71422591340b34d5f2a80d123c8d60b24aa9ef887c7994d0066fa3803
+    [1.3.0/uqkdetheme.h]=54065c674dcadcb9d0c62a100ea9da5df066671ad8a27f4585747551071fadd4
+    [1.3.0/uqtheme.cpp]=3253b269d1af2f03920c5ffe594c36c2aa80aacc57360f404a58db68ec8986ba
+    [1.3.0/uqtheme.h]=d984fa957b457aefccf0a50e0fa443787e7128bbccc0c7a954687274de50f5a1
+    [1.4.0/uq_theme.py]=d2ef728868c7da7f7a1180767fea83b923d33cf2a11483e24f312b52819fc77f
+    [1.4.0/uq_theme.rs]=c968e5ab43d9af3cbe900d752536599533206c93ac3014b263540d48106e35c0
+    [1.4.0/uqkdetheme.cpp]=2f619c7d369a8e3e33c2b361e12fc9042ab509ee69b0c94fb20d491dbe9f3530
+    [1.4.0/uqkdetheme.h]=c4d2ddc46d40e1ceab2330a5bef4054083123fb20a1b1c0f992dd6e752fb1543
+    [1.4.0/uqtheme.cpp]=5b358c4d9dd4246772c4663733f8ce5041fe79710eef110d5ac348f40b5b3ef5
+    [1.4.0/uqtheme.h]=89376dd9d999e5c173767805a9f4dbe307f66d4cda804aa54c751c412acc7966
 )
 if [ $# -lt 2 ] || ! [[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "usage: check-uq-theme.sh <pinned-version X.Y.Z> <vendored file>..." >&2

@@ -223,10 +223,7 @@ fn run(cmd: ClipCmd) -> Result<(), String> {
         ClipCmd::Reload => ok(Request::Reload),
         ClipCmd::Config { cmd: None } => {
             let cfg = Config::load(&config_path());
-            println!(
-                "{}",
-                serde_json::to_string(&cfg).map_err(|e| e.to_string())?
-            );
+            println!("{}", crate::config_json::with_defaults(&cfg)?);
             Ok(())
         }
         ClipCmd::Config { cmd: Some(cmd) } => {

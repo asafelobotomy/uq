@@ -30,6 +30,8 @@ QQC2.ScrollView {
     readonly property bool isSettingsTab: true
     /// Set by SettingsPage: show this tab.
     property var activateHook: null
+    /// How many of its rows are marked as changed (each SettingRow counts itself).
+    property int markedRows: 0
     default property alias content: grid.data
 
     /// Show this tab (a search result inside it).

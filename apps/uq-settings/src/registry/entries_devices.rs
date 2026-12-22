@@ -128,7 +128,7 @@ pub(crate) static DISPLAYS_SETTINGS: [SearchEntry; 19] = [
     ),
 ];
 
-pub(crate) static SOUND_SETTINGS: [SearchEntry; 7] = [
+pub(crate) static SOUND_SETTINGS: [SearchEntry; 8] = [
     entry(
         "sound-output",
         "Play sound through",
@@ -167,6 +167,11 @@ pub(crate) static SOUND_SETTINGS: [SearchEntry; 7] = [
             "volume",
             "mute",
         ],
+    ),
+    entry(
+        "sound-loudness",
+        "How loud event sounds are",
+        &["volume", "quieter", "louder", "alert"],
     ),
     entry(
         "sound-pack",

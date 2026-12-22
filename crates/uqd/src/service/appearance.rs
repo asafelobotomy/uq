@@ -85,6 +85,20 @@ impl Desktop {
         }
     }
 
+    /// Scroll bars in GTK apps (Firefox too): GNOME's key says whether they hide while idle; how
+    /// wide they are is in the theme's GTK files. Left alone with "Theme other apps" off.
+    pub(crate) fn sync_scrollbars(&self) {
+        let s = &self.state.settings;
+        if !s.appearance.theme_apps {
+            return;
+        }
+        let hide = s.ui.scrollbar_autohide.to_string();
+        let iface = "org.gnome.desktop.interface";
+        if let Err(e) = self.sys.set(iface, "overlay-scrolling", &hide) {
+            tracing::warn!("[THEME-003] scroll bars in GTK apps: {e}");
+        }
+    }
+
     /// How text is drawn, in every app: uQ's fontconfig file, and GNOME's keys for GTK apps
     /// (KDE apps read it from kdeglobals, with the rest of the look).
     pub(crate) fn sync_text_drawing(&self) {
@@ -105,5 +119,24 @@ impl Desktop {
                 tracing::warn!("[THEME-003] text drawing for GTK apps: {e}");
             }
         }
+    }
+
+    /// Writes the theme folder again when `next` changes only what its files carry (the highlight
+    /// on changed settings, the scroll bars): Hyprland's config stays as it is, so nothing is
+    /// verified or reloaded.
+    pub(crate) fn write_theme_for_ui(&self, next: &State) -> Result<(), DesktopError> {
+        let carried = |state: &State| {
+            let ui = &state.settings.ui;
+            (
+                ui.highlight_changed,
+                ui.scrollbar_width,
+                ui.scrollbar_autohide,
+            )
+        };
+        if carried(&self.state) == carried(next) {
+            return Ok(());
+        }
+        let files = self.render_theme(&self.resolved_theme(next)?, next)?;
+        atomic_replace_dir(&self.paths.theme_dir, &files).map_err(io_err("writing theme files"))
     }
 }

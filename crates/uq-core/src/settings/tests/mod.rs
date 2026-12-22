@@ -231,13 +231,47 @@ fn reduce_motion_is_a_bool_default_off_and_loads_leniently() {
     assert_eq!(s.validated().0, s);
     assert_eq!(
         serde_json::to_value(&s).unwrap()["ui"],
-        json!({"reduce_motion": true, "print_action": "region"})
+        json!({"reduce_motion": true, "print_action": "region", "highlight_changed": true,
+            "scrollbar_width": "thin", "scrollbar_autohide": false})
     );
     // A wrong-typed value costs only the `ui` domain.
     let t: Settings =
         serde_json::from_value(json!({"ui": {"reduce_motion": "x"}, "pinned": ["a"]})).unwrap();
     assert!(!t.ui.reduce_motion);
     assert_eq!(t.pinned, vec!["a".to_string()]);
+}
+
+#[test]
+fn changed_settings_are_highlighted_unless_turned_off() {
+    let mut s = Settings::default();
+    assert!(s.ui.highlight_changed);
+    s.apply("ui.highlight_changed", json!(false)).unwrap();
+    assert!(!s.ui.highlight_changed);
+    assert!(s.apply("ui.highlight_changed", json!("no")).is_err());
+    assert!(!renders_config("ui.highlight_changed"));
+}
+
+#[test]
+fn scroll_bars_are_thin_and_stay_unless_changed() {
+    let mut s = Settings::default();
+    assert_eq!(s.ui.scrollbar_width, ScrollbarWidth::Thin);
+    assert!(!s.ui.scrollbar_autohide);
+    s.apply("ui.scrollbar_width", json!("wide")).unwrap();
+    s.apply("ui.scrollbar_autohide", json!(true)).unwrap();
+    assert_eq!(s.ui.scrollbar_width, ScrollbarWidth::Wide);
+    assert!(s.ui.scrollbar_autohide);
+    assert!(s.apply("ui.scrollbar_width", json!("huge")).is_err());
+    assert!(s.apply("ui.scrollbar_width", json!(4)).is_err());
+    assert!(s.apply("ui.scrollbar_autohide", json!("no")).is_err());
+    assert!(!renders_config("ui.scrollbar_width"));
+    assert!(!renders_config("ui.scrollbar_autohide"));
+    let px = [
+        ScrollbarWidth::Thin,
+        ScrollbarWidth::Medium,
+        ScrollbarWidth::Wide,
+    ]
+    .map(|w| w.px());
+    assert!(px.is_sorted_by(|a, b| a < b), "{px:?}");
 }
 
 #[test]

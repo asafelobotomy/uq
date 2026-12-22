@@ -41,6 +41,18 @@ class Parse(unittest.TestCase):
         self.assertEqual(uq_theme.parse(tokens(ui={"radius": 500}))["radius"], 32)
         self.assertEqual(uq_theme.parse(tokens(ui={"radius": True}))["radius"], 8)
 
+    def test_changed_settings_are_highlighted_unless_uq_says_not(self):
+        self.assertIs(uq_theme.parse(tokens())["highlightChanged"], True)
+        self.assertIs(uq_theme.parse(tokens(highlight_changed=False))["highlightChanged"], False)
+        self.assertIs(uq_theme.parse(tokens(highlight_changed="no"))["highlightChanged"], True)
+
+    def test_scroll_bars_are_thin_and_stay_unless_uq_says_not(self):
+        self.assertEqual(uq_theme.parse(tokens())["scrollbar"], {"size": 4, "autoHide": False})
+        t = uq_theme.parse(tokens(scrollbar={"size": 900, "auto_hide": True}))
+        self.assertEqual(t["scrollbar"], {"size": 24, "autoHide": True})
+        t = uq_theme.parse(tokens(scrollbar={"size": 0, "auto_hide": "yes"}))
+        self.assertEqual(t["scrollbar"], {"size": 2, "autoHide": False})
+
     def test_motion_follows_and_reduces(self):
         m = uq_theme.parse(tokens(motion={"fast": 90, "base": 120, "slow": 99999}))["motion"]
         self.assertEqual(m, {"fast": 90, "base": 120, "slow": 1000, "reduce": False})

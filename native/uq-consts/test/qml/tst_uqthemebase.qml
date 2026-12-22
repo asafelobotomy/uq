@@ -5,6 +5,10 @@ import QtTest
 TestCase {
     name: "UqThemeBase"
 
+    UqThemeBase {
+        id: scrolls
+        tokens: ({ present: true, colors: {}, scrollbar: { size: 11, autoHide: true } })
+    }
     UqThemeBase { id: off }
     UqThemeBase {
         id: on
@@ -58,6 +62,15 @@ TestCase {
         compare(desk.radiusControl, 4)
         compare(desk.dark, false)
         compare(deskOnUq.bg, "#000001")
+    }
+
+    function test_scroll_bars_are_thin_and_stay_unless_uq_says_not() {
+        compare(off.scrollSize, 4)
+        compare(off.scrollAutoHide, false)
+        compare(on.scrollSize, 4, "an older uQ, without the key")
+        compare(scrolls.scrollSize, 11)
+        compare(scrolls.scrollRoom, 15)
+        compare(scrolls.scrollAutoHide, true)
     }
 
     function test_reduce_motion() {

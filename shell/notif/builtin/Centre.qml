@@ -262,9 +262,14 @@ PanelWindow {
                 contentHeight: list.implicitHeight
                 boundsBehavior: Flickable.StopAtBounds
 
+                ScrollHint {
+                    id: bar
+                    parent: flick
+                    flick: flick
+                }
                 Column {
                     id: list
-                    width: flick.width
+                    width: flick.width - bar.room
                     spacing: Theme.gapIn * 2
 
                     // Empty while hidden, so store changes don't rebuild cards nobody sees.

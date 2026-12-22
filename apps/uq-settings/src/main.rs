@@ -17,6 +17,7 @@ mod app;
 mod appearance_model;
 mod background_model;
 mod bluetooth_model;
+mod changes_model;
 mod compat_model;
 mod datetime_model;
 mod defaultapps_model;

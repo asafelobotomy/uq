@@ -8,6 +8,8 @@ row in nine versions, so a menu or a button looked a little different in each ap
 |---|---|
 | `UqMenuItem.qml` | a `Menu` or drop-down row with uQ's one look for a choice (`UqPick`): `current` (default: a checked entry) is solid, the row under the pointer or the keyboard is seen through. `keys: "Ctrl+S"` shows a shortcut on the right; a submenu shows `›` |
 | `UqCombo.qml` | a `ComboBox` whose list rows are `UqMenuItem`s |
+| `UqScrollBar.qml` | the one scroll bar (1.1.0): `ScrollBar.vertical: UqScrollBar {}` on a `Flickable` or view. Thin and always shown while there is more than fits; its width and hiding follow uQ's Settings through `Theme.scrollSize` and `Theme.scrollAutoHide` (uq-consts 1.3.0). It lies over the view's edge, so rows leave it `room`: `width: list.width - list.ScrollBar.vertical.room` |
+| `UqScrollView.qml` | a `ScrollView` with those bars, and room kept beside the content for the vertical one |
 | `IconButton.qml` | a round, flat icon button with a tooltip: `iconName`, `tip`, `tint`, `size`, `active` |
 | `PillButton.qml` | a text button: `primary` fills it with the accent, `danger` with the error colour; optional `iconName` |
 | `ThemedSwitch.qml` | a `Switch` in the theme's colours |
@@ -28,8 +30,8 @@ Pin the copies in `uq/native.toml`:
 
 ```toml
 [uq-qml]
-version = "1.0.0"
-files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/IconButton.qml", "qml/PillButton.qml", "qml/ThemedSwitch.qml", "qml/Toast.qml"]
+version = "1.1.0"
+files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/UqScrollBar.qml", "qml/UqScrollView.qml", "qml/IconButton.qml", "qml/PillButton.qml", "qml/ThemedSwitch.qml", "qml/Toast.qml"]
 ```
 
 Vendor only the files the app uses. Change them only here: bump the version, run

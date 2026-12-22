@@ -84,6 +84,65 @@ async fn mouse_setting_renders_verifies_and_reloads() {
     assert!(r.sys.applied.lock().unwrap().is_empty());
 }
 
+/// The mark on changed settings is only in tokens.json: Hyprland isn't asked to verify or reload,
+/// so a broken user.lua can't refuse it either.
+#[tokio::test]
+async fn highlighting_changed_settings_writes_the_tokens_and_leaves_hyprland_alone() {
+    let mut r = rig();
+    *r.comp.verify_error.lock().unwrap() = Some("user.lua: broken".into());
+    r.desktop
+        .set_setting(
+            "ui.highlight_changed",
+            serde_json::json!(false),
+            Origin::Settings,
+        )
+        .await
+        .unwrap();
+    let p = r.desktop.paths().clone();
+    let tokens: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(p.theme_dir.join("tokens.json")).unwrap())
+            .unwrap();
+    assert_eq!(tokens["highlight_changed"], false);
+    assert!(!State::load(&p.state_file).settings.ui.highlight_changed);
+    assert!(r.comp.calls().is_empty(), "{:?}", r.comp.calls());
+    let evs = drain(&mut r.events);
+    assert!(matches!(&evs[..], [Event::SettingsChanged(_)]), "{evs:?}");
+}
+
+/// Scroll bars are only in the theme folder and GNOME's key: no Hyprland reload.
+#[tokio::test]
+async fn scroll_bars_reach_the_theme_files_and_gtk() {
+    let mut r = rig();
+    let p = r.desktop.paths().clone();
+    let read = |f: &str| fs::read_to_string(p.theme_dir.join(f)).unwrap();
+    let hides = |r: &Rig| {
+        r.sys
+            .read("org.gnome.desktop.interface", "overlay-scrolling")
+    };
+    for (key, value) in [
+        ("ui.scrollbar_width", serde_json::json!("wide")),
+        ("ui.scrollbar_autohide", serde_json::json!(true)),
+    ] {
+        let set = r.desktop.set_setting(key, value, Origin::Settings);
+        set.await.unwrap();
+    }
+    let tokens: serde_json::Value = serde_json::from_str(&read("tokens.json")).unwrap();
+    assert_eq!(
+        tokens["scrollbar"],
+        serde_json::json!({"size": 11, "auto_hide": true})
+    );
+    assert!(read("gtk-4.0/gtk.css").contains("min-width: 11px"));
+    assert!(read("gtk-3.0/gtk.css").contains("min-width: 11px"));
+    assert_eq!(hides(&r).as_deref(), Some("true"));
+    let back = serde_json::json!(false);
+    let set = r
+        .desktop
+        .set_setting("ui.scrollbar_autohide", back, Origin::Settings);
+    set.await.unwrap();
+    assert_eq!(hides(&r).as_deref(), Some("false"));
+    assert!(r.comp.calls().is_empty(), "{:?}", r.comp.calls());
+}
+
 #[tokio::test]
 async fn mouse_setting_rejected_by_verify_keeps_old_value() {
     let mut r = rig();

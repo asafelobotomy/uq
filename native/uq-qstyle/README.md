@@ -22,7 +22,7 @@ What it draws:
 | List and tree rows | a rounded accent row when selected, a light accent tint on hover |
 | Tabs | a tint and an accent bar on the side that faces the page |
 | Progress bars, sliders | an accent fill on a rounded track |
-| Scroll bars | a thin rounded handle, no arrow buttons |
+| Scroll bars | a thin rounded handle, no arrow buttons, always shown while there is more than fits; `tokens.json`'s `scrollbar` makes it wider or hides it while nothing scrolls. Qt Quick apps on qqc2-desktop-style draw theirs through here too |
 
 The palette is the one uqd writes into KDE's colour scheme and qt6ct's (`templates/kdecolors.j2`,
 `templates/qt6ct.conf.j2`), so an app looks the same through any platform theme.

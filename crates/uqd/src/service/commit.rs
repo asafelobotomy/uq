@@ -2,6 +2,7 @@
 
 use super::*;
 use uq_core::qtstyle::QtStyle;
+use uq_core::theme::Theme;
 
 pub(crate) const USER_LUA_STUB: &str =
     "-- Your own Hyprland settings. uQ reads this file last and never rewrites it.\n";
@@ -88,6 +89,9 @@ impl Desktop {
         if old.settings.sounds != self.state.settings.sounds {
             self.sync_sounds();
         }
+        if old.settings.ui.scrollbar_autohide != self.state.settings.ui.scrollbar_autohide {
+            self.sync_scrollbars();
+        }
         // A schedule tick keeps the last entry ids, so it never moves the undo target.
         // A hotplug switch is automatic, like a schedule flip: never journalled, no restore point.
         if matches!(origin, Origin::Schedule | Origin::Hotplug) {
@@ -147,10 +151,7 @@ impl Desktop {
     pub(crate) async fn render_candidate(&self, next: &State) -> Result<Candidate, DesktopError> {
         // The user's appearance overrides win over the theme's fonts, cursor, icons and accent.
         let theme = self.resolved_theme(next)?;
-        // tokens.json carries Reduce motion, so uQ's native apps follow it too.
-        let motion = Motion::new(next.settings.ui.reduce_motion);
-        let files = render_with(&theme, &self.paths.templates_dir, motion)
-            .map_err(|e| DesktopError::Io(e.to_string()))?;
+        let files = self.render_theme(&theme, next)?;
         // One read of the screens serves the main scale, the plan and the default monitor,
         // and only when one of them is in use (no read otherwise, as before).
         let monitors = &next.settings.monitors;
@@ -227,6 +228,17 @@ impl Desktop {
             main_scale,
             app_layouts: apps.layouts,
         })
+    }
+
+    /// The theme folder's files for `next`. tokens.json carries Reduce motion, Highlight changed
+    /// settings and the scroll bars, so uQ's native apps follow them too.
+    pub(super) fn render_theme(
+        &self,
+        theme: &Theme,
+        next: &State,
+    ) -> Result<RenderedFiles, DesktopError> {
+        render_with(theme, &self.paths.templates_dir, &next.settings.ui)
+            .map_err(|e| DesktopError::Io(e.to_string()))
     }
 
     /// The colour filter's shader (`a11y.color_filter`), written beside `generated.lua` before
@@ -337,6 +349,7 @@ impl Desktop {
                         tracing::warn!("[THEME-003] system settings: {e}");
                     }
                     self.sync_text_drawing();
+                    self.sync_scrollbars();
                     // Every Qt and GTK app follows the theme without a manual step: create
                     // the per-app config files that are missing (never replacing one the user
                     // wrote), then write the look into them, with the Qt style chosen in

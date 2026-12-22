@@ -1,8 +1,8 @@
-// uq-qml 1.0.0
+// uq-qml 1.1.0
 // A drop-down in uQ's look: closed, a quiet field with a chevron; open, a card whose rows are
 // UqMenuItems (the choice in effect solid, the one under the pointer or the keyboard seen
 // through), below the field or above it when the window ends first. Its box (background,
-// contentItem) can still be set where it is used. Needs UqMenuItem.qml beside it.
+// contentItem) can still be set where it is used. Needs UqMenuItem.qml and UqScrollBar.qml beside it.
 import QtQuick
 import QtQuick.Controls
 
@@ -48,7 +48,7 @@ ComboBox {
     }
     delegate: UqMenuItem {
         required property int index
-        width: ListView.view ? ListView.view.width : implicitWidth
+        width: ListView.view ? ListView.view.width - (listBar.visible ? Theme.scrollRoom : 0) : implicitWidth
         implicitWidth: combo.width
         text: combo.textAt(index)
         current: combo.currentIndex === index
@@ -76,7 +76,7 @@ ComboBox {
             model: combo.popup.visible ? combo.delegateModel : null
             currentIndex: combo.highlightedIndex
             boundsBehavior: Flickable.StopAtBounds
-            ScrollIndicator.vertical: ScrollIndicator {}
+            ScrollBar.vertical: UqScrollBar { id: listBar }
         }
     }
 }
