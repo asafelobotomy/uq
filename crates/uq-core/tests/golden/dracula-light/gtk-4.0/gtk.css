@@ -221,3 +221,12 @@ window.csd.maximized, window.csd.fullscreen { --window-radius: 0px; }
 window.csd.ssd-frame { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 window.solid-csd { --window-radius: 0px; }
 /* end of corners */
+/* scroll bars: Settings > Look and layouts > Scroll bars. Whether they hide while nothing scrolls
+   is GNOME's overlay-scrolling key, which uqd sets. */
+scrollbar { background-color: transparent; }
+scrollbar > range > trough { margin: 2px; }
+scrollbar > range > trough > slider { margin: -2px; border: 2px solid transparent; outline-offset: -2px; background-color: color-mix(in srgb, currentColor 45%, transparent); }
+scrollbar > range > trough > slider:hover { background-color: color-mix(in srgb, currentColor 65%, transparent); }
+scrollbar > range > trough > slider:active { background-color: @accent_color; }
+scrollbar.vertical > range > trough > slider { min-width: 4px; min-height: 32px; }
+scrollbar.horizontal > range > trough > slider { min-height: 4px; min-width: 32px; }

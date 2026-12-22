@@ -89,6 +89,9 @@ impl Desktop {
         if old.settings.sounds != self.state.settings.sounds {
             self.sync_sounds();
         }
+        if old.settings.ui.scrollbar_autohide != self.state.settings.ui.scrollbar_autohide {
+            self.sync_scrollbars();
+        }
         // A schedule tick keeps the last entry ids, so it never moves the undo target.
         // A hotplug switch is automatic, like a schedule flip: never journalled, no restore point.
         if matches!(origin, Origin::Schedule | Origin::Hotplug) {
@@ -227,21 +230,15 @@ impl Desktop {
         })
     }
 
-    /// The theme folder's files for `next`. tokens.json carries Reduce motion and Highlight
-    /// changed settings, so uQ's native apps follow them too.
-    fn render_theme(&self, theme: &Theme, next: &State) -> Result<RenderedFiles, DesktopError> {
-        let ui = &next.settings.ui;
-        let motion = Motion::new(ui.reduce_motion);
-        let templates = &self.paths.templates_dir;
-        render_with(theme, templates, motion, ui.highlight_changed)
+    /// The theme folder's files for `next`. tokens.json carries Reduce motion, Highlight changed
+    /// settings and the scroll bars, so uQ's native apps follow them too.
+    pub(super) fn render_theme(
+        &self,
+        theme: &Theme,
+        next: &State,
+    ) -> Result<RenderedFiles, DesktopError> {
+        render_with(theme, &self.paths.templates_dir, &next.settings.ui)
             .map_err(|e| DesktopError::Io(e.to_string()))
-    }
-
-    /// Writes the theme folder again for `next`, when only tokens.json changes with it: Hyprland's
-    /// config stays as it is, so nothing is verified or reloaded.
-    pub(crate) fn write_theme(&self, next: &State) -> Result<(), DesktopError> {
-        let files = self.render_theme(&self.resolved_theme(next)?, next)?;
-        atomic_replace_dir(&self.paths.theme_dir, &files).map_err(io_err("writing theme files"))
     }
 
     /// The colour filter's shader (`a11y.color_filter`), written beside `generated.lua` before
@@ -352,6 +349,7 @@ impl Desktop {
                         tracing::warn!("[THEME-003] system settings: {e}");
                     }
                     self.sync_text_drawing();
+                    self.sync_scrollbars();
                     // Every Qt and GTK app follows the theme without a manual step: create
                     // the per-app config files that are missing (never replacing one the user
                     // wrote), then write the look into them, with the Qt style chosen in

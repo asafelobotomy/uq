@@ -22,7 +22,7 @@ OUTPUTS = ["uq_consts.rs", "uqconsts.h", "uq_consts.py", "uq-consts.js", "uq-con
            "UqPick.qml"]
 
 # Groups of plain values (every key a constant), in output order. paths and palette are special.
-GROUPS = ["install", "dbus", "api", "motion", "shape", "select", "type"]
+GROUPS = ["install", "dbus", "api", "motion", "shape", "select", "scroll", "type"]
 COLOR_KEYS = [
     "bg", "surface", "surface_alt", "overlay", "text", "text_muted",
     "accent", "accent_text", "border", "success", "warning", "error",
@@ -308,7 +308,7 @@ def shell(c):
 def qml(c):
     v = c["version"]
     m, s, t, d = c["motion"], c["shape"], c["type"], c["palette"]["dark"]
-    sel = c["select"]
+    sel, scroll = c["select"], c["scroll"]
     s_radius = s["fallback_radius"]
     o = [f"// uq-consts {v}",
          "// The base of a uQ native app's QML Theme singleton. Generated from uQ's",
@@ -367,6 +367,14 @@ def qml(c):
           f"    readonly property color hoverFill: seeThrough(selectFill, {num(sel['hover_fill'])})",
           f"    readonly property color hoverFrame: seeThrough(selectFrame, {num(sel['hover_frame'])})",
           f"    readonly property int selectFrameWidth: {sel['frame_width']}", "",
+          "    // Scroll bars (uq-qml's UqScrollBar.qml paints them): the handle's width and whether it",
+          "    // hides while nothing scrolls, as chosen in uQ's Settings; thin and always shown elsewhere.",
+          "    readonly property var scrollbar: uq && tokens.scrollbar ? tokens.scrollbar : ({})",
+          f"    readonly property int scrollSize: scrollbar.size > 0 ? scrollbar.size : {scroll['size']}",
+          f"    readonly property int scrollInset: {scroll['inset']}",
+          "    readonly property bool scrollAutoHide: scrollbar.autoHide === true",
+          "    // The room a list or page keeps free on the bar's side, so it never covers content.",
+          "    readonly property int scrollRoom: scrollSize + 2 * scrollInset", "",
           "    readonly property string fontUi: uq && tokens.fontUi ? tokens.fontUi : Qt.application.font.family",
           '    readonly property string fontMono: uq && tokens.fontMono ? tokens.fontMono : "monospace"',
           "    readonly property real bodySize: uq && tokens.fontSize > 0 ? tokens.fontSize",

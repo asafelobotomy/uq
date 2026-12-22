@@ -3,6 +3,8 @@ use crate::pages::fake_uqd::{self, Rig};
 use crate::pages::runner::{reapply, run};
 use uq_core::state::State;
 
+mod ui;
+
 /// The value base.lua sets for `key` inside `table = {...}`, as JSON; `None` when it sets none.
 fn lua_value(src: &str, table: &str, key: &str) -> Option<Value> {
     let mut inside = false;
@@ -132,21 +134,6 @@ async fn set_look_keeps_other_fields() {
     let out = run(&page, look("rounding", json!(99))).await;
     assert!(out.error.unwrap().contains("rounding"));
     assert_eq!(out.state["look"]["gaps_out"], 12);
-}
-
-#[tokio::test]
-async fn reduce_motion_is_a_setting() {
-    let (r, page) = rig().await;
-    let out = run(&page, Op::Refresh).await;
-    assert_eq!(out.state["reduce_motion"], false);
-    let out = run(&page, Op::SetReduceMotion { on: true }).await;
-    assert_eq!(out.error, None);
-    assert_eq!(out.state["reduce_motion"], true);
-    assert!(r.state.lock().unwrap().settings.ui.reduce_motion);
-    assert_eq!(out.state["look"]["gaps_in"], 4, "the look is untouched");
-    let out = run(&page, Op::SetReduceMotion { on: false }).await;
-    assert_eq!(out.state["reduce_motion"], false);
-    assert!(!r.state.lock().unwrap().settings.ui.reduce_motion);
 }
 
 #[tokio::test]
