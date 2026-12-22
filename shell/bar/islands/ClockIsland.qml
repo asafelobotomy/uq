@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import Quickshell
 import "../../core"
 import "../../logic/shellprefs.js" as ShellPrefs
 import "../../logic/clockface.js" as Face
+import "../../logic/timers.js" as T
 import ".."
 import "clock"
 
@@ -12,10 +12,10 @@ import "clock"
 // the short date. Large: the time and the date as chosen (shell.bar.options.clock: seconds, and
 // no, short or long date). The time is drawn in the chosen style (shell.bar.options.clock.style,
 // see clock/ClockTime.qml): figures, figures with a blinking colon, flip cards, a clock face
-// (also at Icon), words (Medium, without the date, and Large) or binary dots. A click shows this month's calendar, today framed, its weeks starting
-// on Monday (UK) or Sunday (US), and under it the 12-hour / 24-hour switch (shell.clock_24h, also
-// in the island's own settings and in Settings > Date and time, where UK/US dates
-// (shell.date_format) are set too).
+// (also at Icon), words (Medium, without the date, and Large) or binary dots. The timer that ends first counts down beside it. A
+// click shows the calendar, timers and alarms (clock/CalendarPopup.qml) and the 12-hour / 24-hour
+// switch (shell.clock_24h, also in the island's own settings and in Settings > Date and time,
+// where UK/US dates (shell.date_format) are set too).
 Island {
     id: root
 
@@ -31,7 +31,8 @@ Island {
         : (style === "words" && size === "medium") ? "none"
         : (opts.date === "none" ? "none" : (size === "medium" ? "short" : (opts.date === "long" ? "long" : "short")))
     readonly property var dates: ShellPrefs.datePatterns(Settings.values.shell)
-    readonly property var weekLocale: Qt.locale(dates.locale)
+    // The timer that ends first counts down beside the time.
+    readonly property var timer: isIcon ? null : Timers.soonest
     readonly property bool h24: ShellPrefs.clock24(Settings.values.shell)
     // The 12/24-hour clock: saved by uqd, which sends the settings back to every clock.
     function setClock24(on) {
@@ -48,6 +49,7 @@ Island {
 
     Accessible.role: Accessible.Button
     Accessible.name: Qt.formatDateTime(clock.date, dates.long) + ", " + Qt.formatDateTime(clock.date, timeFormat)
+        + (timer !== null ? ", " + T.title(timer) + " " + T.countdown(T.left(timer, Timers.now)) + " left" : "")
 
     SystemClock {
         id: clock
@@ -105,6 +107,14 @@ Island {
             color: Theme.textMuted
             Layout.fillWidth: true
         }
+        UqText {
+            objectName: "clockTimer"
+            visible: root.timer !== null
+            text: root.timer !== null ? T.countdown(T.left(root.timer, Timers.now)) : ""
+            color: Theme.accent
+            baseBold: true
+            Layout.minimumWidth: implicitWidth
+        }
     }
 
     MouseArea {
@@ -123,69 +133,17 @@ Island {
 
     Component {
         id: calendar
-        ColumnLayout {
-            spacing: Theme.gapIn
-            width: Theme.fontSize * 22
-
-            UqText {
-                Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatDate(clock.date, root.dates.full)
+        CalendarPopup {
+            date: clock.date
+            h24: root.h24
+            dates: root.dates
+            timeFormat: root.h24 ? "HH:mm" : "h:mm AP"
+            calendars: Array.isArray(root.opts.calendars) ? root.opts.calendars.length : 0
+            onEditCalendars: {
+                popup.hide();
+                root.editRequested();
             }
-            DayOfWeekRow {
-                Layout.fillWidth: true
-                locale: root.weekLocale
-                delegate: UqText {
-                    required property string shortName
-                    horizontalAlignment: Text.AlignHCenter
-                    text: shortName
-                    color: Theme.textMuted
-                }
-            }
-            MonthGrid {
-                Layout.fillWidth: true
-                month: clock.date.getMonth()
-                year: clock.date.getFullYear()
-                locale: root.weekLocale
-                // Today sits in a frame in the accent colour; days of the months either side
-                // are muted.
-                delegate: Item {
-                    id: day
-                    required property var model
-                    // From the clock, not the model's `today`, so it moves on at midnight.
-                    readonly property bool today: model.day === clock.date.getDate()
-                        && model.month === clock.date.getMonth() && model.year === clock.date.getFullYear()
-                    implicitWidth: dayText.implicitWidth + 8
-                    implicitHeight: dayText.implicitHeight + 6
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: today ? "Today, " + Qt.formatDate(model.date, root.dates.long) : String(model.day)
-                    Rectangle {
-                        anchors.centerIn: parent
-                        visible: day.today
-                        width: Math.max(parent.height, dayText.implicitWidth + 8)
-                        height: parent.height
-                        radius: Math.min(Theme.radius, height / 2)
-                        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18)
-                        border.color: Theme.accent
-                        border.width: 2
-                    }
-                    UqText {
-                        id: dayText
-                        anchors.centerIn: parent
-                        horizontalAlignment: Text.AlignHCenter
-                        text: day.model.day
-                        color: day.today ? Theme.accent : (day.model.month === clock.date.getMonth() ? Theme.text : Theme.textMuted)
-                        baseBold: day.today
-                    }
-                }
-            }
-            // 12-hour or 24-hour, each drawn as the time now.
-            ClockChoice {
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.gapIn
-                date: clock.date
-                h24: root.h24
-                onChosen: function (on) { root.setClock24(on); }
-            }
+            onClock24: function (on) { root.setClock24(on); }
         }
     }
 }

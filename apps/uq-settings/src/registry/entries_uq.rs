@@ -1,8 +1,8 @@
-//! Search entries for the uQ pages: shell, profiles, rules, history, keybinds and startup.
+//! Search entries for the uQ pages: shell, profiles, rules, history and keybinds.
 
 use super::*;
 
-pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
+pub(crate) static SHELL_SETTINGS: [SearchEntry; 28] = [
     entry(
         "pins",
         "Pinned apps",
@@ -81,9 +81,51 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
         ],
     ),
     entry(
+        "window-pictures",
+        "Pictures of windows",
+        &[
+            "picture",
+            "preview",
+            "thumbnail",
+            "live",
+            "overview",
+            "switcher",
+            "alt tab",
+            "task view",
+            "window",
+        ],
+    ),
+    entry(
         "esc-close",
         "Esc closes popup windows",
         &["esc", "escape", "close", "popup", "dialog", "window", "key"],
+    ),
+    entry(
+        "screen-corners",
+        "Screen corners",
+        &["hot corners", "corner", "pointer", "overview", "lock"],
+    ),
+    entry("corner-top-right", "Top right corner", &["hot corners"]),
+    entry("corner-bottom-left", "Bottom left corner", &["hot corners"]),
+    entry(
+        "corner-bottom-right",
+        "Bottom right corner",
+        &["hot corners"],
+    ),
+    entry(
+        "lock-media",
+        "What is playing on the lock screen",
+        &["lock screen", "music", "media controls"],
+    ),
+    entry(
+        "lock-battery",
+        "Battery on the lock screen",
+        &["lock screen", "charge"],
+    ),
+    entry(
+        "lock-notifications",
+        "Notification counts on the lock screen",
+        &["lock screen", "messages", "unread"],
     ),
     entry(
         "notif-backend",
@@ -155,7 +197,7 @@ pub(crate) static SHELL_SETTINGS: [SearchEntry; 20] = [
     ),
 ];
 
-pub(crate) static PROFILES_SETTINGS: [SearchEntry; 2] = [
+pub(crate) static PROFILES_SETTINGS: [SearchEntry; 3] = [
     entry(
         "profiles",
         "Profiles",
@@ -165,6 +207,20 @@ pub(crate) static PROFILES_SETTINGS: [SearchEntry; 2] = [
         "profile-files",
         "Export or import a profile",
         &["share", "file", "backup", "copy"],
+    ),
+    entry(
+        "profile-auto",
+        "Turn a profile on by itself",
+        &[
+            "automatic",
+            "game",
+            "battery",
+            "screen",
+            "time",
+            "weekday",
+            "focus",
+            "do not disturb",
+        ],
     ),
 ];
 
@@ -300,59 +356,5 @@ pub(crate) static KEYBINDS_SETTINGS: [SearchEntry; 5] = [
         "shortcut-capture",
         "Press keys to set a shortcut",
         &["record", "capture"],
-    ),
-];
-
-pub(crate) static STARTUP_SETTINGS: [SearchEntry; 11] = [
-    entry(
-        "login-apps",
-        "Apps that start when you log in",
-        &["autostart", "login", "startup", "boot"],
-    ),
-    entry(
-        "add-startup",
-        "Add an app or command",
-        &["autostart", "add", "command"],
-    ),
-    entry("start-delay", "Start delay", &["delay", "wait", "later"]),
-    entry(
-        "start-stagger",
-        "Space out the starts",
-        &["stagger", "gap", "one at a time", "order"],
-    ),
-    entry(
-        "start-retry",
-        "Try again if an app fails",
-        &["retry", "again", "fail", "crash"],
-    ),
-    entry(
-        "start-restore",
-        "Restore your last session",
-        &["restore", "session", "reopen", "resume", "workspace"],
-    ),
-    entry(
-        "logout-commands",
-        "Commands at logout",
-        &["logout", "log out", "shutdown", "script", "backup"],
-    ),
-    entry(
-        "background-services",
-        "Background services",
-        &["service", "systemd", "daemon", "unit", "background"],
-    ),
-    entry(
-        "services-show-all",
-        "Show every service",
-        &["service", "static", "all"],
-    ),
-    entry(
-        "background-apps",
-        "Apps allowed to run in the background",
-        &["background", "flatpak", "permission", "portal", "tray"],
-    ),
-    entry(
-        "env-vars",
-        "Environment variables",
-        &["env", "variable", "path", "export"],
     ),
 ];

@@ -18,7 +18,7 @@ use crate::desktop_entries;
 use crate::pages::runner::{ORIGIN, PageLogic, parse_json, patch_section};
 
 /// The `SetSetting` keys this page may send.
-const SETTING_KEYS: [&str; 14] = [
+const SETTING_KEYS: [&str; 15] = [
     "pinned",
     "idle.dim",
     "idle.lock",
@@ -29,6 +29,7 @@ const SETTING_KEYS: [&str; 14] = [
     "idle.media_blocks_lock",
     "notif.backend",
     "notif.show_summary",
+    "privacy.currency_rates",
     "privacy.indicator",
     "privacy.public_ip_lookup",
     "privacy.record_launches",
@@ -36,7 +37,7 @@ const SETTING_KEYS: [&str; 14] = [
 ];
 
 /// The `shell` section's fields (`islands.<id>` patches one island).
-const SHELL_FIELDS: [&str; 9] = [
+const SHELL_FIELDS: [&str; 10] = [
     "providers",
     "clock_24h",
     "terminal",
@@ -46,6 +47,7 @@ const SHELL_FIELDS: [&str; 9] = [
     "fit_windows",
     "esc_close",
     "close_buttons",
+    "window_pictures",
 ];
 
 #[derive(Debug, Clone)]
@@ -181,10 +183,12 @@ fn providers_list(defs: &[ProviderDef], shell: &Value) -> Vec<Value> {
             let name = match *id {
                 "web" => "Web addresses",
                 "calc" => "Calculator",
+                "convert" => "Units, times and money",
                 "run" => "Run",
                 "windows" => "Open windows",
                 "commands" => "Commands",
                 "settings" => "Settings",
+                "clipboard" => "Clipboard history",
                 _ => "Files and folders",
             };
             json!({"id": id, "name": name, "builtin": true})

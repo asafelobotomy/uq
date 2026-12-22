@@ -17,14 +17,25 @@ use serde_json::Value;
 use zbus::names::WellKnownName;
 
 mod esc;
+mod order;
 pub use esc::EscClose;
 use esc::lenient_esc_close;
+pub use order::{provider_enabled, provider_order};
 
 /// Providers the launcher always has, in their default order. The apps group is not one.
-/// The launcher'"'"'s own search groups, in the order they show after Apps: web addresses, the
-/// calculator, Run, open windows, Commands, Settings and files (every `files:<type>` group, contents too).
-pub const BUILTIN_PROVIDERS: [&str; 7] = [
-    "web", "calc", "run", "windows", "commands", "settings", "files",
+/// The launcher's own search groups, in the order they show after Apps: web addresses, the
+/// calculator, conversions, Run, open windows, Commands, Settings, files (every `files:<type>`
+/// group, contents too) and the clipboard history.
+pub const BUILTIN_PROVIDERS: [&str; 9] = [
+    "web",
+    "calc",
+    "convert",
+    "run",
+    "windows",
+    "commands",
+    "settings",
+    "files",
+    "clipboard",
 ];
 
 const MAX_PROVIDERS: usize = 64;
@@ -234,6 +245,10 @@ pub struct ShellSettings {
     /// uQ's own close button on floating windows whose app draws none.
     #[serde(deserialize_with = "lenient_true")]
     pub close_buttons: bool,
+    /// Pictures of the windows themselves in the overview, the switcher and under the bar's
+    /// tabs; off shows each app's icon instead.
+    #[serde(deserialize_with = "lenient_true")]
+    pub window_pictures: bool,
 }
 
 impl Default for ShellSettings {
@@ -252,6 +267,7 @@ impl Default for ShellSettings {
             fit_windows: true,
             esc_close: EscClose::Twice,
             close_buttons: true,
+            window_pictures: true,
         }
     }
 }
@@ -272,7 +288,7 @@ fn expect_bool(key: &str, v: &Value) -> Result<bool, SettingError> {
 
 impl ShellSettings {
     /// Every key of the `shell` section.
-    pub const FIELDS: [&str; 13] = [
+    pub const FIELDS: [&str; 14] = [
         "islands",
         "bar",
         "providers",
@@ -286,6 +302,7 @@ impl ShellSettings {
         "fit_windows",
         "esc_close",
         "close_buttons",
+        "window_pictures",
     ];
 
     /// Rules shared by the API and the loader: ids valid, unique, at most 64, terminal valid.
@@ -408,6 +425,9 @@ impl ShellSettings {
         if let Some(f) = obj.get("close_buttons") {
             out.close_buttons = expect_bool("shell.close_buttons", f)?;
         }
+        if let Some(f) = obj.get("window_pictures") {
+            out.window_pictures = expect_bool("shell.window_pictures", f)?;
+        }
         if let Some(e) = obj.get("esc_close") {
             out.esc_close = serde_json::from_value(e.clone()).map_err(|_| {
                 invalid(
@@ -448,37 +468,6 @@ impl ShellSettings {
         out.validate()?;
         Ok(out)
     }
-}
-
-/// The launcher's provider ids in display order: ids `prefs` lists first (in `prefs` order),
-/// then the rest (builtins in [`BUILTIN_PROVIDERS`] order, then others sorted). Disabled ids
-/// are dropped.
-pub fn provider_order(prefs: &[ProviderPref], ids: &[String]) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for p in prefs {
-        if ids.contains(&p.id) && !out.contains(&p.id) {
-            out.push(p.id.clone());
-        }
-    }
-    let mut rest: Vec<&String> = ids.iter().filter(|i| !out.contains(i)).collect();
-    rest.sort_by_key(|i| {
-        (
-            BUILTIN_PROVIDERS
-                .iter()
-                .position(|b| b == i)
-                .unwrap_or(BUILTIN_PROVIDERS.len()),
-            (*i).clone(),
-        )
-    });
-    rest.dedup();
-    out.extend(rest.into_iter().cloned());
-    out.retain(|i| provider_enabled(prefs, i));
-    out
-}
-
-/// True unless `id` is listed and disabled.
-pub fn provider_enabled(prefs: &[ProviderPref], id: &str) -> bool {
-    prefs.iter().find(|p| p.id == id).is_none_or(|p| p.enabled)
 }
 
 #[cfg(test)]

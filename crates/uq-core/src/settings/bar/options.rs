@@ -40,6 +40,9 @@ pub struct ClockOptions {
     pub seconds: bool,
     pub date: DateStyle,
     pub style: ClockStyle,
+    /// Calendars (iCalendar files) whose events the popup shows, https only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub calendars: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -130,6 +130,12 @@ SettingsPage {
         pm: pm
     }
 
+    AutoRuleDialog {
+        id: ruleDialog
+        page: page
+        pm: pm
+    }
+
     Kirigami.Dialog {
         id: renameDialog
 
@@ -399,5 +405,10 @@ SettingsPage {
         page: page
         pm: pm
         renameDialog: renameDialog
+    }
+    AutomaticTab {
+        page: page
+        pm: pm
+        ruleDialog: ruleDialog
     }
 }

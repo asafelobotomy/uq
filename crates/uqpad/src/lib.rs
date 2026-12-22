@@ -11,6 +11,9 @@ pub mod clients;
 pub mod config;
 pub mod feed;
 pub mod focus;
+/// uq-core's list of game windows; uqpad stays without the rest of uq-core.
+#[path = "../../uq-core/src/games.rs"]
+pub mod games;
 pub mod hypr;
 pub mod im;
 pub mod ipc;

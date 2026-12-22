@@ -291,6 +291,7 @@ PanelWindow {
                 NumberAnimation { duration: Motion.base; easing.type: Motion.easing }
             }
 
+            readonly property OwnShot own: OwnShot { source: shot.captureSource }
             ScreencopyView {
                 id: shot
                 captureSource: win.peekShown && !win.sharing && win.targetToplevel ? win.targetToplevel.wayland : null

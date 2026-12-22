@@ -68,6 +68,12 @@ pub(crate) enum Cmd {
         #[command(subcommand)]
         cmd: KeysCmd,
     },
+    /// App sets: keep the apps that are open now under a name, and open them again later on
+    /// their workspaces.
+    Sets {
+        #[command(subcommand)]
+        cmd: crate::sets_cmd::SetsCmd,
+    },
     /// Open the Settings app, optionally on a page and a setting (e.g. `uqctl settings wallpaper`).
     Settings {
         page: Option<String>,
@@ -183,7 +189,24 @@ pub(crate) enum Cmd {
     Reload,
     /// The screen backlight: print it, or `up`, `down` or a percent (`40%`). What the
     /// brightness keys and the quick-settings slider run.
-    Brightness { change: Option<String> },
+    Brightness {
+        /// `up`, `down`, a percent, or `screens` to list the desktop monitors.
+        change: Option<String>,
+        /// A desktop monitor turned on in Settings › Displays: its model or connector.
+        #[arg(long, value_name = "NAME")]
+        screen: Option<String>,
+        /// Its i2c bus, when the caller knows it from `screens`.
+        #[arg(long, hide = true, requires = "screen")]
+        bus: Option<u32>,
+    },
+    /// Copy the text, or what a QR code says, from the screen or a picture.
+    Read {
+        #[command(subcommand)]
+        cmd: crate::read_cmd::ReadCmd,
+    },
+    /// Timers and alarms: `uqctl timer 10 min tea`, `uqctl timer alarm 7:30 weekdays`. Alone it
+    /// lists them; `stop` ends one that is ringing.
+    Timer { words: Vec<String> },
     /// Event sounds: play one as Settings says, print its file, or list packs and events.
     Sound {
         #[command(subcommand)]

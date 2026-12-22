@@ -9,7 +9,7 @@ import "../logic/quick.js" as Q
 // default-device switch. On a switch (and at startup) the node id to compare against is cleared,
 // and recorded again only once the new node is bound and a settle delay has passed, so the
 // signals its binding emits show nothing and the first real key press after that does.
-// Brightness OSDs come from Brightness.changed.
+// Brightness OSDs come from Brightness.changed, and Monitors.changed for desktop monitors.
 Scope {
     id: root
 
@@ -80,6 +80,10 @@ Scope {
     }
     Connections {
         target: Brightness
+        function onChanged(percent) { OsdRouter.show("brightness", percent, 100, false); }
+    }
+    Connections {
+        target: Monitors
         function onChanged(percent) { OsdRouter.show("brightness", percent, 100, false); }
     }
 

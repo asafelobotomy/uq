@@ -10,6 +10,7 @@ use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
 
 use crate::model_core::{self, Follow, ModelCore, PageModel};
+use crate::pages::profiles::auto::Edit;
 use crate::pages::profiles::{Op, ProfilesState};
 use crate::pages::wallpaper::local_path;
 
@@ -94,6 +95,22 @@ pub mod qobject {
         /// Import the profile file at a dialog's `file://` URL; `replace` answers a conflict.
         #[qinvokable]
         fn import_from(self: Pin<&mut ProfilesModel>, url: &QString, replace: bool);
+
+        /// Add an automatic rule (without an `id`), or replace the one with its id; `rule_json`
+        /// is a rule of uqd's `auto_profiles` section.
+        #[qinvokable]
+        fn save_rule(self: Pin<&mut ProfilesModel>, rule_json: &QString);
+
+        #[qinvokable]
+        fn remove_rule(self: Pin<&mut ProfilesModel>, id: &QString);
+
+        /// Turn a rule on or off, keeping it in the list.
+        #[qinvokable]
+        fn set_rule_on(self: Pin<&mut ProfilesModel>, id: &QString, on: bool);
+
+        /// Move a rule one place up: the first that applies wins.
+        #[qinvokable]
+        fn move_rule_up(self: Pin<&mut ProfilesModel>, id: &QString);
     }
 
     impl cxx_qt::Threading for ProfilesModel {}
@@ -136,6 +153,7 @@ impl PageModel for ProfilesModel {
             "env",
             "compat",
             "autostart",
+            "auto_profiles",
         ],
         theme: true,
         settings: false,
@@ -277,6 +295,25 @@ impl ProfilesModel {
             ),
             Err(e) => self.set_error(e),
         }
+    }
+
+    fn save_rule(self: Pin<&mut Self>, rule_json: &QString) {
+        match serde_json::from_str(&rule_json.to_string()) {
+            Ok(rule) => model_core::start(self, Op::Auto(Edit::Save(rule))),
+            Err(e) => self.set_error(unreadable(e)),
+        }
+    }
+
+    fn remove_rule(self: Pin<&mut Self>, id: &QString) {
+        model_core::start(self, Op::Auto(Edit::Remove(id.to_string())));
+    }
+
+    fn set_rule_on(self: Pin<&mut Self>, id: &QString, on: bool) {
+        model_core::start(self, Op::Auto(Edit::Off(id.to_string(), !on)));
+    }
+
+    fn move_rule_up(self: Pin<&mut Self>, id: &QString) {
+        model_core::start(self, Op::Auto(Edit::Up(id.to_string())));
     }
 
     fn import_from(self: Pin<&mut Self>, url: &QString, replace: bool) {

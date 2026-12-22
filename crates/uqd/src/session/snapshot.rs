@@ -25,6 +25,8 @@ pub struct SessionApp {
 #[derive(Debug, Clone)]
 pub struct Known {
     pub id: String,
+    /// What it is called.
+    pub title: String,
     /// Lower-case names a window class may have: the id without `.desktop`, its last
     /// reverse-DNS part, `StartupWMClass` and the program's file name.
     pub names: Vec<String>,
@@ -76,8 +78,10 @@ fn read_known(path: &Path, id: &str) -> Option<Known> {
         .and_then(|argv| argv.into_iter().next())
         .map(|p| p.rsplit('/').next().unwrap_or(&p).to_lowercase());
     names.extend(program.filter(|p| p != "env" && p != "flatpak"));
+    let title = uq_core::settings::clean_text(e.name.as_deref().unwrap_or(id), 80);
     Some(Known {
         id: id.to_string(),
+        title,
         names,
     })
 }

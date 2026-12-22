@@ -5,6 +5,7 @@
 //! passes: size, TOML, `format`, id, name, icon, domains, the power mode and every value.
 
 mod active;
+pub mod auto;
 mod keybinds;
 mod overlay;
 mod rules;

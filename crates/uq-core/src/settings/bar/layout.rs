@@ -135,6 +135,12 @@ impl BarLayout {
             MAX_FEEDS,
             valid_feed_url,
         )?;
+        check_list(
+            "shell.bar.options.clock.calendars",
+            &o.clock.calendars,
+            MAX_CALENDARS,
+            valid_feed_url,
+        )?;
         o.all
             .text
             .check()
@@ -187,6 +193,7 @@ impl BarLayout {
         syms.truncate(MAX_SYMBOLS);
         o.stocks.symbols = syms;
         dedup_valid(&mut o.news.feeds, MAX_FEEDS, valid_feed_url);
+        dedup_valid(&mut o.clock.calendars, MAX_CALENDARS, valid_feed_url);
         dedup_valid(&mut o.worldclock.zones, MAX_ZONES, valid_zone);
         dedup_valid(&mut o.tray.order, MAX_TRAY_ORDER, valid_tray_key);
         o.crumbs.warn_gb = o.crumbs.warn_gb.min(MAX_WARN_GB);

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 import "../core"
+import "../input"
 import "../notif"
 import "../logic/wallpaper.js" as W
 import "../logic/wallpaper-rules.js" as R
@@ -149,7 +150,11 @@ PanelWindow {
 
     // A change_on event: the next slide (in step on every spanning screen).
     function eventStep(event) {
-        if (!slideshow || slideOrder.length < 2 || !R.changesOn(entry, event))
+        if (R.changesOn(entry, event))
+            step();
+    }
+    function step() {
+        if (!slideshow || slideOrder.length < 2)
             return;
         if (clocked) {
             eventSteps++;
@@ -244,6 +249,13 @@ PanelWindow {
         }
         function onLockRequested() {
             win.eventStep("lock");
+        }
+    }
+
+    Connections {
+        target: InputBus
+        function onNextWallpaper() {
+            win.step();
         }
     }
 

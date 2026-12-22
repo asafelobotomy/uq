@@ -97,6 +97,7 @@ fn main() {
         QmlFile::from("qml/pages/appsscaling/FixesTab.qml"),
         QmlFile::from("qml/pages/DisplaysPage.qml"),
         QmlFile::from("qml/pages/displays/ArrangementTab.qml"),
+        QmlFile::from("qml/pages/displays/BrightnessTab.qml"),
         QmlFile::from("qml/pages/displays/NightLightTab.qml"),
         QmlFile::from("qml/pages/HistoryPage.qml"),
         QmlFile::from("qml/pages/RestorePage.qml"),
@@ -118,6 +119,9 @@ fn main() {
         QmlFile::from("qml/pages/look/PixelSlider.qml"),
         QmlFile::from("qml/pages/look/WindowLookTab.qml"),
         QmlFile::from("qml/pages/ProfilesPage.qml"),
+        QmlFile::from("qml/pages/profiles/AutoRuleDialog.qml"),
+        QmlFile::from("qml/pages/profiles/AutoRuleRow.qml"),
+        QmlFile::from("qml/pages/profiles/AutomaticTab.qml"),
         QmlFile::from("qml/pages/profiles/IconChoice.qml"),
         QmlFile::from("qml/pages/profiles/NewDialog.qml"),
         QmlFile::from("qml/pages/profiles/ProfilesTab.qml"),
@@ -128,6 +132,7 @@ fn main() {
         QmlFile::from("qml/pages/ShellPage.qml"),
         QmlFile::from("qml/pages/PrivacyPage.qml"),
         QmlFile::from("qml/pages/shell/WindowsSection.qml"),
+        QmlFile::from("qml/pages/shell/CornersTab.qml"),
         QmlFile::from("qml/pages/StartupPage.qml"),
         QmlFile::from("qml/pages/startup/EnvironmentTab.qml"),
         QmlFile::from("qml/pages/startup/SessionTab.qml"),
@@ -193,6 +198,7 @@ fn main() {
         QmlFile::from("qml/pages/sound/SoundsTab.qml"),
         QmlFile::from("qml/pages/sound/PackCard.qml"),
         QmlFile::from("qml/pages/sound/SoundGroup.qml"),
+        QmlFile::from("qml/pages/sound/ClearVoiceCard.qml"),
         QmlFile::from("qml/pages/sound/EventRow.qml"),
     ]))
     .qt_module("Gui")

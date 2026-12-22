@@ -30,6 +30,8 @@ QQC2.ScrollView {
     readonly property bool isSettingsTab: true
     /// Set by SettingsPage: show this tab.
     property var activateHook: null
+    /// Asked for before SettingsPage was ready: it opens on this tab.
+    property bool wanted: false
     /// How many of its rows are marked as changed (each SettingRow counts itself).
     property int markedRows: 0
     default property alias content: grid.data
@@ -38,6 +40,8 @@ QQC2.ScrollView {
     function activate() {
         if (tab.activateHook)
             tab.activateHook(tab);
+        else
+            tab.wanted = true;
     }
 
     contentWidth: availableWidth

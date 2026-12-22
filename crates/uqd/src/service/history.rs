@@ -18,6 +18,7 @@ pub(crate) fn domain_label(domain: &str) -> &'static str {
         "compat" => "Apps and scaling",
         "autostart" => "The list of startup apps",
         "integration_rules" => "Rules from apps",
+        "auto_profiles" => "The list of automatic profile rules",
         "wallpaper" => "Wallpaper",
         "shell" => "Shell",
         "settings" => "A setting",

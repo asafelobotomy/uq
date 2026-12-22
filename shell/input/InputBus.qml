@@ -12,6 +12,12 @@ QtObject {
     // (Alt+Shift+Tab), "toggle" (the controller's home button: open and stay open), "pick"
     // (Alt came up) or "cancel".
     signal switcher(string how)
+    // Super+Tab: the overview of every workspace (overview/Overview.qml), open or closed.
+    signal overview()
+    // Super+/: the shortcut guide (keys/ShortcutGuide.qml), open or closed.
+    signal shortcutGuide()
+    // look=see>do_'s Next wallpaper: every slideshow moves on (wallpaper/Wallpaper.qml).
+    signal nextWallpaper()
     // SUPER+B: walk the bar on the focused monitor with the arrow keys.
     signal barFocus()
     // Alt+Space: open the focused window's menu (the Open windows island's, on the focused
@@ -42,6 +48,9 @@ QtObject {
     // through the global-shortcuts protocol and Alt's release through Hyprland's event socket,
     // which can overtake it: a quick Alt+Tab then finds Alt already up (Switcher.show).
     property real altUpAt: 0
+    // When the switcher last closed: it may have seen Alt come up itself (it has the keyboard),
+    // and the same release then arrives again as an event, which says nothing new.
+    property real switchedAt: 0
     // How recent that release must be to count as the end of the Alt+Tab just pressed.
     readonly property int altUpGrace: 250
 }

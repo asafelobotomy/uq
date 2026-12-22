@@ -138,11 +138,12 @@ PanelWindow {
     function screenFor(monitor) {
         if (!monitor)
             return null;
-        var list = Quickshell.screens;
-        for (var i = 0; i < list.length; i++)
-            if (list[i].name === monitor.name)
-                return list[i];
-        return null;
+        return Quickshell.screens.find(s => s.name === monitor.name) || null;
+    }
+
+    readonly property alias switches: switches
+    Switches {
+        id: switches
     }
 
     CalcKeys {
@@ -379,6 +380,7 @@ PanelWindow {
             hideDock();
         if (shown) {
             Qt.callLater(field.forceActiveFocus);
+            switches.load();
             Bridge.call("ListProfiles", []).then(function (v) {
                 root.profiles = QuickUi.profileList(v);
             }).catch(function () { root.profiles = []; });

@@ -41,14 +41,18 @@ WlSessionLockSurface {
         onLoadFailed: surface.faceExists = false
     }
 
-    // The desktop's 12 or 24-hour choice, read from uqd's saved settings.
+    // The desktop's 12 or 24-hour choice and what this screen may show, read from uqd's saved settings.
     property bool clock24: true
+    property var extras: Prefs.lockExtras("")
     FileView {
         path: Theme.uqDir + "/state.toml"
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: surface.clock24 = Prefs.clock24FromState(text())
+        onLoaded: {
+            surface.clock24 = Prefs.clock24FromState(text());
+            surface.extras = Prefs.lockExtras(text());
+        }
         onLoadFailed: surface.clock24 = true
     }
 
@@ -144,6 +148,19 @@ WlSessionLockSurface {
         anchors.bottom: card.bottom
         open: keys.open
         onActivated: keys.toggle()
+    }
+
+    // Out of the way of the on-screen keyboard, and only where there is room below the card.
+    LockExtras {
+        anchors.top: card.bottom
+        anchors.topMargin: Theme.gapOut * 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: card.width
+        visible: !keys.open && y + height < parent.height
+        media: surface.extras.media
+        battery: surface.extras.battery
+        notifications: surface.extras.notifications
+        onUsed: field.forceActiveFocus()
     }
 
     AuthKeys {

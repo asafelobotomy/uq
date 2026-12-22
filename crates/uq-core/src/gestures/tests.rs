@@ -54,7 +54,7 @@ fn every_shell_action_names_a_registered_shortcut() {
             assert!(SHELL_NAMES.contains(&name), "{name} isn't a shell shortcut");
         }
     }
-    assert_eq!(globals, 2);
+    assert_eq!(globals, 3);
     // Every direction and action has exactly one row, and the serde names agree.
     for (i, d) in DIRECTIONS.iter().enumerate() {
         assert!(DIRECTIONS.iter().skip(i + 1).all(|o| o.uq != d.uq));

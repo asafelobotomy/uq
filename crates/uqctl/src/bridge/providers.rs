@@ -11,6 +11,7 @@
 
 use super::calc::{self, ProviderItem};
 use super::contents;
+use super::convert;
 use super::files::{self, Files, paths};
 use super::launch;
 use super::protocol::Outbound;
@@ -30,6 +31,7 @@ use uq_core::settings::{ProviderPref, provider_enabled};
 use zbus::names::WellKnownName;
 use zbus::proxy::{CacheProperties, MethodFlags};
 mod activate;
+mod converting;
 mod search;
 use activate::*;
 
@@ -210,6 +212,8 @@ struct State {
     calc: Option<String>,
     /// The web address the newest generation offered.
     web: Option<String>,
+    /// The conversions the newest generation showed, for copying one.
+    converted: Vec<convert::Row>,
     /// The files the newest generation showed: only these can be opened.
     files: HashSet<String>,
 }
@@ -243,6 +247,8 @@ pub(crate) struct Providers {
     starts: Mutex<StartThrottle>,
     files: Mutex<Files>,
     settings: Mutex<settings_search::Index>,
+    /// Exchange rates for the Convert rows.
+    rates: convert::money::Rates,
 }
 
 fn results_event(
@@ -306,6 +312,7 @@ impl Providers {
                 ..Files::default()
             }),
             settings: Mutex::default(),
+            rates: convert::money::Rates::new(),
         })
     }
 

@@ -81,11 +81,13 @@ async fn providers_list_marks_missing() {
         json!([
             {"id": "web", "name": "Web addresses", "builtin": true},
             {"id": "calc", "name": "Calculator", "builtin": true},
+            {"id": "convert", "name": "Units, times and money", "builtin": true},
             {"id": "run", "name": "Run", "builtin": true},
             {"id": "windows", "name": "Open windows", "builtin": true},
             {"id": "commands", "name": "Commands", "builtin": true},
             {"id": "settings", "name": "Settings", "builtin": true},
             {"id": "files", "name": "Files and folders", "builtin": true},
+            {"id": "clipboard", "name": "Clipboard history", "builtin": true},
             {"id": "org.x.Search", "name": "X search", "builtin": false},
             {"id": "org.gone.P", "name": "org.gone.P", "builtin": false, "missing": true},
         ])
@@ -122,7 +124,8 @@ async fn concurrent_provider_edits_both_land() {
     )
     .unwrap();
     let (r, page) = rig_in(vec![], vec![d.path().to_path_buf()]).await;
-    // Rows: run (off), org.gone.P, web, calc, windows, commands, settings, files, org.x.Search.
+    // Rows: run (off), org.gone.P, web, calc, convert, windows, commands,
+    // settings, files, clipboard, org.x.Search.
     let (x, y) = tokio::join!(
         run(
             &page,
@@ -154,10 +157,12 @@ async fn concurrent_provider_edits_both_land() {
             ("run", false),
             ("org.gone.P", true),
             ("web", true),
+            ("convert", true),
             ("windows", true),
             ("commands", true),
             ("settings", true),
             ("files", true),
+            ("clipboard", true),
             ("org.x.Search", false)
         ]
     );
@@ -234,6 +239,11 @@ async fn every_field_round_trips() {
             setting("privacy.record_launches", json!(false)),
             "/settings/privacy/record_launches",
             json!(false),
+        ),
+        (
+            setting("privacy.currency_rates", json!(true)),
+            "/settings/privacy/currency_rates",
+            json!(true),
         ),
         (
             setting("ui.print_action", json!("screen")),

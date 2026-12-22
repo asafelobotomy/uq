@@ -1,0 +1,23 @@
+[Unit]
+Description=uQ clear voice: takes background noise out of the microphone
+Documentation=https://github.com/asafelobotomy/uq
+# When PipeWire restarts, so does the filter.
+PartOf=graphical-session.target pipewire.service
+After=pipewire.service wireplumber.service
+ConditionPathExists=/usr/lib/ladspa/librnnoise_ladspa.so
+
+[Service]
+# A session component, not an app (see uqd.service). uqd starts and stops it with
+# Settings › Sound › Clear voice.
+Slice=session.slice
+ExecStart=/usr/bin/pipewire -c /usr/share/uq/pipewire/clear-voice.conf
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=yes
+# It only talks to PipeWire's and the session bus' sockets.
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native

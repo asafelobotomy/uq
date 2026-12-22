@@ -99,13 +99,13 @@ Scope {
         appid: "uq"
         name: "bright-up"
         description: "Raise the screen brightness"
-        onPressed: Brightness.step(1)
+        onPressed: Monitors.step(1)
     }
     GlobalShortcut {
         id: brightDown
         appid: "uq"
         name: "bright-down"
         description: "Lower the screen brightness"
-        onPressed: Brightness.step(-1)
+        onPressed: Monitors.step(-1)
     }
 }

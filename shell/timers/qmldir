@@ -1,0 +1,3 @@
+module timers
+RingCard 1.0 RingCard.qml
+RingBody 1.0 RingBody.qml

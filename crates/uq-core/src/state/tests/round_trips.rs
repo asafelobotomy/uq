@@ -1,6 +1,7 @@
 //! Round trips of each section.
 
 use super::*;
+use crate::profile::auto::AutoRule;
 
 #[test]
 fn disabled_idle_stage_and_settings_round_trip() {
@@ -69,6 +70,16 @@ fn state_round_trip() {
         },
         integration_rules: IntegrationRules {
             enabled: vec!["romforge.emulators".into()],
+        },
+        auto_profiles: AutoProfiles {
+            rules: vec![AutoRule {
+                id: "work".into(),
+                notifications: Some("work".into()),
+                days: vec![1, 5],
+                time_from: Some("09:00".into()),
+                time_to: Some("17:00".into()),
+                ..AutoRule::default()
+            }],
         },
         schedule_mark: None,
         wallpaper_accent: None,

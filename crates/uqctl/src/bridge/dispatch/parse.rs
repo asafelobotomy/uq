@@ -77,6 +77,9 @@ impl Action {
             "close" => Action::Close {
                 address: address(a)?,
             },
+            "end_task" => Action::EndTask {
+                address: address(a)?,
+            },
             "toggle_float" => Action::ToggleFloat {
                 address: address(a)?,
             },

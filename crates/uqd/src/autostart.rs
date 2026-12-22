@@ -30,6 +30,8 @@ use tokio::sync::Semaphore;
 use uq_core::autostart::When;
 use uq_core::autostart::scan::{Plan, Resolved};
 use uq_core::desktop_entry::{random_suffix, unit_id};
+mod asked;
+pub use asked::{run_by_id, stop_by_id};
 mod run;
 pub use run::*;
 
@@ -271,11 +273,12 @@ impl Runner {
 pub const RETRY_AFTER: Duration = Duration::from_secs(10);
 
 /// Start an entry now, as the page's Run now does: outside the once-per-login plan, with no
-/// delay. `false` when the runner can't start anything or the app is running already.
+/// delay, its first windows going to `workspace` if there is one. `false` when the runner can't start anything or the app is running already.
 pub async fn run_now(
     runner: &SharedRunner,
     job_plan: &Resolved,
     env: Vec<(String, String)>,
+    workspace: Option<i64>,
     emit: impl Fn() + Send + Sync + 'static,
 ) -> bool {
     let Plan::Run {
@@ -324,7 +327,7 @@ pub async fn run_now(
         minimize,
         retry,
         when: None,
-        workspace: None,
+        workspace,
         at_login: false,
     };
     launch(ctx, job, 0).await;

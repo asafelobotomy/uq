@@ -1,0 +1,9 @@
+module overview
+singleton WindowList 1.0 WindowList.qml
+singleton SwitchTo 1.0 SwitchTo.qml
+singleton ShotQueue 1.0 ShotQueue.qml
+WindowShot 1.0 WindowShot.qml
+WindowTile 1.0 WindowTile.qml
+SpaceCard 1.0 SpaceCard.qml
+Board 1.0 Board.qml
+Overview 1.0 Overview.qml

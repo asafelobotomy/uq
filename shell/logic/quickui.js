@@ -43,6 +43,23 @@ function sinkNodes(nodes) {
     return out;
 }
 
+// Apps playing sound now: playback streams with audio, at most `max`.
+function playingNodes(nodes, max) {
+    var out = [];
+    for (var i = 0; i < (nodes || []).length && out.length < max; i++) {
+        var n = nodes[i];
+        if (n && n.isSink && n.isStream && n.audio)
+            out.push(n);
+    }
+    return out;
+}
+
+// What to call a playing stream: its app, else the node's own label. Untrusted.
+function playingName(node) {
+    var p = node && node.properties ? node.properties : {};
+    return String(p["application.name"] || "") || nodeLabel(node);
+}
+
 // Hardware audio inputs (microphones, line in) from Pipewire.nodes.values: not a sink, not a
 // stream, and with audio.
 function sourceNodes(nodes) {
@@ -51,7 +68,8 @@ function sourceNodes(nodes) {
         return out;
     for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
-        if (n && !n.isSink && !n.isStream && n.audio)
+        // Clear voice's filter is not a microphone to choose: it follows the one that is.
+        if (n && !n.isSink && !n.isStream && n.audio && n.name !== "uq_clear_voice")
             out.push(n);
     }
     return out;

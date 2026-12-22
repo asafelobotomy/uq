@@ -6,8 +6,8 @@
 // the Screen button) for the whole screen. Every rectangle here is in Hyprland's layout
 // coordinates (logical pixels, the same ones `hyprctl` and `grim -g` use).
 
-// What the picker is for: a screenshot or a recording.
-var PURPOSES = ["shot", "record"];
+// What the picker is for: a screenshot, a recording, or copying the text there (`uqctl read`).
+var PURPOSES = ["shot", "record", "read"];
 
 function validPurpose(p) {
     return PURPOSES.indexOf(p) >= 0;
@@ -106,6 +106,8 @@ function sizeLabel(r) {
 
 // The hint at the top of the picker.
 function hint(purpose) {
+    if (purpose === "read")
+        return "Drag over the text or QR code to copy it, or click a window. Enter reads the whole screen, Esc cancels.";
     var what = purpose === "record" ? "record" : "capture";
     return "Drag an area or click a window to " + what + " it. Enter takes the whole screen, Esc cancels.";
 }
@@ -119,12 +121,16 @@ function command(purpose, pick, sound) {
     if (pick.kind === "screen") {
         if (typeof pick.output !== "string" || !/^[A-Za-z0-9._-]+$/.test(pick.output))
             return null;
+        if (purpose === "read")
+            return ["uqctl", "read", "screen", pick.output];
         return purpose === "shot" ? ["uq-screenshot", "screen", pick.output]
             : ["uq-record", "start"].concat(sound ? ["--audio"] : []).concat(["screen", pick.output]);
     }
     if ((pick.kind !== "area" && pick.kind !== "window") || !pick.rect || pick.rect.w < 1 || pick.rect.h < 1)
         return null;
     var geo = geometry(pick.rect);
+    if (purpose === "read")
+        return ["uqctl", "read", "area", geo];
     return purpose === "shot" ? ["uq-screenshot", "area", geo]
         : ["uq-record", "start"].concat(sound ? ["--audio"] : []).concat(["area", geo]);
 }

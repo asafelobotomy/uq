@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../core"
 import "../services"
+import "../overview"
 import "../logic/switcher.js" as S
 import "../logic/work.js" as Work
 
@@ -12,27 +13,29 @@ import "../logic/work.js" as Work
 // Alt+Tab opens it on the window used before and steps on; letting go of Alt picks (Hyprland's
 // uq-switch:pick, or the key itself while this has the keyboard). The arrows, Tab and Shift+Tab
 // step, Enter or Space picks, the Menu key picks and opens that window's menu, Esc or a click
-// outside cancels. The controller's home button opens it and leaves it open: the d-pad (arrow
+// outside cancels. Alt+` is the same for the windows of the app in use only. The controller's home button opens it and leaves it open: the d-pad (arrow
 // keys), A (Enter) and B (Esc) work as on a keyboard. The pointer moves the highlight; a click
-// picks.
+// picks. Each card shows its window (overview/WindowShot.qml), or its app's icon with pictures off.
 PanelWindow {
     id: root
 
     property bool open: false
     property var wins: []
     property int index: -1
+    // Alt+`: only this app's windows (its class); "" for every window.
+    property string app: ""
     // When it opened: the pointer that happens to rest on a card then doesn't move the highlight.
     property double openedAt: 0
     readonly property int count: wins.length
-    readonly property real cardW: Math.round(Theme.fontSize * 15)
-    readonly property real cardH: Math.round(Theme.fontSize * 10.5)
+    readonly property real cardW: Math.round(Theme.fontSize * 18)
+    readonly property real cardH: Math.round(Theme.fontSize * 15)
     readonly property real sw: screen ? screen.width : 1280
     readonly property int cols: Math.max(1, Math.min(count, Math.floor((sw * 0.8) / (cardW + Theme.gapIn))))
 
     // Gone at once when it closes: while a mapped layer drops the keyboard, Hyprland hands it
     // back to the window that had it before, which would undo the switch.
     visible: open
-    screen: screenFor(Hyprland.focusedMonitor)
+    screen: WindowList.screenFor(Hyprland.focusedMonitor)
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "uq-switcher"
@@ -40,43 +43,15 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
 
-    function screenFor(monitor) {
-        var list = Quickshell.screens;
-        if (monitor)
-            for (var i = 0; i < list.length; i++)
-                if (list[i].name === monitor.name)
-                    return list[i];
-        return list.length > 0 ? list[0] : null;
-    }
-
-    function iconFor(cls) {
-        var d = cls ? DesktopEntries.heuristicLookup(cls) : null;
-        var name = d && d.icon ? d.icon : (cls ? cls.toLowerCase() : "");
-        return (name && Quickshell.iconPath(name, true)) || Quickshell.iconPath("application-x-executable", true);
-    }
-
     function read() {
-        var out = [], vals = Hyprland.toplevels.values;
-        for (var i = 0; i < vals.length; i++) {
-            var t = vals[i], o = t.lastIpcObject || ({});
-            var wsName = t.workspace ? String(t.workspace.name) : "";
-            var cls = o["class"] ? String(o["class"]) : "";
-            out.push({
-                address: Work.normAddr(t.address),
-                title: t.title || "",
-                cls: cls,
-                ws: t.workspace ? t.workspace.id : 0,
-                wsName: wsName,
-                history: typeof o.focusHistoryID === "number" ? o.focusHistoryID : -1,
-                minimised: wsName === "special:minimized",
-                icon: iconFor(cls)
-            });
-        }
-        return S.order(out);
+        return S.ofApp(S.order(WindowList.read()), root.app);
     }
 
     function show(how) {
         var keep = root.open ? root.wins[root.index] : null;
+        // Alt+` with the switcher already up narrows it to the highlighted window's app.
+        if (how === "app")
+            root.app = String(keep ? keep.cls : root.open ? root.app : root.focusedClass());
         root.wins = root.read();
         if (!root.open) {
             if (Surfaces.open !== "closed")
@@ -95,10 +70,19 @@ PanelWindow {
         }
     }
 
+    // The app in use: the class of the window used last.
+    function focusedClass() {
+        var first = S.order(WindowList.read())[0];
+        return first && !first.minimised ? first.cls : "";
+    }
+
     // The window that had the keyboard when it opened: it gets it back on a cancel.
     property string opener: ""
     function close() {
+        if (root.open)
+            InputBus.switchedAt = Date.now();
         root.open = false;
+        root.app = "";
         InputBus.switching = false;
     }
     function cancel() {
@@ -108,42 +92,20 @@ PanelWindow {
             InputBus.giveBack(root.opener);
     }
 
-    // The switch waits for the switcher to be gone (see visible), so Hyprland's own refocus
-    // as the layer goes comes first and the window picked has the last word.
-    property var pending: null
-    property bool pendingMenu: false
     function pick(thenMenu) {
         var w = root.index >= 0 ? root.wins[root.index] : null;
         root.close();
         console.log("uq-input: switch to " + (w ? w.title : "nothing") + " (" + root.index + " of " + root.count + ")");
-        root.pending = w;
-        root.pendingMenu = thenMenu;
-        if (w)
-            switchSoon.restart();
+        SwitchTo.window(w, thenMenu);
     }
+    // The windows' pictures wait a moment: a quick Alt+Tab is gone before they would be ready.
+    property bool pictures: false
     Timer {
-        id: switchSoon
-        interval: 80
-        onTriggered: {
-            var w = root.pending, thenMenu = root.pendingMenu;
-            root.pending = null;
-            if (!w)
-                return;
-            var call = w.minimised
-                ? ["restore", { address: w.address, to_ws: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1 }]
-                : ["focus_window", { address: w.address, keep_pointer: true }];
-            Bridge.call("Dispatch", call).then(function () {
-                if (thenMenu)
-                    menuSoon.restart();
-            }).catch(function (e) { console.warn("uq[WIN-001] switch to a window: " + e); });
-        }
-    }
-
-    Timer {
-        id: menuSoon
         interval: 120
-        onTriggered: InputBus.windowMenu()
+        running: root.open
+        onTriggered: root.pictures = true
     }
+    onOpenChanged: if (!open) pictures = false
 
     Connections {
         target: InputBus
@@ -205,6 +167,8 @@ PanelWindow {
             var k = ev.key, how = "";
             if (k === Qt.Key_Escape) {
                 root.cancel();
+            } else if (k === Qt.Key_QuoteLeft) {
+                root.show("app");
             } else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) {
                 root.pick(false);
             } else if (k === Qt.Key_Menu || (k === Qt.Key_F10 && (ev.modifiers & Qt.ShiftModifier))) {
@@ -261,6 +225,7 @@ PanelWindow {
                     width: root.cardW
                     height: root.cardH
                     selected: index === root.index
+                    pictures: root.pictures
                     onHoveredIn: if (Date.now() - root.openedAt > 300) root.index = index
                     onActivated: { root.index = index; root.pick(false); }
                 }

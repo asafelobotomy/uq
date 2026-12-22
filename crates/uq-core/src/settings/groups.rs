@@ -63,6 +63,9 @@ pub struct PrivacySettings {
     pub record_launches: bool,
     /// The bar shows what uses the microphone, a camera or a shared screen.
     pub indicator: bool,
+    /// look=see>do_ converts money: the bridge asks the European Central Bank for its rates, at
+    /// most once a day and only when an amount of money is typed.
+    pub currency_rates: bool,
 }
 
 impl Default for PrivacySettings {
@@ -71,6 +74,7 @@ impl Default for PrivacySettings {
             public_ip_lookup: true,
             record_launches: true,
             indicator: true,
+            currency_rates: false,
         }
     }
 }

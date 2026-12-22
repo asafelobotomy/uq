@@ -2,9 +2,10 @@
 --
 -- The window switcher (Alt+Tab, the shell's `uq:switcher`) picks the highlighted window when Alt
 -- comes up (either Alt). The bind leaves the key to the app as well, so Alt still works everywhere.
--- Any modifier may still be down (Shift after Alt+Shift+Tab), hence ignore_mods.
-hl.bind("Alt_L", hl.dsp.event("uq-switch:pick"), { release = true, non_consuming = true, ignore_mods = true, description = "uq:switch-pick" })
-hl.bind("Alt_R", hl.dsp.event("uq-switch:pick"), { release = true, non_consuming = true, ignore_mods = true, description = "uq:switch-pick" })
+-- Any modifier may still be down (Shift after Alt+Shift+Tab), hence ignore_mods; and without
+-- transparent Hyprland drops the release of a key once another shortcut (the Tab) has run.
+hl.bind("Alt_L", hl.dsp.event("uq-switch:pick"), { release = true, non_consuming = true, transparent = true, ignore_mods = true, description = "uq:switch-pick" })
+hl.bind("Alt_R", hl.dsp.event("uq-switch:pick"), { release = true, non_consuming = true, transparent = true, ignore_mods = true, description = "uq:switch-pick" })
 
 -- Arrange: move or resize the focused window with the arrow keys (SUPER+R, the window's menu,
 -- or the controller, whose d-pad is the arrow keys). Tab switches between moving and resizing,
@@ -51,3 +52,31 @@ hl.define_submap("uq_arrange", function()
     hl.bind("Escape", function() uq.arrange_end() end)
     hl.bind("SUPER + R", function() uq.arrange_end() end)
 end)
+
+-- Show the desktop: go to a workspace with nothing on it, and back again the second time. The
+-- windows stay exactly where they are, and an app opened meanwhile has that workspace to itself.
+local desktop_from = {}
+local function empty_workspace(ws)
+    for _, o in ipairs(hl.get_windows()) do
+        local v = o.workspace
+        if (type(v) == "number" and v or v and v.id) == ws then return false end
+    end
+    return true
+end
+function uq.show_desktop()
+    pcall(function()
+        local ws = hl.get_active_workspace()
+        if not (ws and ws.id) then return end
+        if empty_workspace(ws.id) then
+            hl.dispatch(hl.dsp.focus({ workspace = desktop_from[ws.id] or "previous" }))
+            desktop_from[ws.id] = nil
+            return
+        end
+        local used = {}
+        for _, o in ipairs(hl.get_workspaces()) do used[o.id] = true end
+        local to = 1
+        while used[to] do to = to + 1 end
+        desktop_from[to] = ws.id
+        hl.dispatch(hl.dsp.focus({ workspace = to }))
+    end)
+end

@@ -36,13 +36,18 @@ pub const MANUAL_GAP: Duration = Duration::from_secs(30);
 
 /// The one client config every bridge fetch uses: fixed UA, 5 s timeout, no cookie store.
 pub fn client(redirect: reqwest::redirect::Policy) -> reqwest::Client {
+    client_within(redirect, TIMEOUT)
+}
+
+/// The same, for files that take longer.
+pub fn client_within(redirect: reqwest::redirect::Policy, timeout: Duration) -> reqwest::Client {
     // rustls's crypto is ring (no aws-lc C build); installing it again is a no-op. rustls
     // 0.23.48 deprecates ring's provider only for lacking post-quantum key exchange.
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     reqwest::Client::builder()
         .user_agent(USER_AGENT)
-        .timeout(TIMEOUT)
+        .timeout(timeout)
         .redirect(redirect)
         .build()
         .expect("static reqwest client config")

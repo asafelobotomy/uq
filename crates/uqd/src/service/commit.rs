@@ -87,7 +87,7 @@ impl Desktop {
             sync_login_clock(self.state.settings.shell.clock_24h);
         }
         if old.settings.sounds != self.state.settings.sounds {
-            self.sync_sounds();
+            self.sounds_changed(&old.settings.sounds);
         }
         if old.settings.ui.scrollbar_autohide != self.state.settings.ui.scrollbar_autohide {
             self.sync_scrollbars();
@@ -362,6 +362,9 @@ impl Desktop {
                     // Event sounds follow uQ's choice in every app (`sounds.rs`). After the app
                     // theming, so the copy of another app's kdeglobals is kept as they left it.
                     self.sync_sounds();
+                    if self.state.settings.sounds.clear_voice {
+                        self.sync_clear_voice();
+                    }
                     // KDE's and xdg-terminal-exec's terminal (Dolphin's "Open Terminal Here",
                     // GTK apps): the one chosen in Settings, else uQ's unless one is named.
                     self.sync_terminal(None);

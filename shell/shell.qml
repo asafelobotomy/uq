@@ -15,12 +15,16 @@ import "pick"
 import "screenshot"
 import "wallpaper"
 import "edge"
+import "corners"
 import "windows"
 import "services"
 import "desktop"
 import "clip"
 import "osk"
 import "input"
+import "keys"
+import "overview"
+import "timers"
 
 ShellRoot {
     // NotifBackend is a lazily created singleton: this binding touches it so it picks a backend
@@ -76,6 +80,8 @@ ShellRoot {
     Osd {}
     // Charger and battery sounds, and the low-battery warning.
     BatteryWatch {}
+    // How many notifications came in while locked, for the lock screen.
+    LockNotes {}
 
     // The built-in notification server's popups and centre (used when NotifBackend picks it).
     Popups {}
@@ -90,6 +96,9 @@ ShellRoot {
 
     // The screen-edge tabs for the window or workspace beside this one (shell.edge_indicators).
     EdgeIndicators {}
+
+    // What the pointer does in the corners of the screen (corners.*).
+    Corners {}
 
     // Floating windows kept inside their screen, never cut off (shell.fit_windows).
     FitWindows {}
@@ -117,10 +126,23 @@ ShellRoot {
     // The floating preview a screenshot ends in (copy, discard), shown by `uq-screenshot`.
     ShotPreview {
         id: shotPreview
+        onOpened: foundCard.close()
+    }
+    // A screenshot in a few seconds: the countdown.
+    Countdown {}
+    // A timer or an alarm that rings: Stop, or 5 more minutes.
+    RingCard {}
+    // What `uqctl read` found on the screen or in a screenshot: text and QR codes, copied.
+    FoundCard {
+        id: foundCard
+        onOpened: shotPreview.close()
     }
     // The area picker for screenshots (Print) and recordings (Shift+Print), in place of slurp.
     AreaPicker {
-        onOpened: shotPreview.close()
+        onOpened: {
+            shotPreview.close();
+            foundCard.close();
+        }
     }
 
     // The on-screen keyboard and the line to uqpad, which types for it and reads game
@@ -135,6 +157,8 @@ ShellRoot {
     // uqRadial, the ring of shortcuts (SUPER+`, the left stick's click).
     InputRoutes {}
     Switcher {}
+    Overview {}
+    ShortcutGuide {}
     ArrangeHud {}
     PadGuide {}
     Radial {}

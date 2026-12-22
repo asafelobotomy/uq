@@ -32,6 +32,7 @@ fn populated() -> Vec<State> {
     s.night.enabled = true;
     s.a11y.zoom = 2.0;
     s.pointer.hide_after = Some(5);
+    s.brightness.screens = vec!["DEL:U2723QE:A1".into()];
     let l = &mut s.look;
     l.gaps_in = Some(5);
     l.gaps_out = Some(10);
@@ -220,6 +221,11 @@ fn populated() -> Vec<State> {
     st.set_section(
         "integration_rules",
         serde_json::json!({"enabled": ["romforge.emulators"]}),
+    )
+    .unwrap();
+    st.set_section(
+        "auto_profiles",
+        serde_json::json!({"rules": [{"id": "game", "profile": "gaming", "game": true}]}),
     )
     .unwrap();
     let schedules = [

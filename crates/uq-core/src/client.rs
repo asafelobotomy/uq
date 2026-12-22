@@ -103,6 +103,9 @@ pub trait Desktop {
     fn run_autostart(&self, id: &str) -> zbus::Result<()>;
     /// Stop a startup app that is running.
     fn stop_autostart(&self, id: &str) -> zbus::Result<()>;
+    /// App sets: `list`, or `save`, `open` or `remove` the one called `name`. JSON
+    /// `[{name, apps: [{id, name, workspace}]}]`.
+    fn app_sets(&self, what: &str, name: &str) -> zbus::Result<String>;
     /// The shell is up; uqd starts the startup apps once per login. Returns at once.
     fn shell_ready(&self) -> zbus::Result<()>;
 

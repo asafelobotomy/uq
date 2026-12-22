@@ -102,6 +102,17 @@ SettingsPage {
                 Layout.fillWidth: true
             }
             SwitchRow {
+                settingId: "privacy-currency"
+                iconName: "accessories-calculator"
+                label: "Get exchange rates for look=see>do_"
+                help: "Lets you type things like 20 usd in gbp. The day's rates come from the European Central Bank, at most once a day. What you type is not sent."
+                highlight: App.highlight
+                enabled: page.ready
+                value: page.privacy.currency_rates === true
+                onChosen: v => page.setSetting("privacy.currency_rates", v)
+                Layout.fillWidth: true
+            }
+            SwitchRow {
                 settingId: "privacy-launches"
                 iconName: "system-run"
                 label: "Remember which apps I launch"

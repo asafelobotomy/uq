@@ -42,6 +42,7 @@ pub const SEPARATOR: &str = "separator";
 pub const MAX_ITEMS: usize = 24;
 pub const MAX_SYMBOLS: usize = 12;
 pub const MAX_FEEDS: usize = 8;
+pub const MAX_CALENDARS: usize = 8;
 pub const MAX_ZONES: usize = 4;
 const MAX_URL: usize = 512;
 /// A Custom island's width in Icon sizes: one more than Large, up to this.

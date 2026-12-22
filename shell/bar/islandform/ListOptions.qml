@@ -1,4 +1,4 @@
-// Stocks, news, world clock: an ordered list.
+// Stocks, news, world clock and the clock's calendars: an ordered list.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -14,16 +14,36 @@ ColumnLayout {
     // Passed in from IslandForm.qml.
     property var pop
 
-    readonly property string listKey: pop.island === "stocks" ? "symbols"
-        : (pop.island === "news" ? "feeds" : "zones")
+    // What each island's list holds: its option, title and size, what the field asks for, how a
+    // typed entry is cleaned (null: refused, with `wrong`), the call that tries it first, and
+    // the line about where it is asked.
+    readonly property var kinds: ({
+        stocks: { key: "symbols", title: "Symbols", max: 12, ask: "Add a symbol, e.g. AAPL, ^GSPC, BTC-USD",
+            clean: T.cleanSymbol, wrong: "That isn't a ticker symbol",
+            note: "Quotes may be delayed. Only the symbols are sent." },
+        news: { key: "feeds", title: "Feeds", max: 8, ask: "https://… feed address", length: 512,
+            clean: t => T.validFeed(t) ? t.trim() : null, wrong: "Use the feed's https:// address",
+            check: "PreviewFeed", bad: "That address isn't a feed uQ can read",
+            note: "uQ asks only these sites for their headlines." },
+        worldclock: { key: "zones", title: "Time zones", max: 4, ask: "Time zone, e.g. Europe/Paris",
+            clean: T.cleanZone, wrong: "Use a zone name like Europe/Paris" },
+        clock: { key: "calendars", title: "Calendars", max: 8, ask: "https://… address ending in .ics", length: 512,
+            clean: T.cleanCalendar, wrong: "Use the calendar's https:// address",
+            check: "PreviewCalendar", bad: "That address isn't a calendar uQ can read",
+            note: "Their events show under the month. Your calendar's site gives the address (Google: Settings, Secret address in iCal format). uQ only reads them, and asks only these sites." }
+    })
+    readonly property var kind: kinds[pop.island] || null
+    readonly property string listKey: kind ? kind.key : ""
     readonly property var list: pop.opts[listKey] || []
-    readonly property int max: pop.island === "stocks" ? 12 : (pop.island === "news" ? 8 : 4)
-    visible: pop.island === "stocks" || pop.island === "news" || pop.island === "worldclock"
+    readonly property int max: kind ? kind.max : 0
+    visible: kind !== null
     spacing: 2
     Layout.fillWidth: true
     Layout.topMargin: Theme.gapIn
 
     function label(v) {
+        if (pop.island === "clock")
+            return calendarName(v);
         if (pop.island !== "news")
             return pop.island === "worldclock" ? v.split("/").pop().replace(/_/g, " ") : v;
         var info = Bridge.news && Array.isArray(Bridge.news.feeds) ? Bridge.news.feeds : [];
@@ -35,37 +55,42 @@ ColumnLayout {
                 return T.PRESET_FEEDS[j].name;
         return v;
     }
+    // A calendar's own name; its address holds its secret, so only the site stands in for it.
+    function calendarName(v) {
+        var info = Bridge.calendar && Array.isArray(Bridge.calendar.calendars) ? Bridge.calendar.calendars : [];
+        var c = info[listBox.list.indexOf(v)] || {};
+        return (c.name ? String(c.name).slice(0, 80) : v.split("/")[2]) + (c.ok === false ? " (can't be read)" : "");
+    }
+    function put(v) {
+        pop.addError = "";
+        pop.setList(listKey, list.concat([v]));
+        addInput.clear();
+    }
     function add(text) {
-        var v = pop.island === "stocks" ? T.cleanSymbol(text)
-            : (pop.island === "news" ? (T.validFeed(text) ? text.trim() : null)
-            : T.cleanZone(text));
+        var v = kind.clean(text);
         if (v === null) {
-            pop.addError = pop.island === "stocks" ? "That isn't a ticker symbol"
-                : (pop.island === "news" ? "Use the feed's https:// address" : "Use a zone name like Europe/Paris");
+            pop.addError = kind.wrong;
             return;
         }
         if (list.indexOf(v) >= 0 || list.length >= max) {
             pop.addError = list.length >= max ? "The list is full" : "Already on the list";
             return;
         }
-        if (pop.island !== "news") {
-            pop.addError = "";
-            pop.setList(listKey, list.concat([v]));
-            addInput.clear();
+        if (!kind.check) {
+            listBox.put(v);
             return;
         }
+        var k = kind;
         pop.addError = "Checking…";
-        Bridge.call("PreviewFeed", [v]).then(function () {
-            pop.addError = "";
-            pop.setList("feeds", listBox.list.concat([v]));
-            addInput.clear();
+        Bridge.call(k.check, [v]).then(function () {
+            listBox.put(v);
         }).catch(function () {
-            pop.addError = "That address isn't a feed uQ can read";
+            pop.addError = k.bad;
         });
     }
 
     UqText {
-        text: pop.island === "stocks" ? "Symbols" : (pop.island === "news" ? "Feeds" : "Time zones")
+        text: listBox.kind ? listBox.kind.title : ""
         color: Theme.textMuted
     }
     UqText {
@@ -90,7 +115,7 @@ ColumnLayout {
                 icon: "go-up"
                 enabled: lrow.index > 0
                 opacity: enabled ? 1 : 0.4
-                Accessible.name: "Move " + lrow.modelData + " up"
+                Accessible.name: "Move " + listBox.label(lrow.modelData) + " up"
                 onActivated: pop.setList(listBox.listKey, pop.listMove(listBox.list, lrow.index, -1))
             }
             MenuRow {
@@ -98,13 +123,13 @@ ColumnLayout {
                 icon: "go-down"
                 enabled: lrow.index < listBox.list.length - 1
                 opacity: enabled ? 1 : 0.4
-                Accessible.name: "Move " + lrow.modelData + " down"
+                Accessible.name: "Move " + listBox.label(lrow.modelData) + " down"
                 onActivated: pop.setList(listBox.listKey, pop.listMove(listBox.list, lrow.index, 1))
             }
             MenuRow {
                 text: "Remove"
                 icon: "list-remove"
-                Accessible.name: "Remove " + lrow.modelData
+                Accessible.name: "Remove " + listBox.label(lrow.modelData)
                 onActivated: pop.setList(listBox.listKey, listBox.list.filter(function (x) { return x !== lrow.modelData; }))
             }
         }
@@ -115,9 +140,8 @@ ColumnLayout {
         UqInput {
             id: addInput
             Layout.fillWidth: true
-            maximumLength: pop.island === "news" ? 512 : 64
-            placeholder: pop.island === "stocks" ? "Add a symbol, e.g. AAPL, ^GSPC, BTC-USD"
-                : (pop.island === "news" ? "https://… feed address" : "Time zone, e.g. Europe/Paris")
+            maximumLength: listBox.kind && listBox.kind.length ? listBox.kind.length : 64
+            placeholder: listBox.kind ? listBox.kind.ask : ""
             Accessible.name: placeholder
             onAccepted: listBox.add(text)
         }
@@ -153,9 +177,8 @@ ColumnLayout {
         }
     }
     UqText {
-        visible: pop.island === "stocks" || pop.island === "news"
-        text: pop.island === "stocks" ? "Quotes may be delayed. Only the symbols are sent."
-            : "uQ asks only these sites for their headlines."
+        visible: text !== ""
+        text: listBox.kind && listBox.kind.note ? listBox.kind.note : ""
         color: Theme.textMuted
         wrapMode: Text.WordWrap
         Layout.fillWidth: true

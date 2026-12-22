@@ -2,6 +2,7 @@
 
 mod bridge;
 mod brightness_cmd;
+mod brightness_screens;
 mod clip_cmd;
 mod config_json;
 mod diag_cmd;
@@ -16,13 +17,16 @@ mod lockguard;
 mod pad_cmd;
 mod pad_radial;
 mod profile_cmd;
+mod read_cmd;
 mod render_themes;
 mod reset_cmd;
+mod sets_cmd;
 mod settings_app;
 mod settings_cmd;
 mod setup;
 mod sound_cmd;
 mod theme_cmd;
+mod timer_cmd;
 mod wallpaper_cmd;
 mod welcome_cmd;
 
@@ -161,9 +165,24 @@ async fn main() -> ExitCode {
         } => return diag_cmd::report(crash, app, stdout, no_redact),
         _ => {}
     }
-    if let Cmd::Brightness { change } = cli.cmd {
-        // sysfs and logind only: no uqd.
-        return brightness_cmd::main(change).await;
+    if let Cmd::Brightness {
+        change,
+        screen,
+        bus,
+    } = cli.cmd
+    {
+        // sysfs, logind and ddcutil only: no uqd.
+        return match screen {
+            Some(name) => brightness_screens::main(&name, bus, change).await,
+            None if change.as_deref() == Some("screens") => brightness_screens::screens().await,
+            None => brightness_cmd::main(change).await,
+        };
+    }
+    if let Cmd::Timer { words } = cli.cmd {
+        return timer_cmd::main(&words).await;
+    }
+    if let Cmd::Read { cmd } = cli.cmd {
+        return read_cmd::run(cmd);
     }
     if let Cmd::Sound { cmd } = cli.cmd {
         // state.toml and the sound themes only: no uqd.

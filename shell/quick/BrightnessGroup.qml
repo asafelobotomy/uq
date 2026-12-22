@@ -2,8 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import "../core"
 import "../brightness"
+import "../logic/screens.js" as S
 
-// Quick settings: the screen brightness slider. Hidden when `uqctl brightness` finds no backlight.
+// Quick settings: the brightness sliders, for a laptop's own screen and for the desktop monitors
+// turned on in Settings › Displays. Hidden when there is neither.
 ColumnLayout {
     id: root
 
@@ -11,7 +13,12 @@ ColumnLayout {
     property bool active: false
     property int pendingBrightness: -1
 
-    visible: Brightness.available
+    readonly property bool together: Monitors.several && Monitors.linked
+    property var ids: []
+    readonly property string idsKey: JSON.stringify(Monitors.list.map(s => s.id))
+    onIdsKeyChanged: ids = JSON.parse(idsKey)
+
+    visible: Brightness.available || Monitors.list.length > 0
     spacing: Theme.gapIn * 2
 
     function wipe() {
@@ -50,29 +57,47 @@ ColumnLayout {
         font.bold: true
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.gapIn * 2
-
-        UqText {
-            Layout.preferredWidth: 28
-            horizontalAlignment: Text.AlignHCenter
-            text: "☀"
-            font.pixelSize: Theme.fontSize + 2
-            Accessible.ignored: true
+    // Every screen at once: moving it brings them all to the same level.
+    BrightnessRow {
+        objectName: "brightnessAll"
+        visible: root.together
+        percent: S.together(Monitors.list, Brightness.available, Brightness.percent)
+        onMoved: function (v) {
+            if (Brightness.available)
+                root.setBrightness(v);
+            Monitors.setAll(v * 100);
         }
-        QsSlider {
-            Layout.fillWidth: true
-            value: Brightness.percent / 100
-            Accessible.name: "Brightness"
-            onMoved: function (v) { root.setBrightness(v); }
-            onStepped: function (dir) { Brightness.step(dir); }
+        onStepped: function (dir) { Monitors.step(dir); }
+    }
+    BrightnessRow {
+        objectName: "brightnessPanel"
+        visible: Brightness.available && !root.together
+        label: Monitors.several ? "Built-in screen" : ""
+        percent: Brightness.percent
+        onMoved: function (v) { root.setBrightness(v); }
+        onStepped: function (dir) { Brightness.step(dir); }
+    }
+    Repeater {
+        // By id, so a level that changes under a drag doesn't replace the slider being dragged.
+        model: root.together ? [] : root.ids
+        delegate: BrightnessRow {
+            id: row
+            required property string modelData
+            readonly property var monitor: Monitors.list.find(s => s.id === modelData) || ({ label: "", percent: 0 })
+            label: Monitors.several ? monitor.label : ""
+            percent: monitor.percent
+            onMoved: function (v) { Monitors.set(row.modelData, v * 100); }
+            onStepped: function (dir) { Monitors.set(row.modelData, row.percent + dir * 5); }
         }
-        UqText {
-            Layout.preferredWidth: 34
-            horizontalAlignment: Text.AlignRight
-            text: Brightness.percent + "%"
-            color: Theme.textMuted
-        }
+    }
+    ToggleRow {
+        objectName: "brightnessLinked"
+        visible: Monitors.several
+        label: "Same on every screen"
+        glyph: "🔗"
+        on: Monitors.linked
+        onToggled: Bridge.call("SetSetting", ["brightness.linked", !Monitors.linked]).catch(function (e) {
+            console.warn("uq[QUICK-001] brightness of every screen: " + e);
+        })
     }
 }

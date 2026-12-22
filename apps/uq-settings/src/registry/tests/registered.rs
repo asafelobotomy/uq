@@ -38,7 +38,7 @@ fn profiles_page_registered_with_search_entries() {
     assert_eq!(page.category, Category::Uq);
     assert_eq!(page.icon, "bookmarks");
     assert_eq!(page.qml, "pages/ProfilesPage.qml");
-    assert!(page.domains.is_empty());
+    assert_eq!(page.domains, ["auto_profiles"]);
     let entries: Vec<_> = page
         .settings
         .iter()
@@ -56,6 +56,20 @@ fn profiles_page_registered_with_search_entries() {
                 "profile-files",
                 "Export or import a profile",
                 &["share", "file", "backup", "copy"][..]
+            ),
+            (
+                "profile-auto",
+                "Turn a profile on by itself",
+                &[
+                    "automatic",
+                    "game",
+                    "battery",
+                    "screen",
+                    "time",
+                    "weekday",
+                    "focus",
+                    "do not disturb"
+                ][..]
             ),
         ]
     );
@@ -230,6 +244,11 @@ fn startup_page_registered_with_search_entries() {
                 "start-restore",
                 "Restore your last session",
                 &["restore", "session", "reopen", "resume", "workspace"][..]
+            ),
+            (
+                "app-sets",
+                "App sets",
+                &["group", "open together", "workspace", "save apps", "launch"][..]
             ),
             (
                 "logout-commands",

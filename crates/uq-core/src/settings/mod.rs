@@ -9,23 +9,26 @@ mod appearance;
 pub mod bar;
 mod extras;
 mod input;
+mod keys;
 mod layouts;
 mod load;
 mod look;
 mod monitors;
 pub mod provenance;
 mod shell;
-mod wallpaper;
+pub(crate) mod wallpaper;
 pub use appearance::{Accent, Appearance, FontRendering, Hinting, Subpixel, valid_theme_name};
 pub use bar::{BarEdit, BarItem, BarLayout, BarOptions, ClockStyle};
 pub use extras::{
-    A11y, ColorFilter, EXTRA_KEYS, NightLight, NightSchedule, PointerSettings, parse_hhmm,
+    A11y, Brightness, ColorFilter, EXTRA_KEYS, NightLight, NightSchedule, PointerSettings,
+    parse_hhmm,
 };
 pub use input::{
     CapsLock, ClickMethod, ComposeKey, DeviceOverride, InputSettings, KbLayout, KeyboardSettings,
     ScrollMethod, ThirdLevel, TouchpadSettings, input_summary, valid_device_name, valid_layout,
     valid_switch_combo, valid_variant,
 };
+pub use keys::{SECTION_DOMAINS, SETTING_KEYS, renders_config, renders_section};
 pub use layouts::{
     DwindleOptions, ForceSplit, LayoutOptions, MasterOptions, NewStatus, Orientation,
     ScrollingOptions, repair_rules, rule_selector, set_rule,
@@ -44,99 +47,9 @@ pub use shell::{
 };
 pub use wallpaper::{Fit, Wallpaper, WallpaperEntry, WallpaperRule};
 mod groups;
+mod surfaces;
 pub use groups::*;
-
-/// Every key `Settings::apply` accepts; anything else is rejected.
-pub const SETTING_KEYS: [&str; 41] = [
-    "pinned",
-    "weather_location",
-    "idle.dim",
-    "idle.lock",
-    "idle.screen_off",
-    "idle.suspend_battery",
-    "idle.suspend_ac",
-    "idle.locked_screen_off",
-    "idle.media_blocks_lock",
-    "notif.backend",
-    "notif.show_summary",
-    "privacy.public_ip_lookup",
-    "privacy.record_launches",
-    "privacy.indicator",
-    "mouse.sensitivity",
-    "mouse.accel_profile",
-    "mouse.natural_scroll",
-    "mouse.left_handed",
-    "mouse.scroll_factor",
-    "ui.reduce_motion",
-    "ui.print_action",
-    "ui.highlight_changed",
-    "ui.scrollbar_width",
-    "ui.scrollbar_autohide",
-    "shell.clock_24h",
-    "night.enabled",
-    "night.temperature",
-    "night.schedule",
-    "night.from",
-    "night.to",
-    "a11y.zoom",
-    "a11y.color_filter",
-    "a11y.screen_keyboard",
-    "pointer.focus_follows",
-    "pointer.hide_while_typing",
-    "pointer.hide_after",
-    "sounds.enabled",
-    "sounds.pack",
-    "sounds.volume",
-    "sounds.groups",
-    "sounds.events",
-];
-
-/// Keys that change Hyprland's config: uqd renders, verifies and reloads for these instead of
-/// taking the light commit path. `ui.reduce_motion` turns Hyprland's animations off; the
-/// night light (`night.*`) is hyprsunset's, not Hyprland's config. `ui.highlight_changed` and
-/// `ui.scrollbar_*` are only in the theme folder's files, which uqd writes by themselves for them.
-pub fn renders_config(key: &str) -> bool {
-    key.starts_with("mouse.")
-        || (key.starts_with("a11y.") && key != "a11y.screen_keyboard")
-        || key.starts_with("pointer.")
-        || key == "ui.reduce_motion"
-}
-
-/// Whole-section domains handled by [`Settings::section`] / [`Settings::set_section`].
-pub const SECTION_DOMAINS: [&str; 13] = [
-    "appearance",
-    "wallpaper",
-    "look",
-    "layouts",
-    "shell",
-    "monitors",
-    "input",
-    "rules",
-    "env",
-    "compat",
-    "autostart",
-    "keybinds",
-    "integration_rules",
-];
-
-/// Sections that change rendered config (theme env, Qt style, cursor, Hyprland look and
-/// layouts, input): uqd re-renders for these. `monitors` is not one: uqd applies it through
-/// `ApplyMonitors`, with a revert window, and refuses `SetSection("monitors")`. Nor is
-/// `autostart`: uqd's file sync and runner read it, and nothing is rendered.
-pub fn renders_section(domain: &str) -> bool {
-    matches!(
-        domain,
-        "appearance"
-            | "look"
-            | "layouts"
-            | "input"
-            | "rules"
-            | "env"
-            | "compat"
-            | "keybinds"
-            | "integration_rules"
-    )
-}
+pub use surfaces::*;
 
 const MAX_PINNED: usize = 32;
 const MAX_NAME_CHARS: usize = 100;
@@ -194,9 +107,19 @@ pub struct Settings {
     pub a11y: A11y,
     #[serde(deserialize_with = "load::lenient_fields")]
     pub pointer: PointerSettings,
+    /// Desktop monitors whose brightness uQ changes.
+    #[serde(deserialize_with = "load::lenient_fields")]
+    pub brightness: Brightness,
     /// Event sounds: the pack, loudness and per-group and per-event choices (`[sounds]`).
     #[serde(deserialize_with = "load::lenient_fields")]
     pub sounds: crate::sound::SoundSettings,
+    /// Quick settings' order and hidden parts, the lock screen's extras and the screen corners.
+    #[serde(deserialize_with = "load::lenient_fields")]
+    pub quick: QuickPrefs,
+    #[serde(deserialize_with = "load::lenient_fields")]
+    pub lockscreen: LockScreen,
+    #[serde(deserialize_with = "load::lenient_fields")]
+    pub corners: Corners,
 }
 
 pub(crate) fn invalid(key: &str, reason: impl Into<String>) -> SettingError {
@@ -395,6 +318,7 @@ impl Settings {
             "privacy.public_ip_lookup" => next.privacy.public_ip_lookup = as_bool(key, &value)?,
             "privacy.record_launches" => next.privacy.record_launches = as_bool(key, &value)?,
             "privacy.indicator" => next.privacy.indicator = as_bool(key, &value)?,
+            "privacy.currency_rates" => next.privacy.currency_rates = as_bool(key, &value)?,
             "mouse.sensitivity" => {
                 next.mouse.sensitivity = as_ranged_f64(key, &value, -1.0, 1.0)?;
             }
@@ -410,6 +334,7 @@ impl Settings {
             // The clock island's own switch (the bar writes it; Settings writes the section).
             "shell.clock_24h" => next.shell.clock_24h = as_bool(key, &value)?,
             _ if next.apply_extra(key, &value)? => {}
+            _ if next.apply_surface(key, &value)? => {}
             _ if next.sounds.apply(key, &value)? => {}
             _ if next.ui.apply(key, &value)? => {}
             _ => return Err(SettingError::UnknownKey(key.to_string())),

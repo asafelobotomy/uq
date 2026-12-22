@@ -89,3 +89,36 @@ async fn refuses_other_keys_and_bad_values() {
     let s = run(&page, Op::Refresh).await.state;
     assert_eq!(s["a11y"]["zoom"], 1.0);
 }
+
+#[tokio::test]
+async fn monitors_are_looked_for_only_when_asked() {
+    let r = fake_uqd::rig(State::default()).await;
+    let d = tempfile::tempdir().unwrap();
+    let mut page = PrefsState::new(r.client.clone());
+    page.uqctl = d.path().join("uqctl");
+    let s = run(&page, Op::Refresh).await.state;
+    assert_eq!(s["screens"], Value::Null);
+    assert_eq!(s["brightness"], json!({"screens": [], "linked": true}));
+    // Without the program: an error, and still nothing found.
+    let out = run(&page, Op::FindScreens).await;
+    assert!(out.error.is_some());
+    assert_eq!(out.state["screens"], Value::Null);
+    let script = "#!/bin/sh\necho '{\"tool\": true, \"screens\": [{\"id\": \"a\"}]}'\n";
+    let ok = std::process::Command::new("sh")
+        .args([
+            "-c",
+            r#"printf %s "$1" >"$2" && chmod +x "$2""#,
+            "sh",
+            script,
+        ])
+        .arg(&page.uqctl)
+        .status()
+        .unwrap()
+        .success();
+    assert!(ok);
+    let out = run(&page, Op::FindScreens).await;
+    assert_eq!(out.error, None);
+    assert_eq!(out.state["screens"]["screens"][0]["id"], "a");
+    let out = run(&page, set("brightness.screens", json!(["a"]))).await;
+    assert_eq!(out.state["brightness"]["screens"], json!(["a"]));
+}

@@ -15,47 +15,6 @@ pub struct Window {
     pub pid: i32,
 }
 
-/// Emulators and game front ends that take the whole controller, by window class (lower case).
-const GAME_CLASSES: &[&str] = &[
-    "gamescope",
-    "retroarch",
-    "org.libretro.retroarch",
-    "emulationstation",
-    "es-de",
-    "org.es_de.frontend",
-    "dolphin-emu",
-    "org.dolphinemu.dolphin-emu",
-    "pcsx2-qt",
-    "net.pcsx2.pcsx2",
-    "rpcs3",
-    "net.rpcs3.rpcs3",
-    "duckstation-qt",
-    "org.duckstation.duckstation",
-    "ppsspp",
-    "org.ppsspp.ppsspp",
-    "ppssppsdl",
-    "ppssppqt",
-    "cemu",
-    "info.cemu.cemu",
-    "xemu",
-    "app.xemu.xemu",
-    "mgba",
-    "io.mgba.mgba",
-    "melonds",
-    "net.kuribo64.melonds",
-    "ryujinx",
-    "org.ryujinx.ryujinx",
-    "eden",
-    "azahar",
-    "org.azahar_emu.azahar",
-    "moonlight",
-    "com.moonlight_stream.moonlight",
-    "chiaki",
-    "io.github.streetpea.chiaki-ng",
-    "xonotic-sdl",
-    "supertuxkart",
-];
-
 /// Programs that keep every controller open without playing with it.
 const NOT_GAMES: &[&str] = &["steam", "steamwebhelper", "uq-settings"];
 
@@ -75,10 +34,7 @@ pub fn is_game(w: &Window, cfg: &Config, holds_pad: bool) -> bool {
     if class == "steam" {
         return w.title.contains("Big Picture");
     }
-    if class.starts_with("steam_app_")
-        || class.ends_with(".exe")
-        || GAME_CLASSES.contains(&class.as_str())
-    {
+    if crate::games::is_game_class(&class) || class.ends_with(".exe") {
         return true;
     }
     holds_pad && !NOT_GAMES.contains(&class.as_str())

@@ -6,11 +6,13 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../core"
 import "../logic/quickui.js" as U
+import "../logic/quickedit.js" as E
 import "../osk"
 
 // Quick settings (the Control Center): a 380 px panel, at most ~70% of the screen tall, with a
 // tab strip (Sound, Network, Display, System, Apps), the selected tab's groups in a scrolling
-// column, and under every tab a button that opens that tab's page of Settings. The selected tab stays while the panel is
+// column, and under every tab a button that opens that tab's page of Settings, and Edit, which moves
+// and hides the parts (ArrangeBar.qml, QuickPart.qml). The selected tab stays while the panel is
 // open and is kept for the next open; Apps shows only while an app tile has loaded. Keys: the
 // strip takes Left / Right / Home / End, and Ctrl+Tab / Ctrl+Shift+Tab (or Ctrl+Page Down /
 // Page Up) switch tabs from anywhere in the panel. Hung under the Status island's button when opened from it (on that island's screen),
@@ -32,7 +34,26 @@ PanelWindow {
 
     // The tab the user picked; `tab` is what shows (the first tab while the picked one is hidden).
     property string selectedTab: "sound"
-    readonly property var shownTabs: U.shownTabs({ apps: !apps.shown })
+    // How the person arranged it: the parts' order, the hidden ones, and whether they are being
+    // arranged now (the pencil at the bottom).
+    readonly property var prefs: Settings.values && Settings.values.quick ? Settings.values.quick : ({})
+    readonly property var partOrder: prefs.order || []
+    readonly property var partsHidden: prefs.hidden || []
+    property bool editing: false
+    property string problem: ""
+    function save(key, value) {
+        root.problem = "";
+        Bridge.call("SetSetting", [key, value]).catch(function (e) {
+            root.problem = "That wasn't saved: " + e;
+            console.warn("uq[QUICK-001] arranging quick settings: " + e);
+        });
+    }
+    readonly property var shownTabs: {
+        var off = E.emptyTabs(partsHidden, editing);
+        if (!apps.shown)
+            off.apps = true;
+        return U.shownTabs(off);
+    }
     readonly property string tab: U.currentTab(shownTabs, selectedTab)
     readonly property Item currentPage: tab === "network" ? networkPage
         : tab === "display" ? displayPage
@@ -91,6 +112,8 @@ PanelWindow {
     }
 
     function wipe() {
+        editing = false;
+        problem = "";
         audio.wipe();
         network.wipe();
         brightness.wipe();
@@ -237,126 +260,202 @@ PanelWindow {
                     width: flick.width
                     height: root.currentPage.implicitHeight
 
-                    ColumnLayout {
+                    GridLayout {
                         id: soundPage
+                        columns: 1
                         width: parent.width
                         visible: root.tab === "sound"
-                        spacing: Theme.gapOut
+                        rowSpacing: Theme.gapOut
                         Accessible.role: Accessible.Pane
                         Accessible.name: "Sound"
 
-                        AudioGroup {
-                            id: audio
-                            Layout.fillWidth: true
-                            active: root.shown
+                        Part {
+                            partId: "soundapps"
+                            AppVolumes {
+                                id: volumes
+                                Layout.fillWidth: true
+                                active: root.shown
+                            }
+                        }
+                        Part {
+                            partId: "sound"
+                            AudioGroup {
+                                id: audio
+                                Layout.fillWidth: true
+                                active: root.shown
+                            }
                         }
                     }
 
-                    ColumnLayout {
+                    GridLayout {
                         id: networkPage
+                        columns: 1
                         width: parent.width
                         visible: root.tab === "network"
-                        spacing: Theme.gapOut
+                        rowSpacing: Theme.gapOut
                         Accessible.role: Accessible.Pane
                         Accessible.name: "Network"
 
-                        NetworkGroup {
-                            id: network
-                            Layout.fillWidth: true
-                            active: root.shown
-                            onSetupRequested: settingsEntry.openPage("network")
+                        Part {
+                            partId: "network"
+                            NetworkGroup {
+                                id: network
+                                Layout.fillWidth: true
+                                active: root.shown
+                                onSetupRequested: settingsEntry.openPage("network")
+                            }
                         }
 
-                        VpnGroup {
-                            Layout.fillWidth: true
-                            active: root.shown
+                        Part {
+                            partId: "vpn"
+                            VpnGroup {
+                                Layout.fillWidth: true
+                                active: root.shown
+                            }
                         }
 
-                        BluetoothGroup {
-                            Layout.fillWidth: true
-                            onSetupRequested: settingsEntry.openPage("bluetooth")
+                        Part {
+                            partId: "bluetooth"
+                            BluetoothGroup {
+                                Layout.fillWidth: true
+                                onSetupRequested: settingsEntry.openPage("bluetooth")
+                            }
                         }
                     }
 
-                    ColumnLayout {
+                    GridLayout {
                         id: displayPage
+                        columns: 1
                         width: parent.width
                         visible: root.tab === "display"
-                        spacing: Theme.gapOut
+                        rowSpacing: Theme.gapOut
                         Accessible.role: Accessible.Pane
                         Accessible.name: "Display"
 
-                        BrightnessGroup {
-                            id: brightness
-                            Layout.fillWidth: true
-                            active: root.shown
+                        Part {
+                            partId: "brightness"
+                            BrightnessGroup {
+                                id: brightness
+                                Layout.fillWidth: true
+                                active: root.shown
+                            }
                         }
 
-                        NightGroup {
-                            Layout.fillWidth: true
+                        Part {
+                            partId: "night"
+                            NightGroup {
+                                Layout.fillWidth: true
+                            }
                         }
 
-                        ThemeGroup {
-                            Layout.fillWidth: true
-                            active: root.shown
+                        Part {
+                            partId: "theme"
+                            ThemeGroup {
+                                Layout.fillWidth: true
+                                active: root.shown
+                            }
                         }
                     }
 
-                    ColumnLayout {
+                    GridLayout {
                         id: systemPage
+                        columns: 1
                         width: parent.width
                         visible: root.tab === "system"
-                        spacing: Theme.gapOut
+                        rowSpacing: Theme.gapOut
                         Accessible.role: Accessible.Pane
                         Accessible.name: "System"
 
-                        PowerGroup {
-                            Layout.fillWidth: true
+                        Part {
+                            partId: "power"
+                            PowerGroup {
+                                Layout.fillWidth: true
+                            }
                         }
 
-                        SessionGroup {
-                            Layout.fillWidth: true
-                            screen: root.target
+                        Part {
+                            partId: "session"
+                            SessionGroup {
+                                Layout.fillWidth: true
+                                screen: root.target
+                            }
                         }
 
-                        ShutdownGroup {
-                            Layout.fillWidth: true
-                            active: root.shown
+                        Part {
+                            partId: "shutdown"
+                            ShutdownGroup {
+                                Layout.fillWidth: true
+                                active: root.shown
+                            }
                         }
 
-                        ProfileGroup {
-                            Layout.fillWidth: true
-                            active: root.shown
+                        Part {
+                            partId: "profile"
+                            ProfileGroup {
+                                Layout.fillWidth: true
+                                active: root.shown
+                            }
                         }
                     }
 
-                    ColumnLayout {
+                    GridLayout {
                         id: appsPage
+                        columns: 1
                         width: parent.width
                         visible: root.tab === "apps"
-                        spacing: Theme.gapOut
+                        rowSpacing: Theme.gapOut
                         Accessible.role: Accessible.Pane
                         Accessible.name: "Apps"
 
                         // Tiles from other apps; the tab hides while there are none.
-                        AppsGroup {
-                            id: apps
-                            Layout.fillWidth: true
-                            onScreen: root.shown
+                        Part {
+                            partId: "apps"
+                            AppsGroup {
+                                id: apps
+                                Layout.fillWidth: true
+                                onScreen: root.shown
+                            }
                         }
                     }
                 }
             }
 
-            SettingsEntry {
-                id: settingsEntry
-                objectName: "settingsEntry"
-                readonly property var link: U.tabSettings(root.tab)
+            ErrorLine {
                 Layout.fillWidth: true
-                page: link.page
-                label: link.label
+                visible: root.problem !== ""
+                text: root.problem
+                copyText: root.problem
+                wrapMode: Text.WordWrap
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.gapIn
+                SettingsEntry {
+                    id: settingsEntry
+                    objectName: "settingsEntry"
+                    visible: !root.editing
+                    readonly property var link: U.tabSettings(root.tab)
+                    Layout.fillWidth: true
+                    page: link.page
+                    label: link.label
+                }
+                ArrangeBar {
+                    order: root.partOrder
+                    hidden: root.partsHidden
+                    editing: root.editing
+                    onEditingChosen: function (on) { root.editing = on; }
+                    onSaveAsked: function (key, value) { root.save(key, value); }
+                }
             }
         }
+    }
+
+    component Part: QuickPart {
+        order: root.partOrder
+        hidden: root.partsHidden
+        editing: root.editing
+        onOrderChosen: function (next) { root.save("quick.order", next); }
+        onHiddenChosen: function (next) { root.save("quick.hidden", next); }
     }
 
     // A controller's d-pad steps over what is in here.

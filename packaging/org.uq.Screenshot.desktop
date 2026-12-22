@@ -8,7 +8,7 @@ Icon=applets-screenshooter
 Categories=Graphics;
 Keywords=screen;capture;print;snip;grab;
 StartupNotify=false
-Actions=Screen;Window;
+Actions=Screen;Window;After;
 
 [Desktop Action Screen]
 Name=The whole screen
@@ -17,3 +17,7 @@ Exec=uq-screenshot screen
 [Desktop Action Window]
 Name=The focused window
 Exec=uq-screenshot window
+
+[Desktop Action After]
+Name=The whole screen in 5 seconds
+Exec=uq-screenshot after 5

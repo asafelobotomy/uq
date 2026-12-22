@@ -4,9 +4,12 @@
 //! `Outbound` over an mpsc channel, so concurrent replies and events never interleave mid-line.
 
 mod appactions;
+mod appbadges;
 mod appowner;
 mod calc;
+mod calendars;
 mod contents;
+mod convert;
 pub(crate) mod defaultapps;
 pub(crate) mod desktop_entry;
 mod dispatch;
@@ -34,6 +37,7 @@ pub(crate) mod uqd;
 mod web;
 mod welcome;
 mod widgets;
+mod wificode;
 mod worldclock;
 
 use protocol::{Inbound, MAX_LINE, Outbound, Rejected, encode, read_lines};
@@ -101,6 +105,7 @@ struct Services {
     net: Arc<net::Net>,
     stocks: Arc<stocks::StocksLoop>,
     news: Arc<news::NewsLoop>,
+    calendars: Arc<calendars::CalendarLoop>,
     runs: Arc<Mutex<run::RunState>>,
     providers: Arc<providers::Providers>,
     logind: Arc<logind::Logind>,
@@ -122,7 +127,8 @@ async fn handle(s: &Services, call: &str, args: &[Value]) -> Result<Value, Strin
         "Ping" => Ok(json!("pong")),
         "GetTheme" | "SetTheme" | "ListThemes" | "ListThemeInfo" | "GetLayouts" | "SetLayout"
         | "GetSchedule" | "SetSchedule" | "Reload" | "GetSettings" | "SetSetting"
-        | "GetLaunchCounts" | "RecordLaunch" | "ListProfiles" | "ApplyProfile" | "ProfileOff"
+        | "GetLaunchCounts" | "RecordLaunch" | "ListProfiles" | "ListBinds" | "ListTimers"
+        | "AppSets" | "AddTimer" | "ChangeTimer" | "ApplyProfile" | "ProfileOff"
         | "ListOutputs" | "PickDone" | "SetBarLayout" | "IdleInhibitors" | "SetWallpaperColors" => {
             link.call(call, args).await
         }
@@ -193,6 +199,7 @@ async fn handle(s: &Services, call: &str, args: &[Value]) -> Result<Value, Strin
             [Value::Object(o)] if o.get("vpn_active").is_some_and(Value::is_boolean) => {
                 s.stocks.network_changed();
                 s.news.network_changed();
+                s.calendars.network_changed();
                 s.net.network_changed(o["vpn_active"] == true).await;
                 Ok(Value::Null)
             }
@@ -212,6 +219,14 @@ async fn handle(s: &Services, call: &str, args: &[Value]) -> Result<Value, Strin
         "PreviewFeed" => match args {
             [Value::String(url)] => s.news.src.preview(url).await,
             _ => Err("PreviewFeed takes one string argument (the feed address)".into()),
+        },
+        "WifiCodes" => match args {
+            [] => wificode::codes().await,
+            _ => Err("WifiCodes takes no arguments".into()),
+        },
+        "PreviewCalendar" => match args {
+            [Value::String(url)] => s.calendars.src.preview(url).await,
+            _ => Err("PreviewCalendar takes one string argument (its address)".into()),
         },
         other => Err(format!("unknown call {other}")),
     }

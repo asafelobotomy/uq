@@ -202,3 +202,22 @@ fn stored_rules_over_the_limits_are_repaired() {
     let v = s.section("layouts").unwrap();
     s.set_section("layouts", v).unwrap();
 }
+
+/// The lock screen reads these from the file itself (`fromState` in shell/logic/shellprefs.js),
+/// so each has to be written as `key = value` straight under `[group]`.
+#[test]
+fn the_lock_screens_settings_are_where_it_looks() {
+    let mut s = State::default();
+    s.settings.shell.clock_24h = false;
+    s.settings.lockscreen.media = true;
+    let text = s.to_toml().unwrap();
+    let under = |group: &str| {
+        text.split(&format!("\n[{group}]\n"))
+            .nth(1)
+            .and_then(|t| t.split("\n[").next())
+            .unwrap_or_default()
+            .to_string()
+    };
+    assert!(under("shell").contains("clock_24h = false"), "{text}");
+    assert!(under("lockscreen").contains("media = true"), "{text}");
+}

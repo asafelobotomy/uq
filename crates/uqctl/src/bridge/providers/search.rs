@@ -141,6 +141,7 @@ impl Providers {
             st.query = query.to_string();
             st.calc = None;
             st.web = None;
+            st.converted.clear();
             st.files.clear();
             if provider_enabled(&prefs, "calc")
                 && !query.starts_with('>')
@@ -171,6 +172,10 @@ impl Providers {
         for (id, name, it) in builtin {
             let ev = results_event(generation, id, name, "builtin", &[it]);
             let _ = self.tx.send(ev).await;
+        }
+
+        if provider_enabled(&prefs, convert::PROVIDER) && !calc::applies(query) {
+            self.search_convert(link, generation, query).await;
         }
 
         let defs = lock(&self.defs).current();

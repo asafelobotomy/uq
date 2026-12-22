@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import "../core"
+import "../services"
 import "../logic/quick.js" as Q
 import "../logic/quickui.js" as U
 
@@ -192,5 +193,16 @@ ColumnLayout {
         current: root.source
         kind: "input"
         onChosen: function (node) { Pipewire.preferredDefaultAudioSource = node; }
+    }
+
+    ToggleRow {
+        objectName: "clearVoice"
+        visible: root.sources.length > 0 && (ClearVoice.ready || ClearVoice.on)
+        label: "Clear voice"
+        glyph: "✨"
+        on: ClearVoice.on
+        onToggled: ClearVoice.set(!on).catch(function (e) {
+            console.warn("uq[QUICK-001] clear voice: " + e);
+        })
     }
 }

@@ -1,4 +1,6 @@
 //! uqd: the uQ session daemon.
+pub mod app_sets;
+pub mod auto_profiles;
 pub mod autostart;
 pub mod background;
 pub mod camera_use;
@@ -40,6 +42,7 @@ mod splash;
 mod startup;
 pub mod system;
 mod themes;
+pub mod timers;
 pub mod walltimer;
 mod welcome;
 pub mod xrandr;

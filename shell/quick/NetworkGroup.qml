@@ -74,6 +74,7 @@ ColumnLayout {
     }
     function wipe() {
         setScanner(false);
+        wifiCode.wipe();
     }
 
     function tap(row) {
@@ -170,6 +171,12 @@ ColumnLayout {
                 onClicked: root.tap(net.modelData)
             }
         }
+    }
+
+    WifiCode {
+        id: wifiCode
+        visible: root.wifiShown && Networking.wifiEnabled
+        Layout.fillWidth: true
     }
 
     // --- wired ---

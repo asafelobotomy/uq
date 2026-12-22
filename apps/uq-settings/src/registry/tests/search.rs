@@ -44,7 +44,7 @@ fn theme_entries_on_appearance_page() {
 #[test]
 fn display_settings_have_keywords() {
     let page = find("displays").expect("the displays page is registered");
-    assert_eq!(page.settings.len(), 19);
+    assert_eq!(page.settings.len(), 21);
     for id in [
         "display-main",
         "display-bar",

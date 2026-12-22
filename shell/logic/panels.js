@@ -6,7 +6,8 @@
 // group gets, the emoji grid's arrow keys, a typed path's breadcrumbs and the hint line. Pure
 // data in, data out.
 
-// "calc" | "emoji" | "path" | "web" | "" (plain rows) for a group of `query`'s results.
+// "calc" | "emoji" | "path" | "web" | "convert" | "clipboard" (the last two are plain rows with a
+// hint of their own) | "" (plain rows) for a group of `query`'s results.
 function kind(provider, query) {
     var p = String(provider || "");
     if (p === "calc")
@@ -15,6 +16,8 @@ function kind(provider, query) {
         return "path";
     if (p === "web")
         return "web";
+    if (p === "convert" || p === "clipboard")
+        return p;
     if (L.classify(query) === "emoji" && p !== "apps")
         return "emoji";
     return "";
@@ -98,6 +101,10 @@ function hint(kindNow, item) {
         return "Tab completes the path   Enter opens it   Shift+Enter shows it in its folder";
     case "web":
         return "Enter opens it in your browser";
+    case "convert":
+        return item && Array.isArray(item.actions) && item.actions[0] === "copy" ? "Enter copies the answer" : "";
+    case "clipboard":
+        return "Enter copies it again";
     default:
         return "";
     }
@@ -113,7 +120,8 @@ function pillIcon(query, lead) {
     default: break;
     }
     switch (kind(lead, query)) {
-    case "calc": return "accessories-calculator";
+    case "calc":
+    case "convert": return "accessories-calculator";
     case "path": return "folder";
     case "web": return "web-browser";
     default: return "system-search";

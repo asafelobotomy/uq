@@ -12,6 +12,7 @@ import "../islands"
 import "../../logic/minimise.js" as Min
 import "../../logic/work.js" as Work
 import "../../logic/dock.js" as Dock
+import "../../logic/badges.js" as Badges
 
 Rectangle {
     id: pill
@@ -52,10 +53,12 @@ Rectangle {
     border.width: win.focused ? 1 : 0
     opacity: win.minimised ? 0.7 : 1
     Accessible.role: Accessible.PageTab
+    // What its app says: a count, how far a job has got.
+    readonly property var badge: Badges.badgeOf(Bridge.badges, root.appOf(win.cls).id)
     readonly property bool alert: root.alerts[modelData] === true
     Accessible.name: name + (win.minimised ? ", minimised" : "")
         + (win.focused ? ", focused" : "") + (full ? ", full width" : "")
-        + (alert ? ", wants attention" : "")
+        + (alert ? ", wants attention" : "") + Badges.spoken(badge)
     Accessible.onPressAction: root.choose(win)
     Behavior on Layout.preferredWidth {
         enabled: !Settings.reduceMotion
@@ -65,42 +68,10 @@ Rectangle {
     HoverHandler {
         id: pillHover
     }
-    // At icon size the title shows in a tooltip under the pointer.
-    Timer {
-        id: tipDelay
-        interval: 350
-        running: pillHover.hovered && pill.tier === "icon" && root.dragIndex < 0
-        onTriggered: pill.tipShown = true
-    }
-    property bool tipShown: false
-    Connections {
-        target: pillHover
-        function onHoveredChanged() { if (!pillHover.hovered) pill.tipShown = false; }
-    }
-    Loader {
-        active: pill.tipShown && pill.tier === "icon" && pill.name !== ""
-        sourceComponent: PopupWindow {
-            anchor.item: pill
-            anchor.edges: Edges.Bottom
-            anchor.gravity: Edges.Bottom
-            implicitWidth: tipText.implicitWidth + Theme.gapIn * 2
-            implicitHeight: tipText.implicitHeight + Theme.gapIn * 2
-            color: "transparent"
-            visible: true
-            Rectangle {
-                anchors.fill: parent
-                color: Theme.surface
-                radius: Theme.radius
-                border.color: Theme.border
-                border.width: Theme.borderWidth
-                UqText {
-                    id: tipText
-                    anchors.centerIn: parent
-                    width: Math.min(implicitWidth, 320)
-                    text: pill.name + (pill.win.minimised ? " (minimised)" : "")
-                }
-            }
-        }
+    TabTip {
+        root: pill.root
+        tab: pill
+        hovered: pillHover.hovered
     }
     MouseArea {
         id: pillMouse
@@ -313,5 +284,9 @@ Rectangle {
                 }
             }
         }
+    }
+    TabBadge {
+        badge: pill.badge
+        iconItem: iconSlot
     }
 }

@@ -27,7 +27,8 @@ import "work"
 // the strip and "+N" lists every window; when a window out of view gets focus the strip centres
 // on it. When not even one tab fits, the lead window's icon lists them all. Left click focuses a
 // window (or brings a minimised one back), middle click closes it, right click opens its menu
-// (minimise, full or half width, float, pin the app, move it, close it, and the uQ Island Menu).
+// (minimise, full or half width, float, pin the app, its own actions, move it, close it, end
+// its app, and the uQ Island Menu).
 // A window that wants attention (Hyprland marks it urgent, or its app sends a notification) gets
 // a dot in the accent colour on its tab's icon until it is focused.
 Island {
@@ -182,6 +183,8 @@ Island {
         }
         alerts = Work.withAlerts(alerts, hits, f);
     }
+    // An app that asks for attention through its badge gets the same dot on its windows' tabs.
+    BadgeAlerts { root: root }
     readonly property bool alertHere: ordered.some(function (w) { return root.alerts[w.address] === true; })
     // A window out of view in the scrolled strip wants attention: a dot on "+N".
     readonly property bool alertHidden: fit.mode === "scroll" && ordered.some(function (w, i) {
@@ -418,6 +421,7 @@ Island {
 
     // The window menu, for window `w` under `anchor`.
     property var menuWindow: null
+    readonly property bool menuOpen: menuPopup.open || askPopup.open || listPopup.open
     function openMenu(anchor, w) {
         menuWindow = w;
         menuPopup.show(anchor, menuBody);

@@ -78,6 +78,31 @@ means = "A restore point was brought back, but some of what it holds doesn't fit
 fix = "Check the settings named in the message and set them again."
 page = "restore"
 
+[[code]]
+id = "STATE-009"
+severity = "warn"
+title = "The automatic profile couldn't be remembered"
+means = "A rule turned a profile on, but uQ couldn't save what was on before it. After a restart, the profile may stay on when the rule ends."
+fix = "Check that ~/.local/state/uq is writable and the disk isn't full. To put things back yourself, choose Back to normal in Settings › Profiles."
+page = "profiles"
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
+
+[[code]]
+id = "STATE-010"
+severity = "warn"
+title = "An automatic profile rule couldn't be followed"
+means = "A rule in Settings › Profiles names a profile that couldn't be turned on, or a focus mode noti-fi doesn't have. The rule is left alone until it ends."
+fix = "Open Settings › Profiles and choose another profile or focus mode in the rule."
+page = "profiles"
+
+[[code]]
+id = "STATE-011"
+severity = "warn"
+title = "Timers and alarms couldn't be saved"
+means = "uQ couldn't save your timers and alarms. They still ring now, but would be gone after a restart."
+fix = "Check that ~/.local/state/uq is writable and the disk isn't full."
+command = "sudo chown -R \"$USER\": ~/.local/state/uq"
+
 # ---- THEME: themes and the look files uQ writes for apps ----------------------------------------
 [[code]]
 id = "THEME-001"
@@ -726,6 +751,16 @@ means = "uQ found the sound to play but couldn't start a player for it, so the e
 fix = "Make sure PipeWire's pw-play (the pipewire package) or PulseAudio's paplay is installed, and that sound works in Settings › Sound."
 page = "sound"
 command = "sudo pacman -S --needed pipewire pipewire-pulse"
+
+[[code]]
+id = "SOUND-003"
+severity = "warn"
+title = "Clear voice couldn't be turned on or off"
+means = "uQ couldn't start or stop uq-clear-voice.service, which takes background noise out of the microphone. Apps keep recording from the microphone as it is."
+fix = "Check that the noise-suppression-for-voice package is installed, then turn Clear voice off and on again in Settings › Sound › Input. `systemctl --user status uq-clear-voice` says what went wrong."
+page = "sound"
+restart = "uq-clear-voice.service"
+button = "Start Clear voice again"
 
 # ---- DUPE: apps installed more than once ---------------------------------------------------------
 [[code]]

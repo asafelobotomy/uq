@@ -1,3 +1,6 @@
 module screenshot
 ShotPreview 1.0 ShotPreview.qml
+ShotButton 1.0 ShotButton.qml
+FoundCard 1.0 FoundCard.qml
 AreaPicker 1.0 AreaPicker.qml
+Countdown 1.0 Countdown.qml

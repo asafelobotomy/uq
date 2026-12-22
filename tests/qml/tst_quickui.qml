@@ -43,6 +43,13 @@ TestCase {
         compare(U.sinkNodes(undefined), []);
     }
 
+    // Clear voice's filter is not a microphone to choose.
+    function test_source_nodes_leave_out_the_noise_filter() {
+        var mic = { id: 1, name: "alsa_input.usb", isSink: false, isStream: false, audio: {} };
+        var filter = { id: 2, name: "uq_clear_voice", isSink: false, isStream: false, audio: {} };
+        compare(U.sourceNodes([mic, filter]), [mic]);
+    }
+
     // Untrusted labels pass through unchanged; description, then nickname, then name.
     function test_node_label() {
         compare(U.nodeLabel({ description: "Speakers", nickname: "spk", name: "alsa.x" }), "Speakers");
