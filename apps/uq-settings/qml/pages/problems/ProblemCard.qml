@@ -9,6 +9,7 @@ import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
 import "problems.js" as Words
+import "../../components/plain.js" as Plain
 
 SettingsCard {
     id: card
@@ -149,7 +150,7 @@ SettingsCard {
         id: ask
 
         objectName: "fixConfirm"
-        title: String(card.problem.button || "") + "?"
+        title: Plain.plain(String(card.problem.button || "") + "?")
         ColumnLayout {
             UqLabel {
                 text: String(card.problem.ask || "")
@@ -161,7 +162,7 @@ SettingsCard {
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: [
             Kirigami.Action {
-                text: String(card.problem.button || "")
+                text: Plain.plain(String(card.problem.button || ""))
                 icon.name: "tools-wizard"
                 onTriggered: {
                     ask.close();

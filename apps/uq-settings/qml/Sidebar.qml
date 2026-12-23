@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "components"
+import "components/plain.js" as Plain
 
 QQC2.ScrollView {
     id: sidebar
@@ -143,7 +144,7 @@ QQC2.ScrollView {
                 }
                 QQC2.ToolTip.visible: sidebar.compact && item.hovered
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                QQC2.ToolTip.text: item.name
+                QQC2.ToolTip.text: Plain.plain(item.name)
                 contentItem: RowLayout {
                     spacing: Kirigami.Units.smallSpacing
                     Kirigami.Icon {

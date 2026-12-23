@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 SettingsCard {
     id: card
@@ -230,7 +231,7 @@ SettingsCard {
         property string detail
 
         objectName: "removeConfirm"
-        title: confirm.question
+        title: Plain.plain(confirm.question)
         modal: true
         parent: QQC2.Overlay.overlay
         anchors.centerIn: parent

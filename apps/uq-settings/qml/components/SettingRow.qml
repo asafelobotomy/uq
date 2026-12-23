@@ -12,6 +12,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "plain.js" as Plain
 
 Rectangle {
     id: row
@@ -295,7 +296,7 @@ Rectangle {
                     Accessible.description: row.changedText
                     QQC2.ToolTip.visible: hovered || activeFocus
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    QQC2.ToolTip.text: row.changedText + (row.canPutBack ? ". Click to put it back." : "")
+                    QQC2.ToolTip.text: Plain.plain(row.changedText + (row.canPutBack ? ". Click to put it back." : ""))
                     onClicked: row.changesOwner.resetSetting(row.changeId)
                 }
                 // Always there: without it the capped label made this row, and so the label

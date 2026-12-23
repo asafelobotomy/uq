@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 SettingsTab {
     // Passed in from UsersPage.qml.
@@ -244,7 +245,7 @@ SettingsTab {
                     Accessible.name: "Remove this account"
                     Accessible.description: card.u.remove_problem !== "" ? String(card.u.remove_problem) : card.who
                     QQC2.ToolTip.visible: hovered && card.u.remove_problem !== ""
-                    QQC2.ToolTip.text: String(card.u.remove_problem)
+                    QQC2.ToolTip.text: Plain.plain(String(card.u.remove_problem))
                     onClicked: {
                         removeDialog.uid = card.u.uid;
                         removeDialog.userName = String(card.u.name);

@@ -11,6 +11,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
+import "../components/plain.js" as Plain
 
 SettingsPage {
     id: page
@@ -323,7 +324,7 @@ SettingsPage {
                         checked: page.filterPage === modelData.id
                         QQC2.ButtonGroup.group: filterGroup
                         Accessible.name: modelData.name
-                        QQC2.ToolTip.text: modelData.name
+                        QQC2.ToolTip.text: Plain.plain(modelData.name)
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         onClicked: page.filterPage = modelData.id
@@ -377,7 +378,7 @@ SettingsPage {
                             HoverHandler {
                                 id: iconHover
                             }
-                            QQC2.ToolTip.text: page.pageName(entry.modelData.domain)
+                            QQC2.ToolTip.text: Plain.plain(page.pageName(entry.modelData.domain))
                             QQC2.ToolTip.visible: iconHover.hovered && page.pageName(entry.modelData.domain) !== ""
                             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         }

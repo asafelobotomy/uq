@@ -8,6 +8,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
+import "plain.js" as Plain
 
 Item {
     id: chip
@@ -42,7 +43,7 @@ Item {
         checked: chip.current
         Accessible.name: "Theme " + chip.themeName
         QQC2.ToolTip.visible: hovered && nameLabel.truncated
-        QQC2.ToolTip.text: chip.themeName
+        QQC2.ToolTip.text: Plain.plain(chip.themeName)
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.smallSpacing
 

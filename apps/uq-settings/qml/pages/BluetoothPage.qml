@@ -10,6 +10,7 @@ import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
 import "bluetooth"
+import "../components/plain.js" as Plain
 
 SettingsPage {
     id: page
@@ -92,7 +93,7 @@ SettingsPage {
         id: forgetDialog
         property string path: ""
         property string name: ""
-        title: "Forget " + forgetDialog.name + "?"
+        title: Plain.plain("Forget " + forgetDialog.name + "?")
         standardButtons: Kirigami.Dialog.Cancel
         preferredWidth: Kirigami.Units.gridUnit * 22
         customFooterActions: [
