@@ -291,10 +291,11 @@ PanelWindow {
                 NumberAnimation { duration: Motion.base; easing.type: Motion.easing }
             }
 
-            readonly property OwnShot own: OwnShot { source: shot.captureSource }
+            readonly property OwnShot own: OwnShot { window: shot.captureSource ? win.targetToplevel : null }
             ScreencopyView {
                 id: shot
-                captureSource: win.peekShown && !win.sharing && win.targetToplevel ? win.targetToplevel.wayland : null
+                readonly property bool closing: win.target !== null && Bridge.closing === win.target.address
+                captureSource: win.peekShown && !win.sharing && !closing && win.targetToplevel ? win.targetToplevel.wayland : null
                 // Live while pointed at; otherwise the frame taken when it came out.
                 live: peek.hovered
                 visible: peek.showContent

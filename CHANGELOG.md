@@ -7,6 +7,16 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.117] - 2026-12-23
+
+### Fixed
+
+- **The overview, Alt+Tab and the bar's tabs show a picture of every window.** Now and then all of them stayed blank until you opened it again.
+- **Closing a window from the overview or a tab can no longer restart the bar.** While its live picture was showing, Hyprland could cut uQ off as the window went away.
+- **A window that changed its title no longer looks like screen sharing.** After a browser went to another page, taking its picture hid the pictures and what notifications say for a moment, over and over.
+- A live picture comes back after its window changed size.
+- **Stepping through a popup with a controller lands on what the ring shows.** Now and then the pointer went one further, so A pressed the wrong button.
+
 ## [0.3.116] - 2026-12-23
 
 ### Security

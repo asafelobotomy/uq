@@ -9,7 +9,7 @@
 # scrolled out of view), on another one, and minimised. Typing keeps the windows that match, Enter
 # goes to one, also on another workspace; Ctrl and a number moves one, dragging does too, Ctrl+W
 # closes one, Esc gives the keyboard back. Alt+Tab's cards and a bar tab under the pointer show
-# pictures as well. Exit 77 = skipped.
+# pictures as well, also of a window that changed its title. Exit 77 = skipped.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=scripts/lib-live.sh
@@ -96,7 +96,7 @@ PY
 }
 live_start_input 1280 720
 bad=0
-declare -A colour=([red]='#c02020' [green]='#20a040' [blue]='#2040c0' [plum]='#902090' [amber]='#c08010')
+declare -A colour=([red]='#c02020' [green]='#20a040' [blue]='#2040c0' [plum]='#902090' [amber]='#c08010' [sky]='#30a0d0')
 
 active() { hc activewindow -j | jq -r '.title // ""'; }
 layer() { hc layers -j | grep -q "\"$1\""; }
@@ -218,6 +218,20 @@ for x in 260 330 400 470 540 610 680; do
 done
 [ "$n" -gt $((n0 + 1500)) ] && echo "ok: a bar tab shows its window ($n px)" || check "no picture under the bar's tabs ($n px, $n0 before)"
 send "move 640 500"; drain; sleep 0.5
+
+# A window that changed its title since its first picture: Hyprland still tells of its pictures by
+# the old one, which must not count as someone sharing the screen (that hides every picture).
+hc dispatch "hl.dsp.window.close({ window = \"address:$(addr_of red)\" })" >/dev/null
+hc dispatch "hl.dsp.focus({ workspace = 5 })" >/dev/null; sleep 0.6
+open_win sky
+chord super Tab 1.5; key Escape 0.8
+ok_if "$(active)" sky "sky has the focus"
+key F9 0.8
+ok_if "$(active)" "sky again" "sky has another title"
+chord super Tab 2
+shot retitled
+pictured retitled sky
+key Escape 0.6
 
 errors=$(grep -E 'TypeError|ReferenceError|is not a type|Binding loop' "$tmp/qs.log" | grep -i 'overview\|Switcher\|TabTip')
 [ -z "$errors" ] && echo "ok: no QML errors" || check "QML errors: $errors"

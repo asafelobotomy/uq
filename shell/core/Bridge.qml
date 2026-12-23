@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import "../logic/backoff.js" as Backoff
 import "../logic/sharing.js" as Sharing
+import "../logic/work.js" as Work
 
 // Protocol side of the `uqctl bridge` link. Pure QML (testable under qmltestrunner); the
 // Process lives in BridgeIo.qml, which feeds lines in and reports start/exit.
@@ -82,6 +83,7 @@ QtObject {
         locked = false;
         shares = Sharing.start();
         sharing = false;
+        closing = "";
         weather = null;
         publicIp = null;
         stocks = null;
@@ -171,6 +173,7 @@ QtObject {
     // Promise-like: returns {then(cb), catch(cb)}.
     function call(name, args) {
         var h = makeCall();
+        noteClose(name, args);
         if (!writer) {
             // Not attached: fail on the next turn so callers can attach handlers first.
             Qt.callLater(function () { h._reject("bridge not running"); });
@@ -275,14 +278,34 @@ QtObject {
 
     property var shares: Sharing.start()
     function handleRawEvent(name, data) {
-        if (name !== "screencastv2")
-            return;
-        shares = Sharing.event(shares, data, Date.now());
-        sharing = Sharing.sharing(shares);
+        var m;
+        if (name === "screencastv2") {
+            shares = Sharing.event(shares, data, Date.now());
+            sharing = Sharing.sharing(shares);
+        } else if (name === "windowtitlev2" && (m = /^([^,]*),([\s\S]*)$/.exec(data))) {
+            shares = Sharing.titled(shares, Work.normAddr(m[1]), m[2], Date.now());
+        } else if (name === "closewindow") {
+            shares = Sharing.closed(shares, Work.normAddr(data), Date.now());
+        }
     }
-    // OwnShot: uQ takes a picture of the window called `title`, or is done with it.
-    function ownPicture(title, taking) {
-        shares = Sharing.claim(shares, title, taking, Date.now());
+    // OwnShot: uQ takes a picture of the window at `address`, called `title`, or is done with it.
+    function ownPicture(address, title, taking) {
+        shares = Sharing.claim(shares, Work.normAddr(address), title, taking, Date.now());
+    }
+
+    // The window uQ just asked to close, by address: no more pictures of it are asked for. Hyprland
+    // 0.57 doesn't answer one of a window that is gone, and ends uQ's connection with it (fixed in
+    // the version after). One that stays, to ask about unsaved work, gets its pictures back.
+    property string closing: ""
+    property Timer closingTimer: Timer {
+        interval: 3000
+        onTriggered: root.closing = ""
+    }
+    function noteClose(name, args) {
+        if (name !== "Dispatch" || !args || args[0] !== "close" || !args[1])
+            return;
+        closing = Work.normAddr(args[1].address) || "";
+        closingTimer.restart();
     }
 
     property Timer restartTimer: Timer {

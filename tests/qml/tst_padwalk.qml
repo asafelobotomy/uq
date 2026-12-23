@@ -5,6 +5,9 @@ import "../../shell/osk"
 
 TestCase {
     name: "padwalk"
+    visible: true       // or nothing in the panel below counts as showing
+    width: 300
+    height: 60
 
     // Two rows of three buttons and a wide slider under them, in a 300 x 200 window.
     function grid() {
@@ -102,5 +105,71 @@ TestCase {
         PadLink.event.disconnect(conn);
         PadLink.linkDown();
         verify(!PadLink.inUse);
+    }
+
+    // --- the walker itself: where the pointer is said to have landed ---------------------------
+    Item {
+        id: panel
+        width: 300
+        height: 60
+        MouseArea { x: 10; y: 10; width: 80; height: 30 }
+        MouseArea { x: 110; y: 10; width: 80; height: 30 }
+        MouseArea { x: 210; y: 10; width: 80; height: 30 }
+    }
+    Component {
+        id: walkerMade
+        PanelWalker {
+            scope: panel
+            window: ({ width: 300, height: 60, contentItem: panel, screen: { width: 1000, height: 600 },
+                anchors: { left: true, top: true }, margins: { left: 0, top: 0, right: 0, bottom: 0 } })
+        }
+    }
+    property var asked: []
+    function walk() {
+        asked = [];
+        PadLink.writer = function (l) { asked.push(JSON.parse(l)); };
+        return createTemporaryObject(walkerMade, panel);
+    }
+    function cleanup() { PadLink.writer = null; }
+
+    function test_walker_corrects_once_when_the_window_is_elsewhere() {
+        var w = walk();
+        w.nav("down");
+        compare(asked[0].x, 50);
+        w.landed(38, 25);           // the window is 12 further right than its anchors say
+        compare(asked[1].x, 62);
+        w.landed(50, 25);
+        verify(w.aimed);
+        w.landed(80, 25);           // a mouse moved by hand is left alone
+        verify(!w.aimed);
+        compare(asked.length, 2);
+    }
+    function test_walker_ignores_word_from_where_the_pointer_was() {
+        var w = walk();
+        w.nav("down");
+        w.landed(50, 25);
+        w.nav("right");
+        verify(!w.aimed);
+        w.landed(50, 25);           // Qt says the old place again as the ring moves
+        w.landed(150, 25);
+        verify(w.aimed);
+        compare(w.offset.x, 0);
+        compare(asked.length, 2);
+        // Two quick steps: the first one's landing comes after the second.
+        w.nav("left");
+        w.nav("right");
+        w.nav("right");
+        w.landed(50, 25);
+        w.landed(150, 25);
+        w.landed(250, 25);
+        verify(w.aimed);
+        compare(w.offset.x, 0);
+        compare(asked.length, 5);
+    }
+    function test_walker_is_there_when_the_pointer_already_was() {
+        var w = walk();
+        w.landed(50, 25);
+        w.nav("down");
+        verify(w.aimed);
     }
 }

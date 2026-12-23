@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import "../core"
 import "../logic/shellprefs.js" as ShellPrefs
+import "../logic/work.js" as Work
 
 // A picture of a window, with its app's icon until there is one. The picture is a still, copied
 // small the moment it is taken so the window's full-size frame is let go at once; `live` follows
@@ -27,6 +28,7 @@ Item {
 
     readonly property bool allowed: wanted && !Bridge.sharing && toplevel !== null
         && ShellPrefs.windowPictures(Settings.values && Settings.values.shell)
+    readonly property bool closing: toplevel !== null && Bridge.closing !== "" && Bridge.closing === Work.normAddr(toplevel.address)
     // The still is there to show.
     property bool taken: false
     property bool turn: false
@@ -53,15 +55,30 @@ Item {
         if (view.hasContent)
             shot.copy();
     }
-    // Copy the frame that has arrived. A ShaderEffectSource also reports the empty update it makes
-    // when it is created, so only one asked for here counts.
+    // Copy the frame that has arrived.
     property bool copying: false
     function copy() {
         shot.copying = true;
         still.scheduleUpdate();
     }
+    // `still` has made an update. It says so from the thread that draws, a little late, and also of
+    // the empty one it makes when it is created: a frame that came in between would be let go
+    // uncopied. So no frame is asked for until that one is over (`ready`).
+    property bool ready: false
+    function updated() {
+        if (!shot.copying) {
+            shot.ready = true;
+            return;
+        }
+        shot.copying = false;
+        shot.taken = true;
+        shot.finish();
+    }
     function finish() {
         giveUp.stop();
+        // Stopped halfway: that update is still to come.
+        if (shot.copying)
+            shot.ready = false;
         shot.copying = false;
         shot.turn = false;
         ShotQueue.done(shot);
@@ -72,18 +89,39 @@ Item {
     Timer {
         id: giveUp
         interval: 1500
-        onTriggered: ShotQueue.done(shot)
+        onTriggered: {
+            ShotQueue.done(shot);
+            if (shot.ready)
+                shot.askAgain();
+            shot.ready = true;
+        }
+    }
+    // Hyprland refuses a picture while the window changes size, and the view then stops for good:
+    // ask anew. The first picture is asked for once more as its turn ends, and a live one until
+    // it is back.
+    property bool pause: false
+    function askAgain() {
+        if (!view.captureSource || view.hasContent)
+            return;
+        shot.pause = true;
+        shot.pause = false;
+    }
+    Timer {
+        interval: 500
+        repeat: true
+        running: shot.live && shot.taken && view.captureSource !== null && !view.hasContent
+        onTriggered: shot.askAgain()
     }
 
     ScreencopyView {
         id: view
         width: shot.keepW
         height: Math.max(1, Math.round(shot.keepW / shot.aspect))
-        captureSource: shot.allowed && (shot.turn || shot.live) && shot.toplevel ? shot.toplevel.wayland : null
+        captureSource: shot.allowed && shot.ready && !shot.closing && !shot.pause && (shot.turn || shot.live) && shot.toplevel ? shot.toplevel.wayland : null
         live: shot.live
         onHasContentChanged: if (hasContent && shot.turn) shot.copy()
     }
-    readonly property OwnShot own: OwnShot { source: view.captureSource }
+    readonly property OwnShot own: OwnShot { window: view.captureSource ? shot.toplevel : null }
     ShaderEffectSource {
         id: still
         anchors.fill: parent
@@ -95,12 +133,7 @@ Item {
         mipmap: true
         smooth: true
         live: shot.live && view.hasContent
-        onScheduledUpdateCompleted: {
-            if (!shot.copying)
-                return;
-            shot.taken = true;
-            shot.finish();
-        }
+        onScheduledUpdateCompleted: shot.updated()
     }
     // That spot. Drawn as one pixel under the picture, since an invisible one is never updated. It
     // also keeps `still` itself from being drawn.

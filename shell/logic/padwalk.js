@@ -41,6 +41,11 @@ function aim(a) {
     return { x: a.x + a.w * (a.at === undefined ? 0.5 : a.at), y: a.y + a.h / 2 };
 }
 
+// Whether two points are the same place, give or take what rounding and scaling leave.
+function near(a, b) {
+    return Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2;
+}
+
 // The stop nearest the point (x, y), or -1 when there are none.
 function nearest(list, x, y) {
     var best = -1, bestD = Infinity;

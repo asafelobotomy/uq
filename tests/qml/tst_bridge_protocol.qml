@@ -140,9 +140,29 @@ TestCase {
         verify(!Bridge.sharing);
         Bridge.handleRawEvent("other", "1,monitor,DP-1");
         verify(!Bridge.sharing);
-        Bridge.ownPicture("Inbox, 3 new", true);
+        Bridge.ownPicture("5a1", "Inbox, 3 new", true);
         Bridge.handleRawEvent("screencastv2", "1,window,Inbox, 3 new");
         verify(!Bridge.sharing);
+        Bridge.handleRawEvent("screencastv2", "0,window,Inbox, 3 new");
+        // Hyprland may use the old title or the new one from here on.
+        Bridge.handleRawEvent("windowtitlev2", "5a1,Inbox, 4 new");
+        Bridge.handleRawEvent("screencastv2", "1,window,Inbox, 4 new");
+        verify(!Bridge.sharing);
+        Bridge.handleRawEvent("closewindow", "5a1");
+        Bridge.handleRawEvent("screencastv2", "0,window,Inbox, 4 new");
+        verify(!Bridge.sharing);
+    }
+
+    function test_no_pictures_of_a_window_uq_closes() {
+        Bridge.call("Dispatch", ["focus_window", { address: "0x5a1" }]);
+        compare(Bridge.closing, "");
+        Bridge.call("Dispatch", ["close", { address: "0x5a1" }]);
+        compare(Bridge.closing, "0x5a1");
+        // One that stays (unsaved work) gets its pictures back.
+        Bridge.closingTimer.interval = 20;
+        Bridge.closingTimer.restart();
+        tryCompare(Bridge, "closing", "");
+        Bridge.closingTimer.interval = 3000;
     }
 
     function test_restart_backoff_and_stable_reset() {
