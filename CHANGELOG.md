@@ -7,6 +7,12 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.118] - 2026-12-23
+
+### Fixed
+
+- **Two windows swapped with Super+drag both stay on screen.** On a busy computer, one of them could now and then end up off the side of the screen after you let go.
+
 ## [0.3.117] - 2026-12-23
 
 ### Fixed
