@@ -1,4 +1,4 @@
-// uq-qml 1.1.1
+// uq-qml 1.2.0
 // A drop-down in uQ's look: closed, a quiet field with a chevron; open, a card whose rows are
 // UqMenuItems (the choice in effect solid, the one under the pointer or the keyboard seen
 // through), below the field or above it when the window ends first. Its box (background,

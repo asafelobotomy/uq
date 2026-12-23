@@ -1,6 +1,7 @@
-// uq-qml 1.1.1
+// uq-qml 1.2.0
 // A text button in the theme: filled with the accent when `primary` (the error colour when
-// `danger` too), else a quiet surface. An optional icon is `<iconDir><iconName>.svg`.
+// `danger` too), else a quiet surface. An optional icon is `<iconDir><iconName>.svg`. Space or
+// Enter presses it, also in a window with a shortcut of its own on that key.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.impl as Impl
@@ -18,6 +19,10 @@ AbstractButton {
     focusPolicy: Qt.TabFocus
     opacity: enabled ? 1 : 0.45
     Accessible.name: text
+    Keys.onReturnPressed: click()
+    Keys.onEnterPressed: click()
+    Keys.onShortcutOverride: ev => ev.accepted = ev.modifiers === Qt.NoModifier
+        && (ev.key === Qt.Key_Space || ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter)
 
     readonly property color fill: danger ? Theme.error : Theme.accent
     readonly property color fg: primary ? Theme.accentText : Theme.text
