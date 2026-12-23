@@ -7,6 +7,12 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.116] - 2026-12-23
+
+### Security
+
+- **Names from outside are plain text in Settings' tooltips and dialog titles too.** A Wi-Fi network's or a Bluetooth device's name written like a web page could make Settings fetch a picture from the internet when you chose to join, pair or forget it. The rest of Settings and the bar already showed such names as plain text.
+
 ## [0.3.115] - 2026-12-22
 
 ### Fixed

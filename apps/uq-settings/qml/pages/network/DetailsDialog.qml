@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 Kirigami.Dialog {
     id: detailsDialog
@@ -18,7 +19,7 @@ Kirigami.Dialog {
     readonly property var c: page.saved.find(x => x.uuid === detailsDialog.uuid) || null
     readonly property var methods: ["auto", "manual", "disabled"]
     readonly property var metered: ["auto", "yes", "no"]
-    title: detailsDialog.c ? String(detailsDialog.c.name) : ""
+    title: Plain.plain(detailsDialog.c ? String(detailsDialog.c.name) : "")
     standardButtons: Kirigami.Dialog.Close
     preferredWidth: Kirigami.Units.gridUnit * 30
     onOpened: {

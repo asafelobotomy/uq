@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
 import "wallpaperentry"
+import "plain.js" as Plain
 
 GridLayout {
     id: root
@@ -226,7 +227,7 @@ GridLayout {
                         QQC2.ButtonGroup.group: fitGroup
                         Accessible.name: modelData.name
                         QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: modelData.name
+                        QQC2.ToolTip.text: Plain.plain(modelData.name)
                         contentItem: ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing
                             FitPicture {

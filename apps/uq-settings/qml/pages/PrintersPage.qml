@@ -11,6 +11,7 @@ import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../components"
 import "printers"
+import "../components/plain.js" as Plain
 
 SettingsPage {
     id: page
@@ -88,7 +89,7 @@ SettingsPage {
         id: removeDialog
         property string printer
         property string name
-        title: "Remove " + removeDialog.name + "?"
+        title: Plain.plain("Remove " + removeDialog.name + "?")
         standardButtons: Kirigami.Dialog.Cancel
         preferredWidth: Kirigami.Units.gridUnit * 22
         padding: Kirigami.Units.largeSpacing

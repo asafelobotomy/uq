@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import "plain.js" as Plain
 
 QQC2.ToolButton {
     id: tip
@@ -22,5 +23,5 @@ QQC2.ToolButton {
 
     QQC2.ToolTip.visible: tip.hovered || tip.activeFocus || tip.pressed
     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    QQC2.ToolTip.text: tip.tip
+    QQC2.ToolTip.text: Plain.plain(tip.tip)
 }

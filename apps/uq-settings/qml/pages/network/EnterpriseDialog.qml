@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 Kirigami.Dialog {
     id: enterpriseDialog
@@ -22,7 +23,7 @@ Kirigami.Dialog {
     property string clientCert: ""
     property string privateKey: ""
     property string picking: ""
-    title: "Join " + String(enterpriseDialog.network.ssid || "")
+    title: Plain.plain("Join " + String(enterpriseDialog.network.ssid || ""))
     standardButtons: Kirigami.Dialog.Cancel
     preferredWidth: Kirigami.Units.gridUnit * 28
     onOpened: {

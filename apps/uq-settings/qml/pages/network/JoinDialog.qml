@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 Kirigami.Dialog {
     id: joinDialog
@@ -14,7 +15,7 @@ Kirigami.Dialog {
     property var page
 
     property var network: ({})
-    title: "Join " + String(joinDialog.network.ssid || "")
+    title: Plain.plain("Join " + String(joinDialog.network.ssid || ""))
     standardButtons: Kirigami.Dialog.Cancel
     preferredWidth: Kirigami.Units.gridUnit * 24
     onOpened: {

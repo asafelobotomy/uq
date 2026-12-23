@@ -11,6 +11,7 @@ fn main() {
         QmlFile::from("qml/components/PageCache.qml"),
         QmlFile::from("qml/components/PageWarmer.qml"),
         QmlFile::from("qml/components/pageload.js"),
+        QmlFile::from("qml/components/plain.js"),
         QmlFile::from("qml/components/BenchWalker.qml"),
         QmlFile::from("qml/components/ShotWalker.qml"),
         QmlFile::from("qml/components/CardFlow.qml"),

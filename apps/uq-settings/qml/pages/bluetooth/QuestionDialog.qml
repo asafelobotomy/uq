@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 Kirigami.Dialog {
     id: questionDialog
@@ -31,7 +32,7 @@ Kirigami.Dialog {
         questionDialog.close();
     }
 
-    title: questionDialog.q.kind === "service" ? "Allow this device?" : "Pair with " + String(questionDialog.q.device || "") + "?"
+    title: Plain.plain(questionDialog.q.kind === "service" ? "Allow this device?" : "Pair with " + String(questionDialog.q.device || "") + "?")
     standardButtons: QQC2.Dialog.NoButton
     preferredWidth: Kirigami.Units.gridUnit * 24
     closePolicy: QQC2.Popup.CloseOnEscape

@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 SettingsTab {
     id: tab
@@ -136,7 +137,7 @@ SettingsTab {
                     Accessible.description: modelData.license
                     QQC2.ToolTip.visible: hovered
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    QQC2.ToolTip.text: modelData.title + "\n" + modelData.author + " · " + modelData.license
+                    QQC2.ToolTip.text: Plain.plain(modelData.title + "\n" + modelData.author + " · " + modelData.license)
                     background: UqPick {
                         selected: tile.inUse
                         hovered: tile.hovered

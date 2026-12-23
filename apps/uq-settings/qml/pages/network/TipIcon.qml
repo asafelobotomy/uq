@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.uq.settings
 import "../../components"
+import "../../components/plain.js" as Plain
 
 Kirigami.Icon {
     id: tipIcon
@@ -18,5 +19,5 @@ Kirigami.Icon {
     }
     QQC2.ToolTip.visible: tipHover.hovered && tipIcon.tip !== ""
     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-    QQC2.ToolTip.text: tipIcon.tip
+    QQC2.ToolTip.text: Plain.plain(tipIcon.tip)
 }
