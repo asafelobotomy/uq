@@ -14,6 +14,8 @@
 #   tableft   a tab dropped on the left half beside a lone Half: it takes the left, that one slides right
 #   unequal   a pair made unequal with the grip, a tab dropped on the side under the pointer: it takes it
 #   unequalsuper the same pair made unequal, Super+drag of its wider side onto the narrower: they swap
+#   superslow that swap again with the shell's bridge slow to answer, so the shell reads the windows
+#             as Hyprland dropped them before it has placed them: the pair still stays together
 #   minimise  minimised to its tab, then restored by clicking the tab: back at the end, focused
 #   float     a floating window dragged half off the screen stays where it was put
 #   fullscreen real fullscreen hides the resize grips; leaving it brings them back
@@ -505,42 +507,52 @@ finish
 # ---- unequalsuper -----------------------------------------------------------------------------
 # The same with Super+drag: the pair made unequal again, and the wider left window dragged onto
 # the narrower right one. The two swap sides, nothing gets stacked.
-begin unequalsuper
-read -r ca cb <<<"$(pair_on_screen)"
-echo "pair: $ca | $cb"
-widen_left "$ca" "$cb"
-[ "$(wwidth "$ca")" -gt $(( $(wwidth "$cb") + 200 )) ] || check "the pair should be unequal after the grip drag ($ca $(wwidth "$ca"), $cb $(wwidth "$cb"))"
-cols_before=$(clients | jq '[.[] | select(.workspace.id == 1 and .floating == false) | .at[0]] | unique | length')
-rec_start unequalsuper
-read -r cx cy < <(clients | jq -r --arg t "$ca" '.[] | select(.title==$t) | "\((.at[0] + .size[0]/2)|floor) \((.at[1] + .size[1]/2)|floor)"')
-dx=$(( $(wx "$cb") + $(wwidth "$cb") / 2 ))
-send "move $cx $cy" "sleep 300" "mod super down" "sleep 100" "button 272 down" "sleep 100"
-for i in $(seq 1 12); do send "move $((cx + (dx - cx) * i / 12)) $cy" "sleep 40"; done
-send "sleep 800"; drain
-held_layers=$(hc layers -j | jq -r '[.. | objects | select(has("namespace")) | .namespace] | unique | join(" ")')
-echo "$held_layers" | grep -q uq-tab-drop || check "no drop preview while the window was held over the narrower side"
-shot unequalsuper-held
-send "button 272 up" "sleep 80" "mod super up"; drain
-ms=$(wait_ms 5 '[ "$(wx "$ca")" -gt "$(wx "$cb")" ] && [ "$(win "$ca" floating)" = false ] && on_screen "$ca"')
-latency "$ms" "release until the window is on the right side"
-settle 2
-rec_stop
-snap "  after"
-cols_after=$(clients | jq '[.[] | select(.workspace.id == 1 and .floating == false) | .at[0]] | unique | length')
-[ "$cols_after" = "$cols_before" ] || check "the dropped window was stacked into another column ($cols_before columns before, $cols_after after)"
-[ "$(win "$ca" floating)" = false ] || check "$ca is still floating after the drop"
-[ "$(wx "$ca")" -gt "$(wx "$cb")" ] || check "$ca should be on the right side after the drag ($ca x=$(wx "$ca"), $cb x=$(wx "$cb"))"
-on_screen "$ca" >/dev/null && on_screen "$cb" >/dev/null || check "both should be on screen after the drag"
-[ "$(wwidth "$ca")" -lt 700 ] && [ "$(wwidth "$cb")" -lt 700 ] && [ $(( $(wwidth "$ca") + $(wwidth "$cb") )) -ge 1200 ] \
-    || check "the pair should fill the screen as two Halves after the swap ($ca $(wwidth "$ca"), $cb $(wwidth "$cb"))"
-for w in $(clients | jq -r '.[] | select(.workspace.id == 1 and .hidden == false) | .title'); do edge_ok "$w" "after the swap"; done
-# Back to Half each, for what follows.
-for w in $(clients | jq -r '.[] | select(.workspace.id == 1 and .floating == false) | .title'); do
-    dispatch "[\"column_width\",{\"address\":\"$(addr_of "$w")\",\"width\":\"half\"}]"
-done
-dispatch "[\"focus_window\",{\"address\":\"$(addr_of "$ca")\"}]"
-settle 2
-finish
+swap_unequal() { # step [seconds the shell's bridge is held up for once the window is let go of]
+    local ca cb w cx cy dx i ms cols_before cols_after held_layers bridge=
+    begin "$1"
+    read -r ca cb <<<"$(pair_on_screen)"
+    echo "pair: $ca | $cb"
+    widen_left "$ca" "$cb"
+    [ "$(wwidth "$ca")" -gt $(( $(wwidth "$cb") + 200 )) ] || check "the pair should be unequal after the grip drag ($ca $(wwidth "$ca"), $cb $(wwidth "$cb"))"
+    cols_before=$(clients | jq '[.[] | select(.workspace.id == 1 and .floating == false) | .at[0]] | unique | length')
+    rec_start "$1"
+    read -r cx cy < <(clients | jq -r --arg t "$ca" '.[] | select(.title==$t) | "\((.at[0] + .size[0]/2)|floor) \((.at[1] + .size[1]/2)|floor)"')
+    dx=$(( $(wx "$cb") + $(wwidth "$cb") / 2 ))
+    send "move $cx $cy" "sleep 300" "mod super down" "sleep 100" "button 272 down" "sleep 100"
+    for i in $(seq 1 12); do send "move $((cx + (dx - cx) * i / 12)) $cy" "sleep 40"; done
+    send "sleep 800"; drain
+    held_layers=$(hc layers -j | jq -r '[.. | objects | select(has("namespace")) | .namespace] | unique | join(" ")')
+    echo "$held_layers" | grep -q uq-tab-drop || check "no drop preview while the window was held over the narrower side"
+    shot "$1-held"
+    if [ -n "${2:-}" ]; then
+        bridge=$(pgrep -P "$qs_pid" -f 'uqctl bridge' | head -n1)
+        [ -n "$bridge" ] && kill -STOP "$bridge" || check "no bridge of the shell's to slow down"
+    fi
+    send "button 272 up" "sleep 80" "mod super up"; drain
+    if [ -n "${bridge:-}" ]; then sleep "$2"; kill -CONT "$bridge"; fi
+    ms=$(wait_ms 5 '[ "$(wx "$ca")" -gt "$(wx "$cb")" ] && [ "$(win "$ca" floating)" = false ] && on_screen "$ca"')
+    latency "$ms" "release until the window is on the right side"
+    settle 2
+    rec_stop
+    snap "  after"
+    cols_after=$(clients | jq '[.[] | select(.workspace.id == 1 and .floating == false) | .at[0]] | unique | length')
+    [ "$cols_after" = "$cols_before" ] || check "the dropped window was stacked into another column ($cols_before columns before, $cols_after after)"
+    [ "$(win "$ca" floating)" = false ] || check "$ca is still floating after the drop"
+    [ "$(wx "$ca")" -gt "$(wx "$cb")" ] || check "$ca should be on the right side after the drag ($ca x=$(wx "$ca"), $cb x=$(wx "$cb"))"
+    on_screen "$ca" >/dev/null && on_screen "$cb" >/dev/null || check "both should be on screen after the drag"
+    [ "$(wwidth "$ca")" -lt 700 ] && [ "$(wwidth "$cb")" -lt 700 ] && [ $(( $(wwidth "$ca") + $(wwidth "$cb") )) -ge 1200 ] \
+        || check "the pair should fill the screen as two Halves after the swap ($ca $(wwidth "$ca"), $cb $(wwidth "$cb"))"
+    for w in $(clients | jq -r '.[] | select(.workspace.id == 1 and .hidden == false) | .title'); do edge_ok "$w" "after the swap"; done
+    # Back to Half each, for what follows.
+    for w in $(clients | jq -r '.[] | select(.workspace.id == 1 and .floating == false) | .title'); do
+        dispatch "[\"column_width\",{\"address\":\"$(addr_of "$w")\",\"width\":\"half\"}]"
+    done
+    dispatch "[\"focus_window\",{\"address\":\"$(addr_of "$ca")\"}]"
+    settle 2
+    finish
+}
+swap_unequal unequalsuper
+swap_unequal superslow 0.4
 
 # ---- minimise ---------------------------------------------------------------------------------
 begin minimise

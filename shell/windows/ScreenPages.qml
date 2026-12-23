@@ -27,31 +27,12 @@ Scope {
     property bool paused: false
     readonly property bool enabled: !Bridge.locked && !root.paused
 
-    // Set when this asked for fresh lists, so the settle after it looks.
-    property bool asked: false
-    // windowsOnly: a focus change, which moves no screen and changes no layout, needs only the
-    // window list (as ColumnPolicy does); everything else reads the screens and workspaces too.
-    function refresh(windowsOnly) {
-        root.asked = true;
-        HyprRefresh.request(windowsOnly === true ? null : { monitors: true, workspaces: true });
-    }
-    // After a change that moves windows, Hyprland goes on placing them for a while with no event
-    // of its own: a window made Full (fullscreen 1) is reported at once, but the columns beside
-    // it reach their new places only a few hundred ms later. The pages and the edge strips would
-    // keep the places from the first read, so they are read again twice more.
-    function refreshMoved(windowsOnly) {
-        root.refresh(windowsOnly);
-        root.lateReads = 2;
-        lateRead.restart();
-    }
-    property int lateReads: 0
-    property Timer lateRead: Timer {
-        interval: 350
-        onTriggered: {
-            root.refresh(true);
-            if (--root.lateReads > 0)
-                lateRead.restart();
-        }
+    // Asks for fresh lists, and looks once they are in (screenpages/Rereads.qml).
+    function refresh(windowsOnly) { rereads.refresh(windowsOnly); }
+    function refreshMoved(windowsOnly) { rereads.refreshMoved(windowsOnly); }
+    Rereads {
+        id: rereads
+        onFresh: if (root.enabled) root.look()
     }
 
     // From the last look: per workspace id, its tiled windows when it uses the scrolling layout
@@ -152,7 +133,10 @@ Scope {
         root.scrolling = true;
         root.focusMoved = false;
         Bridge.call("Dispatch", ["scroll", to])
-            .catch(function (e) { console.warn("uq[WIN-001] screen pages: " + e); })
+            .catch(function (e) {
+                console.warn("uq[WIN-001] screen pages: " + e);
+                root.scrolling = false;
+            })
             .then(function () {
                 root.scrolling = false;
                 if (root.focusMoved)
@@ -332,14 +316,22 @@ Scope {
         // Its focus changes are its own and the view ends where it should: following them with
         // the pages as last read (the widths before it) scrolled to the wrong page and back.
         root.scrolling = true;
+        rereads.hold();
+        // Also called after a failure (the bridge restarting), for which `then` isn't: the pages
+        // would never be read again.
+        var done = function () {
+            rereads.release();
+            root.scrolling = false;
+            root.focusMoved = false;
+            root.arranged = out.focus || "";
+            root.refreshMoved();
+        };
         return Bridge.call("Dispatch", ["arrange", out])
-            .catch(function (e) { console.warn("uq[WIN-001] screen pages: " + e); })
-            .then(function () {
-                root.scrolling = false;
-                root.focusMoved = false;
-                root.arranged = out.focus || "";
-                root.refreshMoved();
-            });
+            .catch(function (e) {
+                console.warn("uq[WIN-001] screen pages: " + e);
+                done();
+            })
+            .then(done);
     }
     // The window an arrange ended on, until the next look: focus landing there late is the
     // arrange's own.
@@ -495,16 +487,6 @@ Scope {
         PageActions.widthHandler = root.setWidth;
         PageActions.dropHandler = root.dropTab;
         refresh();
-    }
-    Connections {
-        target: HyprRefresh
-        function onSettled() {
-            if (!root.asked)
-                return;
-            root.asked = false;
-            if (root.enabled)
-                root.look();
-        }
     }
     onPausedChanged: if (!root.paused) root.refresh()
     Connections {
