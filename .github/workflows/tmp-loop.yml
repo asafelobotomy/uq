@@ -1,0 +1,40 @@
+name: tmp-loop
+on:
+  push:
+    branches: [claude/project-thread-9s2orq-loop]
+permissions:
+  contents: read
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [old1, old2, new1, new2, new3, new4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Load vkms
+        run: |
+          # vkms is in linux-modules on newer Azure kernels, linux-modules-extra on older ones.
+          sudo modprobe vkms 2>/dev/null || {
+            sudo apt-get update -q && sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vkms
+          }
+          card=""
+          for c in /sys/class/drm/card*; do
+            case "${c##*/}" in *-*) continue ;; esac   # connectors (card0-Virtual-1), not cards
+            [ "$(basename "$(readlink -f "$c/device")")" = vkms ] && card=/dev/dri/${c##*/}
+          done
+          [ -n "$card" ] || { echo "::error::vkms loaded but no vkms card found"; ls -l /sys/class/drm; exit 1; }
+          echo "vkms card: $card"
+          echo "SMOKE_CARD=$card" >> "$GITHUB_ENV"
+      - name: Loop
+        env:
+          RUN: ${{ matrix.run }}
+        run: |
+          case "$RUN" in old*) git checkout 1fd0b9d -- shell && git rm -q --cached shell/windows/screenpages/Rereads.qml; rm -f shell/windows/screenpages/Rereads.qml ;; esac
+          docker run --rm --device "$SMOKE_CARD" -e SMOKE_CARD -e SMOKE_UID="$(id -u)" -e SMOKE_ONLY="windows-live windows-live windows-live windows-live windows-live windows-live windows-live windows-live" \
+            -v "$GITHUB_WORKSPACE:/src" archlinux:latest bash /src/scripts/smoke-in-container.sh
