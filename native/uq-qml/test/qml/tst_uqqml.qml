@@ -21,6 +21,11 @@ Item {
     PillButton { id: pill; y: 100; text: "Save"; primary: true }
     PillButton { id: danger; y: 140; text: "Delete"; primary: true; danger: true }
     PillButton { id: quiet; y: 180; text: "Cancel" }
+    // A window's own shortcut on the keys that press a button, as a player's Space is.
+    Shortcut { sequences: ["Space", "Return"]; onActivated: root.stolen += 1 }
+    property int stolen: 0
+    SignalSpy { id: iconClicks; target: icon; signalName: "clicked" }
+    SignalSpy { id: pillClicks; target: pill; signalName: "clicked" }
     ThemedSwitch { id: sw; y: 220; text: "On" }
     // In an app the toast sits on the window's overlay; a test view has none (Qt 6.12).
     Toast { id: toast; parent: root }
@@ -61,6 +66,32 @@ Item {
         function test_icons_come_from_icons_beside_qml() {
             verify(String(icon.icon.source).endsWith("/icons/dot.svg"), icon.icon.source);
             compare(icon.width, 40);
+        }
+
+        function test_tab_reaches_a_button_and_keys_press_it() {
+            icon.forceActiveFocus(Qt.TabFocusReason);
+            verify(icon.activeFocus);
+            verify(findChild(icon, "focusRing").visible, "the keyboard's place shows");
+            iconClicks.clear();
+            root.stolen = 0;
+            keyClick(Qt.Key_Space);
+            keyClick(Qt.Key_Return);
+            compare(iconClicks.count, 2);
+            keyClick(Qt.Key_Tab);
+            verify(pill.activeFocus, "Tab goes from button to button");
+            verify(!findChild(icon, "focusRing").visible);
+            pillClicks.clear();
+            keyClick(Qt.Key_Space);
+            keyClick(Qt.Key_Enter);
+            compare(pillClicks.count, 2);
+            compare(root.stolen, 0, "the window's shortcuts wait while a button has the keyboard");
+        }
+
+        function test_a_click_leaves_the_keyboard_where_it_was() {
+            pill.forceActiveFocus(Qt.TabFocusReason);
+            mouseClick(icon);
+            verify(pill.activeFocus);
+            verify(!icon.activeFocus);
         }
 
         function test_pills() {

@@ -1,4 +1,4 @@
-// uq-qml 1.1.1
+// uq-qml 1.2.0
 // A short message at the bottom of the window that fades out by itself: `toast.show(text)`. One
 // that says something failed has a "Copy to clipboard" button (UqCopy, from uq-copy) and stays
 // while the pointer is on it.
