@@ -25,6 +25,11 @@ Item {
     property point target: Qt.point(-1, -1)
     property point offset: Qt.point(0, 0)
     property bool settled: false
+    // Where the pointer is, and the places it has left or was sent to on the way to `target`: one
+    // more word from there (Qt repeats itself as the panel changes, and a quick next step
+    // overtakes the last) says nothing about where this step landed.
+    property point seen: Qt.point(-1, -1)
+    property var passed: []
     // The pointer is on the stop the ring shows (for the live check).
     property bool aimed: false
 
@@ -115,11 +120,32 @@ Item {
         var i = W.step(list, from, dir);
         stop = list[i];
         var c = W.aim(stop);
+        // Copies: a point put in a list as it is would follow the property.
+        var left = { x: seen.x, y: seen.y }, meant = { x: target.x, y: target.y };
+        passed = settled ? [left] : passed.concat([left, meant]);
         target = Qt.point(c.x, c.y);
         settled = false;
-        aimed = false;
+        // It may be there already: then it doesn't move, and nothing is heard of it.
+        aimed = W.near(seen, target);
         walking = true;
         aimAt(c.x, c.y);
+    }
+
+    // The pointer is at (x, y) of the window. Once per step: it landed somewhere else than asked, so
+    // the window isn't where the anchors said. Keep the difference and go again.
+    function landed(x, y) {
+        var at = Qt.point(x, y);
+        seen = at;
+        if (!walking)
+            return;
+        aimed = W.near(at, target);
+        if (settled || (!aimed && passed.some(function (p) { return W.near(at, p); })))
+            return;
+        settled = true;
+        if (!aimed) {
+            offset = Qt.point(offset.x + target.x - x, offset.y + target.y - y);
+            aimAt(target.x, target.y);
+        }
     }
 
     onActiveChanged: {
@@ -140,21 +166,8 @@ Item {
     HoverHandler {
         id: hover
         parent: walker.parent
-        onPointChanged: {
-            // Once per step: the pointer landed somewhere else than asked, so the window isn't
-            // where the anchors said. Keep the difference and go again.
-            if (!walker.walking || !hovered)
-                return;
-            var dx = walker.target.x - point.scenePosition.x, dy = walker.target.y - point.scenePosition.y;
-            walker.aimed = Math.abs(dx) <= 2 && Math.abs(dy) <= 2;
-            if (walker.settled)
-                return;
-            walker.settled = true;
-            if (!walker.aimed) {
-                walker.offset = Qt.point(walker.offset.x + dx, walker.offset.y + dy);
-                walker.aimAt(walker.target.x, walker.target.y);
-            }
-        }
+        onPointChanged: if (hovered) walker.landed(point.scenePosition.x, point.scenePosition.y)
+        onHoveredChanged: if (!hovered) walker.seen = Qt.point(-1, -1)
     }
 
     Rectangle {

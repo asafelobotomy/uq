@@ -15,6 +15,7 @@ All notable changes to uQ are listed here. The format follows
 - **Closing a window from the overview or a tab can no longer restart the bar.** While its live picture was showing, Hyprland could cut uQ off as the window went away.
 - **A window that changed its title no longer looks like screen sharing.** After a browser went to another page, taking its picture hid the pictures and what notifications say for a moment, over and over.
 - A live picture comes back after its window changed size.
+- **Stepping through a popup with a controller lands on what the ring shows.** Now and then the pointer went one further, so A pressed the wrong button.
 
 ## [0.3.116] - 2026-12-23
 
