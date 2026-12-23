@@ -13,6 +13,8 @@ AbstractButton {
     property string iconDir: Qt.resolvedUrl("../icons/")
     property string tip
     property color tint: Theme.text
+    // Shows where the keyboard is; give it the ink's colour on an accent-coloured row.
+    property color ring: Theme.accent
     property real size: 40
     property bool active: false
 
@@ -45,7 +47,7 @@ AbstractButton {
             visible: btn.visualFocus
             radius: width / 2
             color: "transparent"
-            border.color: Theme.accent
+            border.color: btn.ring
             border.width: 2
         }
     }
