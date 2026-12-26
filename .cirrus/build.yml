@@ -1,0 +1,151 @@
+# Checks for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
+# Written from .github/workflows/ci.yml: each job there is a step here, run one
+# after another. Steps marked root install packages, so the server needs BUILD_ROOT=yes.
+#
+# Left out, because a build step can't do it or it has no counterpart:
+#  - native-uq-theme: needs a privileged container, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - smoke: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - numlock: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - lock: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - controller: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - windows: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - motion: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - upgrade: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - settings-live: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+#  - electron-dnd: loads a kernel module, which a build step can't do; left out (run it by hand or keep it on GitHub)
+timeout: 60m   # the jobs' own limits add up to more; raise BUILD_MAX_MINUTES on the server to go higher
+cache: true
+git: true
+steps:
+  # Dependency advisories
+  - name: deny
+    image: rust:1
+    env:
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /usr/local/rustup
+    commands:
+      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      - |
+        # cargo-deny
+        cargo install --locked cargo-deny --root /cache/tools
+        /cache/tools/bin/cargo-deny check advisories
+  - name: test
+    image: archlinux:latest
+    root: true
+    commands:
+      - |
+        pacman -Syu --noconfirm --needed rust dbus lua hyprland git quickshell qt6-declarative jq ttf-dejavu libnotify kirigami qqc2-desktop-style nodejs sway wl-clipboard grim gcc ccache pkgconf wayland libxkbcommon
+      - |
+        # Check Arch's Hyprland is inside the pinned series
+        v=$(pacman -Q hyprland | awk '{print $2}')
+        case "$v" in
+          0.56.*|0.57.*) echo "Hyprland $v matches uq-hyprland-pin (0.56.2–0.57.x)" ;;
+          *) echo "::error::Arch ships Hyprland $v, outside uq-hyprland-pin (0.56.2–0.57.x). Bump the pin and re-check base.lua."; exit 1 ;;
+        esac
+      - useradd -m tester && chown -R tester:tester "/workspace"
+      - |
+        # Compile C++ through it
+        mkdir -p /cache/ccache && chown -R tester:tester /cache/ccache
+        export CCACHE_DIR=/cache/ccache CCACHE_MAXSIZE=1G CXX=/workspace/scripts/ci-cxx.sh
+      - su tester -c "cd '/workspace' && native/uq-loc/check-loc.sh"
+      - |
+        # Format, lint and test (including Hyprland --verify-config for every theme)
+        (
+        su tester -c "set -e
+          cd '/workspace'
+          export XDG_RUNTIME_DIR=\$(mktemp -d)
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+          cargo test --workspace --locked -- --include-ignored"
+        )
+      - |
+        # Shell lint, shell tests and QML tests
+        (
+        su tester -c "set -e
+          cd '/workspace'
+          export XDG_RUNTIME_DIR=\$(mktemp -d)
+          # tests/shell/settings_pages_load.sh opens every Settings page with this build.
+          cargo build --locked -p uq-settings
+          scripts/lint-shell.sh
+          scripts/lint-settings.sh
+          for t in tests/shell/*.sh; do echo \"== \$t\"; bash \"\$t\"; done
+          QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import shell -input tests/qml
+          QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import apps/uq-settings/qml -import tests/settings-qml/imports -input tests/settings-qml
+          node --test 'web/uq-tokens/test/*.test.js' 'tests/pages/*.test.js'"
+        )
+      - su tester -c "cd '/workspace' && timeout 240 scripts/wheel-live.sh target/debug/uq-settings"
+      - su tester -c "ccache -s"
+  - name: native-uq-qstyle
+    image: archlinux:latest
+    root: true
+    commands:
+      - pacman -Syu --noconfirm --needed qt6-base cmake gcc make
+      - |
+        # Build and test
+        cmake -S native/uq-qstyle -B /tmp/uqqstyle-build -DUQ_QSTYLE_TESTS=ON
+        cmake --build /tmp/uqqstyle-build
+        ctest --test-dir /tmp/uqqstyle-build --output-on-failure
+  - name: native-uq-diag
+    image: archlinux:latest
+    root: true
+    env:
+      CARGO_HOME: /cache/cargo
+    commands:
+      - pacman -Syu --noconfirm --needed rust qt6-base cmake gcc make git python nodejs
+      - |
+        # Python and Node modules
+        python3 -m unittest discover -s native/uq-diag/test -v
+        node --test native/uq-diag/test/uq-diag.test.mjs
+      - |
+        # Rust module
+        cargo test --manifest-path native/uq-diag/test/Cargo.toml --locked
+        cargo clippy --manifest-path native/uq-diag/test/Cargo.toml --locked --all-targets -- -D warnings
+        cargo test --manifest-path native/uq-diag/test/problem/Cargo.toml
+        cargo clippy --manifest-path native/uq-diag/test/problem/Cargo.toml --all-targets -- -D warnings
+        rustfmt --check --edition 2024 native/uq-diag/uq_diag.rs native/uq-diag/uq_problem.rs
+      - |
+        # C++ module
+        cmake -S native/uq-diag/test -B /tmp/uqdiag-build
+        cmake --build /tmp/uqdiag-build
+        QT_QPA_PLATFORM=offscreen ctest --test-dir /tmp/uqdiag-build --output-on-failure
+      - |
+        # check-uq-diag.sh is up to date
+        git config --global --add safe.directory "/workspace"
+        native/uq-diag/gen-check.sh
+        git diff --exit-code -- native/uq-diag
+        native/uq-diag/check-uq-diag.sh "$(head -n1 native/uq-diag/uq_diag.rs | grep -oE '[0-9.]+$')" native/uq-diag/uq_diag.rs native/uq-diag/uqdiag.h native/uq-diag/uqdiag.cpp
+  - name: native-uq-consts
+    image: archlinux:latest
+    root: true
+    env:
+      CARGO_HOME: /cache/cargo
+    commands:
+      - |
+        pacman -Syu --noconfirm --needed rust qt6-base qt6-declarative cmake gcc make git python python-numpy python-pillow python-cairosvg nodejs
+      - python3 native/uq-consts/gen.py --check
+      - |
+        # Rust
+        cargo test --manifest-path native/uq-consts/test/Cargo.toml --locked
+        cargo clippy --manifest-path native/uq-consts/test/Cargo.toml --locked --all-targets -- -D warnings
+        cargo test --manifest-path native/uq-fs/test/Cargo.toml --locked
+        cargo clippy --manifest-path native/uq-fs/test/Cargo.toml --locked --all-targets -- -D warnings
+        cargo clippy --manifest-path native/uq-fs/test/e2024/Cargo.toml --locked --all-targets -- -D warnings
+        rustfmt --check --edition 2024 native/uq-fs/uq_fs.rs
+      - |
+        # Python, JS and shell
+        python3 -m unittest discover -s native/uq-consts/test -v
+        python3 -m unittest discover -s native/uq-theme/test -v
+        python3 -m unittest discover -s art/tests -v
+        node --test native/uq-page/test/uq-page.test.mjs
+      - |
+        # C++ and QML
+        cmake -S native/uq-consts/test -B /tmp/uqconsts-build
+        cmake --build /tmp/uqconsts-build
+        QT_QPA_PLATFORM=offscreen ctest --test-dir /tmp/uqconsts-build --output-on-failure
+      - |
+        # check-uq-native.sh is up to date and works
+        git config --global --add safe.directory "/workspace"
+        native/gen-check.sh
+        git diff --exit-code -- native web/uq-tokens templates/settings-page-tests
+        native/test/check-uq-native.test.sh
+        native/test/check-loc.test.sh
