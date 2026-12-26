@@ -7,6 +7,12 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.119] - 2026-12-26
+
+### Changed
+
+- The files that build and check uQ are updated. Nothing changes in how it looks or works.
+
 ## [0.3.118] - 2026-12-23
 
 ### Fixed
