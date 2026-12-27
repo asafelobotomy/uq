@@ -1,0 +1,164 @@
+# The release, for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
+# Written from .github/workflows/release.yml. A tag v* builds it; when it passes, the server
+# publishes what it kept as a GitHub release of the tag, with its own token, so no step here
+# holds one. It needs Copies to GitHub turned on for this repository, and BUILD_ROOT=yes.
+# Copies must be "once all builds pass" or "whatever the builds say", so the tag reaches GitHub in time.
+# aur/ and aur-bin/ are kept for you to push to the AUR by hand; they are not release files.
+#
+# To check before relying on it:
+#  - test: ran ci.yml again before releasing; here the tag's commit was built on its branch by .cirrus/build.yml
+#  - release: downloaded an artifact into `release`; here the files are where the earlier step left them
+#  - the release's notes came from release/notes.md; if the build keeps that file, name it under release: notes:
+#  - release: the commands that made the release with `gh` are gone, since the server publishes what is kept; anything else they did (a tag, a pull request, release notes) is gone with them
+tags:
+  - v*
+timeout: 60m   # the jobs' own limits add up to more; raise BUILD_MAX_MINUTES on the server to go higher
+git: true
+artifacts:
+  - dist
+  - notes.md
+  - aur
+  - aur-bin
+release:
+  title: "uQ {version}"
+  files:
+    - dist
+    - notes.md
+steps:
+  - name: build
+    image: archlinux:latest
+    root: true
+    env:
+      GITHUB_STEP_SUMMARY: /dev/null
+    commands:
+      - |
+        # A step below takes the checksum of GitHub's own archive of the tag, so wait for the tag there
+        n=0; until curl -fsL -o /dev/null "https://github.com/asafelobotomy/uq/archive/refs/tags/$CIRRUS_REF.tar.gz"; do n=$((n+1)); [ "$n" -lt 80 ] || { echo "the tag $CIRRUS_REF did not reach GitHub in 20 minutes: is Copies to GitHub on for this repository?"; exit 1; }; sleep 15; done
+      - pacman -Syu --noconfirm --needed base-devel git rust
+      - git config --global --add safe.directory "/workspace"
+      - |
+        # Check the tag matches the version
+        (
+        export TAG="$CIRRUS_REF"
+        version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)
+        if [ "$TAG" != "v$version" ]; then
+          echo "::error::Tag $TAG does not match Cargo.toml version $version (want v$version). Run scripts/bump-version.sh first."
+          exit 1
+        fi
+        pkgver=$(sed -n 's/^pkgver=//p' packaging/uq/PKGBUILD)
+        if [ "$pkgver" != "${version/-rc./rc}" ]; then
+          echo "::error::packaging/uq/PKGBUILD pkgver $pkgver does not match $version (want ${version/-rc./rc})."
+          exit 1
+        fi
+        # A release candidate is a pre-release; a plain X.Y.Z (0.x included) is stable.
+        case "$version" in
+          *-*) prerelease=true ;;
+          *) prerelease=false ;;
+        esac
+        echo "version=$version" >>/workspace/.cirrus-out
+        echo "prerelease=$prerelease" >>/workspace/.cirrus-out
+        )
+      - |
+        # Create the source tarball
+        (
+        export VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        mkdir dist
+        # Same layout as scripts/build-local-pkg.sh: top directory uq-<tag without v>/.
+        git archive --format=tar.gz --prefix="uq-$VERSION/" -o "dist/uq-$VERSION.tar.gz" HEAD
+        (cd dist && sha256sum "uq-$VERSION.tar.gz" >"uq-$VERSION.tar.gz.sha256")
+        cat "dist/uq-$VERSION.tar.gz.sha256"
+        )
+      - |
+        # Install the package dependencies
+        mapfile -t deps < <(sed -n -E 's/^\t(make|check)?depends = //p' packaging/uq/.SRCINFO  | sed -E 's/[<>=].*//' | grep -vx -e uq-hyprland-pin -e uq-icons -e cargo | sort -u)
+        pacman -S --noconfirm --needed "${deps[@]}" ttf-dejavu
+      - useradd -m builder && chown -R builder:builder "/workspace"
+      - |
+        # Build uq-hyprland-pin
+        (
+        su builder -c "set -e; cd '/workspace'
+          PKGDEST='/workspace/dist' scripts/build-local-pkg.sh --package uq-hyprland-pin --nodeps --noconfirm"
+        )
+      - |
+        # Build uq-icons from the source tarball
+        (
+        export VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        su builder -c "set -e; cd '/workspace'
+          PKGDEST='/workspace/icons' scripts/build-local-pkg.sh --package uq-icons --tarball 'dist/uq-$VERSION.tar.gz' --noconfirm"
+        )
+      - pacman -U --noconfirm dist/uq-hyprland-pin-*.pkg.tar.zst icons/uq-icons-*.pkg.tar.zst
+      - |
+        # Build uq from the source tarball (with check())
+        (
+        export VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        su builder -c "set -e; cd '/workspace'
+          export XDG_RUNTIME_DIR=\$(mktemp -d)
+          PKGDEST='/workspace/dist' scripts/build-local-pkg.sh --tarball 'dist/uq-$VERSION.tar.gz' --noconfirm"
+        ls -l dist
+        )
+      - |
+        # Write the release notes and the AUR update
+        (
+        export VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        sum=$(cut -d' ' -f1 "dist/uq-$VERSION.tar.gz.sha256")
+        {
+          scripts/changelog-section.sh "$VERSION"
+          echo
+          echo "### Checksums"
+          echo
+          echo "- \`uq-$VERSION.tar.gz\` (the AUR source): sha256 \`$sum\`"
+        } >notes.md
+
+        # The AUR copies: packaging/ with the asset's checksum filled in, and fresh .SRCINFO.
+        mkdir -p aur/uq aur/uq-hyprland-pin
+        sed "s|^sha256sums=.*|sha256sums=('$sum')|" packaging/uq/PKGBUILD >aur/uq/PKGBUILD
+        cp packaging/uq/uq.install aur/uq/uq.install
+        cp packaging/uq-hyprland-pin/PKGBUILD aur/uq-hyprland-pin/PKGBUILD
+        chown -R builder:builder aur
+        su builder -c "set -e
+          cd '/workspace/aur/uq' && makepkg --printsrcinfo >.SRCINFO
+          cd '/workspace/aur/uq-hyprland-pin' && makepkg --printsrcinfo >.SRCINFO"
+
+        {
+          echo "## AUR update for $VERSION"
+          echo
+          echo "Once the release is published, check the asset's checksum matches, then copy these"
+          echo "into the \`uq\` and \`uq-hyprland-pin\` AUR repositories (also in the \`aur\` artifact):"
+          echo
+          for f in aur/uq/PKGBUILD aur/uq/.SRCINFO aur/uq/uq.install aur/uq-hyprland-pin/.SRCINFO; do
+            echo "### $f"
+            echo
+            echo '```'
+            cat "$f"
+            echo '```'
+            echo
+          done
+        } | tee -a "$GITHUB_STEP_SUMMARY"
+        )
+  - name: release
+    image: ubuntu:24.04
+    root: true
+    commands:
+      - |
+        apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates gh
+      - mkdir -p dist && cp -r "release/dist/uq-$VERSION.tar.gz" "release/dist/uq-$VERSION.tar.gz.sha256" release/dist/*.pkg.tar.zst dist/
+  - name: checksum
+    image: ubuntu:24.04
+    root: true
+    commands:
+      - |
+        apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates
+      - |
+        # Open the checksum PR
+        (
+        export VERSION="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        scripts/release-checksum.sh pr "$VERSION"
+        )
+  # uq-bin, the prebuilt AUR package (uQ's shared aur-bin workflow, as a script)
+  - name: bin
+    image: archlinux:base-devel
+    root: true
+    env:
+      GITHUB_REPOSITORY: asafelobotomy/uq
+    commands:
+      - bash packaging/aur-bin/cirrus-bin.sh uq "$CIRRUS_REF"
