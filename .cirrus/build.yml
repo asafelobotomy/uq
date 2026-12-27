@@ -26,6 +26,9 @@ steps:
       RUSTUP_HOME: /usr/local/rustup
     commands:
       - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      # rust-toolchain.toml asks for "stable", which rustup would download. The step can't change
+      # the image, so use the Rust that is in it.
+      - export RUSTUP_TOOLCHAIN="$(ls /usr/local/rustup/toolchains | head -n 1)"
       - |
         # cargo-deny
         cargo install --locked cargo-deny --root /cache/tools
