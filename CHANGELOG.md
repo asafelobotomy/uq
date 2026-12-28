@@ -7,6 +7,13 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.120] - 2026-12-28
+
+### Fixed
+
+- **The system monitor in the bar shows every graphics card.** On a laptop with two, only the NVIDIA or AMD card was read, so the built-in one looked as if it did nothing while it drew the whole desktop. The bar now shows the busiest card and a click lists them all. Intel cards, and NVIDIA cards on the open driver, are read too.
+- **A graphics card that has switched itself off stays off.** The bar no longer wakes it to ask how busy it is, and shows it as asleep.
+
 ## [0.3.119] - 2026-12-26
 
 ### Changed
