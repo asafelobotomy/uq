@@ -9,8 +9,8 @@ import ".."
 
 // System monitor (`sysmon`). Icon: processor use. Small: a chip icon and processor use. Medium:
 // and memory use. Large: and the processor's temperature where a sensor exists. A click shows
-// every core and the memory in use. The graphics card (NVIDIA through nvidia-smi, AMD through
-// sysfs) shows from Medium, after the memory, where there is one. The bridge reads /proc and /sys every 2 s, only while this
+// every core, the memory in use and each graphics card. From Medium, the busiest card's use shows
+// after the memory. The bridge reads /proc and /sys every 2 s, only while this
 // island is placed.
 Island {
     id: root
@@ -30,6 +30,8 @@ Island {
     readonly property bool roomy: size === "medium" || size === "large" || size === "custom"
         || (size === "small" && !showCpu)
     readonly property var gpu: has && s.gpu && typeof s.gpu === "object" ? s.gpu : null
+    // Every card, the built-in one first: a laptop often has two.
+    readonly property var gpus: has && Array.isArray(s.gpus) ? s.gpus.slice(0, 8) : gpu ? [gpu] : []
 
     Accessible.role: Accessible.Button
     Accessible.name: has ? "Processor " + T.percent(s.cpu) + ", memory " + T.percent(s.mem)
@@ -143,20 +145,31 @@ Island {
                     + " of " + T.bytes(root.s.mem_total) : "–")
                 baseBold: true
             }
-            UqText {
-                visible: root.gpu !== null
-                text: root.gpu ? "Graphics card " + T.percent(root.gpu.busy)
-                    + (T.temp(root.gpu.temp_c, root.unit) !== "" ? " · " + T.temp(root.gpu.temp_c, root.unit) : "") : ""
-                baseBold: true
-            }
-            UqText {
-                visible: root.gpu !== null
-                text: root.gpu ? String(root.gpu.name).slice(0, 48)
-                    + (root.gpu.vram_total > 0 ? " · video memory " + T.bytes(root.gpu.vram_used)
-                    + " of " + T.bytes(root.gpu.vram_total) : "") : ""
-                color: Theme.textMuted
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
+            // Counted and read by index, so a new reading doesn't rebuild them.
+            Repeater {
+                model: root.gpus.length
+                delegate: ColumnLayout {
+                    id: cardRow
+                    required property int index
+                    readonly property var card: root.gpus[index] || ({})
+                    readonly property string temp: T.temp(card.temp_c, root.unit)
+                    spacing: Theme.gapIn
+                    Layout.fillWidth: true
+                    UqText {
+                        text: "Graphics card " + (cardRow.card.asleep ? "asleep" : T.percent(cardRow.card.busy))
+                            + (cardRow.temp !== "" ? " · " + cardRow.temp : "")
+                        baseBold: true
+                    }
+                    UqText {
+                        text: String(cardRow.card.name || "").slice(0, 48)
+                            + (cardRow.card.vram_total > 0 ? " · video memory " + T.bytes(cardRow.card.vram_used)
+                                + " of " + T.bytes(cardRow.card.vram_total)
+                                : cardRow.card.vram_used > 0 ? " · memory " + T.bytes(cardRow.card.vram_used) : "")
+                        color: Theme.textMuted
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                    }
+                }
             }
             MenuRow {
                 id: openMonitor

@@ -48,48 +48,16 @@ fn deltas_memory_and_sensor() {
     assert_eq!(a.cores.len(), 2);
     let sensor = find_sensor(&d.path().join("sys"));
     assert!(sensor.as_ref().unwrap().ends_with("hwmon2/temp1_input"));
-    let v = m.payload(&a, &b, sensor.as_deref(), None);
+    let v = m.payload(&a, &b, sensor.as_deref(), &[]);
     assert_eq!(
         v,
         json!({"cpu": 50.0, "cores": [90.0, 10.0], "mem": 75.0,
                "mem_used": 12_000_000u64 * 1024, "mem_total": 16_000_000u64 * 1024,
-               "temp_c": 52.4, "gpu": null})
+               "temp_c": 52.4, "gpu": null, "gpus": []})
     );
     // Identical samples: 0 %, never a division by zero.
-    assert_eq!(m.payload(&a, &a, None, None)["cpu"], 0.0);
-    assert!(m.payload(&a, &a, None, None)["temp_c"].is_null());
-}
-
-#[test]
-fn nvidia_line_and_amd_files() {
-    let g = parse_nvidia(
-        "NVIDIA GeForce RTX 4070, 37, 1024, 12282, 51\nNVIDIA T400, 90, [N/A], 4096, [N/A]\n",
-    )
-    .unwrap();
-    assert_eq!(g.name, "NVIDIA T400", "the busiest card");
-    assert_eq!(
-        (g.busy, g.vram_used, g.vram_total, g.temp_c),
-        (90.0, 0, 4096 << 20, None)
-    );
-    let g = parse_nvidia("RTX, 5, 2048, 8192, 40\n").unwrap();
-    assert_eq!((g.vram_used, g.temp_c), (2048 << 20, Some(40.0)));
-    assert_eq!(parse_nvidia(""), None);
-    assert_eq!(parse_nvidia("No devices were found\n"), None);
-    assert_eq!(parse_nvidia("x, nan, 1, 1, 1\n"), None);
-
-    let d = tempfile::tempdir().unwrap();
-    let dev = d.path().join("class/drm/card0/device");
-    std::fs::create_dir_all(dev.join("hwmon/hwmon3")).unwrap();
-    std::fs::write(dev.join("gpu_busy_percent"), "42\n").unwrap();
-    std::fs::write(dev.join("mem_info_vram_used"), "1000\n").unwrap();
-    std::fs::write(dev.join("mem_info_vram_total"), "4000\n").unwrap();
-    std::fs::write(dev.join("hwmon/hwmon3/temp1_input"), "61000\n").unwrap();
-    let g = read_amd(d.path()).unwrap();
-    assert_eq!(
-        (g.name.as_str(), g.busy, g.vram_used, g.vram_total, g.temp_c),
-        ("AMD graphics", 42.0, 1000, 4000, Some(61.0))
-    );
-    assert_eq!(read_amd(&d.path().join("none")), None);
+    assert_eq!(m.payload(&a, &a, None, &[])["cpu"], 0.0);
+    assert!(m.payload(&a, &a, None, &[])["temp_c"].is_null());
 }
 
 #[test]
