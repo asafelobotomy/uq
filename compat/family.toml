@@ -127,7 +127,7 @@ needs = { uq-api = 3, uq-diag = 1, uq-desktop = 1 }
 repo = "asafelobotomy/crumbs"
 aur = ["crum-bs", "crum-bs-bin"]
 pkgbuild = ["packaging/aur/crum-bs/PKGBUILD", "packaging/aur/crum-bs-bin/PKGBUILD"]
-needs = { uq-api = 2, uq-diag = 1 }
+needs = { uq-api = 2, uq-theme = 1, uq-diag = 1 }
 
 [package.scdr]
 repo = "asafelobotomy/scdr"
