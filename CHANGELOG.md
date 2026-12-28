@@ -7,6 +7,10 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- A malformed message from another program can no longer cut uQ off from D-Bus (zbus 6.9.0, RUSTSEC-2026-0724).
+
 ## [0.3.120] - 2026-12-28
 
 ### Fixed
