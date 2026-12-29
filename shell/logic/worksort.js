@@ -37,6 +37,13 @@ function sortHasOrder(mode) {
 var CLOSES = ["ask", "minimize", "close"];
 var CLOSE_NAMES = { ask: "Ask each time", minimize: "Minimise to the tab", close: "Close the window" };
 
+// Hyprland's own boxes ("Application Not Responding", permission questions, safe mode). Hyprland
+// refuses to close them: they go when one of their own buttons is pressed. So uQ puts no close
+// button on them, gives them no tab and opens no window menu for them.
+function isHyprDialog(cls) {
+    return cls === "hyprland-dialog";
+}
+
 // What pressing a tab's X does now: "close", "minimise" or "ask". A minimised window's X closes it.
 function closeAction(mode, minimised) {
     if (minimised === true)

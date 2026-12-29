@@ -1,2 +1,4 @@
 module org.uq.settings
 singleton App 1.0 App.qml
+BluetoothModel 1.0 BluetoothModel.qml
+PrintersModel 1.0 PrintersModel.qml

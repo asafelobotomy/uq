@@ -27,6 +27,7 @@ var sortHasOrder = Sort.sortHasOrder;
 var CLOSES = Sort.CLOSES;
 var CLOSE_NAMES = Sort.CLOSE_NAMES;
 var closeAction = Sort.closeAction;
+var isHyprDialog = Sort.isHyprDialog;
 var sortWindows = Sort.sortWindows;
 var screenOrder = Sort.screenOrder;
 var notifMatches = Sort.notifMatches;
@@ -126,6 +127,7 @@ function titleWidth(barWidth, count) {
 // Optional geometry is passed through for "Screen order" and the Full/Half buttons: x, y, w, h
 // (Hyprland's `at` and `size`), floating, fullscreen (Hyprland's state number), full (the window
 // spans its screen's width), scrolling (its workspace uses the scrolling layout).
+// Hyprland's own boxes get no pill (isHyprDialog).
 // Returns [{address, cls, title, minimised, focused, pid, x, y, w, h, floating, fullscreen, full,
 // scrolling}] in Hyprland's order.
 function windowsHere(windows, monitor, wsId, focused) {
@@ -134,7 +136,7 @@ function windowsHere(windows, monitor, wsId, focused) {
     var f = normAddr(focused);
     for (var i = 0; i < list.length; i++) {
         var w = list[i];
-        if (!w)
+        if (!w || isHyprDialog(w.cls))
             continue;
         var addr = normAddr(w.address);
         if (addr === null)

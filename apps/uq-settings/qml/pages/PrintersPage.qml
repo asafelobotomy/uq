@@ -4,6 +4,7 @@
 // printer's name, location and default options; remove it. Printer names, messages and document
 // titles come from printers and other people's apps, and are shown through UqLabel (plain text)
 // only.
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts

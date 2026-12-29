@@ -9,7 +9,8 @@
 # A dialog that closes itself on Esc gets no hint; one that ignores Esc gets the hint and a second
 # Esc closes it; a second Esc too late only shows the hint again; an Esc an open menu used doesn't
 # close the dialog under it; a lone window and a dialog behind the launcher are left alone; uQ's
-# close button sits on Qt windows that draw none and a click on it closes the window.
+# close button sits on Qt windows that draw none and a click on it closes the window; Hyprland's own
+# boxes, which Hyprland won't let anyone close, get none.
 # Exit 77 = skipped.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -142,6 +143,29 @@ key Escape 2.2
 expect_open e-menu-host "Esc taken by the menu"
 key Escape 0.8
 expect_closed e-menu-host "the dialog's own Esc"
+
+# Hyprland's own "not responding" box: Hyprland refuses to close it, so it gets no close button.
+if command -v hyprland-dialog >/dev/null 2>&1; then
+    key F7 1; is_open e-tool || fail "the second window never opened"
+    win_pid=$(clients | jq -r '.[] | select(.title == "e-tool") | .pid')
+    kill -STOP "$win_pid"
+    box=""
+    for _ in $(seq 1 120); do
+        box=$(clients | jq -c --argjson p "$win_pid" '[.[] | select(.pid != $p)][0] // empty')
+        [ -n "$box" ] && break; sleep 0.25
+    done
+    sleep 1.5
+    still "not-responding"
+    if [ -z "$box" ]; then check "Hyprland never showed its not-responding box"
+    else
+        echo "box: $(jq -c '{class, title, floating, size}' <<<"$box")"
+        read -r bx by < <(clients | jq -r --arg a "$(jq -r .address <<<"$box")" '.[] | select(.address == $a) | "\(.at[0] + .size[0] - 6 - 13) \(.at[1] + 6 + 13)"')
+        click "$bx" "$by"
+        if grep -q "uq-esc: close $(jq -r .address <<<"$box")" "$tmp/qs.log"; then check "Hyprland's own box has uQ's close button"
+        else echo "ok: Hyprland's own box has no close button"; fi
+    fi
+    kill -CONT "$win_pid"
+fi
 
 [ "$bad" = 0 ] && echo "esc-live: all passed"
 exit "$bad"

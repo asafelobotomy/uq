@@ -7,7 +7,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 qml="$tmp/apps/uq-settings/qml"
 mkdir -p "$tmp/scripts" "$qml/components" "$qml/pages"
-cp "$root/scripts/lint-settings.sh" "$root/scripts/lib-qml-lint.sh" "$root/scripts/lint-control-text.awk" "$root/scripts/lint-jargon.awk" "$root/scripts/settings-jargon.txt" "$tmp/scripts/" || exit 1
+cp "$root/scripts/lint-settings.sh" "$root/scripts/lib-qml-lint.sh" "$root/scripts/lint-control-text.awk" "$root/scripts/lint-jargon.awk" "$root/scripts/lint-self-binding.awk" "$root/scripts/settings-jargon.txt" "$tmp/scripts/" || exit 1
 printf 'import QtQuick.Controls as Controls\nControls.Label {\n  textFormat: Text.PlainText\n}\n' > "$qml/components/UqLabel.qml"
 fail=0
 
@@ -29,6 +29,7 @@ good empty 'Item {\n}\n'
 good uqlabel 'Item {\n  UqLabel { text: "x" }\n}\n'
 good enums 'UqLabel {\n  elide: Text.ElideRight\n}\n'
 
+bad selfdelegate pages/Case.qml 'Item {\n    id: page\n    Repeater {\n        delegate: Card {\n            page: page\n        }\n    }\n}\n' 5
 bad bare Case.qml 'Item {\n    Text {}\n}\n' 2
 bad label Case.qml 'Item {\n    Controls.Label { }\n}\n' 2
 bad kirigami pages/P.qml 'Item {\n    QQC2.Label\n    {\n    }\n}\n' 2
@@ -63,6 +64,8 @@ good jargon_in_comment 'Item {\n  // uqd is the service\n}\n'
 good jargon_identifier 'Item {\n  objectName: "uqdDown"\n  visible: App.uqdUp\n}\n'
 good jargon_allowed_words 'Item {\n  UqLabel { text: "Style Qt apps with Fusion" }\n}\n'
 good plain_words 'Item {\n  UqLabel { text: "Start the uQ desktop service" }\n}\n'
+# `name: name` in a delegate reads the new object's own property, unless components are bound.
+good selfbound 'pragma ComponentBehavior: Bound\nItem {\n    id: page\n    Repeater { delegate: Card { page: page } }\n}\n'
 printf 'Item {\n  UqLabel { text: "uqd" }\n}\n' > "$qml/components/AdvancedDetails.qml"
 if ! out=$(run); then echo "FAIL (AdvancedDetails.qml must be exempt): $out"; fail=1; fi
 rm -f "$qml/components/AdvancedDetails.qml"

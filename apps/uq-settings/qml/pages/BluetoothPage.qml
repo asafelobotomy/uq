@@ -3,6 +3,7 @@
 // only while this page is open: a code to compare or type is shown in plain text and needs an
 // explicit Confirm; nothing is accepted on its own. Device names come from the devices
 // themselves and are shown through UqLabel (plain text) only.
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
