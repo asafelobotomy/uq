@@ -7,6 +7,8 @@ All notable changes to uQ are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.122] - 2026-12-29
+
 ### Fixed
 
 - **The menu on a window's tab works again.** Close, End task, Minimise and the rest did nothing, and most rows were missing. The question a tab's X asks ("Minimize to Tab?") and the "+N" list of windows had the same fault.
