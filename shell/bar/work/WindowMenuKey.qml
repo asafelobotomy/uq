@@ -19,7 +19,7 @@ QtObject {
             var f = Work.normAddr(root.focusedAddr || root.activeAddr());
             var w = root.windows.find(function (x) { return Work.normAddr(x.address) === f; });
             console.log("uq-input: window menu for " + (w ? w.title : "no window (" + f + ", " + root.windows.length + " listed)"));
-            if (w)
+            if (w && !Work.isHyprDialog(w.cls))
                 root.openMenu(root, w);
         }
     }

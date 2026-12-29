@@ -3,7 +3,8 @@
 # qml/components/UqLabel.qml and qml/components/UqCopy.qml (an invisible plain-text TextEdit, only
 # its way to the clipboard), instantiates Text, Label, TextEdit or TextInput, or calls
 # Qt.createQmlObject. All Settings text goes through UqLabel (plain text only; spec §2.1).
-# It also fails on any word of scripts/settings-jargon.txt inside a quoted string (plain words).
+# It also fails on any word of scripts/settings-jargon.txt inside a quoted string (plain words),
+# and on `name: name` inside a component (scripts/lint-self-binding.awk).
 set -u
 cd "$(dirname "$0")/.." || exit 2
 # shellcheck source=scripts/lib-qml-lint.sh
@@ -35,6 +36,14 @@ hits=$(awk -f scripts/lint-jargon.awk scripts/settings-jargon.txt "${files[@]}")
 if [ -n "$hits" ]; then
     echo "lint-settings: technical words in text people read; say it in plain language" >&2
     echo "(or end the line with '// jargon-ok: <reason>'; words: scripts/settings-jargon.txt):" >&2
+    echo "$hits" >&2
+    exit 1
+fi
+
+hits=$(awk -f scripts/lint-self-binding.awk "${files[@]}" "${files[@]}")
+if [ -n "$hits" ]; then
+    echo "lint-settings: 'name: name' inside a component sets the property to itself (undefined);" >&2
+    echo "add 'pragma ComponentBehavior: Bound' to the file:" >&2
     echo "$hits" >&2
     exit 1
 fi

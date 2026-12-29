@@ -6,7 +6,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/scripts" "$tmp/shell/core"
-cp "$root/scripts/lint-shell.sh" "$root/scripts/lib-qml-lint.sh" "$tmp/scripts/"
+cp "$root/scripts/lint-shell.sh" "$root/scripts/lib-qml-lint.sh" "$root/scripts/lint-self-binding.awk" "$tmp/scripts/"
 printf 'Text {\n  text: "x"\n}\n' > "$tmp/shell/core/UqText.qml"
 printf 'TextInput {\n}\n' > "$tmp/shell/core/UqInput.qml"
 fail=0
@@ -45,6 +45,14 @@ bad nextline 'Item {\n    Text\n    {\n    }\n}\n' 2
 bad nextline_prop 'ListView {\n    delegate: Label\n\n    {\n    }\n}\n' 2
 bad deepqual 'Item {\n    A.B.Text { }\n}\n' 2
 bad createqml 'Item {\n    Component.onCompleted: Qt.createQmlObject("x", this)\n}\n' 2
+# `name: name` in a component reads the new object's own property, unless components are bound.
+good selfdirect 'Item {\n    id: root\n    Menu { root: root }\n}\n'
+good selfbound 'pragma ComponentBehavior: Bound\nItem {\n    id: root\n    Component { Menu { root: root } }\n}\n'
+good selfafter 'Item {\n    id: root\n    Component {\n        Menu { }\n    }\n    Menu { root: root }\n}\n'
+good selfnoid 'Item {\n    Component { Menu { left: left } }\n}\n'
+bad selfcomponent 'Item {\n    id: root\n    Component {\n        Menu {\n            root: root\n        }\n    }\n}\n' 5
+bad selfdelegate 'Item {\n    id: root\n    Repeater {\n        delegate: Row {\n            root: root\n        }\n    }\n}\n' 5
+bad selfinline 'Item {\n    id: root\n    Component { Menu { root: root } }\n}\n' 3
 printf 'function f() { return Qt.createQmlObject("x", p); }\n' > "$tmp/shell/x.js"
 if run >/dev/null; then echo "FAIL (accepted): createQmlObject in .js"; fail=1; fi
 rm -f "$tmp/shell/x.js"

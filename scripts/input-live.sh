@@ -9,7 +9,8 @@
 # Alt+Tab shows the switcher while Alt is held and picks the window when Alt comes up; Tab again
 # goes one further; Esc closes it and keeps the window. Super+R moves and resizes the focused
 # window with the arrow keys until Enter, and the arrows are the window's again after. Super+B
-# takes the keyboard to the bar until Esc. Alt+Space opens the window's menu and Esc closes it.
+# takes the keyboard to the bar until Esc. Alt+Space opens the window's menu and Esc closes it; its
+# Close, End task and Minimise do what they say.
 # Exit 77 = skipped.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -37,7 +38,8 @@ cat >"$tmp/hypr.lua" <<LUA
 require([[$root/config/hypr/base.lua]])
 dofile([[$root/crates/uq-core/src/lua/input.lua]])
 hl.monitor({ output = "", mode = "1280x720", position = "auto", scale = 1 })
-hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true }, debug = { disable_logs = false } })
+-- The longest key repeat delay: on a slow machine one press could count as several.
+hl.config({ input = { repeat_delay = 2000 }, misc = { disable_hyprland_logo = true, disable_splash_rendering = true }, debug = { disable_logs = false } })
 LUA
 env XDG_RUNTIME_DIR="$rt" LIBGL_ALWAYS_SOFTWARE=1 UQ_DEV_SESSION=1 Hyprland -c "$tmp/hypr.lua" >"$tmp/hypr.log" 2>&1 &
 pids+=($!)
@@ -162,6 +164,32 @@ still menu
 who; got=$holder; [ "$got" = nobody ] && echo "ok: Alt+Space: the menu has the keyboard" || check "Alt+Space: $got still got the typing (layers: $(layers_now))"
 key Escape 0.7
 expect_keys "$t" "Esc closes the menu"
+
+# What the menu's rows do. Up from the first row goes round to the last (the Island Menu), then End
+# task, then Close.
+menu_up() { layer uq-bar-popup; }
+gone() { for _ in $(seq 1 30); do [ -z "$(addr_of "$1")" ] && return 0; sleep 0.1; done; return 1; }
+chord alt space 0.9
+key Up 0.2; key Up 0.2; key Up 0.3
+still menu-close
+key Return 1
+gone "$t" && echo "ok: the menu's Close closes the window" || check "the menu's Close left $t open"
+if menu_up; then check "the menu stayed up after Close"; key Escape 0.5; fi
+t=$(active)
+chord alt space 0.9
+key Up 0.2; key Up 0.3; key Return 0.4
+still menu-end-task
+key Return 1
+[ -n "$t" ] && gone "$t" && echo "ok: the menu's End task ends the app" || check "the menu's End task left '$t' open"
+if menu_up; then check "the menu stayed up after End task"; key Escape 0.5; fi
+t=$(active)
+chord alt space 0.9
+key Return 1
+[ "$(clients | jq -r --arg t "$t" '.[] | select(.title == $t) | .workspace.name')" = special:minimized ] \
+    && echo "ok: the menu's Minimise minimises the window" || check "the menu's Minimise left '$t' where it was"
+if menu_up; then check "the menu stayed up after Minimise"; key Escape 0.5; fi
+errs=$(grep -E 'TypeError|ReferenceError' "$tmp/qs.log" | sort -u | head -n 10)
+[ -z "$errs" ] || check "QML errors: $errs"
 
 if [ "$bad" != 0 ]; then
     grep -h "uq-input\|uq\[" "$tmp/qs.log" | tail -n 40 | sed 's/^/    shell: /'

@@ -23,6 +23,9 @@ TestCase {
         verify(CloseBtn.ownButton("", "/usr/lib/electron37/electron", "code"));
         verify(CloseBtn.ownButton("", "/opt/brave-bin/brave", "brave-browser"));
         verify(CloseBtn.ownButton("", "/usr/bin/telegram-desktop", "org.telegram.desktop"));
+        // Hyprland's own boxes can't be closed, so they get no button either.
+        verify(CloseBtn.ownButton("", "/usr/bin/hyprland-dialog", "hyprland-dialog"));
+        verify(!CloseBtn.ownButton("", "/usr/bin/hyprland-welcome", "hyprland-welcome"));
         // Qt/KDE apps, terminals and uQ's own apps: Hyprland draws them no title bar.
         verify(!CloseBtn.ownButton("", "/usr/bin/dolphin", "org.kde.dolphin"));
         verify(!CloseBtn.ownButton("", "/usr/bin/kyko", "kyko"));

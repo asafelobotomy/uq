@@ -22,9 +22,12 @@ var MIN_H = 60;
 var SIZE = 26;
 var INSET = 6;
 
-// Whether a process draws its own close button, from its libraries (`maps`, the text of
-// /proc/<pid>/maps or the lines that matter) and its program file (`exe`).
+// Whether a process needs no close button from uQ (it draws its own, or can't be closed), from its
+// libraries (`maps`, the text of /proc/<pid>/maps or the lines that matter) and its program file
+// (`exe`).
 function ownButton(maps, exe, cls) {
+    if (Sort.isHyprDialog(cls))
+        return true;
     if (OWN_CLASSES.indexOf(String(cls || "").toLowerCase()) >= 0)
         return true;
     var m = String(maps || "");

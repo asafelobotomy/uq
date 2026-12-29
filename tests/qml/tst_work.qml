@@ -145,6 +145,9 @@ TestCase {
         compare(Work.windowsHere(wins(), "HDMI-A-1", 1, "").map(function (w) { return w.address; }), ["0xc", "0xd"],
                 "a minimised window follows the workspace it left");
         compare(Work.windowsHere(wins(), "DP-1", undefined, ""), []);
+        // Hyprland's own boxes ("Application Not Responding") have no tab: Hyprland won't close them.
+        var box = { address: "0xf", cls: "hyprland-dialog", title: "", wsId: 1, minimised: false, monitor: "DP-1", pid: 9 };
+        compare(Work.windowsHere([box], "DP-1", 1, "0xf"), []);
     }
 
     function test_sort_orders() {
